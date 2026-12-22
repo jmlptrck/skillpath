@@ -1,0 +1,240 @@
+{
+  "slug": "php-functions",
+  "title": "Write and test a typed PHP function",
+  "topic": "PHP functions and type declarations",
+  "language": "php",
+  "minutes": 50,
+  "requires": "php-foreach",
+  "goal": "Define a calculation with typed inputs and output, return a result and test boundary cases.",
+  "intro": "A delivery fee appears on an order page and a receipt. If each screen implements the rule separately the two amounts may eventually disagree. A function puts the rule in one place.",
+  "discussion": "A function is a named group of instructions called with input values. Its parameters become variables available inside that call. Returning a result lets the caller decide what to print or store. A type declaration states which kind of value an input or result should have. In a file with strict scalar typing, a call from that file passing numeric text to an integer parameter raises a TypeError. Without strict typing PHP may convert suitable scalar inputs. Neither setting tells you whether an integer is a valid business amount. That needs a separate rule.",
+  "analogy": "An order slip has spaces labeled quantity and price. The kitchen expects specific kinds of information, then hands back one prepared result. The cashier decides how to present it.",
+  "terms": "Parameter: a name inside the function. Argument: a value passed by the caller. Return type: the kind of result promised by the function. Scope: where a variable is available.",
+  "syntax": "Place declare(strict_types=1); first after the opening tag. The keyword function introduces a name. Inside parentheses int before a variable requests an integer. Commas separate parameters. After the closing parenthesis a colon and int specify the return type. Braces contain the body. A return statement supplies the result and immediately ends the call.",
+  "examples": [
+    {
+      "code": "<?php\ndeclare(strict_types=1);\nfunction lineTotal(int $price, int $qty): int {\n  return $price * $qty;\n}\necho lineTotal(125, 4);",
+      "log": [
+        "500"
+      ],
+      "output": "PHP output · 500",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Enable strict scalar calls from this file.",
+        "Define two integer parameters and promise an integer result.",
+        "Multiply the current arguments and send back their product.",
+        "End the definition. Defining the function does not print anything.",
+        "Call the function with 125 centavos and four units. Echo displays the returned centavos."
+      ]
+    },
+    {
+      "code": "<?php\ndeclare(strict_types=1);\nfunction shipping(int $subtotal): int {\n  if ($subtotal >= 50000) { return 0; }\n  return 5000;\n}\necho shipping(49999) . PHP_EOL;\necho shipping(50000);",
+      "log": [
+        "5000",
+        "0"
+      ],
+      "output": "PHP output · 5000 then 0",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Keep the type behavior explicit for the calls below.",
+        "The argument is the subtotal in centavos.",
+        "A qualifying order exits immediately with zero delivery cost.",
+        "Only smaller orders reach this flat fee.",
+        "Close the rule before testing it.",
+        "One centavo below the threshold incurs a fee.",
+        "Exactly on the threshold qualifies for free delivery."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the typed function to double an integer. Test a positive input and zero, and explain why zero is useful.",
+      "starter": "<?php\ndeclare(strict_types=1);\nfunction doubleUnits(int $n): int { }",
+      "solution": "<?php\ndeclare(strict_types=1);\nfunction doubleUnits(int $n): int { return $n * 2; }\necho doubleUnits(6) . PHP_EOL;\necho doubleUnits(0);",
+      "expected": "12 and 0",
+      "hints": [
+        "Parameter: a name inside the function. Argument: a value passed by the caller. Return type: the kind of result promised by the function. Scope: where a variable is available.",
+        "The return expression goes inside the braces.",
+        "<?php\ndeclare(strict_types=1);\nfunction doubleUnits(int $n): int { ret…"
+      ],
+      "why": "Each call gets a fresh local value. The zero test confirms the rule has no accidental extra fixed charge.",
+      "alternative": "Store the product in a local variable before returning it."
+    },
+    "first": {
+      "problem": "Return a string label for a numeric ticket without printing inside the function.",
+      "starter": "",
+      "solution": "<?php\ndeclare(strict_types=1);\nfunction ticket(int $number): string { return \"Ticket \" . $number; }\necho ticket(17);",
+      "expected": "Ticket 17",
+      "hints": [
+        "Define a calculation with typed inputs and output, return a result and test boundary cases.",
+        "The joined text determines the return type.",
+        "<?php\ndeclare(strict_types=1);\nfunction ticket(int $number): …"
+      ],
+      "why": "The function returns a string even though its input is an integer. The caller performs output.",
+      "alternative": "Interpolate $number into a double-quoted label."
+    },
+    "second": {
+      "problem": "Extract a repeated comparison into a boolean function.",
+      "starter": "<?php\nvar_dump(79 >= 80, 80 >= 80);",
+      "solution": "<?php\ndeclare(strict_types=1);\nfunction passes(int $score): bool { return $score >= 80; }\nvar_dump(passes(79), passes(80));",
+      "expected": "bool(false) then bool(true)",
+      "hints": [
+        "An order slip has spaces labeled quantity and price. The kitchen expects specific kinds of information, then hands back one prepared result. The cashier decides how to present it.",
+        "Declare the result as bool and return the comparison directly.",
+        "<?php\ndeclare(strict_types=1);\nfunction passes(int $score): bool…"
+      ],
+      "why": "The threshold now appears once. The caller can reuse the result in an if statement or a diagnostic.",
+      "alternative": "Use explicit return true and return false branches."
+    },
+    "challenge": {
+      "problem": "Write an integer function that sums positive centavo payments in an array. Test a negative adjustment and an empty list.",
+      "starter": "",
+      "solution": "<?php\ndeclare(strict_types=1);\nfunction received(array $payments): int {\n  $sum = 0;\n  foreach ($payments as $payment) {\n    if ($payment > 0) { $sum += $payment; }\n  }\n  return $sum;\n}\necho received([100, -50, 200]) . PHP_EOL;\necho received([]);",
+      "expected": "300 then 0 for the given integer lists.",
+      "hints": [
+        "Place declare(strict_types=1); first after the opening tag. The keyword function introduces a name. Inside parentheses int before a variable requests an integer. Commas separate parameters. After the closing parenthesis a colon and int specify the return type. Braces contain the body. A return statement supplies the result and immediately ends the call.",
+        "Put the accumulator and loop inside the function and return after iteration.",
+        "<?php\ndeclare(strict_types=1);\nfunction received(array $payments): int {\n  $sum = 0;\n  foreach ($payments as $payment) {\n    i…"
+      ],
+      "why": "Each call initializes its own sum. Array typing checks the container only, so this exercise assumes the entries are integers.",
+      "alternative": "Keep a second function to decide whether an individual payment qualifies."
+    },
+    "debug": {
+      "problem": "A strict call reports that a string was given where an integer was required. Check the caller before changing the definition.",
+      "starter": "<?php\ndeclare(strict_types=1);\nfunction triple(int $n): int { return $n * 3; }\necho triple(\"4\");",
+      "solution": "<?php\ndeclare(strict_types=1);\nfunction triple(int $n): int { return $n * 3; }\necho triple(4);",
+      "expected": "12 without a TypeError.",
+      "hints": [
+        "Parameter: a name inside the function. Argument: a value passed by the caller. Return type: the kind of result promised by the function. Scope: where a variable is available.",
+        "Compare the literal inside the call with the parameter declaration.",
+        "<?php\ndeclare(strict_types=1);\nfunction triple(int…"
+      ],
+      "why": "The quotes produce a string in a strict caller. The known count should be written as an integer.",
+      "alternative": "For external data, validate the input as an integer before calling instead of blindly casting it."
+    }
+  },
+  "tip": "Keep calculations separate from echo. Use parameter names and units that make a call easy to test on paper.",
+  "summary": "A type declaration documents and checks the expected kind of data. Return sends the value back to the caller.",
+  "questions": [
+    {
+      "id": "php-functions-1",
+      "prompt": "What keyword defines a named PHP function?",
+      "answer": "function",
+      "lesson": "php-functions",
+      "topic": "PHP functions and type declarations",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The declaration starts with function before the chosen name."
+    },
+    {
+      "id": "php-functions-2",
+      "prompt": "What symbol separates a parameter list from its declared PHP return type?",
+      "answer": ":",
+      "lesson": "php-functions",
+      "topic": "PHP functions and type declarations",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The colon introduces the result type after the closing parenthesis."
+    },
+    {
+      "id": "php-functions-3",
+      "prompt": "Which type describes an integer count?",
+      "answer": "int",
+      "lesson": "php-functions",
+      "topic": "PHP functions and type declarations",
+      "difficulty": "Easy",
+      "choices": [
+        "int",
+        "string"
+      ],
+      "explanation": "A count can be represented by an integer.",
+      "incorrect": "A string is text even if it contains only digits."
+    },
+    {
+      "id": "php-functions-4",
+      "prompt": "Where should declare(strict_types=1); appear in the practice file?",
+      "answer": "First statement after the opening tag",
+      "lesson": "php-functions",
+      "topic": "PHP functions and type declarations",
+      "difficulty": "Moderate",
+      "choices": [
+        "First statement after the opening tag",
+        "Inside the last function"
+      ],
+      "explanation": "The declaration must be the first statement in the script.",
+      "incorrect": "Putting it later in a function is not a valid file declaration."
+    },
+    {
+      "id": "php-functions-5",
+      "prompt": "Type the keyword that sends a PHP result to the caller.",
+      "answer": "return",
+      "lesson": "php-functions",
+      "topic": "PHP functions and type declarations",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "A return statement ends the current call and supplies its result."
+    },
+    {
+      "id": "php-functions-6",
+      "prompt": "What is returned by function square(int $n): int { return $n * $n; } for square(6)?",
+      "answer": "36",
+      "lesson": "php-functions",
+      "topic": "PHP functions and type declarations",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The parameter receives six, then the product six times six is returned."
+    },
+    {
+      "id": "php-functions-7",
+      "prompt": "A function should supply true or false. Type the PHP return type name used here.",
+      "answer": "bool",
+      "lesson": "php-functions",
+      "topic": "PHP functions and type declarations",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "Bool expresses the two possible boolean results."
+    },
+    {
+      "id": "php-functions-8",
+      "prompt": "Does an int parameter alone prevent negative quantities?",
+      "answer": "No",
+      "lesson": "php-functions",
+      "topic": "PHP functions and type declarations",
+      "difficulty": "Hard",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "A negative integer still has the required type.",
+      "incorrect": "An additional range check must enforce a minimum."
+    },
+    {
+      "id": "php-functions-9",
+      "prompt": "Which call matches an int parameter from a strictly typed caller?",
+      "answer": "fee(4)",
+      "lesson": "php-functions",
+      "topic": "PHP functions and type declarations",
+      "difficulty": "Hard",
+      "choices": [
+        "fee(4)",
+        "fee(\"4\")"
+      ],
+      "explanation": "A bare four is an integer literal.",
+      "incorrect": "Quoted four is a string and does not satisfy this strict call."
+    },
+    {
+      "id": "php-functions-10",
+      "prompt": "Why return the total instead of only echoing inside the function?",
+      "answer": "The caller can reuse the numeric result",
+      "lesson": "php-functions",
+      "topic": "PHP functions and type declarations",
+      "difficulty": "Hard",
+      "choices": [
+        "The caller can reuse the numeric result",
+        "Echo automatically stores a return value"
+      ],
+      "explanation": "A returned number can be added to another calculation or displayed later.",
+      "incorrect": "Printing information is distinct from returning it."
+    }
+  ]
+}

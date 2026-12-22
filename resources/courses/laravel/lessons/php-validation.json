@@ -1,0 +1,247 @@
+{
+  "slug": "php-validation",
+  "title": "Validate quantities before calculating",
+  "topic": "Server-side integer validation",
+  "language": "php",
+  "minutes": 50,
+  "requires": "php-query",
+  "goal": "Recognize missing input, reject invalid counts and accept zero when a rule permits it.",
+  "intro": "A visitor can type a different URL even when an HTML number field limits a purchase to five packs. The server needs to check the submitted data every time before multiplying a price.",
+  "discussion": "Validation asks whether a value fits the intended rule. Converting a string to a number is a different operation and can discard evidence of an invalid entry. PHP’s filter_var function can validate an integer string and return an integer on success or the boolean false on failure. An allowed result of zero must survive the test. Compare failure with === false. A second step applies business limits. Check for a string before filtering query input so an unexpected array has a defined outcome.",
+  "analogy": "A booking clerk first checks that the form contains a whole seat count, then compares that count with capacity. Recognizing a number does not tell you whether enough seats exist.",
+  "terms": "Validation: checking a proposed value against rules. Range: acceptable lower and upper limits. Sentinel: a special result such as false that signals failure.",
+  "syntax": "is_string($raw) checks a type. ! reverses the result. In filter_var($raw, FILTER_VALIDATE_INT), the capitalized constant selects PHP’s integer validator. Strict comparison to false distinguishes rejection from the valid integer 0. In these standalone scripts return; at the top level ends this file before a calculation can use a rejected value.",
+  "examples": [
+    {
+      "code": "<?php\n$raw = $_GET[\"qty\"] ?? null;\nif (!is_string($raw)) { echo \"Supply a quantity\"; return; }\n$qty = filter_var($raw, FILTER_VALIDATE_INT);\nif ($qty === false) { echo \"Whole numbers only\"; return; }\necho \"Validated count \" . $qty;",
+      "log": [
+        "Validated count 0"
+      ],
+      "output": "PHP output · Validated count 0",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Read the submitted input without inventing a numeric default.",
+        "Stop if no ordinary text value was received.",
+        "Ask the built-in validator for an integer result.",
+        "Only boolean false signals validation failure. Zero survives this check.",
+        "The supplied zero is a valid whole-number count in this example."
+      ],
+      "query": "?qty=0"
+    },
+    {
+      "code": "<?php\n$raw = $_GET[\"qty\"] ?? \"\";\nif (!is_string($raw)) { echo \"Invalid type\"; return; }\n$qty = filter_var($raw, FILTER_VALIDATE_INT);\nif ($qty === false || $qty < 1 || $qty > 5) {\n  echo \"Choose 1 to 5\";\n  return;\n}\necho \"Total ₱\" . number_format($qty * 1250 / 100, 2);",
+      "log": [
+        "Total ₱37.50"
+      ],
+      "output": "PHP output · Total ₱37.50",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Read the query or use text that cannot validate as a count.",
+        "Reject structured input before processing it as a field.",
+        "Convert only when the input meets the integer validator’s rules.",
+        "Failure, a count below one or a count above five each cause rejection.",
+        "Give the visitor an actionable range.",
+        "Stop this script on the rejected path.",
+        "End the validation block.",
+        "Only a checked quantity reaches multiplication. Three packs at ₱12.50 cost ₱37.50."
+      ],
+      "query": "?qty=3"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the quantity field. Accept whole numbers from zero to four. Try ?qty=0, ?qty=4, ?qty=5 and ?qty=1.5. Record each outcome.",
+      "starter": "<?php\n$raw = $_GET[\"qty\"] ?? \"\";",
+      "solution": "<?php\n$raw = $_GET[\"qty\"] ?? \"\";\nif (!is_string($raw)) { echo \"Invalid\"; return; }\n$q = filter_var($raw, FILTER_VALIDATE_INT);\nif ($q === false || $q < 0 || $q > 4) { echo \"Invalid\"; return; }\necho \"Accepted \" . $q;",
+      "expected": "Accept 0 and 4. Reject 5 and 1.5.",
+      "hints": [
+        "Validation: checking a proposed value against rules. Range: acceptable lower and upper limits. Sentinel: a special result such as false that signals failure.",
+        "Test false strictly before checking both limits.",
+        "<?php\n$raw = $_GET[\"qty\"] ?? \"\";\nif (!is_string($raw)) { echo \"Invalid\"; return; }\n$q = filter_var($raw, FILT…"
+      ],
+      "why": "The first guard rejects arrays. The validator rejects fractions. The two numeric bounds permit zero and four inclusively.",
+      "alternative": "Separate invalid syntax from range errors with two different messages."
+    },
+    "first": {
+      "problem": "Verify that the text 6.5 fails integer validation without converting it to six.",
+      "starter": "",
+      "solution": "<?php\n$value = filter_var(\"6.5\", FILTER_VALIDATE_INT);\nif ($value === false) { echo \"Rejected\"; }",
+      "expected": "Rejected",
+      "hints": [
+        "Recognize missing input, reject invalid counts and accept zero when a rule permits it.",
+        "Check for the validator’s failure sentinel.",
+        "<?php\n$value = filter_var(\"6.5\", FILTER_VALIDATE_IN…"
+      ],
+      "why": "A fractional string cannot represent a whole unit count under this filter. A cast would risk dropping the fraction.",
+      "alternative": "Use var_dump locally to inspect the returned false value."
+    },
+    "second": {
+      "problem": "Repair the condition to allow a valid zero discount.",
+      "starter": "<?php\n$discount = filter_var(\"0\", FILTER_VALIDATE_INT);\nif (!$discount) { echo \"Bad\"; }",
+      "solution": "<?php\n$discount = filter_var(\"0\", FILTER_VALIDATE_INT);\nif ($discount === false) { echo \"Bad\"; }\nelse { echo \"Valid\"; }",
+      "expected": "Valid",
+      "hints": [
+        "A booking clerk first checks that the form contains a whole seat count, then compares that count with capacity. Recognizing a number does not tell you whether enough seats exist.",
+        "Compare the type of the failure result as well as its value.",
+        "<?php\n$discount = filter_var(\"0\", FILTER_VALIDATE_INT);\nif ($d…"
+      ],
+      "why": "Zero is false in a boolean condition but is an integer success result here.",
+      "alternative": "Use !== false to put the success message first."
+    },
+    "challenge": {
+      "problem": "For ?qty=2&stock=3 accept a positive quantity only if the submitted comparison count is also a valid integer and at least as large. This is a local comparison exercise. Real stock must come from trusted storage.",
+      "starter": "",
+      "solution": "<?php\n$rawQty = $_GET[\"qty\"] ?? \"\";\n$rawStock = $_GET[\"stock\"] ?? \"\";\nif (!is_string($rawQty) || !is_string($rawStock)) { echo \"Invalid\"; return; }\n$qty = filter_var($rawQty, FILTER_VALIDATE_INT);\n$stock = filter_var($rawStock, FILTER_VALIDATE_INT);\nif ($qty === false || $stock === false || $qty < 1 || $qty > $stock) { echo \"Invalid\"; return; }\necho \"Fits\";",
+      "expected": "Fits for 2 and 3. Invalid for 4 and 3 or an absent stock field.",
+      "hints": [
+        "is_string($raw) checks a type. ! reverses the result. In filter_var($raw, FILTER_VALIDATE_INT), the capitalized constant selects PHP’s integer validator. Strict comparison to false distinguishes rejection from the valid integer 0. In these standalone scripts return; at the top level ends this file before a calculation can use a rejected value.",
+        "Validate the two fields independently before comparing them.",
+        "<?php\n$rawQty = $_GET[\"qty\"] ?? \"\";\n$rawStock = $_GET[\"stock\"] ?? \"\";\nif (!is_string($rawQty) || !is_string($rawStock)) { echo \"Invalid\"; return; }\n$qty = filter_var($rawQty, FILTER…"
+      ],
+      "why": "Both inputs must pass type and integer checks. A positive quantity can then be compared with the supplied limit.",
+      "alternative": "Extract a helper that returns a validated number or false for each field."
+    },
+    "debug": {
+      "problem": "An invalid quantity prints an error followed by a total. Find the missing control-flow step.",
+      "starter": "<?php\n$qty = filter_var(\"bad\", FILTER_VALIDATE_INT);\nif ($qty === false) { echo \"Invalid\"; }\necho \"Total \" . ($qty * 5);",
+      "solution": "<?php\n$qty = filter_var(\"bad\", FILTER_VALIDATE_INT);\nif ($qty === false) { echo \"Invalid\"; return; }\necho \"Total \" . ($qty * 5);",
+      "expected": "Invalid alone",
+      "hints": [
+        "Validation: checking a proposed value against rules. Range: acceptable lower and upper limits. Sentinel: a special result such as false that signals failure.",
+        "A warning message does not stop execution.",
+        "<?php\n$qty = filter_var(\"bad\", FILTER_VALIDATE_INT);\nif ($qty === f…"
+      ],
+      "why": "The original kept running into arithmetic after the failure. The return prevents the rejected value reaching the multiplication.",
+      "alternative": "Place the calculation inside an else block instead."
+    }
+  },
+  "tip": "Write down the valid range and whether zero is allowed. Check missing, array, fractional, minimum, maximum and out-of-range inputs.",
+  "summary": "Guard the incoming type, validate the integer, test failure strictly and apply business limits before calculations.",
+  "questions": [
+    {
+      "id": "php-validation-1",
+      "prompt": "Which PHP constant selects integer validation?",
+      "answer": "FILTER_VALIDATE_INT",
+      "lesson": "php-validation",
+      "topic": "Server-side integer validation",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The named filter checks whether input represents an integer in the supported range."
+    },
+    {
+      "id": "php-validation-2",
+      "prompt": "What boolean result signals ordinary filter_var integer failure?",
+      "answer": "false",
+      "lesson": "php-validation",
+      "topic": "Server-side integer validation",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "By default this validator returns the boolean false for a rejected input."
+    },
+    {
+      "id": "php-validation-3",
+      "prompt": "Does a valid integer zero have the same type as boolean false?",
+      "answer": "No",
+      "lesson": "php-validation",
+      "topic": "Server-side integer validation",
+      "difficulty": "Easy",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "The types int and bool are distinct.",
+      "incorrect": "Both can behave as false in a conditional without being identical."
+    },
+    {
+      "id": "php-validation-4",
+      "prompt": "Which check detects only the failure sentinel here?",
+      "answer": "$n === false",
+      "lesson": "php-validation",
+      "topic": "Server-side integer validation",
+      "difficulty": "Moderate",
+      "choices": [
+        "$n === false",
+        "!$n"
+      ],
+      "explanation": "Strict comparison requires a false boolean.",
+      "incorrect": "Negating zero would also produce true."
+    },
+    {
+      "id": "php-validation-5",
+      "prompt": "Type the PHP function used to check that query data is text.",
+      "answer": "is_string",
+      "lesson": "php-validation",
+      "topic": "Server-side integer validation",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "This function returns a boolean indicating whether the supplied value is a string."
+    },
+    {
+      "id": "php-validation-6",
+      "prompt": "Will the integer validator accept the text \"3.7\" as three?",
+      "answer": "No",
+      "lesson": "php-validation",
+      "topic": "Server-side integer validation",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "The decimal fraction does not meet the integer requirement.",
+      "incorrect": "Validation does not silently truncate that fraction."
+    },
+    {
+      "id": "php-validation-7",
+      "prompt": "Which quantity passes a rule allowing 1 through 5 inclusive?",
+      "answer": "5",
+      "lesson": "php-validation",
+      "topic": "Server-side integer validation",
+      "difficulty": "Moderate",
+      "choices": [
+        "5",
+        "0"
+      ],
+      "explanation": "The upper bound is included.",
+      "incorrect": "Zero lies below the minimum."
+    },
+    {
+      "id": "php-validation-8",
+      "prompt": "Why reject ?qty[]=2 for a single quantity field?",
+      "answer": "It supplies an array",
+      "lesson": "php-validation",
+      "topic": "Server-side integer validation",
+      "difficulty": "Hard",
+      "choices": [
+        "It supplies an array",
+        "It has an uppercase key"
+      ],
+      "explanation": "The bracket notation can create a structured value instead of a scalar string.",
+      "incorrect": "Capitalization is not the issue in this query."
+    },
+    {
+      "id": "php-validation-9",
+      "prompt": "A form has a maximum of five in HTML. Must the PHP handler still check the maximum?",
+      "answer": "Yes",
+      "lesson": "php-validation",
+      "topic": "Server-side integer validation",
+      "difficulty": "Hard",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "explanation": "A request can arrive independently of this form and its browser checks.",
+      "incorrect": "The markup does not enforce server rules."
+    },
+    {
+      "id": "php-validation-10",
+      "prompt": "Which keyword exits the standalone script after showing a rejection message?",
+      "answer": "return",
+      "lesson": "php-validation",
+      "topic": "Server-side integer validation",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "A top-level return ends this file before later calculations. Echo by itself only writes a message."
+    }
+  ],
+  "web": true
+}

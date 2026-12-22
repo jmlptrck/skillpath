@@ -1,0 +1,239 @@
+{
+  "slug": "php-records",
+  "title": "Represent a customer or product with named keys",
+  "topic": "Associative PHP arrays",
+  "language": "php",
+  "minutes": 40,
+  "requires": "php-lists",
+  "goal": "Define a record with named fields and retrieve one field from a collection of records.",
+  "intro": "Remembering that index two means price and index three means stock becomes difficult. A readable record should explain its own fields to the next developer.",
+  "discussion": "A PHP array can associate a string key with each value. This is often called an associative array. A product can keep its name, price and stock under different keys. The value for a key may itself be another array, so an outer list can contain many product records. Work from the outside inward. First choose a record, then read the required field. Writing the same key twice replaces its earlier value. Spelling matters. A field called price is different from Price.",
+  "analogy": "A school record has labeled boxes for a name and grade. The paper belongs in a stack. Choose one sheet first and then locate a labeled box on that sheet.",
+  "terms": "Record: information about one thing. Field: one fact about it. Key: a label used to retrieve a value. Nested array: an array stored as a value inside another array.",
+  "syntax": "In \"name\" => \"Bag\" the equals sign followed by a greater-than sign forms one operator, the double arrow. It pairs a key on the left with a value on the right inside the array literal. In $item[\"name\"] the quoted text selects that key. Use = outside the literal for assignment. In $rows[0][\"name\"] each bracket pair performs one lookup.",
+  "examples": [
+    {
+      "code": "<?php\n$product = [\"name\" => \"Bag\", \"units\" => 5];\n$product[\"units\"] = 4;\necho $product[\"name\"] . \": \" . $product[\"units\"];",
+      "log": [
+        "Bag: 4"
+      ],
+      "output": "PHP output · Bag: 4",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Create a record with two fields of different types.",
+        "Replace the units field without rebuilding the product.",
+        "Read both current fields and place a visible separator between them."
+      ]
+    },
+    {
+      "code": "<?php\n$rows = [\n  [\"name\" => \"Ink\", \"units\" => 3],\n  [\"name\" => \"Paper\", \"units\" => 8],\n];\necho $rows[1][\"name\"];",
+      "log": [
+        "Paper"
+      ],
+      "output": "PHP output · Paper",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Start an outer list whose values will be records.",
+        "The Ink record receives outer index zero.",
+        "The Paper record receives index one. The trailing comma makes later additions convenient.",
+        "Close the outer list and terminate the assignment.",
+        "Read the second record first, then its name."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Create a student record. Add a grade after creation, then print the name and grade. Change the grade and confirm the name stays intact.",
+      "starter": "<?php\n$student = [\"name\" => \"Ella\"];",
+      "solution": "<?php\n$student = [\"name\" => \"Ella\"];\n$student[\"grade\"] = 6;\necho $student[\"name\"] . \" Grade \" . $student[\"grade\"];",
+      "expected": "Ella Grade 6",
+      "hints": [
+        "Record: information about one thing. Field: one fact about it. Key: a label used to retrieve a value. Nested array: an array stored as a value inside another array.",
+        "Add a named field with brackets on the left side of assignment.",
+        "<?php\n$student = [\"name\" => \"Ella\"];\n$student[\"grade\"] = 6;\n…"
+      ],
+      "why": "The new key is independent of name. Reading both fields produces the requested label.",
+      "alternative": "Include grade in the original literal using a second double-arrow pair."
+    },
+    "first": {
+      "problem": "Store an appointment with keys day and room. Print only its room.",
+      "starter": "",
+      "solution": "<?php\n$visit = [\"day\" => \"Monday\", \"room\" => \"B2\"];\necho $visit[\"room\"];",
+      "expected": "B2",
+      "hints": [
+        "Define a record with named fields and retrieve one field from a collection of records.",
+        "The output key is a quoted word.",
+        "<?php\n$visit = [\"day\" => \"Monday\", \"roo…"
+      ],
+      "why": "The named key retrieves its associated value without relying on the insertion position.",
+      "alternative": "Assign the room value to $room before echoing it."
+    },
+    "second": {
+      "problem": "Supply a default branch name when a matching customer field is absent.",
+      "starter": "<?php\n$customer = [\"name\" => \"Luis\"];",
+      "solution": "<?php\n$customer = [\"name\" => \"Luis\"];\necho $customer[\"branch\"] ?? \"Unassigned\";",
+      "expected": "Unassigned",
+      "hints": [
+        "A school record has labeled boxes for a name and grade. The paper belongs in a stack. Choose one sheet first and then locate a labeled box on that sheet.",
+        "Use null coalescing on the optional field.",
+        "<?php\n$customer = [\"name\" => \"Luis\"];\necho…"
+      ],
+      "why": "No branch key exists, so the fallback supplies an explicit label while preserving the original record.",
+      "alternative": "Set a branch at record creation if every customer must have one."
+    },
+    "challenge": {
+      "problem": "Store two supply records, then display the second item’s total from units and price in centavos.",
+      "starter": "",
+      "solution": "<?php\n$rows = [[\"units\" => 2, \"price\" => 500], [\"units\" => 4, \"price\" => 125]];\n$item = $rows[1];\necho \"₱\" . number_format($item[\"units\"] * $item[\"price\"] / 100, 2);",
+      "expected": "₱5.00",
+      "hints": [
+        "In \"name\" => \"Bag\" the equals sign followed by a greater-than sign forms one operator, the double arrow. It pairs a key on the left with a value on the right inside the array literal. In $item[\"name\"] the quoted text selects that key. Use = outside the literal for assignment. In $rows[0][\"name\"] each bracket pair performs one lookup.",
+        "Choose the record before calculating with its fields.",
+        "<?php\n$rows = [[\"units\" => 2, \"price\" => 500], [\"units\" => 4, \"price\" => 125]];\n$item…"
+      ],
+      "why": "The second record contains four pieces at 125 centavos each. Their total is 500 centavos.",
+      "alternative": "Read the two nested fields directly through $rows[1] when the expression remains readable."
+    },
+    "debug": {
+      "problem": "A record should retain a product name and a category. Instead only the category remains. Examine the keys.",
+      "starter": "<?php\n$row = [\"name\" => \"Soap\", \"name\" => \"Cleaning\"];\necho $row[\"name\"];",
+      "solution": "<?php\n$row = [\"name\" => \"Soap\", \"category\" => \"Cleaning\"];\necho $row[\"name\"];",
+      "expected": "Soap with the separate category still present.",
+      "hints": [
+        "Record: information about one thing. Field: one fact about it. Key: a label used to retrieve a value. Nested array: an array stored as a value inside another array.",
+        "Count the distinct keys rather than the values.",
+        "<?php\n$row = [\"name\" => \"Soap\", \"category…"
+      ],
+      "why": "The later duplicate key replaced Soap. Two facts need distinct field names.",
+      "alternative": "Build the record through two explicit assignments to different named fields."
+    }
+  },
+  "tip": "Use consistent key names and document currency units. Inspect a nested structure before choosing the next key.",
+  "summary": "The double arrow associates keys with values. Brackets read or update one level at a time.",
+  "questions": [
+    {
+      "id": "php-records-1",
+      "prompt": "Type the PHP symbol that connects an array key to its value in a literal.",
+      "answer": "=>",
+      "lesson": "php-records",
+      "topic": "Associative PHP arrays",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The double arrow maps the left key to the right value."
+    },
+    {
+      "id": "php-records-2",
+      "prompt": "Which index selects a named city field?",
+      "answer": "$row[\"city\"]",
+      "lesson": "php-records",
+      "topic": "Associative PHP arrays",
+      "difficulty": "Easy",
+      "choices": [
+        "$row[\"city\"]",
+        "$row[0]"
+      ],
+      "explanation": "The key directly names the desired field.",
+      "incorrect": "Numeric zero is a separate key and may be absent."
+    },
+    {
+      "id": "php-records-3",
+      "prompt": "What does $a = [\"qty\" => 4]; echo $a[\"qty\"]; display?",
+      "answer": "4",
+      "lesson": "php-records",
+      "topic": "Associative PHP arrays",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The quantity key selects the integer associated with it."
+    },
+    {
+      "id": "php-records-4",
+      "prompt": "Can a PHP array contain another array as a value?",
+      "answer": "Yes",
+      "lesson": "php-records",
+      "topic": "Associative PHP arrays",
+      "difficulty": "Moderate",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "explanation": "Nested arrays allow a list of records.",
+      "incorrect": "Array values are not restricted to scalar types."
+    },
+    {
+      "id": "php-records-5",
+      "prompt": "How many distinct entries remain in [\"k\" => 1, \"k\" => 2]?",
+      "answer": "1",
+      "lesson": "php-records",
+      "topic": "Associative PHP arrays",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The second pair uses the same key and replaces the first value."
+    },
+    {
+      "id": "php-records-6",
+      "prompt": "Which operator updates an existing record field outside its literal?",
+      "answer": "=",
+      "lesson": "php-records",
+      "topic": "Associative PHP arrays",
+      "difficulty": "Moderate",
+      "choices": [
+        "=",
+        "=>"
+      ],
+      "explanation": "Ordinary assignment stores a new value at the selected key.",
+      "incorrect": "The double arrow is used to associate keys within array construction."
+    },
+    {
+      "id": "php-records-7",
+      "prompt": "A two-record list starts at zero. Which expression selects the first row’s price?",
+      "answer": "$rows[0][\"price\"]",
+      "lesson": "php-records",
+      "topic": "Associative PHP arrays",
+      "difficulty": "Moderate",
+      "choices": [
+        "$rows[0][\"price\"]",
+        "$rows[\"price\"][0]"
+      ],
+      "explanation": "Select the outer list position then the inner key.",
+      "incorrect": "The outer list has no named price field in this structure."
+    },
+    {
+      "id": "php-records-8",
+      "prompt": "Are \"Stock\" and \"stock\" interchangeable string keys?",
+      "answer": "No",
+      "lesson": "php-records",
+      "topic": "Associative PHP arrays",
+      "difficulty": "Hard",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "These keys have different character sequences.",
+      "incorrect": "Lookup is sensitive to capitalization."
+    },
+    {
+      "id": "php-records-9",
+      "prompt": "What does $a = [\"x\" => 2]; $a[\"x\"] = 7; echo count($a); print?",
+      "answer": "1",
+      "lesson": "php-records",
+      "topic": "Associative PHP arrays",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "Reassignment changes the stored value while keeping the existing key."
+    },
+    {
+      "id": "php-records-10",
+      "prompt": "Why use a field named priceCentavos instead of just p?",
+      "answer": "It communicates meaning and unit",
+      "lesson": "php-records",
+      "topic": "Associative PHP arrays",
+      "difficulty": "Hard",
+      "choices": [
+        "It communicates meaning and unit",
+        "It changes the numeric type automatically"
+      ],
+      "explanation": "The name helps prevent a future unit mix-up.",
+      "incorrect": "Naming alone performs no conversion."
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "slug": "native-validation",
+  "title": "Test form boundaries before submission",
+  "topic": "HTML constraint validation",
+  "minutes": 35,
+  "requires": "select-text",
+  "goal": "Set a valid quantity range, test its boundaries and distinguish a browser check from a server rule.",
+  "intro": "A canteen accepts orders of one to five lunches. Letting a customer submit zero or six creates avoidable confusion. The browser can explain that problem while the person is still filling the form.",
+  "discussion": "Native validation means checks included in the browser. A number input accepts numeric values; min and max set inclusive limits. An empty optional field can still pass, so use required when a value must be supplied. Step defines acceptable increments from a starting point. Test one value just outside each boundary, both endpoints, a fractional value and an empty field. A server must independently enforce its own rules because not all clients submit through this form.",
+  "analogy": "A measuring guide at the counter helps a customer prepare an order. The kitchen still checks the order before accepting it.",
+  "terms": "Constraint: a rule for accepting a value. Inclusive: endpoints count. Step: distance between accepted values. Boundary test: checking just inside and outside a limit.",
+  "syntax": "Write numbers as quoted attribute values. min=\"1\" and max=\"5\" include 1 and 5. step=\"1\" allows whole increments from 1. The word required stands alone; removing it permits a blank.",
+  "examples": [
+    {
+      "code": "<form><label>Lunches\n<input type=\"number\" name=\"qty\" min=\"1\" max=\"5\" step=\"1\" required>\n</label><button>Order</button></form>",
+      "output": "Empty, 0, 1.5 and 6 fail. Both 1 and 5 can submit.",
+      "lines": [
+        "Label the quantity with the item being counted.",
+        "Require one of the integers from 1 through 5.",
+        "Trigger the browser's checks using normal form submission."
+      ]
+    },
+    {
+      "code": "<form><label>Pack size\n<input type=\"number\" name=\"pack\" min=\"2\" max=\"8\" step=\"2\" required>\n</label><button>Check</button></form>",
+      "output": "2, 4, 6 and 8 pass. A value of 3 fails.",
+      "lines": [
+        "Start a separate pack-size question.",
+        "Count upward by two from the minimum, not from arbitrary user input.",
+        "Submit to test the increment and the range together."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Try an empty order, 1 and 6. Then set a minimum of two, a maximum of eight and steps of two. Predict which of 2, 3 and 8 will pass before pressing Check.",
+      "starter": "<form><label>Lunches\n<input type=\"number\" name=\"qty\" min=\"1\" max=\"5\" step=\"1\" required>\n</label><button>Order</button></form>",
+      "expected": "2, 4, 6 and 8 pass. A value of 3 fails.",
+      "hints": [
+        "Constraint: a rule for accepting a value. Inclusive: endpoints count. Step: distance between accepted values. Boundary test: checking just inside and outside a limit.",
+        "Write numbers as quoted attribute values. min=\"1\" and max=\"5\" include 1 and 5. step=\"1\" allows whole increments from 1. The word required stands alone; removing it permits a blank.",
+        "<form><label>Pack size\n<input type=\"number\" name=\"pack\" min=\"2\" max=\"8\" step=\"2\" required>…"
+      ],
+      "solution": "<form><label>Pack size\n<input type=\"number\" name=\"pack\" min=\"2\" max=\"8\" step=\"2\" required>\n</label><button>Check</button></form>",
+      "why": "Start a separate pack-size question. Count upward by two from the minimum, not from arbitrary user input. Submit to test the increment and the range together.",
+      "alternative": "Try a smaller experiment first. Set both limits and test an empty submission as well as the endpoints."
+    },
+    "first": {
+      "problem": "Limit a required seat count to 1 through 4.",
+      "starter": "",
+      "expected": "4 passes but 5 and blank fail.",
+      "hints": [
+        "Test absence, boundaries and increments separately; one successful submission proves very little.",
+        "Set both limits and test an empty submission as well as the endpoints.",
+        "<form><label>Seats <input name=\"seats\" type=\"number\" min=\"1\" max=\"4\" required>…"
+      ],
+      "solution": "<form><label>Seats <input name=\"seats\" type=\"number\" min=\"1\" max=\"4\" required></label><button>Reserve</button></form>",
+      "why": "The number input defaults to a step of one.",
+      "alternative": "Write step=\"1\" explicitly."
+    },
+    "second": {
+      "problem": "Allow an optional discount from 0 to 100 in increments of 5.",
+      "starter": "",
+      "expected": "Blank and 95 pass; 96 fails.",
+      "hints": [
+        "A measuring guide at the counter helps a customer prepare an order. The kitchen still checks the order before accepting it.",
+        "Leave required off. Set a step independently of the upper bound.",
+        "<form><label>Discount <input type=\"number\" name=\"discount\" min=\"0\" max=\"100\" step=\"5\">…"
+      ],
+      "solution": "<form><label>Discount <input type=\"number\" name=\"discount\" min=\"0\" max=\"100\" step=\"5\"></label><button>Check</button></form>",
+      "why": "Omitting required allows absence; a supplied value still has to respect step.",
+      "alternative": "Use a select of allowed percentages."
+    },
+    "challenge": {
+      "problem": "Combine a required email with an odd-number pack size from 1 to 9.",
+      "starter": "",
+      "expected": "ana@example.test and 3 pass; 4 fails.",
+      "hints": [
+        "Write numbers as quoted attribute values. min=\"1\" and max=\"5\" include 1 and 5. step=\"1\" allows whole increments from 1. The word required stands alone; removing it permits a blank.",
+        "Anchor the step at the first odd number and require both controls.",
+        "<form><label>Email <input type=\"email\" name=\"email\" required></label><label>Pack <input name=\"size\" type=\"number\" min=\"1\" max=\"9\" step=\"2\" required>…"
+      ],
+      "solution": "<form><label>Email <input type=\"email\" name=\"email\" required></label><label>Pack <input name=\"size\" type=\"number\" min=\"1\" max=\"9\" step=\"2\" required></label><button>Test</button></form>",
+      "why": "The starting point is 1, so increments of 2 produce odd numbers.",
+      "alternative": "Offer the five valid sizes in a required menu."
+    },
+    "debug": {
+      "problem": "Investigate: Every quantity is rejected. Record your diagnosis before you repair the starter.",
+      "starter": "<form><label>Qty <input type=\"number\" name=\"qty\" min=\"5\" max=\"1\" required></label><button>Go</button></form>",
+      "expected": "Both endpoints 1 and 5 are accepted.",
+      "hints": [
+        "Constraint: a rule for accepting a value. Inclusive: endpoints count. Step: distance between accepted values. Boundary test: checking just inside and outside a limit.",
+        "Plot the lower and upper bounds on a number line.",
+        "<form><label>Qty <input type=\"number\" name=\"qty\" min=\"___button>Go</button></form>"
+      ],
+      "solution": "<form><label>Qty <input type=\"number\" name=\"qty\" min=\"1\" max=\"5\" required></label><button>Go</button></form>",
+      "why": "No number is simultaneously at least five and at most one. Put the lower bound first.",
+      "alternative": "Set the minimum to 1 and use a separate validation rule on the receiving application to enforce the same upper limit."
+    }
+  },
+  "tip": "Document a small list of valid and invalid examples before writing constraints. Always repeat important checks on the server.",
+  "summary": "Test absence, boundaries and increments separately; one successful submission proves very little.",
+  "questions": [
+    {
+      "id": "native-validation-1",
+      "prompt": "Which attribute sets the smallest accepted number?",
+      "answer": "min",
+      "lesson": "native-validation",
+      "topic": "HTML constraint validation",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "It defines the lower inclusive boundary."
+    },
+    {
+      "id": "native-validation-2",
+      "prompt": "Does max=\"5\" permit exactly 5 when other constraints pass?",
+      "answer": "Yes",
+      "lesson": "native-validation",
+      "topic": "HTML constraint validation",
+      "difficulty": "Easy",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "explanation": "The upper bound is inclusive.",
+      "incorrect": "Only larger values violate max."
+    },
+    {
+      "id": "native-validation-3",
+      "prompt": "What attribute sets the numeric increment?",
+      "answer": "step",
+      "lesson": "native-validation",
+      "topic": "HTML constraint validation",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "It controls distances between accepted values."
+    },
+    {
+      "id": "native-validation-4",
+      "prompt": "Can an empty optional quantity pass even with min=\"2\"?",
+      "answer": "Yes",
+      "lesson": "native-validation",
+      "topic": "HTML constraint validation",
+      "difficulty": "Moderate",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "explanation": "The minimum applies to a supplied number.",
+      "incorrect": "It does not imply required."
+    },
+    {
+      "id": "native-validation-5",
+      "prompt": "Starting at 2 with a step of 2, what valid size follows 6?",
+      "answer": "8",
+      "lesson": "native-validation",
+      "topic": "HTML constraint validation",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "Add one increment to the previous valid size."
+    },
+    {
+      "id": "native-validation-6",
+      "prompt": "Which input type supports a numeric range?",
+      "answer": "number",
+      "lesson": "native-validation",
+      "topic": "HTML constraint validation",
+      "difficulty": "Moderate",
+      "choices": [
+        "number",
+        "text"
+      ],
+      "explanation": "The numeric input applies number limits.",
+      "incorrect": "Text fields do not use min and max as numeric bounds."
+    },
+    {
+      "id": "native-validation-7",
+      "prompt": "With min=\"1\" and step=\"2\", is 4 aligned?",
+      "answer": "No",
+      "lesson": "native-validation",
+      "topic": "HTML constraint validation",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "The allowed sequence starts 1, 3, 5.",
+      "incorrect": "Four is not two whole steps from one."
+    },
+    {
+      "id": "native-validation-8",
+      "prompt": "Which pair probes just outside 1 through 5?",
+      "answer": "0 and 6",
+      "lesson": "native-validation",
+      "topic": "HTML constraint validation",
+      "difficulty": "Hard",
+      "choices": [
+        "0 and 6",
+        "1 and 5"
+      ],
+      "explanation": "Those values straddle the permitted range.",
+      "incorrect": "The endpoints test valid edge cases instead."
+    },
+    {
+      "id": "native-validation-9",
+      "prompt": "Which layer must enforce a business limit even for non-browser clients?",
+      "answer": "Server",
+      "lesson": "native-validation",
+      "topic": "HTML constraint validation",
+      "difficulty": "Hard",
+      "choices": [
+        "Server",
+        "Placeholder"
+      ],
+      "explanation": "The server decides which requests are accepted.",
+      "incorrect": "Placeholder text has no enforcement role."
+    },
+    {
+      "id": "native-validation-10",
+      "prompt": "If all positive numbers fail, which conflict would explain it?",
+      "answer": "min 10 and max 2",
+      "lesson": "native-validation",
+      "topic": "HTML constraint validation",
+      "difficulty": "Hard",
+      "choices": [
+        "min 10 and max 2",
+        "min 1 and max 10"
+      ],
+      "explanation": "The lower bound exceeds the upper bound.",
+      "incorrect": "The other range contains valid numbers."
+    }
+  ]
+}

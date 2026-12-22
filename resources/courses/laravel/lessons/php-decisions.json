@@ -1,0 +1,242 @@
+{
+  "slug": "php-decisions",
+  "title": "Make a safe decision with PHP conditions",
+  "topic": "PHP comparisons and branches",
+  "language": "php",
+  "minutes": 40,
+  "requires": "php-money",
+  "goal": "Choose one message from a set of business rules and test equal-looking values with different types.",
+  "intro": "A cashier must distinguish a paid order from a pending one. A ticket marked with the string \"0\" should not accidentally stand in for a yes-or-no approval.",
+  "discussion": "An if statement checks a condition before entering a block. When it fails, PHP can try an elseif condition, then an optional else fallback. Only the first successful branch runs. PHP accepts many values as conditions and converts them to a boolean. For example, the string \"0\" is false in a boolean context, while the string \"false\" is true. Tell PHP exactly which value you expect. Strict equality compares both value and type. Use it for known status codes and explicit comparisons for numeric limits.",
+  "analogy": "A receiving clerk checks a written policy from top to bottom. Once a matching instruction applies, the clerk stops reading that decision list.",
+  "terms": "Branch: one possible outcome. Strict equality: requiring the same type and value. Boolean context: a place where PHP interprets an expression as true or false.",
+  "syntax": "A single = assigns. Three signs === compare without converting types. !== checks for a strict difference. Numeric >= includes equality while > excludes it. Braces group the statements. Combine mandatory conditions with && or alternatives with ||. Use ! to reverse a boolean. Parentheses make grouping explicit.",
+  "examples": [
+    {
+      "code": "<?php\n$status = \"paid\";\nif ($status === \"paid\") {\n  echo \"Release\";\n} else {\n  echo \"Hold\";\n}",
+      "log": [
+        "Release"
+      ],
+      "output": "PHP output · Release",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Store the exact text code.",
+        "Compare to a known string without changing the stored code.",
+        "Print the instruction for paid orders.",
+        "The alternative starts after the closing brace.",
+        "Every other status would be held for review.",
+        "Close the decision."
+      ]
+    },
+    {
+      "code": "<?php\n$units = 2;\n$open = true;\nif ($units < 0) {\n  echo \"Invalid\";\n} elseif ($open && $units >= 2) {\n  echo \"Ready\";\n} else {\n  echo \"Wait\";\n}",
+      "log": [
+        "Ready"
+      ],
+      "output": "PHP output · Ready",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Provide a numeric count exactly at the threshold.",
+        "Represent the office state as a boolean.",
+        "Reject negative counts first.",
+        "The supplied count is valid, so skip this line.",
+        "Both a working desk and sufficient stock are necessary.",
+        "The two conditions hold, so the order can proceed.",
+        "The fallback covers all other valid cases.",
+        "A closed desk or insufficient count would reach this message.",
+        "End the chain."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Test a permit status at pending and approved. Change the starter to approved only after observing the fallback.",
+      "starter": "<?php\n$status = \"pending\";",
+      "solution": "<?php\n$status = \"pending\";\nif ($status === \"approved\") {\n  echo \"Print\";\n} else {\n  echo \"Review\";\n}",
+      "expected": "Review first, Print after the change.",
+      "hints": [
+        "Branch: one possible outcome. Strict equality: requiring the same type and value. Boolean context: a place where PHP interprets an expression as true or false.",
+        "Use the status name on both sides of the test in the correct roles.",
+        "<?php\n$status = \"pending\";\nif ($status === \"approved\"…"
+      ],
+      "why": "Only an exact text match allows printing. Unexpected statuses also reach Review.",
+      "alternative": "Check !== \"approved\" first and exchange the branches."
+    },
+    "first": {
+      "problem": "Compare the string \"8\" with the integer 8 using strict equality. Inspect the result.",
+      "starter": "",
+      "solution": "<?php\nvar_dump(\"8\" === 8);",
+      "expected": "bool(false)",
+      "hints": [
+        "Choose one message from a set of business rules and test equal-looking values with different types.",
+        "Consider both the displayed digits and the type.",
+        "<?php\nvar_dump(\"…"
+      ],
+      "why": "The digits resemble each other but string and integer differ. The strict comparison therefore fails.",
+      "alternative": "Store both values in named variables before comparing."
+    },
+    "second": {
+      "problem": "Display Free when the centavo subtotal is at least 50000, otherwise display Standard.",
+      "starter": "<?php\n$centavos = 50000;",
+      "solution": "<?php\n$centavos = 50000;\nif ($centavos >= 50000) { echo \"Free\"; }\nelse { echo \"Standard\"; }",
+      "expected": "Free at 50000 and Standard at 49999.",
+      "hints": [
+        "A receiving clerk checks a written policy from top to bottom. Once a matching instruction applies, the clerk stops reading that decision list.",
+        "The phrase at least includes the boundary.",
+        "<?php\n$centavos = 50000;\nif ($centavos >= 50000)…"
+      ],
+      "why": "The comparison uses centavos throughout. Testing one unit below checks for off-by-one errors.",
+      "alternative": "Test for a value below the boundary and reverse the messages."
+    },
+    "challenge": {
+      "problem": "Accept an application only if verified and either a student or an employee. Try an unverified employee.",
+      "starter": "",
+      "solution": "<?php\n$verified = false;\n$student = false;\n$employee = true;\nif ($verified && ($student || $employee)) { echo \"Accept\"; }\nelse { echo \"Reject\"; }",
+      "expected": "Reject before verification. Accept when verified becomes true.",
+      "hints": [
+        "A single = assigns. Three signs === compare without converting types. !== checks for a strict difference. Numeric >= includes equality while > excludes it. Braces group the statements. Combine mandatory conditions with && or alternatives with ||. Use ! to reverse a boolean. Parentheses make grouping explicit.",
+        "Group the two acceptable roles.",
+        "<?php\n$verified = false;\n$student = false;\n$employee = true;\nif ($verified …"
+      ],
+      "why": "Grouping ensures verification applies to both roles. An unverified employee cannot satisfy the shared requirement.",
+      "alternative": "Store the role expression in $eligible before combining it with verification."
+    },
+    "debug": {
+      "problem": "A pending request is being released. Trace what happens to the status inside the condition.",
+      "starter": "<?php\n$status = \"pending\";\nif ($status = \"paid\") { echo \"Release\"; }",
+      "solution": "<?php\n$status = \"pending\";\nif ($status === \"paid\") { echo \"Release\"; }\nelse { echo \"Hold\"; }",
+      "expected": "Hold without changing the stored status.",
+      "hints": [
+        "Branch: one possible outcome. Strict equality: requiring the same type and value. Boolean context: a place where PHP interprets an expression as true or false.",
+        "Count the equals signs.",
+        "<?php\n$status = \"pending\";\nif ($status === \"paid\"…"
+      ],
+      "why": "The assignment overwrote the status with nonempty text, which PHP treated as true. A strict comparison reads without assigning.",
+      "alternative": "Store the strict comparison in $isPaid before the decision."
+    }
+  },
+  "tip": "Test unknown statuses, exact thresholds and one condition failing at a time. Keep a safe fallback for unexpected input.",
+  "summary": "Conditions choose a branch. Use explicit comparisons and group shared requirements so the policy stays readable.",
+  "questions": [
+    {
+      "id": "php-decisions-1",
+      "prompt": "What PHP keyword checks another condition after a failed if in a single chain?",
+      "answer": "elseif",
+      "lesson": "php-decisions",
+      "topic": "PHP comparisons and branches",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The elseif branch runs its test only when earlier tests did not match."
+    },
+    {
+      "id": "php-decisions-2",
+      "prompt": "Which comparison keeps the original value unchanged?",
+      "answer": "$state === \"ok\"",
+      "lesson": "php-decisions",
+      "topic": "PHP comparisons and branches",
+      "difficulty": "Easy",
+      "choices": [
+        "$state === \"ok\"",
+        "$state = \"ok\""
+      ],
+      "explanation": "Strict equality observes both sides.",
+      "incorrect": "One equals sign writes a new value."
+    },
+    {
+      "id": "php-decisions-3",
+      "prompt": "What does var_dump(3 === \"3\"); display?",
+      "answer": "bool(false)",
+      "lesson": "php-decisions",
+      "topic": "PHP comparisons and branches",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "One operand is an integer and one is a string. Strict equality requires identical types."
+    },
+    {
+      "id": "php-decisions-4",
+      "prompt": "In PHP does the string \"0\" count as true in an if condition?",
+      "answer": "No",
+      "lesson": "php-decisions",
+      "topic": "PHP comparisons and branches",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "The single-character string zero is a special false case.",
+      "incorrect": "Nonempty strings do not all behave identically."
+    },
+    {
+      "id": "php-decisions-5",
+      "prompt": "What boolean does the nonempty PHP string \"false\" become in a condition?",
+      "answer": "true",
+      "lesson": "php-decisions",
+      "topic": "PHP comparisons and branches",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The letters do not form the boolean constant when enclosed in quotes. The string is nonempty and is not the single zero."
+    },
+    {
+      "id": "php-decisions-6",
+      "prompt": "Which operator requires both $open and $paid to be true?",
+      "answer": "&&",
+      "lesson": "php-decisions",
+      "topic": "PHP comparisons and branches",
+      "difficulty": "Moderate",
+      "choices": [
+        "&&",
+        "||"
+      ],
+      "explanation": "Logical AND requires both operands to pass.",
+      "incorrect": "OR permits either one to pass."
+    },
+    {
+      "id": "php-decisions-7",
+      "prompt": "What should 100 >= 100 produce in lowercase?",
+      "answer": "true",
+      "lesson": "php-decisions",
+      "topic": "PHP comparisons and branches",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The inclusive test permits equality at the threshold."
+    },
+    {
+      "id": "php-decisions-8",
+      "prompt": "Why use a final else for unfamiliar order statuses?",
+      "answer": "Provide a defined fallback",
+      "lesson": "php-decisions",
+      "topic": "PHP comparisons and branches",
+      "difficulty": "Hard",
+      "choices": [
+        "Provide a defined fallback",
+        "Repeat the successful branch"
+      ],
+      "explanation": "A fallback describes what happens when no recognized condition passed.",
+      "incorrect": "An earlier successful branch skips the else."
+    },
+    {
+      "id": "php-decisions-9",
+      "prompt": "Which expression distinguishes integer zero from false in PHP?",
+      "answer": "0 !== false",
+      "lesson": "php-decisions",
+      "topic": "PHP comparisons and branches",
+      "difficulty": "Hard",
+      "choices": [
+        "0 !== false",
+        "0 === false"
+      ],
+      "explanation": "Strict inequality observes their different types.",
+      "incorrect": "Strict equality is false for these operands."
+    },
+    {
+      "id": "php-decisions-10",
+      "prompt": "If $paid is false and $manager is true, what does !($paid || $manager) produce?",
+      "answer": "false",
+      "lesson": "php-decisions",
+      "topic": "PHP comparisons and branches",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "The inner alternatives produce true because manager is true. Negation reverses that result."
+    }
+  ]
+}

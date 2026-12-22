@@ -1,0 +1,226 @@
+{
+  "slug": "css-cascade",
+  "title": "Find the winning style in a conflict",
+  "topic": "Cascade and inheritance",
+  "minutes": 35,
+  "requires": "class-selectors",
+  "goal": "Predict which text colour wins and verify that prediction using the browser's Computed panel.",
+  "intro": "A paragraph inside a blue notice stays green even after you move the notice rule to the end of the stylesheet. Before adding another rule, find out which declarations actually compete.",
+  "discussion": "Some properties such as color are inherited: a child can take a value from its parent when no declaration supplies its own. A direct rule on the child takes priority over that inherited value. When several rules directly match, the cascade chooses a winner. For ordinary rules in the same stylesheet layer with no special priority, a class selector outweighs a simple element selector. Among equal selectors, later wins. Background colour is not inherited by default; a transparent child can still let its parent's background show through.",
+  "analogy": "A general office policy fills in missing instructions. A direct instruction for your desk replaces the inherited default.",
+  "terms": "Inheritance: receiving a parent value. Specificity: selector weight. Cascade: the ordering rules for choosing a declaration. Computed style: the resulting property value.",
+  "syntax": "Read each brace pair as a rule. In .notice p the space means a paragraph inside a notice. In p.notice both conditions describe one element. Here we compare only ordinary author styles, not inline declarations or special priorities.",
+  "examples": [
+    {
+      "code": "<style>div { color: navy; } p { color: green; }</style>\n<div>Office <p>Open</p></div>",
+      "output": "Office is navy; Open is green.",
+      "lines": [
+        "The div and paragraph receive separate direct declarations.",
+        "The word Office inherits through its container. The paragraph has its own colour."
+      ]
+    },
+    {
+      "code": "<style>.due { color: maroon; } p { color: navy; }</style>\n<p class=\"due\">Due Friday</p>",
+      "output": "Due Friday is maroon, despite the later p rule.",
+      "lines": [
+        "Both rules match this paragraph. The class outweighs the type selector under equal cascade conditions.",
+        "The due class makes the first selector eligible. Remove it and navy wins."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Inspect a green paragraph inside a navy container. Then put competing rules on the same paragraph, using a class first and a tag last. Note which declaration the browser crosses out.",
+      "starter": "<style>div { color: navy; } p { color: green; }</style>\n<div>Office <p>Open</p></div>",
+      "expected": "Due Friday is maroon, despite the later p rule.",
+      "hints": [
+        "Inheritance: receiving a parent value. Specificity: selector weight. Cascade: the ordering rules for choosing a declaration. Computed style: the resulting property value.",
+        "Read each brace pair as a rule. In .notice p the space means a paragraph inside a notice. In p.notice both conditions describe one element. Here we compare only ordinary author styles, not inline declarations or special priorities.",
+        "<style>.due { color: maroon; } p { color: navy; }</style>…"
+      ],
+      "solution": "<style>.due { color: maroon; } p { color: navy; }</style>\n<p class=\"due\">Due Friday</p>",
+      "why": "Both rules match this paragraph. The class outweighs the type selector under equal cascade conditions. The due class makes the first selector eligible. Remove it and navy wins.",
+      "alternative": "Try a smaller experiment first. Compare two selectors with equal weight and look at their order."
+    },
+    "first": {
+      "problem": "Predict the winner between two matching p rules, then check Computed color.",
+      "starter": "",
+      "expected": "Purple wins.",
+      "hints": [
+        "Find matching rules, compare priority, then use source order only to break a tie.",
+        "Compare two selectors with equal weight and look at their order.",
+        "<style>p { color: teal; } p { color: purple; }</style>…"
+      ],
+      "solution": "<style>p { color: teal; } p { color: purple; }</style><p>South</p>",
+      "why": "Both rules have the same selector weight so source order resolves the tie.",
+      "alternative": "Reverse the rules and verify teal instead."
+    },
+    "second": {
+      "problem": "Show inherited navy on a span inside a div.",
+      "starter": "",
+      "expected": "North appears navy without a span rule.",
+      "hints": [
+        "A general office policy fills in missing instructions. A direct instruction for your desk replaces the inherited default.",
+        "Style the ancestor and leave the child without a direct color declaration.",
+        "<style>div { color: navy; }</style>…"
+      ],
+      "solution": "<style>div { color: navy; }</style><div><span>North</span></div>",
+      "why": "The span gets its colour from its parent.",
+      "alternative": "Set color: inherit explicitly on the span."
+    },
+    "challenge": {
+      "problem": "Style paragraphs inside a receipt differently from other paragraphs, including a paragraph after the receipt.",
+      "starter": "",
+      "expected": "The amount is navy. Thank you is black.",
+      "hints": [
+        "Read each brace pair as a rule. In .notice p the space means a paragraph inside a notice. In p.notice both conditions describe one element. Here we compare only ordinary author styles, not inline declarations or special priorities.",
+        "Separate the ancestor and the paragraph selector with a space.",
+        "<style>p { color: black; } .receipt p { color: navy; }</style>…"
+      ],
+      "solution": "<style>p { color: black; } .receipt p { color: navy; }</style><div class=\"receipt\"><p>₱30</p></div><p>Thank you</p>",
+      "why": "The space requires an ancestor with the receipt class.",
+      "alternative": "Assign a dedicated amount class to the price."
+    },
+    "debug": {
+      "problem": "Investigate: The intended teal is crossed out. Record your diagnosis before you repair the starter.",
+      "starter": "<style>p { color: teal; } p { color: black; }</style><p>North</p>",
+      "expected": "Computed color resolves to teal.",
+      "hints": [
+        "Inheritance: receiving a parent value. Specificity: selector weight. Cascade: the ordering rules for choosing a declaration. Computed style: the resulting property value.",
+        "Compare the order of rules with equal selectors.",
+        "<style>p { color: teal; }___North</p>"
+      ],
+      "solution": "<style>p { color: teal; }</style><p>North</p>",
+      "why": "Two equal selectors set the same property. Delete the obsolete rule rather than adding another override.",
+      "alternative": "Reverse the declarations if the earlier fallback color is still needed elsewhere."
+    }
+  },
+  "tip": "Check inherited and directly matched declarations separately. Remove accidental duplicates before increasing specificity.",
+  "summary": "Find matching rules, compare priority, then use source order only to break a tie.",
+  "questions": [
+    {
+      "id": "css-cascade-1",
+      "prompt": "Which property normally passes from a parent to text inside a span?",
+      "answer": "color",
+      "lesson": "css-cascade",
+      "topic": "Cascade and inheritance",
+      "difficulty": "Easy",
+      "choices": [
+        "color",
+        "background-color"
+      ],
+      "explanation": "Text colour is inherited by default.",
+      "incorrect": "A parent's visible background may show through without being inherited."
+    },
+    {
+      "id": "css-cascade-2",
+      "prompt": "Two identical p selectors set different colours. Which wins here?",
+      "answer": "Later rule",
+      "lesson": "css-cascade",
+      "topic": "Cascade and inheritance",
+      "difficulty": "Easy",
+      "choices": [
+        "Later rule",
+        "Earlier rule"
+      ],
+      "explanation": "Their weights tie, so order decides.",
+      "incorrect": "Earlier does not mean stronger."
+    },
+    {
+      "id": "css-cascade-3",
+      "prompt": "Name the term for selector weight.",
+      "answer": "specificity",
+      "lesson": "css-cascade",
+      "topic": "Cascade and inheritance",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "It distinguishes stronger matches at the same priority."
+    },
+    {
+      "id": "css-cascade-4",
+      "prompt": "Which matches a paragraph inside a div with class due?",
+      "answer": ".due p",
+      "lesson": "css-cascade",
+      "topic": "Cascade and inheritance",
+      "difficulty": "Moderate",
+      "choices": [
+        ".due p",
+        "p.due"
+      ],
+      "explanation": "The space permits an ancestor relationship.",
+      "incorrect": "The compound form requires due on the paragraph itself."
+    },
+    {
+      "id": "css-cascade-5",
+      "prompt": "Does making a parent rule later override a child's directly declared colour?",
+      "answer": "No",
+      "lesson": "css-cascade",
+      "topic": "Cascade and inheritance",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "The child has its own specified value.",
+      "incorrect": "Inheritance is a fallback, not a competing direct rule."
+    },
+    {
+      "id": "css-cascade-6",
+      "prompt": "What colour wins from .paid green followed by p blue for a paid paragraph?",
+      "answer": "green",
+      "lesson": "css-cascade",
+      "topic": "Cascade and inheritance",
+      "difficulty": "Moderate",
+      "choices": [
+        "green",
+        "blue"
+      ],
+      "explanation": "A class has greater specificity in these ordinary rules.",
+      "incorrect": "Later source order cannot overcome that difference here."
+    },
+    {
+      "id": "css-cascade-7",
+      "prompt": "Which panel shows the final browser value?",
+      "answer": "Computed",
+      "lesson": "css-cascade",
+      "topic": "Cascade and inheritance",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "It lists resolved properties on the selected element."
+    },
+    {
+      "id": "css-cascade-8",
+      "prompt": "What CSS keyword explicitly requests the parent value?",
+      "answer": "inherit",
+      "lesson": "css-cascade",
+      "topic": "Cascade and inheritance",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "It can request inheritance even for a property that normally does not inherit."
+    },
+    {
+      "id": "css-cascade-9",
+      "prompt": "Is a crossed-out declaration always a spelling error?",
+      "answer": "No",
+      "lesson": "css-cascade",
+      "topic": "Cascade and inheritance",
+      "difficulty": "Hard",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "It may have lost to another declaration.",
+      "incorrect": "Perfectly valid CSS can be overridden."
+    },
+    {
+      "id": "css-cascade-10",
+      "prompt": "Removing due from the second demonstration leaves which named colour?",
+      "answer": "navy",
+      "lesson": "css-cascade",
+      "topic": "Cascade and inheritance",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "The type selector still matches even after the class is removed."
+    }
+  ]
+}

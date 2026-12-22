@@ -1,0 +1,234 @@
+{
+  "slug": "php-money",
+  "title": "Calculate an order and format pesos",
+  "topic": "PHP arithmetic and money formatting",
+  "language": "php",
+  "minutes": 40,
+  "requires": "php-types",
+  "goal": "Compute a subtotal in whole centavos, charge delivery once and render a two-decimal peso amount.",
+  "intro": "A sari-sari store sells six packs at ₱18.75 each. A printout that says 112.5 may be numerically right but looks inconsistent beside a price marked 18.75.",
+  "discussion": "Separate the stored amount, the business calculation and the display. Use small integer centavo amounts for these exercises. PHP performs multiplication before addition. One peso equals one hundred centavos. Divide only at the display boundary and use number_format to produce a readable string with a specified number of decimal places. Its default settings use a comma for thousands and a dot for decimals. It rounds for presentation. Keep the original integer for later sums because the formatted string may include punctuation.",
+  "analogy": "An accountant records exact amounts in a ledger. A cashier arranges those same amounts neatly on a printed receipt. Changing the receipt layout should not change the ledger.",
+  "terms": "Subtotal: amount before order-wide charges. Decimal places: digits shown after the point. Formatting: converting a value to a representation for display.",
+  "syntax": "Use * to multiply, / to divide and + to add numbers. PHP’s dot joins the peso symbol to the finished text. In number_format($amount, 2) the first argument supplies a number and the second asks for two decimal places. Commas separate arguments. Use parentheses for grouped calculations instead of relying on a mix of concatenation and arithmetic priorities.",
+  "examples": [
+    {
+      "code": "<?php\n$unitCentavos = 1875;\n$subtotal = $unitCentavos * 6;\necho \"₱\" . number_format($subtotal / 100, 2);",
+      "log": [
+        "₱112.50"
+      ],
+      "output": "PHP output · ₱112.50",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Represent one pack without a decimal fraction.",
+        "Multiply six equal amounts to obtain 11250 centavos.",
+        "Convert to pesos, format two digits after the point and prefix the currency sign."
+      ]
+    },
+    {
+      "code": "<?php\n$items = 65000 * 2;\n$delivery = 7500;\n$due = $items + $delivery;\necho \"₱\" . number_format($due / 100, 2);",
+      "log": [
+        "₱1,375.00"
+      ],
+      "output": "PHP output · ₱1,375.00",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Two units of ₱650 cost 130000 centavos.",
+        "Delivery adds ₱75 for the whole order.",
+        "Combine compatible centavo amounts once.",
+        "The final display includes the thousands separator and two trailing zeros."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Calculate the starter order for two items. Add a flat ₱10 fee and print pesos. Compare a one-item order.",
+      "starter": "<?php\n$unit = 1250;",
+      "solution": "<?php\n$unit = 1250;\n$due = $unit * 2 + 1000;\necho \"₱\" . number_format($due / 100, 2);",
+      "expected": "₱35.00 for two and ₱22.50 for one.",
+      "hints": [
+        "Subtotal: amount before order-wide charges. Decimal places: digits shown after the point. Formatting: converting a value to a representation for display.",
+        "Convert the flat fee to the same unit before addition.",
+        "<?php\n$unit = 1250;\n$due = $unit * 2 + 1000;\n…"
+      ],
+      "why": "Two ₱12.50 items make ₱25. Adding one fee yields ₱35 and formatting supplies trailing zeros.",
+      "alternative": "Store the fee in its own $feeCentavos variable."
+    },
+    "first": {
+      "problem": "Display 905 centavos as a peso amount with two fractional digits.",
+      "starter": "",
+      "solution": "<?php\necho \"₱\" . number_format(905 / 100, 2);",
+      "expected": "₱9.05",
+      "hints": [
+        "Compute a subtotal in whole centavos, charge delivery once and render a two-decimal peso amount.",
+        "Divide by one hundred before formatting.",
+        "<?php\necho \"₱\" . number_f…"
+      ],
+      "why": "The final five centavos occupy the hundredths position. Formatting retains that position.",
+      "alternative": "Store the result of division in a temporary variable first."
+    },
+    "second": {
+      "problem": "Subtract a ₱5 voucher from a ₱50 purchase before formatting.",
+      "starter": "<?php\n$total = 5000;",
+      "solution": "<?php\n$total = 5000;\n$balance = $total - 500;\necho \"₱\" . number_format($balance / 100, 2);",
+      "expected": "₱45.00",
+      "hints": [
+        "An accountant records exact amounts in a ledger. A cashier arranges those same amounts neatly on a printed receipt. Changing the receipt layout should not change the ledger.",
+        "Subtract five hundred centavos, not five centavos.",
+        "<?php\n$total = 5000;\n$balance = $total - 500;\nec…"
+      ],
+      "why": "Both original values share one unit. The division changes units only after the subtraction.",
+      "alternative": "Calculate the difference inside a grouped expression."
+    },
+    "challenge": {
+      "problem": "Prepare a receipt with 3 pens at ₱8.25 and 2 notebooks at ₱15.50. Keep subtotals separate and verify the sum on paper.",
+      "starter": "",
+      "solution": "<?php\n$pens = 825 * 3;\n$books = 1550 * 2;\necho \"₱\" . number_format(($pens + $books) / 100, 2);",
+      "expected": "₱55.75",
+      "hints": [
+        "Use * to multiply, / to divide and + to add numbers. PHP’s dot joins the peso symbol to the finished text. In number_format($amount, 2) the first argument supplies a number and the second asks for two decimal places. Commas separate arguments. Use parentheses for grouped calculations instead of relying on a mix of concatenation and arithmetic priorities.",
+        "Add line totals before converting to pesos.",
+        "<?php\n$pens = 825 * 3;\n$books = 1550 * 2;\necho \"₱\"…"
+      ],
+      "why": "The pen line contributes 2475 centavos. The books add 3100. Their combined 5575 centavos become ₱55.75.",
+      "alternative": "Save the combined total before formatting if other parts of a report need it."
+    },
+    "debug": {
+      "problem": "A ₱19 item appears as ₱1,900.00. Check the unit at each step.",
+      "starter": "<?php\n$centavos = 1900;\necho \"₱\" . number_format($centavos, 2);",
+      "solution": "<?php\n$centavos = 1900;\necho \"₱\" . number_format($centavos / 100, 2);",
+      "expected": "₱19.00",
+      "hints": [
+        "Subtotal: amount before order-wide charges. Decimal places: digits shown after the point. Formatting: converting a value to a representation for display.",
+        "Formatting changes appearance, not currency units.",
+        "<?php\n$centavos = 1900;\necho \"₱\" . nu…"
+      ],
+      "why": "The original treated 1900 centavos as 1900 pesos. The missing conversion caused a hundredfold error.",
+      "alternative": "Assign $pesos = $centavos / 100 before the call."
+    }
+  },
+  "tip": "Calculate with one unit consistently. For real payment systems agree on rounding rules and limits before selecting a money representation.",
+  "summary": "Use integer centavos for these calculations. Convert once and format only for display.",
+  "questions": [
+    {
+      "id": "php-money-1",
+      "prompt": "Which operation converts 735 centavos to pesos?",
+      "answer": "735 / 100",
+      "lesson": "php-money",
+      "topic": "PHP arithmetic and money formatting",
+      "difficulty": "Easy",
+      "choices": [
+        "735 / 100",
+        "735 * 100"
+      ],
+      "explanation": "Division changes the smaller unit to the larger one.",
+      "incorrect": "Multiplying would increase the count instead."
+    },
+    {
+      "id": "php-money-2",
+      "prompt": "What function formats a number with decimal places in this lesson?",
+      "answer": "number_format",
+      "lesson": "php-money",
+      "topic": "PHP arithmetic and money formatting",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The built-in function returns formatted text at the requested precision."
+    },
+    {
+      "id": "php-money-3",
+      "prompt": "Type the result of number_format(18, 2).",
+      "answer": "18.00",
+      "lesson": "php-money",
+      "topic": "PHP arithmetic and money formatting",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "Two decimal positions are supplied even for a whole amount."
+    },
+    {
+      "id": "php-money-4",
+      "prompt": "What unit should a fee use when it is added directly to a centavo subtotal?",
+      "answer": "Centavos",
+      "lesson": "php-money",
+      "topic": "PHP arithmetic and money formatting",
+      "difficulty": "Moderate",
+      "choices": [
+        "Centavos",
+        "Pesos"
+      ],
+      "explanation": "Matching units make addition meaningful.",
+      "incorrect": "An unconverted peso quantity would be one hundred times too small."
+    },
+    {
+      "id": "php-money-5",
+      "prompt": "How many centavos do four ₱7.50 items cost together?",
+      "answer": "3000",
+      "lesson": "php-money",
+      "topic": "PHP arithmetic and money formatting",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "Each costs 750 centavos. Multiplying by four gives 3000."
+    },
+    {
+      "id": "php-money-6",
+      "prompt": "Which PHP operation attaches the currency sign to formatted text?",
+      "answer": ".",
+      "lesson": "php-money",
+      "topic": "PHP arithmetic and money formatting",
+      "difficulty": "Moderate",
+      "choices": [
+        ".",
+        "*"
+      ],
+      "explanation": "Concatenation combines strings.",
+      "incorrect": "Multiplication requires appropriate numeric operands."
+    },
+    {
+      "id": "php-money-7",
+      "prompt": "Type the formatted result of number_format(2500, 2) with its default thousands separator.",
+      "answer": "2,500.00",
+      "lesson": "php-money",
+      "topic": "PHP arithmetic and money formatting",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The default thousands separator is a comma and the requested decimal precision is two."
+    },
+    {
+      "id": "php-money-8",
+      "prompt": "Why preserve the original integer after formatting?",
+      "answer": "Later calculations need the amount without presentation punctuation",
+      "lesson": "php-money",
+      "topic": "PHP arithmetic and money formatting",
+      "difficulty": "Hard",
+      "choices": [
+        "Later calculations need the amount without presentation punctuation",
+        "Formatting makes calculations exact forever"
+      ],
+      "explanation": "The formatted result is text and may contain separators.",
+      "incorrect": "Formatting is a display operation and can round the representation."
+    },
+    {
+      "id": "php-money-9",
+      "prompt": "A box costs 1500 centavos. Two boxes share a 500 centavo charge. Type the combined centavos.",
+      "answer": "3500",
+      "lesson": "php-money",
+      "topic": "PHP arithmetic and money formatting",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "The product is 3000 and the one-time fee brings it to 3500."
+    },
+    {
+      "id": "php-money-10",
+      "prompt": "A receipt displays 150.00 for a 150-centavo item. Which step is missing?",
+      "answer": "Divide by 100",
+      "lesson": "php-money",
+      "topic": "PHP arithmetic and money formatting",
+      "difficulty": "Hard",
+      "choices": [
+        "Divide by 100",
+        "Increase decimal places"
+      ],
+      "explanation": "The numeric amount must first become 1.5 pesos.",
+      "incorrect": "Additional zeros cannot change the unit."
+    }
+  ]
+}

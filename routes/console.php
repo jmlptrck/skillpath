@@ -1,7 +1,18 @@
 <?php
 
+use App\Learning\CourseCatalog;
 use App\Models\TeamInvitation;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+
+Artisan::command('course:check', function (CourseCatalog $catalog) {
+    $lessons = collect($catalog->validated());
+    $exams = collect($catalog->exams());
+    $this->info(sprintf('%d exams, %d exam questions validated.', $exams->count(), $exams->sum(fn ($exam) => count($exam['questions']))));
+    $this->info(sprintf('%d lessons, %d questions, %d exercises, %d examples validated.',
+        $lessons->count(), $lessons->sum(fn ($unit) => count($unit['questions'])),
+        $lessons->sum(fn ($unit) => count($unit['tasks'])), $lessons->sum(fn ($unit) => count($unit['examples']))));
+})->purpose('Validate the published Laravel curriculum without modifying the database');
 
 Schedule::call(function () {
     TeamInvitation::query()

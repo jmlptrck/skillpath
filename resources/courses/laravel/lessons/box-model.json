@@ -1,0 +1,218 @@
+{
+  "slug": "box-model",
+  "title": "Calculate the space a card occupies",
+  "topic": "Box model",
+  "minutes": 35,
+  "requires": "css-cascade",
+  "goal": "Measure content, padding, border and margin and predict the actual width of a card.",
+  "intro": "A product card set to 200 pixels is wider than its assigned column. The width value alone does not tell you what the browser painted.",
+  "discussion": "Think of each ordinary block as nested rectangles. Content occupies the middle. Padding is empty space inside the border. Border draws the edge. Margin separates that edge from neighbouring boxes and lies outside it. With content-box sizing a fixed width measures only content. With border-box the same width includes padding and borders. Open Inspect and look at the box diagram in Computed. Check both horizontal sides before doing the arithmetic.",
+  "analogy": "A parcel contains a book, protective foam, a cardboard wall and a gap to the next parcel. Only the first three travel together.",
+  "terms": "CSS pixel: a layout unit. Padding: inside space. Margin: outside space. Border box: content plus padding and borders.",
+  "syntax": "px immediately follows a number. padding: 10px applies ten pixels on all sides. border: 2px solid navy combines thickness, line style and colour. With equal sides add twice the padding and twice the border.",
+  "examples": [
+    {
+      "code": "<style>.card { width: 200px; padding: 10px; border: 2px solid navy; }</style>\n<div class=\"card\">Notebook</div>",
+      "output": "The visible border box measures 224px across.",
+      "lines": [
+        "The content is 200. Add 20 for left and right padding, then 4 for both borders.",
+        "The div is a block that accepts a width. Measure its outer border, not its text."
+      ]
+    },
+    {
+      "code": "<style>.card { box-sizing: border-box; width: 200px; padding: 10px; border: 2px solid navy; }</style>\n<div class=\"card\">Notebook</div>",
+      "output": "The outer border box is 200px and content gets 176px.",
+      "lines": [
+        "The sizing rule moves the measurement to the outside of the border. Subtract 24 for padding and borders.",
+        "The same words can now wrap earlier because the content is narrower."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Measure the notebook card in Developer Tools. Count both edges and both spaces. Add border-box without changing width. Measure again and explain which part became smaller.",
+      "starter": "<style>.card { width: 200px; padding: 10px; border: 2px solid navy; }</style>\n<div class=\"card\">Notebook</div>",
+      "expected": "The outer border box is 200px and content gets 176px.",
+      "hints": [
+        "CSS pixel: a layout unit. Padding: inside space. Margin: outside space. Border box: content plus padding and borders.",
+        "px immediately follows a number. padding: 10px applies ten pixels on all sides. border: 2px solid navy combines thickness, line style and colour. With equal sides add twice the padding and twice the border.",
+        "<style>.card { box-sizing: border-box; width: 200px; padding: 10px; border: 2px solid navy; }</style>…"
+      ],
+      "solution": "<style>.card { box-sizing: border-box; width: 200px; padding: 10px; border: 2px solid navy; }</style>\n<div class=\"card\">Notebook</div>",
+      "why": "The sizing rule moves the measurement to the outside of the border. Subtract 24 for padding and borders. The same words can now wrap earlier because the content is narrower.",
+      "alternative": "Try a smaller experiment first. Start from the content width and add both horizontal padding amounts."
+    },
+    "first": {
+      "problem": "Create a 160px content box with 8px padding and no border. Calculate the outer width.",
+      "starter": "",
+      "expected": "The padded width is 176px.",
+      "hints": [
+        "Padding sits inside, margin outside. box-sizing determines what width measures.",
+        "Start from the content width and add both horizontal padding amounts.",
+        "<style>div { width: 160px; padding: 8px; }</style>…"
+      ],
+      "solution": "<style>div { width: 160px; padding: 8px; }</style><div>Receipt</div>",
+      "why": "Eight pixels on each horizontal side add sixteen.",
+      "alternative": "Use border-box with a width of 176px."
+    },
+    "second": {
+      "problem": "Make a panel exactly 180px wide including padding and a 1px border.",
+      "starter": "",
+      "expected": "The outside is 180px. Content is 154px.",
+      "hints": [
+        "A parcel contains a book, protective foam, a cardboard wall and a gap to the next parcel. Only the first three travel together.",
+        "Choose the sizing mode that includes the border in the declared width.",
+        "<style>div { box-sizing: border-box; width: 180px; padding: 12px; border: 1px solid black; }</style>…"
+      ],
+      "solution": "<style>div { box-sizing: border-box; width: 180px; padding: 12px; border: 1px solid black; }</style><div>Stock</div>",
+      "why": "Subtract 24px padding and 2px border.",
+      "alternative": "Use a 154px content-box width with the same padding and border."
+    },
+    "challenge": {
+      "problem": "Keep a 200px visible card and add 10px of outside space on each side. Explain the footprint.",
+      "starter": "",
+      "expected": "Horizontal footprint including margins is 220px.",
+      "hints": [
+        "px immediately follows a number. padding: 10px applies ten pixels on all sides. border: 2px solid navy combines thickness, line style and colour. With equal sides add twice the padding and twice the border.",
+        "Measure the border box first, then add outside margins separately.",
+        "<style>div { width: 200px; box-sizing: border-box; padding: 8px; border: 1px solid navy; margin: 10px; }</style>…"
+      ],
+      "solution": "<style>div { width: 200px; box-sizing: border-box; padding: 8px; border: 1px solid navy; margin: 10px; }</style><div>Order</div>",
+      "why": "Border-box includes the padding but never absorbs outer margins.",
+      "alternative": "Use a parent container with padding when the goal is a surrounding gutter."
+    },
+    "debug": {
+      "problem": "Investigate: A card meant to fit 180px measures 210px. Record your diagnosis before you repair the starter.",
+      "starter": "<style>div { width: 180px; padding: 15px; }</style><div>Stock</div>",
+      "expected": "The padded box measures 180px.",
+      "hints": [
+        "CSS pixel: a layout unit. Padding: inside space. Margin: outside space. Border box: content plus padding and borders.",
+        "Compare the excess width to twice the padding.",
+        "<style>div { ___ing: 15px; }</style><div>Stock</div>"
+      ],
+      "solution": "<style>div { box-sizing: border-box; width: 180px; padding: 15px; }</style><div>Stock</div>",
+      "why": "The original measured content only. Change the measurement boundary rather than deleting needed breathing room.",
+      "alternative": "If padding is fixed, compute the content width manually as 150px and recheck the result."
+    }
+  },
+  "tip": "Name the boundary you are measuring and include both sides in every horizontal calculation.",
+  "summary": "Padding sits inside, margin outside. box-sizing determines what width measures.",
+  "questions": [
+    {
+      "id": "box-model-1",
+      "prompt": "Name the space between content and border.",
+      "answer": "padding",
+      "lesson": "box-model",
+      "topic": "Box model",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "It increases the space inside the edge."
+    },
+    {
+      "id": "box-model-2",
+      "prompt": "Which property separates the outside of a box from its neighbours?",
+      "answer": "margin",
+      "lesson": "box-model",
+      "topic": "Box model",
+      "difficulty": "Easy",
+      "choices": [
+        "margin",
+        "padding"
+      ],
+      "explanation": "Margin is outside the edge.",
+      "incorrect": "Padding pushes inward from the edge."
+    },
+    {
+      "id": "box-model-3",
+      "prompt": "Which value includes the border inside a declared width?",
+      "answer": "border-box",
+      "lesson": "box-model",
+      "topic": "Box model",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "It changes the sizing boundary."
+    },
+    {
+      "id": "box-model-4",
+      "prompt": "How many horizontal pixels does padding: 7px add to a content box?",
+      "answer": "14",
+      "lesson": "box-model",
+      "topic": "Box model",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "There is a 7px left and a 7px right side."
+    },
+    {
+      "id": "box-model-5",
+      "prompt": "Is 10 px a valid single CSS length?",
+      "answer": "No",
+      "lesson": "box-model",
+      "topic": "Box model",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "A unit must be attached to the number.",
+      "incorrect": "Whitespace splits the tokens."
+    },
+    {
+      "id": "box-model-6",
+      "prompt": "Which part of border: 2px solid navy specifies the stroke pattern?",
+      "answer": "solid",
+      "lesson": "box-model",
+      "topic": "Box model",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The middle word chooses the style of line."
+    },
+    {
+      "id": "box-model-7",
+      "prompt": "A 100px content width has 5px padding and 1px borders. Give the outer width as a number.",
+      "answer": "112",
+      "lesson": "box-model",
+      "topic": "Box model",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "Add two lots of six to the content width."
+    },
+    {
+      "id": "box-model-8",
+      "prompt": "Does border-box include horizontal margins?",
+      "answer": "No",
+      "lesson": "box-model",
+      "topic": "Box model",
+      "difficulty": "Hard",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "Margins sit outside the border.",
+      "incorrect": "The sizing boundary is the border edge."
+    },
+    {
+      "id": "box-model-9",
+      "prompt": "A 120px border box has 8px padding and 2px borders. Give its content width in pixels.",
+      "answer": "100",
+      "lesson": "box-model",
+      "topic": "Box model",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "Two sides consume twenty pixels altogether."
+    },
+    {
+      "id": "box-model-10",
+      "prompt": "Which change protects a fixed column width while retaining padding?",
+      "answer": "Use border-box",
+      "lesson": "box-model",
+      "topic": "Box model",
+      "difficulty": "Hard",
+      "choices": [
+        "Use border-box",
+        "Increase the content width"
+      ],
+      "explanation": "The border then fits the target width.",
+      "incorrect": "More content width makes overflow worse."
+    }
+  ]
+}

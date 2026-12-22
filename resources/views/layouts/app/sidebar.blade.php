@@ -1,105 +1,85 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-white dark:bg-zinc-800">
-        <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
-            <flux:sidebar.header>
-                <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
+    <body class="min-h-screen bg-[#f6f7fc] text-slate-900 antialiased dark:bg-[#10111c] dark:text-slate-100">
+        <flux:sidebar sticky collapsible="mobile" class="w-62 gap-0! border-r border-slate-200/80 bg-white px-4! py-0! dark:border-white/10 dark:bg-[#181a29]">
+            <div class="flex h-19 shrink-0 items-center justify-between px-3">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 text-[22px] font-extrabold tracking-tight" wire:navigate>
+                    <x-app-logo-icon class="size-9" />SkillPath
+                </a>
                 <flux:sidebar.collapse class="lg:hidden" />
-            </flux:sidebar.header>
+            </div>
 
-            <livewire:team-switcher />
+            <nav aria-label="Learning">
+                <h2 class="nav-label">Workspace</h2>
+                <x-nav-link icon="squares-2x2" :href="route('dashboard')" :active="request()->routeIs('dashboard')">Dashboard</x-nav-link>
+                <x-nav-link icon="magnifying-glass" :href="route('search')" :active="request()->routeIs('search')">Search</x-nav-link>
+                <x-nav-link icon="map" :href="route('roadmap')" :active="request()->routeIs('roadmap')">Curriculum roadmap</x-nav-link>
+                <x-nav-link icon="clipboard-document-check" :href="route('activities.show', ['assessment' => 'laravel-basics'])" :active="request()->route('assessment')?->type === 'quiz'">Knowledge quiz</x-nav-link>
+                <x-nav-link icon="beaker" :href="route('activities.show', ['assessment' => 'store-sales'])" :active="request()->route('assessment')?->type === 'practice'">Practice lab</x-nav-link>
 
-            <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
-            </flux:sidebar.nav>
-
+                <h2 class="nav-label">My learning</h2>
+                @foreach ([
+                    'notes' => ['document-text', 'My Notes'],
+                    'bookmarks' => ['bookmark', 'Bookmarks'],
+                    'review' => ['arrow-path', 'Review mistakes'],
+                    'analytics' => ['chart-bar', 'Analytics'],
+                    'calendar' => ['calendar-days', 'Study calendar'],
+                    'achievements' => ['trophy', 'Achievements'],
+                ] as $route => [$icon, $label])
+                    <x-nav-link :icon="$icon" :href="route($route)" :active="request()->routeIs($route, $route.'.*')">{{ $label }}</x-nav-link>
+                @endforeach
+                <h2 class="nav-label">Learning paths</h2>
+                @foreach (['laravel' => 'Laravel', 'python' => 'Python'] as $slug => $label)
+                    <x-nav-link :href="route('paths.show', ['path' => $slug])" :active="request()->route('path')?->slug === $slug || request()->route('lesson')?->learningPath?->slug === $slug">
+                        <span class="brand-icon {{ $slug }} size-5" aria-hidden="true"></span>{{ $label }}
+                    </x-nav-link>
+                @endforeach
+            </nav>
             <flux:spacer />
-
-            <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
-                </flux:sidebar.item>
-            </flux:sidebar.nav>
-
-            <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
+            <div class="mt-8 mb-5 border-t border-slate-200 pt-4 dark:border-white/10">
+                <x-nav-link icon="cog-6-tooth" :href="route('profile.edit')" :active="request()->is('settings/*')">Settings</x-nav-link>
+                <livewire:team-switcher />
+            </div>
         </flux:sidebar>
 
-        <!-- Mobile User Menu -->
-        <flux:header class="lg:hidden">
-            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
-
+        <flux:header class="h-18 gap-3 border-b border-slate-200/80 bg-white px-4! sm:px-8! dark:border-white/10 dark:bg-[#181a29]">
+            <flux:sidebar.toggle class="lg:hidden" icon="bars-3" inset="left" aria-label="Open navigation" />
+            <h1 class="min-w-0 truncate text-lg font-bold tracking-tight sm:text-xl">{{ $title ?? 'SkillPath' }}</h1>
             <flux:spacer />
-
-            <flux:dropdown position="top" align="end">
-                <flux:profile
-                    :initials="auth()->user()->initials()"
-                    icon-trailing="chevron-down"
-                />
-
-                <flux:menu>
-                    <flux:menu.radio.group>
-                        <div class="p-0 text-sm font-normal">
-                            <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
-                                <flux:avatar
-                                    :name="auth()->user()->name"
-                                    :initials="auth()->user()->initials()"
-                                />
-
-                                <div class="grid flex-1 text-start text-sm leading-tight">
-                                    <flux:heading class="truncate">{{ auth()->user()->name }}</flux:heading>
-                                    <flux:text class="truncate">{{ auth()->user()->email }}</flux:text>
-                                </div>
-                            </div>
-                        </div>
-                    </flux:menu.radio.group>
-
-                    <flux:menu.separator />
-
-                    <flux:menu.radio.group>
-                        <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
-                            {{ __('Settings') }}
-                        </flux:menu.item>
-                    </flux:menu.radio.group>
-
-                    <flux:menu.separator />
-
-                    <form method="POST" action="{{ route('logout') }}" class="w-full">
-                        @csrf
-                        <flux:menu.item
-                            as="button"
-                            type="submit"
-                            icon="arrow-right-start-on-rectangle"
-                            class="w-full cursor-pointer"
-                            data-test="logout-button"
-                        >
-                            {{ __('Log out') }}
-                        </flux:menu.item>
-                    </form>
-                </flux:menu>
-            </flux:dropdown>
+            <div class="muted hidden items-center gap-2 text-sm font-medium sm:flex" x-data>
+                <flux:icon.calendar-days class="size-4.5" />
+                <span x-text="new Date().toLocaleDateString('en-US', {timeZone:'Asia/Manila',weekday:'short', month:'short', day:'numeric', year:'numeric'})"></span>
+            </div>
+            <x-theme-switch />
+            <div class="border-l border-slate-200 pl-3 dark:border-white/10">
+                <flux:dropdown position="bottom" align="end">
+                    <button type="button" class="flex cursor-pointer items-center gap-2.5" aria-label="Account menu" data-test="sidebar-menu-button">
+                        <span class="grid size-9 place-items-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700 dark:bg-indigo-400/20 dark:text-indigo-200">{{ auth()->user()->initials() }}</span>
+                        <span class="hidden max-w-40 truncate text-sm font-semibold md:block">{{ auth()->user()->name }}</span>
+                        <flux:icon.chevron-down class="hidden size-4 md:block" />
+                    </button>
+                    <flux:menu>
+                        <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>Settings</flux:menu.item>
+                        <flux:menu.item :href="route('teams.index')" icon="users" wire:navigate>Teams</flux:menu.item>
+                        <flux:menu.separator />
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" data-test="logout-button">Log out</flux:menu.item>
+                        </form>
+                    </flux:menu>
+                </flux:dropdown>
+            </div>
         </flux:header>
 
         {{ $slot }}
 
         <livewire:create-team-modal />
-
         @persist('toast')
-            <flux:toast.group>
-                <flux:toast />
-            </flux:toast.group>
+            <flux:toast.group><flux:toast /></flux:toast.group>
         @endpersist
-
         @fluxScripts
     </body>
 </html>

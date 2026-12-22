@@ -1,0 +1,245 @@
+{
+  "slug": "php-output",
+  "title": "Render user text without changing page markup",
+  "topic": "HTML text encoding in PHP",
+  "language": "php",
+  "minutes": 45,
+  "requires": "php-validation",
+  "goal": "Prepare text for an HTML paragraph and verify that special characters remain visible as text.",
+  "intro": "A customer asks for the name Tea & Rice on a receipt. Another label contains angle brackets. A browser normally treats some of these characters as instructions. We want the exact customer text to appear inside the paragraph.",
+  "discussion": "A server response can contain both HTML written by the developer and data from a request. The browser parses the combined result. Encoding a text value for an HTML text position replaces special characters with character references. The browser displays those characters without interpreting the data as new elements. Keep original data for business checks and encode at the point of output for the relevant context. This lesson covers plain text inside an HTML element. URLs, JavaScript and style rules need different handling. Validation and encoding solve separate problems.",
+  "analogy": "Imagine writing a stage direction on a sign for the audience. Quoting the words lets people read them without asking the actors to carry out the direction.",
+  "terms": "Encoding: representing characters in a form appropriate to a destination. HTML text context: ordinary text between opening and closing tags. UTF-8: a character encoding that supports names and currency symbols.",
+  "syntax": "htmlspecialchars receives a string, flags and an encoding name. ENT_QUOTES also converts both kinds of quotation marks. ENT_SUBSTITUTE requests replacement of invalid code units. The single vertical bar | combines these two flag settings. It is distinct from the two-bar logical OR. Use the encoding name \"UTF-8\". Concatenate trusted paragraph tags outside the encoded value.",
+  "examples": [
+    {
+      "code": "<?php\n$label = \"Tea & Rice\";\n$safe = htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, \"UTF-8\");\necho \"<p>\" . $safe . \"</p>\";",
+      "log": [
+        "<p>Tea &amp; Rice</p>"
+      ],
+      "output": "PHP output · <p>Tea &amp; Rice</p>",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Keep the original business name intact.",
+        "Encode the ampersand for the HTML source. Combining the flags also handles quotes and invalid input.",
+        "Add developer-written tags. The rendered paragraph reads Tea & Rice even though the response contains a character reference."
+      ],
+      "query": ""
+    },
+    {
+      "code": "<?php\n$name = $_GET[\"name\"] ?? \"Guest\";\nif (!is_string($name)) { echo \"Invalid name\"; return; }\n$safe = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, \"UTF-8\");\necho \"<p>Hello \" . $safe . \"</p>\";",
+      "log": [
+        "<p>Hello Ana &amp; Co</p>"
+      ],
+      "output": "PHP output · <p>Hello Ana &amp; Co</p>",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Read an optional name with a neutral fallback.",
+        "Reject an unexpected array before passing data to the text function.",
+        "Convert the name for the HTML text position, leaving the original variable intact.",
+        "The browser displays Hello Ana & Co. View page source to see the encoded ampersand."
+      ],
+      "query": "?name=Ana%20%26%20Co"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the supplied text as a paragraph. Before reloading, predict what View source and the visible page will each contain.",
+      "starter": "<?php\n$label = \"Size < 10\";",
+      "solution": "<?php\n$label = \"Size < 10\";\n$safe = htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, \"UTF-8\");\necho \"<p>\" . $safe . \"</p>\";",
+      "expected": "Size < 10 on screen and &lt; in the HTML source.",
+      "hints": [
+        "Encoding: representing characters in a form appropriate to a destination. HTML text context: ordinary text between opening and closing tags. UTF-8: a character encoding that supports names and currency symbols.",
+        "Encode only the data before concatenating the paragraph.",
+        "<?php\n$label = \"Size < 10\";\n$safe = htmlspecialchars($label, ENT_QU…"
+      ],
+      "why": "The browser interprets the developer’s tags as structure and the encoded less-than sign as text.",
+      "alternative": "Call htmlspecialchars directly inside the concatenation."
+    },
+    "first": {
+      "problem": "Render the literal name A & B in a heading.",
+      "starter": "",
+      "solution": "<?php\n$name = \"A & B\";\necho \"<h1>\" . htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, \"UTF-8\") . \"</h1>\";",
+      "expected": "A heading reading A & B with &amp; in the source.",
+      "hints": [
+        "Prepare text for an HTML paragraph and verify that special characters remain visible as text.",
+        "Use trusted heading tags around the prepared value.",
+        "<?php\n$name = \"A & B\";\necho \"<h1>\" . htmlspecialchars($na…"
+      ],
+      "why": "The heading remains markup. The ampersand in the name becomes a reference that draws one character.",
+      "alternative": "Assign the encoded name to a variable first."
+    },
+    "second": {
+      "problem": "Make the characters <em>Sale</em> appear literally in a paragraph without emphasizing the word.",
+      "starter": "",
+      "solution": "<?php\n$text = \"<em>Sale</em>\";\necho \"<p>\" . htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, \"UTF-8\") . \"</p>\";",
+      "expected": "The visible text includes both angle-bracket pairs.",
+      "hints": [
+        "Imagine writing a stage direction on a sign for the audience. Quoting the words lets people read them without asking the actors to carry out the direction.",
+        "The tag-like characters are data in this task.",
+        "<?php\n$text = \"<em>Sale</em>\";\necho \"<p>\" . htmlspecialchars…"
+      ],
+      "why": "Encoding the brackets stops the browser from treating the label as an emphasis element.",
+      "alternative": "Use a small helper returning an encoded string for reuse in HTML text positions."
+    },
+    "challenge": {
+      "problem": "Display a heading for ?name=Pen%20%26%20Pad and the word Guest if no name was sent. Reject array input.",
+      "starter": "",
+      "solution": "<?php\n$raw = $_GET[\"name\"] ?? \"Guest\";\nif (!is_string($raw)) { echo \"Invalid\"; return; }\n$safe = htmlspecialchars($raw, ENT_QUOTES | ENT_SUBSTITUTE, \"UTF-8\");\necho \"<h1>\" . $safe . \"</h1>\";",
+      "expected": "Pen & Pad in a heading. Visiting without a query shows Guest.",
+      "hints": [
+        "htmlspecialchars receives a string, flags and an encoding name. ENT_QUOTES also converts both kinds of quotation marks. ENT_SUBSTITUTE requests replacement of invalid code units. The single vertical bar | combines these two flag settings. It is distinct from the two-bar logical OR. Use the encoding name \"UTF-8\". Concatenate trusted paragraph tags outside the encoded value.",
+        "The percent sequences in the address represent spaces and an ampersand before PHP prepares the query value.",
+        "<?php\n$raw = $_GET[\"name\"] ?? \"Guest\";\nif (!is_string($raw)) { echo \"Invalid\"; return; }\n$safe = …"
+      ],
+      "why": "The request supplies plain text. The program checks its type and encodes once for the heading. This is separate from the URL encoding used during transport.",
+      "alternative": "Use a form field named name so the browser prepares the query string."
+    },
+    "debug": {
+      "problem": "The visitor sees literal paragraph tags instead of a paragraph. Identify what got encoded by mistake.",
+      "starter": "<?php\n$value = \"Tea & Milk\";\necho htmlspecialchars(\"<p>\" . $value . \"</p>\", ENT_QUOTES | ENT_SUBSTITUTE, \"UTF-8\");",
+      "solution": "<?php\n$value = \"Tea & Milk\";\necho \"<p>\" . htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, \"UTF-8\") . \"</p>\";",
+      "expected": "One paragraph displaying Tea & Milk with no visible p tags.",
+      "hints": [
+        "Encoding: representing characters in a form appropriate to a destination. HTML text context: ordinary text between opening and closing tags. UTF-8: a character encoding that supports names and currency symbols.",
+        "Find the boundary between the template and its data.",
+        "<?php\n$value = \"Tea & Milk\";\necho \"<p>\" . htmlspecialchars($…"
+      ],
+      "why": "The broken version encoded the developer’s structure along with the data. The correction keeps the intended paragraph markup outside the function.",
+      "alternative": "Echo the opening tag, encoded value and closing tag in three statements."
+    }
+  },
+  "tip": "Use raw values for calculations and encode for the particular output position. Inspect both the rendered page and response source.",
+  "summary": "A valid value can still contain special HTML characters. Check the type and encode the data at the point where you place it in HTML text.",
+  "questions": [
+    {
+      "id": "php-output-1",
+      "prompt": "Which PHP function converts special characters for an HTML text position?",
+      "answer": "htmlspecialchars",
+      "lesson": "php-output",
+      "topic": "HTML text encoding in PHP",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The function produces references for characters significant in HTML."
+    },
+    {
+      "id": "php-output-2",
+      "prompt": "Which character reference represents a literal ampersand in the response source?",
+      "answer": "&amp;",
+      "lesson": "php-output",
+      "topic": "HTML text encoding in PHP",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The browser decodes this named reference into one visible ampersand."
+    },
+    {
+      "id": "php-output-3",
+      "prompt": "Which flag requests conversion of both quote styles?",
+      "answer": "ENT_QUOTES",
+      "lesson": "php-output",
+      "topic": "HTML text encoding in PHP",
+      "difficulty": "Easy",
+      "choices": [
+        "ENT_QUOTES",
+        "ENT_SUBSTITUTE"
+      ],
+      "explanation": "The quotes flag covers single and double quotation marks.",
+      "incorrect": "The substitution flag concerns invalid character sequences."
+    },
+    {
+      "id": "php-output-4",
+      "prompt": "What should be encoded when inserting a customer name in a developer-written paragraph?",
+      "answer": "The customer name",
+      "lesson": "php-output",
+      "topic": "HTML text encoding in PHP",
+      "difficulty": "Moderate",
+      "choices": [
+        "The customer name",
+        "The entire paragraph including both tags"
+      ],
+      "explanation": "Only the name is data in this position.",
+      "incorrect": "Encoding the outer tags makes them appear as visible text."
+    },
+    {
+      "id": "php-output-5",
+      "prompt": "Type the character reference for a less-than sign used by htmlspecialchars.",
+      "answer": "&lt;",
+      "lesson": "php-output",
+      "topic": "HTML text encoding in PHP",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "This reference allows the browser to display the character without starting a tag."
+    },
+    {
+      "id": "php-output-6",
+      "prompt": "Does checking that a field is a string automatically encode HTML characters?",
+      "answer": "No",
+      "lesson": "php-output",
+      "topic": "HTML text encoding in PHP",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "A string may still contain angle brackets or ampersands.",
+      "incorrect": "Type checking and preparing output are different operations."
+    },
+    {
+      "id": "php-output-7",
+      "prompt": "Where should you look for the literal &amp; reference after a page displays one ampersand?",
+      "answer": "Response source",
+      "lesson": "php-output",
+      "topic": "HTML text encoding in PHP",
+      "difficulty": "Moderate",
+      "choices": [
+        "Response source",
+        "Only the rendered paragraph"
+      ],
+      "explanation": "The source shows the representation sent by PHP.",
+      "incorrect": "The visible paragraph has already been parsed by the browser."
+    },
+    {
+      "id": "php-output-8",
+      "prompt": "What is the purpose of ENT_SUBSTITUTE?",
+      "answer": "Handle invalid code sequences with a replacement character",
+      "lesson": "php-output",
+      "topic": "HTML text encoding in PHP",
+      "difficulty": "Hard",
+      "choices": [
+        "Handle invalid code sequences with a replacement character",
+        "Check stock quantity limits"
+      ],
+      "explanation": "The flag concerns character encoding errors.",
+      "incorrect": "It does not apply business rules to numeric data."
+    },
+    {
+      "id": "php-output-9",
+      "prompt": "Is HTML text encoding alone a general solution for inserting data into JavaScript?",
+      "answer": "No",
+      "lesson": "php-output",
+      "topic": "HTML text encoding in PHP",
+      "difficulty": "Hard",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "JavaScript has a different grammar and destination rules.",
+      "incorrect": "A method designed for one text context cannot be assumed appropriate for another."
+    },
+    {
+      "id": "php-output-10",
+      "prompt": "Why keep an original name separate from its encoded representation?",
+      "answer": "Other destinations may need the original characters",
+      "lesson": "php-output",
+      "topic": "HTML text encoding in PHP",
+      "difficulty": "Hard",
+      "choices": [
+        "Other destinations may need the original characters",
+        "Every repeated encoding improves readability"
+      ],
+      "explanation": "Encoding belongs at the output boundary and depends on the destination.",
+      "incorrect": "Repeated encoding can make reference text visible instead of the intended character."
+    }
+  ],
+  "web": true
+}
