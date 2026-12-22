@@ -1,0 +1,234 @@
+{
+  "slug": "query-form",
+  "title": "Send a harmless search with GET",
+  "topic": "Form requests",
+  "minutes": 30,
+  "requires": "document-tree",
+  "goal": "Trace a named search field from a form to the URL the browser requests.",
+  "intro": "A stationery store wants a search box. Before adding a database, you can check that the browser actually sends the search words.",
+  "discussion": "A form collects controls such as text fields. When its submit button is pressed the browser gathers named values, encodes characters for transport and navigates to the form destination. A GET form puts those pairs in the URL. The page you request must contain code to produce filtered results. Our static page can demonstrate sending without pretending to filter anything. Test using only fictional, non-sensitive words because the URL can be stored in history.",
+  "analogy": "Think of a labelled envelope. The action is the address; the name on a field is the label that tells the recipient what a value represents.",
+  "terms": "Control: a form input. Submit: send the current fields. Query pair: a key and its value. Encoding: a consistent representation of characters.",
+  "syntax": "action gives the destination and method=\"get\" selects retrieval. A label wraps the field so its purpose is readable. input has no closing tag. Its name supplies the key and value provides initial text. A submit button triggers the request.",
+  "examples": [
+    {
+      "code": "<form action=\"/index.html\" method=\"get\">\n<label>Item <input name=\"item\" value=\"pen\"></label>\n<button type=\"submit\">Find</button>\n</form>",
+      "output": "Press Find without editing. The address ends ?item=pen.",
+      "lines": [
+        "Open a form pointing to the existing document.",
+        "The field starts with pen and is named item.",
+        "Clicking Find submits this form.",
+        "Close the form after its controls."
+      ]
+    },
+    {
+      "code": "<form action=\"/index.html\" method=\"get\">\n<label>Item <input name=\"item\" value=\"red pen\"></label>\n<button type=\"submit\">Find</button>\n</form>",
+      "output": "The address ends ?item=red+pen after submission.",
+      "lines": [
+        "Use the same endpoint to isolate the change.",
+        "The initial value now has a space. Standard form encoding represents this space as +.",
+        "Submit the current value, not necessarily the initial one.",
+        "End the control group."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Submit pen and record the address. Return to the page and enter red pen in the box without editing the file. Then make it the default value in the source. Compare both submissions.",
+      "starter": "<form action=\"/index.html\" method=\"get\">\n<label>Item <input name=\"item\" value=\"pen\"></label>\n<button type=\"submit\">Find</button>\n</form>",
+      "expected": "The address ends ?item=red+pen after submission.",
+      "hints": [
+        "Control: a form input. Submit: send the current fields. Query pair: a key and its value. Encoding: a consistent representation of characters.",
+        "action gives the destination and method=\"get\" selects retrieval. A label wraps the field so its purpose is readable. input has no closing tag. Its name supplies the key and value provides initial text. A submit button triggers the request.",
+        "<form action=\"/index.html\" method=\"get\">\n<label>Item <input name=\"item\" value=\"red pen\">…"
+      ],
+      "solution": "<form action=\"/index.html\" method=\"get\">\n<label>Item <input name=\"item\" value=\"red pen\"></label>\n<button type=\"submit\">Find</button>\n</form>",
+      "why": "Use the same endpoint to isolate the change. The initial value now has a space. Standard form encoding represents this space as +. Submit the current value, not necessarily the initial one. End the control group.",
+      "alternative": "Try a smaller experiment first. Give the control a short keyword as its name and bag as its value."
+    },
+    "first": {
+      "problem": "Make a product search that sends q=bag.",
+      "starter": "",
+      "expected": "The address contains ?q=bag.",
+      "hints": [
+        "A form can send values correctly even when a static response does not use them.",
+        "Give the control a short keyword as its name and bag as its value.",
+        "<form method=\"get\"><label>Search <input name=\"q\" value=\"bag\">…"
+      ],
+      "solution": "<form method=\"get\"><label>Search <input name=\"q\" value=\"bag\"></label><button>Go</button></form>",
+      "why": "A missing action submits to the current URL. A button in the form defaults to submit here.",
+      "alternative": "Use explicit action and type attributes as in the example."
+    },
+    "second": {
+      "problem": "Send the section name Grade Six and predict the exact query.",
+      "starter": "",
+      "expected": "?section=Grade+Six",
+      "hints": [
+        "Think of a labelled envelope. The action is the address; the name on a field is the label that tells the recipient what a value represents.",
+        "Keep the space in the input and let the browser encode it.",
+        "<form method=\"get\"><label>Class <input name=\"section\" value=\"Grade Six\">…"
+      ],
+      "solution": "<form method=\"get\"><label>Class <input name=\"section\" value=\"Grade Six\"></label><button>Find</button></form>",
+      "why": "The label is for people while section is the key sent to the server.",
+      "alternative": "Change the typed value before pressing Find to compare."
+    },
+    "challenge": {
+      "problem": "Send item=pen and branch=East together. Inspect the separator.",
+      "starter": "",
+      "expected": "?item=pen&branch=East",
+      "hints": [
+        "action gives the destination and method=\"get\" selects retrieval. A label wraps the field so its purpose is readable. input has no closing tag. Its name supplies the key and value provides initial text. A submit button triggers the request.",
+        "Give each input a different name inside the same form.",
+        "<form method=\"get\"><label>Item <input name=\"item\" value=\"pen\"></label><label>…"
+      ],
+      "solution": "<form method=\"get\"><label>Item <input name=\"item\" value=\"pen\"></label><label>Branch <input name=\"branch\" value=\"East\"></label><button>Go</button></form>",
+      "why": "Each named field adds one pair. An ampersand separates the pairs in the URL.",
+      "alternative": "Reverse the fields and compare the order."
+    },
+    "debug": {
+      "problem": "Investigate: The typed value is missing from the query. Record your diagnosis before you repair the starter.",
+      "starter": "<form><label>Search <input value=\"bag\"></label><button>Go</button></form>",
+      "expected": "The submitted URL includes q=bag.",
+      "hints": [
+        "Control: a form input. Submit: send the current fields. Query pair: a key and its value. Encoding: a consistent representation of characters.",
+        "Compare the attributes on the input with the key missing from the URL.",
+        "<form><label>Search <input ___button>Go</button></form>"
+      ],
+      "solution": "<form><label>Search <input name=\"q\" value=\"bag\"></label><button>Go</button></form>",
+      "why": "A value alone gives no key to send. Supply a name on the input, not the label.",
+      "alternative": "Use a descriptive name such as product and check for product=bag."
+    }
+  },
+  "tip": "Never send a password in a GET search. Check the Network request before diagnosing the search logic.",
+  "summary": "A form can send values correctly even when a static response does not use them.",
+  "questions": [
+    {
+      "id": "query-form-1",
+      "prompt": "Which attribute becomes the key in a submitted pair?",
+      "answer": "name",
+      "lesson": "query-form",
+      "topic": "Form requests",
+      "difficulty": "Easy",
+      "choices": [
+        "name",
+        "value"
+      ],
+      "explanation": "The name identifies the field.",
+      "incorrect": "The value is the data associated with that key."
+    },
+    {
+      "id": "query-form-2",
+      "prompt": "Where does a GET form normally place its data?",
+      "answer": "URL query",
+      "lesson": "query-form",
+      "topic": "Form requests",
+      "difficulty": "Easy",
+      "choices": [
+        "URL query",
+        "Page title"
+      ],
+      "explanation": "A retrieval form encodes fields in the URL.",
+      "incorrect": "The title is document metadata."
+    },
+    {
+      "id": "query-form-3",
+      "prompt": "Which symbol represents a space in the demonstrated form encoding?",
+      "answer": "+",
+      "lesson": "query-form",
+      "topic": "Form requests",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The standard form encoder uses a plus for a space."
+    },
+    {
+      "id": "query-form-4",
+      "prompt": "What does action specify?",
+      "answer": "Destination",
+      "lesson": "query-form",
+      "topic": "Form requests",
+      "difficulty": "Moderate",
+      "choices": [
+        "Destination",
+        "Button caption"
+      ],
+      "explanation": "It supplies the URL to request.",
+      "incorrect": "The caption comes from the button content."
+    },
+    {
+      "id": "query-form-5",
+      "prompt": "Is a visible label enough to send an unnamed input?",
+      "answer": "No",
+      "lesson": "query-form",
+      "topic": "Form requests",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "The browser needs a field name for the pair.",
+      "incorrect": "A label describes a control to a human."
+    },
+    {
+      "id": "query-form-6",
+      "prompt": "Type the separator between two query pairs.",
+      "answer": "&",
+      "lesson": "query-form",
+      "topic": "Form requests",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "An ampersand separates consecutive encoded fields."
+    },
+    {
+      "id": "query-form-7",
+      "prompt": "If the initial value is pen and you type bag instead, what is sent?",
+      "answer": "bag",
+      "lesson": "query-form",
+      "topic": "Form requests",
+      "difficulty": "Moderate",
+      "choices": [
+        "bag",
+        "pen"
+      ],
+      "explanation": "Submission uses the current field value.",
+      "incorrect": "The initial value is only the starting point."
+    },
+    {
+      "id": "query-form-8",
+      "prompt": "Does an unchanged static page prove no query was sent?",
+      "answer": "No",
+      "lesson": "query-form",
+      "topic": "Form requests",
+      "difficulty": "Hard",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "The URL or Network panel can show a successful submission.",
+      "incorrect": "An HTML file need not act on query data."
+    },
+    {
+      "id": "query-form-9",
+      "prompt": "Which item is suitable for this public search demonstration?",
+      "answer": "Notebook colour",
+      "lesson": "query-form",
+      "topic": "Form requests",
+      "difficulty": "Hard",
+      "choices": [
+        "Notebook colour",
+        "Account password"
+      ],
+      "explanation": "A harmless search term fits a visible URL.",
+      "incorrect": "A secret could be recorded in history."
+    },
+    {
+      "id": "query-form-10",
+      "prompt": "Write the query including ? for a field named city containing Quezon City.",
+      "answer": "?city=Quezon+City",
+      "lesson": "query-form",
+      "topic": "Form requests",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "The key precedes the equals sign and the encoded space becomes a plus."
+    }
+  ]
+}

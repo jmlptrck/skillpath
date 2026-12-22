@@ -1,0 +1,241 @@
+{
+  "slug": "php-types",
+  "title": "Inspect data before doing arithmetic",
+  "topic": "PHP scalar types and inspection",
+  "language": "php",
+  "minutes": 35,
+  "requires": "php-variables",
+  "goal": "Identify integers, floats, strings and booleans by inspecting values instead of trusting how they print.",
+  "intro": "A report shows a blank approval field next to a visible zero. A beginner may think the approval is missing. The value might actually be a boolean false printed with echo.",
+  "discussion": "PHP values have types. An integer holds a whole number. A float represents a number that may have a fractional part. A string holds a sequence of bytes that can represent text. A boolean represents true or false. Echo turns simple values into text before printing. True becomes 1 and false becomes an empty string. A missing value called null can also look blank. Use var_dump during local investigation to see the actual type and value. Do not dump private details into a public response.",
+  "analogy": "Two boxes can have the same exterior label but different contents. An inspection tells you whether a box contains a numeric amount or a written reference.",
+  "terms": "Scalar: a single simple value such as a number, string or boolean. null: an explicit absence of a value. Diagnostic: information used to understand what a program is doing.",
+  "syntax": "In var_dump($value); the name selects a built-in function. Parentheses call it and the variable between them provides its argument. The underscore is part of the function name. A decimal point between digits forms a float literal. Inside quotes the same digits become text. A comma separates multiple arguments.",
+  "examples": [
+    {
+      "code": "<?php\n$number = 12;\n$reference = \"12\";\nvar_dump($number, $reference);",
+      "log": [
+        "int(12)",
+        "string(2) \"12\""
+      ],
+      "output": "PHP output · int(12) then string(2) \"12\"",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Assign a whole number.",
+        "Assign a string containing two digit characters.",
+        "Inspect both. The integer label is int and the string length in bytes is two for these characters."
+      ]
+    },
+    {
+      "code": "<?php\n$approved = false;\necho \"Status[\" . $approved . \"]\";\necho PHP_EOL;\nvar_dump($approved, null);",
+      "log": [
+        "Status[]",
+        "bool(false)",
+        "NULL"
+      ],
+      "output": "PHP output · Status[] then bool(false) then NULL",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Store the boolean without quotes.",
+        "The square brackets inside the quotes are visible punctuation. False adds no printed characters between them.",
+        "Move to the next output line.",
+        "Inspection distinguishes a negative decision from an absent value."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Inspect the starter, then remove its quotes and inspect again. Keep both versions side by side for comparison.",
+      "starter": "<?php\n$price = \"14.5\";",
+      "solution": "<?php\n$text = \"14.5\";\n$price = 14.5;\nvar_dump($text, $price);",
+      "expected": "string(4) \"14.5\" followed by float(14.5)",
+      "hints": [
+        "Scalar: a single simple value such as a number, string or boolean. null: an explicit absence of a value. Diagnostic: information used to understand what a program is doing.",
+        "The decimal point is a character when enclosed in quotes.",
+        "<?php\n$text = \"14.5\";\n$price = 14…"
+      ],
+      "why": "The string includes three digits and a point. The numeric literal with a fractional part has type float.",
+      "alternative": "Inspect the literals directly without intermediate names."
+    },
+    "first": {
+      "problem": "Show the type of the count zero.",
+      "starter": "",
+      "solution": "<?php\nvar_dump(0);",
+      "expected": "int(0)",
+      "hints": [
+        "Identify integers, floats, strings and booleans by inspecting values instead of trusting how they print.",
+        "Supply a bare whole number.",
+        "<?php\nvar_du…"
+      ],
+      "why": "Zero has numeric meaning even when a business count is empty.",
+      "alternative": "Assign zero to $remaining and inspect the name."
+    },
+    "second": {
+      "problem": "Print visible delimiters around true and false on one line.",
+      "starter": "",
+      "solution": "<?php\necho \"[\" . true . \"][\" . false . \"]\";",
+      "expected": "[1][]",
+      "hints": [
+        "Two boxes can have the same exterior label but different contents. An inspection tells you whether a box contains a numeric amount or a written reference.",
+        "Join each boolean to text before printing.",
+        "<?php\necho \"[\" . true . …"
+      ],
+      "why": "Converting true to text contributes one character. False contributes none.",
+      "alternative": "Echo the five pieces as comma-separated arguments."
+    },
+    "challenge": {
+      "problem": "Compare the string \"0\", the integer 0 and false. Explain why an empty-looking result is insufficient evidence.",
+      "starter": "",
+      "solution": "<?php\nvar_dump(\"0\", 0, false);",
+      "expected": "string(1) \"0\", int(0) and bool(false) on separate lines.",
+      "hints": [
+        "In var_dump($value); the name selects a built-in function. Parentheses call it and the variable between them provides its argument. The underscore is part of the function name. A decimal point between digits forms a float literal. Inside quotes the same digits become text. A comma separates multiple arguments.",
+        "Inspect all three values in one call.",
+        "<?php\nvar_dump(\"0\"…"
+      ],
+      "why": "The string is a single byte, the integer is a numeric quantity and the boolean answers a question. Plain output conceals those differences.",
+      "alternative": "Use one var_dump statement per value."
+    },
+    "debug": {
+      "problem": "The field is meant to contain a negative boolean but inspection shows string(5). Identify the cause.",
+      "starter": "<?php\n$active = \"false\";\nvar_dump($active);",
+      "solution": "<?php\n$active = false;\nvar_dump($active);",
+      "expected": "bool(false)",
+      "hints": [
+        "Scalar: a single simple value such as a number, string or boolean. null: an explicit absence of a value. Diagnostic: information used to understand what a program is doing.",
+        "Look at the delimiters surrounding the word.",
+        "<?php\n$active = false;\n…"
+      ],
+      "why": "Quotes made a word with five letters. Removing them supplies the actual boolean constant.",
+      "alternative": "Use an expression such as 3 > 8 that produces a false boolean."
+    }
+  },
+  "tip": "Keep diagnostics in a private practice file and remove them before presenting a page. Non-ASCII characters can take multiple bytes.",
+  "summary": "Use echo for requested output and var_dump for local investigation. A blank display alone does not identify the stored type.",
+  "questions": [
+    {
+      "id": "php-types-1",
+      "prompt": "Which function reveals a PHP value and its type?",
+      "answer": "var_dump",
+      "lesson": "php-types",
+      "topic": "PHP scalar types and inspection",
+      "difficulty": "Easy",
+      "choices": [
+        "var_dump",
+        "echo"
+      ],
+      "explanation": "The diagnostic includes type information.",
+      "incorrect": "Echo produces display text and can hide distinctions."
+    },
+    {
+      "id": "php-types-2",
+      "prompt": "Type the short label shown by var_dump for an integer.",
+      "answer": "int",
+      "lesson": "php-types",
+      "topic": "PHP scalar types and inspection",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The diagnostic uses int before the stored whole number."
+    },
+    {
+      "id": "php-types-3",
+      "prompt": "Which literal represents a boolean?",
+      "answer": "false",
+      "lesson": "php-types",
+      "topic": "PHP scalar types and inspection",
+      "difficulty": "Easy",
+      "choices": [
+        "false",
+        "\"false\""
+      ],
+      "explanation": "The unquoted keyword supplies a boolean.",
+      "incorrect": "Quoted letters make a string."
+    },
+    {
+      "id": "php-types-4",
+      "prompt": "How many visible characters does echo false; produce? Type a digit.",
+      "answer": "0",
+      "lesson": "php-types",
+      "topic": "PHP scalar types and inspection",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The ordinary string conversion of false is empty."
+    },
+    {
+      "id": "php-types-5",
+      "prompt": "What digit appears when PHP echoes true?",
+      "answer": "1",
+      "lesson": "php-types",
+      "topic": "PHP scalar types and inspection",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "A true boolean converts to the one-character string 1."
+    },
+    {
+      "id": "php-types-6",
+      "prompt": "Which value has type float?",
+      "answer": "7.5",
+      "lesson": "php-types",
+      "topic": "PHP scalar types and inspection",
+      "difficulty": "Moderate",
+      "choices": [
+        "7.5",
+        "\"7.5\""
+      ],
+      "explanation": "A bare decimal literal uses a floating-point representation.",
+      "incorrect": "The quoted version is text even though it looks numeric."
+    },
+    {
+      "id": "php-types-7",
+      "prompt": "Type the PHP value used for explicit absence in lowercase.",
+      "answer": "null",
+      "lesson": "php-types",
+      "topic": "PHP scalar types and inspection",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "Null can indicate that a field has no value yet."
+    },
+    {
+      "id": "php-types-8",
+      "prompt": "Why does var_dump(\"004\") report a length of three?",
+      "answer": "It counts the three ASCII bytes",
+      "lesson": "php-types",
+      "topic": "PHP scalar types and inspection",
+      "difficulty": "Hard",
+      "choices": [
+        "It counts the three ASCII bytes",
+        "It converts the code to four"
+      ],
+      "explanation": "Each of those digit characters occupies one byte.",
+      "incorrect": "No numeric conversion occurs during inspection."
+    },
+    {
+      "id": "php-types-9",
+      "prompt": "Does a blank echo distinguish null from false?",
+      "answer": "No",
+      "lesson": "php-types",
+      "topic": "PHP scalar types and inspection",
+      "difficulty": "Hard",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "Both values can appear empty during output.",
+      "incorrect": "The strings printed by echo omit their type information."
+    },
+    {
+      "id": "php-types-10",
+      "prompt": "An amount is stored as \"12\". Which observation proves it is text?",
+      "answer": "string(2) \"12\"",
+      "lesson": "php-types",
+      "topic": "PHP scalar types and inspection",
+      "difficulty": "Hard",
+      "choices": [
+        "string(2) \"12\"",
+        "int(12)"
+      ],
+      "explanation": "The first diagnostic reports a two-byte string.",
+      "incorrect": "An int label indicates a numeric value instead."
+    }
+  ]
+}

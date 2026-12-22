@@ -1,7 +1,11 @@
 <x-layouts::auth :title="__('Email verification')">
     <div class="mt-4 flex flex-col gap-6">
         <flux:text class="text-center">
-            {{ __('Please verify your email address by clicking on the link we just emailed to you.') }}
+            @if (app()->isLocal() && config('mail.default') === 'log')
+                Local email is saved to <code>storage/logs/laravel.log</code>. Open your latest verification link in this browser to continue.
+            @else
+                {{ __('Please verify your email address by clicking on the link we just emailed to you.') }}
+            @endif
         </flux:text>
 
         @if (session('status') == 'verification-link-sent')

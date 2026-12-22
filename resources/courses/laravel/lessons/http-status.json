@@ -1,0 +1,232 @@
+{
+  "slug": "http-status",
+  "title": "Tell a missing page from a stopped server",
+  "topic": "HTTP status codes",
+  "minutes": 25,
+  "requires": "http-messages",
+  "goal": "Reproduce a 404 safely and tell it apart from a connection failure.",
+  "intro": "A visitor reports that the clinic link is broken. You need evidence before deciding whether to restart the service or fix a filename.",
+  "discussion": "In the practice folder create clinic.html containing <h1>Clinic</h1>. Leave closed.html absent. Open Network and visit each link separately. A 404 means a response arrived but the requested resource was not found. A refused connection means you did not receive an HTTP status from that listener. A 500 indicates an unexpected server problem; simply renaming a link might not help. Do not deliberately damage a running application to see an error.",
+  "analogy": "A receptionist saying there is no such office is different from a locked building where nobody answers.",
+  "terms": "2xx: success responses. 4xx: a request cannot be fulfilled as sent. 5xx: a server problem. Redirect: a response directing the client elsewhere.",
+  "syntax": "The x characters in 4xx stand for digits, not text you type. A response line such as HTTP/1.1 404 Not Found contains a protocol version, number and reason. The browser follows the href literally, not the link label.",
+  "examples": [
+    {
+      "code": "<a href=\"clinic.html\">Clinic</a>",
+      "output": "The clinic page appears with status 200 on a fresh visit.",
+      "lines": [
+        "The target matches the filename you created. The server reads that file."
+      ]
+    },
+    {
+      "code": "<a href=\"closed.html\">Closed office</a>",
+      "output": "A deliberate 404 appears in Network when closed.html is absent.",
+      "lines": [
+        "The link itself is legal HTML. The failure occurs when the server looks for the missing resource."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Create clinic.html and start the server as described. Follow the clinic link and record the status. Return to lab.html, point the link at closed.html, save and reload. Compare both responses in Network.",
+      "starter": "<a href=\"clinic.html\">Clinic</a>",
+      "expected": "A deliberate 404 appears in Network when closed.html is absent.",
+      "hints": [
+        "2xx: success responses. 4xx: a request cannot be fulfilled as sent. 5xx: a server problem. Redirect: a response directing the client elsewhere.",
+        "The x characters in 4xx stand for digits, not text you type. A response line such as HTTP/1.1 404 Not Found contains a protocol version, number and reason. The browser follows the href literally, not the link label.",
+        "<a href=\"closed.html\">…"
+      ],
+      "solution": "<a href=\"closed.html\">Closed office</a>",
+      "why": "The link itself is legal HTML. The failure occurs when the server looks for the missing resource.",
+      "alternative": "Try a smaller experiment first. Change the words between the tags while preserving the destination."
+    },
+    "first": {
+      "problem": "Make a working link labelled Health services that requests clinic.html.",
+      "starter": "",
+      "expected": "A successful visit shows Clinic.",
+      "hints": [
+        "Separate network failure, missing resource and server failure by checking whether a response arrived and reading its status.",
+        "Change the words between the tags while preserving the destination.",
+        "<a href=\"clinic.html\">…"
+      ],
+      "solution": "<a href=\"clinic.html\">Health services</a>",
+      "why": "The displayed words need not match the filename.",
+      "alternative": "Use /clinic.html from the site root."
+    },
+    "second": {
+      "problem": "Reproduce a missing resource with a different invented filename and record its status.",
+      "starter": "",
+      "expected": "Status 404 if that file is absent.",
+      "hints": [
+        "A receptionist saying there is no such office is different from a locked building where nobody answers.",
+        "Choose a name absent from the practice folder and inspect the document request.",
+        "<a href=\"absent-712.html\">…"
+      ],
+      "solution": "<a href=\"absent-712.html\">Test absence</a>",
+      "why": "The name does not map to an existing resource.",
+      "alternative": "Type the same URL into the address bar."
+    },
+    "challenge": {
+      "problem": "Use a valid clinic link, stop the local listener, then restart it. Compare both fresh visits with caching disabled.",
+      "starter": "",
+      "expected": "A connection failure before restart and a successful response afterward.",
+      "hints": [
+        "The x characters in 4xx stand for digits, not text you type. A response line such as HTTP/1.1 404 Not Found contains a protocol version, number and reason. The browser follows the href literally, not the link label.",
+        "Use the same browser address for each run so only the listener changes.",
+        "<a href=\"/clinic.html?run=2\">…"
+      ],
+      "solution": "<a href=\"/clinic.html?run=2\">Check clinic</a>",
+      "why": "The file stayed on disk. Restarting restored the listener, not the markup.",
+      "alternative": "Use an unused port for the failed connection instead."
+    },
+    "debug": {
+      "problem": "Investigate: The terminal logs a missing file despite the Clinic heading in the editor. Record your diagnosis before you repair the starter.",
+      "starter": "<a href=\"clinc.html\">Clinic</a>",
+      "expected": "A fresh request for clinic.html returns 200.",
+      "hints": [
+        "2xx: success responses. 4xx: a request cannot be fulfilled as sent. 5xx: a server problem. Redirect: a response directing the client elsewhere.",
+        "Read the requested path and the saved name one character at a time.",
+        "<a href=\"clin___linic</a>"
+      ],
+      "solution": "<a href=\"clinic.html\">Clinic</a>",
+      "why": "The requested filename omitted an i. Inspect the URL, not the heading, and match it to the file.",
+      "alternative": "Rename the file and change all links to a consistent name such as health.html."
+    }
+  },
+  "tip": "Test error cases on your own practice site and keep a working comparison URL nearby.",
+  "summary": "Separate network failure, missing resource and server failure by checking whether a response arrived and reading its status.",
+  "questions": [
+    {
+      "id": "http-status-1",
+      "prompt": "Type the numeric status for a resource reported as Not Found by the server.",
+      "answer": "404",
+      "lesson": "http-status",
+      "topic": "HTTP status codes",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The server was reached but did not find that resource."
+    },
+    {
+      "id": "http-status-2",
+      "prompt": "Which family covers unexpected server failures?",
+      "answer": "5xx",
+      "lesson": "http-status",
+      "topic": "HTTP status codes",
+      "difficulty": "Easy",
+      "choices": [
+        "5xx",
+        "2xx"
+      ],
+      "explanation": "A 5 prefix points toward a server problem.",
+      "incorrect": "2xx describes successful handling."
+    },
+    {
+      "id": "http-status-3",
+      "prompt": "A browser reports connection refused. Did it receive a 404 from that listener?",
+      "answer": "No",
+      "lesson": "http-status",
+      "topic": "HTTP status codes",
+      "difficulty": "Easy",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "A refused connection never reached an HTTP response.",
+      "incorrect": "A 404 requires an answered request."
+    },
+    {
+      "id": "http-status-4",
+      "prompt": "Is a legal link guaranteed to point to an existing file?",
+      "answer": "No",
+      "lesson": "http-status",
+      "topic": "HTTP status codes",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "Markup validity and resource availability are separate.",
+      "incorrect": "A browser cannot create the target simply because a link names it."
+    },
+    {
+      "id": "http-status-5",
+      "prompt": "Which value should match the disk filename here?",
+      "answer": "href",
+      "lesson": "http-status",
+      "topic": "HTTP status codes",
+      "difficulty": "Moderate",
+      "choices": [
+        "href",
+        "Heading text"
+      ],
+      "explanation": "The destination determines the request.",
+      "incorrect": "The heading is content inside a response."
+    },
+    {
+      "id": "http-status-6",
+      "prompt": "An existing document returns 200 but an icon returns 404. Which resource failed?",
+      "answer": "Icon",
+      "lesson": "http-status",
+      "topic": "HTTP status codes",
+      "difficulty": "Moderate",
+      "choices": [
+        "Icon",
+        "Document"
+      ],
+      "explanation": "Each request has its own result.",
+      "incorrect": "The document already succeeded."
+    },
+    {
+      "id": "http-status-7",
+      "prompt": "What number represents an internal server error?",
+      "answer": "500",
+      "lesson": "http-status",
+      "topic": "HTTP status codes",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "It is a general server-side failure, not a missing-file diagnosis."
+    },
+    {
+      "id": "http-status-8",
+      "prompt": "Which is the better first check after moving a folder?",
+      "answer": "Requested path",
+      "lesson": "http-status",
+      "topic": "HTTP status codes",
+      "difficulty": "Hard",
+      "choices": [
+        "Requested path",
+        "Text colour"
+      ],
+      "explanation": "Moving files changes the location a request must address.",
+      "incorrect": "Colour cannot fix a missing resource."
+    },
+    {
+      "id": "http-status-9",
+      "prompt": "Can a server send a human-readable body with a 404?",
+      "answer": "Yes",
+      "lesson": "http-status",
+      "topic": "HTTP status codes",
+      "difficulty": "Hard",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "explanation": "A response can explain its failure using HTML.",
+      "incorrect": "Error statuses do not require an empty body."
+    },
+    {
+      "id": "http-status-10",
+      "prompt": "A known-good URL also fails on the same port without a status. What should you inspect first?",
+      "answer": "Running listener",
+      "lesson": "http-status",
+      "topic": "HTTP status codes",
+      "difficulty": "Hard",
+      "choices": [
+        "Running listener",
+        "Clinic spelling"
+      ],
+      "explanation": "Several connection failures point to the service or address.",
+      "incorrect": "One filename typo does not explain failure to connect."
+    }
+  ]
+}

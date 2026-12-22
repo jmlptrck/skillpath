@@ -1,0 +1,241 @@
+{
+  "slug": "php-query",
+  "title": "Read a GET form on the server",
+  "topic": "PHP query input",
+  "language": "php",
+  "minutes": 45,
+  "requires": "php-functions",
+  "goal": "Follow a browser submission into PHP, identify the query key and choose a safe predefined response.",
+  "intro": "A library visitor wants to know whether the office is open on Monday. A static search form can put a day in a URL. A PHP program can now read that value and make a decision.",
+  "discussion": "An HTTP GET submission sends named fields in the URL query. PHP prepares a special array named $_GET for query parameters. It is called a superglobal because PHP makes it available in different scopes. An ordinary text input arrives as a string even if it looks like a number. The key is the HTML control’s name. The key may be absent on the first visit, present with an empty value, or even contain an array when a URL uses bracket notation. Treat every request as unfamiliar input. These examples compare with known choices and print only prepared messages.",
+  "analogy": "The form is a paper request. Its field labels tell the clerk where to look. The clerk checks the chosen service against a list and hands back a prepared response.",
+  "terms": "Query parameter: one named input in a URL. Superglobal: an array PHP makes available across scopes. Allowlist: a defined set of accepted choices.",
+  "syntax": "In $_GET[\"day\"] the dollar sign begins the variable, the underscore and uppercase GET belong to its name, and brackets select the submitted key. Use ?? for a missing key. A GET query begins with ? after the filename. Separate multiple key-value pairs with &. Test the URL suffix shown beside each example.",
+  "examples": [
+    {
+      "code": "<?php\n$day = $_GET[\"day\"] ?? \"\";\nif ($day === \"Mon\") { echo \"Open Monday\"; }\nelse { echo \"Select Monday\"; }",
+      "log": [
+        "Open Monday"
+      ],
+      "output": "PHP output · Open Monday",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Read the day field or use an empty string when absent.",
+        "The supplied text matches Mon exactly, so the first message is sent.",
+        "An empty submission or another spelling triggers the prompt."
+      ],
+      "query": "?day=Mon"
+    },
+    {
+      "code": "<?php\n$desk = $_GET[\"desk\"] ?? null;\nif ($desk === null) { echo \"Choose a desk\"; }\nelseif ($desk === \"fees\") { echo \"Window 2\"; }\nelse { echo \"Unknown desk\"; }",
+      "log": [
+        "Window 2"
+      ],
+      "output": "PHP output · Window 2",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Use null for an absent choice. Empty text remains different from absence.",
+        "A first visit without desk receives this prompt.",
+        "The known selection maps to a fixed location.",
+        "Every other supplied choice receives a safe fallback."
+      ],
+      "query": "?desk=fees"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Start with the day field. Visit the page without a query, then use ?day=Tue and ?day=Mon. Add a branch to handle Tuesday separately.",
+      "starter": "<?php\n$day = $_GET[\"day\"] ?? \"\";",
+      "solution": "<?php\n$day = $_GET[\"day\"] ?? \"\";\nif ($day === \"Tue\") { echo \"Tuesday service\"; }\nelseif ($day === \"Mon\") { echo \"Monday service\"; }\nelse { echo \"Choose a day\"; }",
+      "expected": "Choose a day, Tuesday service and Monday service respectively.",
+      "hints": [
+        "Query parameter: one named input in a URL. Superglobal: an array PHP makes available across scopes. Allowlist: a defined set of accepted choices.",
+        "Compare one exact spelling in each branch.",
+        "<?php\n$day = $_GET[\"day\"] ?? \"\";\nif ($day === \"Tue\") { echo \"Tuesday service\"; }\nel…"
+      ],
+      "why": "A missing day receives the default string. Two explicit choices have their own messages. Unrecognized input receives the prompt.",
+      "alternative": "Use a single shared message for both accepted days if the office hours agree."
+    },
+    "first": {
+      "problem": "Respond to ?branch=east with East counter and use Select a branch for any other input.",
+      "starter": "",
+      "solution": "<?php\n$branch = $_GET[\"branch\"] ?? \"\";\nif ($branch === \"east\") { echo \"East counter\"; }\nelse { echo \"Select a branch\"; }",
+      "expected": "East counter only for the exact accepted branch.",
+      "hints": [
+        "Follow a browser submission into PHP, identify the query key and choose a safe predefined response.",
+        "The query key is branch. The value is lowercase east.",
+        "<?php\n$branch = $_GET[\"branch\"] ?? \"\";\nif ($branch === \"east\") …"
+      ],
+      "why": "The comparison rejects both missing input and other text without sending it back to the page.",
+      "alternative": "Compare the fallback expression directly inside the if condition."
+    },
+    "second": {
+      "problem": "Check whether ?qty=2 supplies a string by printing a fixed result rather than the submitted value.",
+      "starter": "",
+      "solution": "<?php\n$qty = $_GET[\"qty\"] ?? null;\nif ($qty === \"2\") { echo \"Text two\"; }\nelse { echo \"Other\"; }",
+      "expected": "Text two for ?qty=2",
+      "hints": [
+        "The form is a paper request. Its field labels tell the clerk where to look. The clerk checks the chosen service against a list and hands back a prepared response.",
+        "Compare against a quoted digit.",
+        "<?php\n$qty = $_GET[\"qty\"] ?? null;\nif ($qty === \"2\"…"
+      ],
+      "why": "The ordinary query parameter arrives as text. An integer comparison would fail without conversion.",
+      "alternative": "Use is_string($qty) to test the type independently of which digits were sent."
+    },
+    "challenge": {
+      "problem": "Require both ?branch=west and service=permit in one URL. Display Window 4 only for that exact combination.",
+      "starter": "",
+      "solution": "<?php\n$branch = $_GET[\"branch\"] ?? \"\";\n$service = $_GET[\"service\"] ?? \"\";\nif ($branch === \"west\" && $service === \"permit\") { echo \"Window 4\"; }\nelse { echo \"Check both choices\"; }",
+      "expected": "Window 4 for ?branch=west&service=permit. Missing either key gives Check both choices.",
+      "hints": [
+        "In $_GET[\"day\"] the dollar sign begins the variable, the underscore and uppercase GET belong to its name, and brackets select the submitted key. Use ?? for a missing key. A GET query begins with ? after the filename. Separate multiple key-value pairs with &. Test the URL suffix shown beside each example.",
+        "Read two separate keys and require both comparisons.",
+        "<?php\n$branch = $_GET[\"branch\"] ?? \"\";\n$service = $_GET[\"service\"] ?? \"\";\nif ($branch === \"w…"
+      ],
+      "why": "The query ampersand separates fields in the URL. The double ampersand inside PHP combines the tests.",
+      "alternative": "Nest the service check inside the successful branch check."
+    },
+    "debug": {
+      "problem": "The form sends ?day=Mon but PHP always asks for a day. Compare the key spelling in both places.",
+      "starter": "<?php\n$day = $_GET[\"Day\"] ?? \"\";\nif ($day === \"Mon\") { echo \"Monday\"; }\nelse { echo \"Choose\"; }",
+      "solution": "<?php\n$day = $_GET[\"day\"] ?? \"\";\nif ($day === \"Mon\") { echo \"Monday\"; }\nelse { echo \"Choose\"; }",
+      "expected": "Monday for ?day=Mon",
+      "hints": [
+        "Query parameter: one named input in a URL. Superglobal: an array PHP makes available across scopes. Allowlist: a defined set of accepted choices.",
+        "Check the case of the query name rather than the submitted value.",
+        "<?php\n$day = $_GET[\"day\"] ?? \"\";\nif ($day === \"Mon…"
+      ],
+      "why": "The Day key is different from day. Null coalescing hid the mismatch by supplying the fallback on every request.",
+      "alternative": "Change the control name and all consumers consistently if a different key is intended."
+    }
+  },
+  "tip": "Use fictional and non-sensitive query values. Test no key, an empty field and a valid option separately.",
+  "summary": "Form names become query keys. Read them with $_GET, handle missing values and choose an explicit response.",
+  "questions": [
+    {
+      "id": "php-query-1",
+      "prompt": "Type the full PHP variable name for the query parameter array.",
+      "answer": "$_GET",
+      "lesson": "php-query",
+      "topic": "PHP query input",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The leading dollar, underscore and uppercase letters form the exact superglobal name."
+    },
+    {
+      "id": "php-query-2",
+      "prompt": "Which HTML property supplies the query key from a successful text field?",
+      "answer": "name",
+      "lesson": "php-query",
+      "topic": "PHP query input",
+      "difficulty": "Easy",
+      "choices": [
+        "name",
+        "placeholder"
+      ],
+      "explanation": "The browser uses the control name in form data.",
+      "incorrect": "A placeholder offers a visual suggestion rather than a submission key."
+    },
+    {
+      "id": "php-query-3",
+      "prompt": "What type is ordinarily supplied for ?qty=12 in $_GET[\"qty\"]?",
+      "answer": "string",
+      "lesson": "php-query",
+      "topic": "PHP query input",
+      "difficulty": "Easy",
+      "choices": [
+        "string",
+        "int"
+      ],
+      "explanation": "An ordinary query value is text when PHP prepares this entry.",
+      "incorrect": "Numeric appearance alone does not create an integer."
+    },
+    {
+      "id": "php-query-4",
+      "prompt": "What is the key in ?room=A4?",
+      "answer": "room",
+      "lesson": "php-query",
+      "topic": "PHP query input",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The characters before the equals sign identify the submitted field."
+    },
+    {
+      "id": "php-query-5",
+      "prompt": "What does $_GET[\"desk\"] ?? \"start\" produce if the query is absent?",
+      "answer": "start",
+      "lesson": "php-query",
+      "topic": "PHP query input",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The requested key is missing, so the null coalescing fallback is selected."
+    },
+    {
+      "id": "php-query-6",
+      "prompt": "Does ?desk= necessarily trigger the fallback in $_GET[\"desk\"] ?? \"start\"?",
+      "answer": "No",
+      "lesson": "php-query",
+      "topic": "PHP query input",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "A present empty string is different from a missing key or null.",
+      "incorrect": "The operator does not replace every empty-looking value."
+    },
+    {
+      "id": "php-query-7",
+      "prompt": "Which query requests both a day and a desk?",
+      "answer": "?day=Mon&desk=fees",
+      "lesson": "php-query",
+      "topic": "PHP query input",
+      "difficulty": "Moderate",
+      "choices": [
+        "?day=Mon&desk=fees",
+        "?day=Mon#desk=fees"
+      ],
+      "explanation": "An ampersand separates two query pairs.",
+      "incorrect": "The fragment after a hash is handled by the browser."
+    },
+    {
+      "id": "php-query-8",
+      "prompt": "Could ?day[]=Mon supply an array instead of an ordinary string?",
+      "answer": "Yes",
+      "lesson": "php-query",
+      "topic": "PHP query input",
+      "difficulty": "Hard",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "explanation": "PHP interprets bracket notation as structured input.",
+      "incorrect": "A normal form is not the only way a URL can be submitted."
+    },
+    {
+      "id": "php-query-9",
+      "prompt": "Why return a predefined branch message for unexpected input?",
+      "answer": "Avoid reflecting unfamiliar content",
+      "lesson": "php-query",
+      "topic": "PHP query input",
+      "difficulty": "Hard",
+      "choices": [
+        "Avoid reflecting unfamiliar content",
+        "Prove the browser is trusted"
+      ],
+      "explanation": "A prepared message contains no arbitrary request text.",
+      "incorrect": "Requests can differ from the field choices in the page."
+    },
+    {
+      "id": "php-query-10",
+      "prompt": "A counter always falls back despite ?Desk=fees. Which key matches that exact request?",
+      "answer": "Desk",
+      "lesson": "php-query",
+      "topic": "PHP query input",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "The capital D is part of the key. A lowercase lookup names a different entry."
+    }
+  ],
+  "web": true
+}

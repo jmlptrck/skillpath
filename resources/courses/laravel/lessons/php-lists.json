@@ -1,0 +1,227 @@
+{
+  "slug": "php-lists",
+  "title": "Store an ordered list in a PHP array",
+  "topic": "Indexed PHP arrays",
+  "language": "php",
+  "minutes": 35,
+  "requires": "php-decisions",
+  "goal": "Create a list, append entries, count them and handle an absent position without a warning.",
+  "intro": "A clinic has a short waiting list. A volunteer needs the first name and a count. It would be wasteful to keep a separate variable for every future visitor.",
+  "discussion": "A PHP array associates keys with values in a defined order. A simple list uses automatic integer keys starting at zero. Count reports how many entries exist. In a new uninterrupted list the highest position is one less than its count. PHP arrays can have gaps or named keys too, so do not assume that relationship once keys have been customized. Reading a missing key directly normally issues a warning. The null coalescing operator lets you choose a fallback for absent or null entries.",
+  "analogy": "A numbered ticket roll starts with ticket zero in this example. Two issued tickets occupy positions zero and one, even though the count is two.",
+  "terms": "Array: an ordered collection of keyed values. Index: an integer key used as a position. Append: add another entry. Fallback: a value used when the requested entry is unavailable.",
+  "syntax": "Use square brackets around a list of comma-separated values. $queue[0] reads a position. Writing $queue[] = \"Ada\"; appends with the next automatic integer key. Empty brackets cannot read an item. The pair ?? requests the value on the right when the left key is missing or null. Use count($queue) to ask for its size.",
+  "examples": [
+    {
+      "code": "<?php\n$queue = [\"Ana\", \"Luis\"];\necho $queue[0];\necho PHP_EOL;\necho count($queue);",
+      "log": [
+        "Ana",
+        "2"
+      ],
+      "output": "PHP output · Ana then 2",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "The two names receive keys zero and one.",
+        "Read the entry with key zero.",
+        "Print a line ending before the count.",
+        "Count both entries. This is a function call, unlike JavaScript’s length property."
+      ]
+    },
+    {
+      "code": "<?php\n$items = [];\n$items[] = \"Notebook\";\necho $items[1] ?? \"No second item\";",
+      "log": [
+        "No second item"
+      ],
+      "output": "PHP output · No second item",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Create an empty list.",
+        "The first append receives key zero.",
+        "Key one does not exist. The fallback supplies a meaningful label without an undefined key warning."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Append a third name. Print the second name followed by the updated list size.",
+      "starter": "<?php\n$names = [\"Mia\", \"Ben\"];",
+      "solution": "<?php\n$names = [\"Mia\", \"Ben\"];\n$names[] = \"Jo\";\necho $names[1] . \" of \" . count($names);",
+      "expected": "Ben of 3",
+      "hints": [
+        "Array: an ordered collection of keyed values. Index: an integer key used as a position. Append: add another entry. Fallback: a value used when the requested entry is unavailable.",
+        "Count entries separately from the index used to read Ben.",
+        "<?php\n$names = [\"Mia\", \"Ben\"];\n$names[] = \"Jo\";…"
+      ],
+      "why": "The append adds position two. Ben remains at position one and count now returns three.",
+      "alternative": "Build the complete list up front if all three names are known."
+    },
+    "first": {
+      "problem": "Write a list of supply prices and print only its third number.",
+      "starter": "",
+      "solution": "<?php\n$prices = [8, 15, 35];\necho $prices[2];",
+      "expected": "35",
+      "hints": [
+        "Create a list, append entries, count them and handle an absent position without a warning.",
+        "The first index is zero.",
+        "<?php\n$prices = [8, 15, 3…"
+      ],
+      "why": "Three consecutive values occupy positions zero through two. The final price is at key two.",
+      "alternative": "Keep the chosen index in $position and read $prices[$position]."
+    },
+    "second": {
+      "problem": "Show Empty for a missing first name. Confirm a later append changes the output.",
+      "starter": "<?php\n$names = [];",
+      "solution": "<?php\n$names = [];\necho $names[0] ?? \"Empty\";",
+      "expected": "Empty at first. A new first name replaces that label after an append before echo.",
+      "hints": [
+        "A numbered ticket roll starts with ticket zero in this example. Two issued tickets occupy positions zero and one, even though the count is two.",
+        "Use a fallback on the requested key.",
+        "<?php\n$names = [];\necho $…"
+      ],
+      "why": "The operator checks existence and null without directly reading a missing key.",
+      "alternative": "Use an explicit if checking count for a known consecutive list."
+    },
+    "challenge": {
+      "problem": "Report the last member of a consecutive list or No entries for an empty list. Use a branch before calculating the index.",
+      "starter": "",
+      "solution": "<?php\n$team = [\"Pia\", \"Dan\"];\nif (count($team) === 0) { echo \"No entries\"; }\nelse { echo $team[count($team) - 1]; }",
+      "expected": "Dan for this list and No entries for an empty list.",
+      "hints": [
+        "Use square brackets around a list of comma-separated values. $queue[0] reads a position. Writing $queue[] = \"Ada\"; appends with the next automatic integer key. Empty brackets cannot read an item. The pair ?? requests the value on the right when the left key is missing or null. Use count($queue) to ask for its size.",
+        "Use the count only after confirming it is positive.",
+        "<?php\n$team = [\"Pia\", \"Dan\"];\nif (count($team) === 0) { echo…"
+      ],
+      "why": "Two elements occupy keys zero and one. The guard prevents trying a negative position for empty input.",
+      "alternative": "For arrays with arbitrary keys, use array_key_last($team) after the empty check to obtain the final real key."
+    },
+    "debug": {
+      "problem": "The program reports Undefined array key 2. The clerk asked for the second product. Diagnose the indexing mistake.",
+      "starter": "<?php\n$items = [\"Oil\", \"Salt\"];\necho $items[2];",
+      "solution": "<?php\n$items = [\"Oil\", \"Salt\"];\necho $items[1];",
+      "expected": "Salt without an undefined key warning.",
+      "hints": [
+        "Array: an ordered collection of keyed values. Index: an integer key used as a position. Append: add another entry. Fallback: a value used when the requested entry is unavailable.",
+        "Label both positions starting at zero.",
+        "<?php\n$items = [\"Oil\", \"Sa…"
+      ],
+      "why": "Index two would be the third slot. The second item belongs to index one.",
+      "alternative": "If a second product is optional, use $items[1] ?? \"None\"."
+    }
+  },
+  "tip": "Use a fallback only when absence is permitted. Fix the incorrect key instead of hiding a required missing value.",
+  "summary": "Use [] to create a list or append on the left of assignment. Read positions from zero. Use count and a deliberate fallback.",
+  "questions": [
+    {
+      "id": "php-lists-1",
+      "prompt": "Which PHP function counts array entries?",
+      "answer": "count",
+      "lesson": "php-lists",
+      "topic": "Indexed PHP arrays",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The count function takes the collection as an argument and returns an integer size."
+    },
+    {
+      "id": "php-lists-2",
+      "prompt": "What key does the first element receive in a plain list literal?",
+      "answer": "0",
+      "lesson": "php-lists",
+      "topic": "Indexed PHP arrays",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "Automatic indexing begins at zero in a new list."
+    },
+    {
+      "id": "php-lists-3",
+      "prompt": "Which operation appends a value to $names?",
+      "answer": "$names[] = \"Mai\";",
+      "lesson": "php-lists",
+      "topic": "Indexed PHP arrays",
+      "difficulty": "Easy",
+      "choices": [
+        "$names[] = \"Mai\";",
+        "$names[0] = \"Mai\";"
+      ],
+      "explanation": "Empty brackets on assignment choose the next automatic key.",
+      "incorrect": "Key zero might already exist and would be overwritten."
+    },
+    {
+      "id": "php-lists-4",
+      "prompt": "What does echo count([]); print?",
+      "answer": "0",
+      "lesson": "php-lists",
+      "topic": "Indexed PHP arrays",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The literal contains no entries."
+    },
+    {
+      "id": "php-lists-5",
+      "prompt": "Type the two-character fallback operator used for absent array keys.",
+      "answer": "??",
+      "lesson": "php-lists",
+      "topic": "Indexed PHP arrays",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "Null coalescing selects the fallback when a key is missing or its value is null."
+    },
+    {
+      "id": "php-lists-6",
+      "prompt": "Which value appears for $a = [\"L\", \"M\"]; echo $a[1];?",
+      "answer": "M",
+      "lesson": "php-lists",
+      "topic": "Indexed PHP arrays",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The first entry has key zero. Index one reads the next entry."
+    },
+    {
+      "id": "php-lists-7",
+      "prompt": "Does $a[0] ?? \"None\" replace an existing numeric zero?",
+      "answer": "No",
+      "lesson": "php-lists",
+      "topic": "Indexed PHP arrays",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "Zero exists and is not null.",
+      "incorrect": "Null coalescing is different from checking whether a value is truthy."
+    },
+    {
+      "id": "php-lists-8",
+      "prompt": "What does $a = [null]; echo $a[0] ?? \"None\"; display?",
+      "answer": "None",
+      "lesson": "php-lists",
+      "topic": "Indexed PHP arrays",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "A null entry triggers the fallback even though its key exists."
+    },
+    {
+      "id": "php-lists-9",
+      "prompt": "An indexed list has four consecutive entries starting at zero. What is the final index?",
+      "answer": "3",
+      "lesson": "php-lists",
+      "topic": "Indexed PHP arrays",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "The four occupied positions are zero, one, two and three."
+    },
+    {
+      "id": "php-lists-10",
+      "prompt": "Why can count minus one be an invalid key in a general PHP array?",
+      "answer": "Keys can have gaps",
+      "lesson": "php-lists",
+      "topic": "Indexed PHP arrays",
+      "difficulty": "Hard",
+      "choices": [
+        "Keys can have gaps",
+        "Counting always begins at negative one"
+      ],
+      "explanation": "A count tells you how many entries exist rather than how they were keyed.",
+      "incorrect": "A fresh automatic list begins at zero."
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "slug": "js-events",
+  "title": "Build a ticket counter that responds to clicks",
+  "topic": "Event listeners and state",
+  "language": "javascript",
+  "minutes": 50,
+  "requires": "js-document",
+  "goal": "Register a click listener, maintain a count across interactions and render it without reloading.",
+  "intro": "A service counter issues one ticket every time a clerk presses a button. The program must wait for a person to act. Running one increment when the page loads would issue a ticket before anyone asked for one.",
+  "discussion": "An event is a notification such as a button activation. A listener tells the browser which function should handle that event later. Pass the function itself when registering it. Adding parentheses would call it immediately. Each click calls the handler again. A variable outside the handler retains the current count between calls while this page is open. That changing information is state. Keep it as a number, then render a readable string. A refresh starts the script again and loses unsaved state. This demonstration is local and does not allocate shared ticket numbers across devices.",
+  "analogy": "Giving a receptionist a telephone number means call later when a visitor arrives. Dialing it yourself during setup would make a call before there is a visitor.",
+  "terms": "Event: a notification from the browser. Handler or callback: a function supplied for later execution. State: information that affects the current display. Render: show that information to the user.",
+  "syntax": "In button.addEventListener(\"click\", issue) the first argument names the event and the comma separates the second argument, a function reference. The registration line runs once. The braces after function issue() hold the work performed later. A real button of type button supports keyboard activation without submitting a form.",
+  "examples": [
+    {
+      "code": "const button = document.querySelector(\"#add\");\nfunction greet() {\n  console.log(\"Visitor arrived\");\n}\nbutton.addEventListener(\"click\", greet);",
+      "log": [
+        "Visitor arrived"
+      ],
+      "output": "Console output · Visitor arrived",
+      "lines": [
+        "Locate the button supplied in the practice document.",
+        "Declare a function without any required inputs.",
+        "Log a message only when the handler runs.",
+        "Finish the function body.",
+        "Pass the function by name. Click once to see the message. There is no message on load."
+      ]
+    },
+    {
+      "code": "const button = document.querySelector(\"#add\");\nconst panel = document.querySelector(\"#notice\");\nlet count = 0;\nfunction issue() {\n  count = count + 1;\n  panel.textContent = \"Ticket \" + count;\n  console.log(count);\n}\nbutton.addEventListener(\"click\", issue);",
+      "log": [
+        "1",
+        "2"
+      ],
+      "output": "Console output · 1 then 2",
+      "lines": [
+        "Select the control that will receive activations.",
+        "Select the paragraph that will display the number.",
+        "Initialize the count once before any clicks.",
+        "Declare the action to reuse for each visitor.",
+        "Read the earlier count, add one and keep the result.",
+        "Render the updated number. The label is separate from numeric state.",
+        "Report the number for testing.",
+        "Finish this activation’s work.",
+        "Register once. Activate twice to see Ticket 1 and then Ticket 2."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Start with the two selectors. Write a named function that changes Waiting to Next customer. Register it and check both a mouse click and the Enter key after Tab focuses the button.",
+      "starter": "const button = document.querySelector(\"#add\");\nconst panel = document.querySelector(\"#notice\");",
+      "solution": "const button = document.querySelector(\"#add\");\nconst panel = document.querySelector(\"#notice\");\nfunction next() { panel.textContent = \"Next customer\"; }\nbutton.addEventListener(\"click\", next);",
+      "expected": "Waiting before activation, Next customer afterward.",
+      "hints": [
+        "Event: a notification from the browser. Handler or callback: a function supplied for later execution. State: information that affects the current display. Render: show that information to the user.",
+        "Put the assignment inside the function and pass the name without parentheses.",
+        "const button = document.querySelector(\"#add\");\nconst panel = document.querySelector(\"#notice\");\n…"
+      ],
+      "why": "The listener registers once. A native button supports pointer and keyboard activation, both of which dispatch click.",
+      "alternative": "Use a separate display function and call it from the handler."
+    },
+    "first": {
+      "problem": "Make the button print one message saying Recorded per activation without changing the document.",
+      "starter": "",
+      "solution": "const button = document.querySelector(\"#add\");\nfunction record() { console.log(\"Recorded\"); }\nbutton.addEventListener(\"click\", record);",
+      "expected": "Two clicks produce two messages and the paragraph remains Waiting.",
+      "hints": [
+        "Register a click listener, maintain a count across interactions and render it without reloading.",
+        "The logging action goes inside the callback.",
+        "const button = document.querySelector(\"#add\");\nfunction record() { …"
+      ],
+      "why": "Each activation runs the same function. No property changes the paragraph.",
+      "alternative": "Keep a numeric count and log that count beside each confirmation."
+    },
+    "second": {
+      "problem": "Start an attendance counter at ten. Each activation adds one. Print the count on the page without the ticket prefix.",
+      "starter": "",
+      "solution": "let present = 10;\nconst panel = document.querySelector(\"#notice\");\nfunction attend() {\n  present = present + 1;\n  panel.textContent = \"Present \" + present;\n}\ndocument.querySelector(\"#add\").addEventListener(\"click\", attend);",
+      "expected": "Present 11 then Present 12 after two activations.",
+      "hints": [
+        "Giving a receptionist a telephone number means call later when a visitor arrives. Dialing it yourself during setup would make a call before there is a visitor.",
+        "Declare present outside the function.",
+        "let present = 10;\nconst panel = document.querySelector(\"#notice\");\nfunction attend() {\n  present = present + 1;…"
+      ],
+      "why": "State initialized once survives each callback. The selector result can be used directly for registration.",
+      "alternative": "Store the selected button in a named constant before registering."
+    },
+    "challenge": {
+      "problem": "Limit registrations to three. Display Full on a fourth click and keep the count at three. Confirm the behavior after reload.",
+      "starter": "",
+      "solution": "const panel = document.querySelector(\"#notice\");\nlet total = 0;\nfunction register() {\n  if (total >= 3) { panel.textContent = \"Full\"; return; }\n  total = total + 1;\n  panel.textContent = \"Registered \" + total;\n}\ndocument.querySelector(\"#add\").addEventListener(\"click\", register);",
+      "expected": "Registered 1 through Registered 3, then Full. Refresh returns to Waiting.",
+      "hints": [
+        "In button.addEventListener(\"click\", issue) the first argument names the event and the comma separates the second argument, a function reference. The registration line runs once. The braces after function issue() hold the work performed later. A real button of type button supports keyboard activation without submitting a form.",
+        "Stop the handler before the increment when capacity is reached.",
+        "const panel = document.querySelector(\"#notice\");\nlet total = 0;\nfunction register() {\n  if (total >= 3) { panel.textContent = \"Full\"; retur…"
+      ],
+      "why": "The early return without a value exits the handler. No later click can increment past three in this page instance.",
+      "alternative": "Use an if and else so the increment occurs only when total is below the limit."
+    },
+    "debug": {
+      "problem": "A message appears on load and clicking does nothing. Identify what the registration call receives.",
+      "starter": "function hello() { console.log(\"Hi\"); }\ndocument.querySelector(\"#add\").addEventListener(\"click\", hello());",
+      "solution": "function hello() { console.log(\"Hi\"); }\ndocument.querySelector(\"#add\").addEventListener(\"click\", hello);",
+      "expected": "No initial message. Each activation prints Hi.",
+      "hints": [
+        "Event: a notification from the browser. Handler or callback: a function supplied for later execution. State: information that affects the current display. Render: show that information to the user.",
+        "Compare passing a function with calling one.",
+        "function hello() { console.log(\"Hi\"); }\ndocument.que…"
+      ],
+      "why": "The broken code runs hello during setup and passes its undefined return value. Passing the reference lets the browser call it later.",
+      "alternative": "Define a separate handler function that calls hello, then pass the handler by name."
+    }
+  },
+  "tip": "Register listeners once. Test the first click, repeated clicks, boundary conditions, keyboard activation and refresh.",
+  "summary": "State belongs outside the handler when it must survive repeated activations. Pass a function reference and update the display inside it.",
+  "questions": [
+    {
+      "id": "js-events-1",
+      "prompt": "Which event fires when a native button is activated?",
+      "answer": "click",
+      "lesson": "js-events",
+      "topic": "Event listeners and state",
+      "difficulty": "Easy",
+      "choices": [
+        "click",
+        "load"
+      ],
+      "explanation": "Click represents activation through a pointer or keyboard.",
+      "incorrect": "Load describes a resource becoming available."
+    },
+    {
+      "id": "js-events-2",
+      "prompt": "Type the method name used to register a listener, preserving capitalization.",
+      "answer": "addEventListener",
+      "lesson": "js-events",
+      "topic": "Event listeners and state",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The browser provides this method on event targets such as buttons."
+    },
+    {
+      "id": "js-events-3",
+      "prompt": "Which expression passes the function itself?",
+      "answer": "issue",
+      "lesson": "js-events",
+      "topic": "Event listeners and state",
+      "difficulty": "Easy",
+      "choices": [
+        "issue",
+        "issue()"
+      ],
+      "explanation": "The name refers to the callable function.",
+      "incorrect": "Parentheses execute it and produce its return value."
+    },
+    {
+      "id": "js-events-4",
+      "prompt": "When does the body of a click handler normally run?",
+      "answer": "After activation",
+      "lesson": "js-events",
+      "topic": "Event listeners and state",
+      "difficulty": "Moderate",
+      "choices": [
+        "After activation",
+        "At declaration time"
+      ],
+      "explanation": "The browser invokes the registered function when the event occurs.",
+      "incorrect": "Declaring a function does not execute its body."
+    },
+    {
+      "id": "js-events-5",
+      "prompt": "Starting at zero and adding one per click, what is the count after five clicks?",
+      "answer": "5",
+      "lesson": "js-events",
+      "topic": "Event listeners and state",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The handler runs once per activation and reads the preceding numeric count."
+    },
+    {
+      "id": "js-events-6",
+      "prompt": "Where should a count live to survive repeated handler calls?",
+      "answer": "Outside the handler",
+      "lesson": "js-events",
+      "topic": "Event listeners and state",
+      "difficulty": "Moderate",
+      "choices": [
+        "Outside the handler",
+        "In a fresh local variable initialized to zero on each call"
+      ],
+      "explanation": "The external binding remains available between activations.",
+      "incorrect": "Reinitializing a local count discards prior clicks."
+    },
+    {
+      "id": "js-events-7",
+      "prompt": "Does this in-memory count automatically survive a full reload?",
+      "answer": "No",
+      "lesson": "js-events",
+      "topic": "Event listeners and state",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "The script starts over when a new document loads.",
+      "incorrect": "No persistent storage was used."
+    },
+    {
+      "id": "js-events-8",
+      "prompt": "Why use type=\"button\" for a counter control inside a form?",
+      "answer": "Avoid accidental submission",
+      "lesson": "js-events",
+      "topic": "Event listeners and state",
+      "difficulty": "Hard",
+      "choices": [
+        "Avoid accidental submission",
+        "Prevent keyboard activation"
+      ],
+      "explanation": "Explicit type button gives a non-submitting action.",
+      "incorrect": "A native button remains keyboard accessible."
+    },
+    {
+      "id": "js-events-9",
+      "prompt": "A counter displays 1 after every click. Which line is most suspicious?",
+      "answer": "let count = 0 inside the handler",
+      "lesson": "js-events",
+      "topic": "Event listeners and state",
+      "difficulty": "Hard",
+      "choices": [
+        "let count = 0 inside the handler",
+        "A selector stored before registration"
+      ],
+      "explanation": "Repeated initialization resets state on every callback.",
+      "incorrect": "Reusing a selected button does not reset a numeric value."
+    },
+    {
+      "id": "js-events-10",
+      "prompt": "Which behavior best tests a capacity of three?",
+      "answer": "Check the third and fourth activations",
+      "lesson": "js-events",
+      "topic": "Event listeners and state",
+      "difficulty": "Hard",
+      "choices": [
+        "Check the third and fourth activations",
+        "Only check the first click"
+      ],
+      "explanation": "The last allowed and first rejected cases expose an off-by-one mistake.",
+      "incorrect": "The first entry alone cannot demonstrate the upper bound."
+    }
+  ]
+}

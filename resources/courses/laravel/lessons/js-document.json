@@ -1,0 +1,238 @@
+{
+  "slug": "js-document",
+  "title": "Update page text through the DOM",
+  "topic": "DOM selection and textContent",
+  "language": "javascript",
+  "minutes": 40,
+  "requires": "js-loops",
+  "goal": "Find a page element from a script, replace its text and handle a missing match.",
+  "intro": "The cashier can read the console, but the customer needs to see the total on the page. JavaScript can change a selected part of the document after the browser builds it.",
+  "discussion": "The Document Object Model, shortened to DOM, represents the live elements of the page. The browser makes that document available through a name called document. Its querySelector method accepts a CSS selector string and returns the first matching element. When nothing matches, it returns null, a value signaling deliberate absence. Check for that result before trying to use a property. Setting textContent replaces the contents of the selected element with plain text. It also removes existing nested elements, so choose the smallest appropriate target. Reloading starts from the saved HTML and runs the script again.",
+  "analogy": "A display board has labeled slots. You find the slot by its label and replace the note inside it. The original printed template at the office has not changed.",
+  "terms": "DOM: the browser’s live representation of the document. Selector: a pattern that identifies an element. null: a value used here for a missing match. Property assignment: changing information belonging to an object.",
+  "syntax": "The dot in document.querySelector selects a method. The quoted #notice is a CSS selector for id=\"notice\". The hash is part of the selector, not the HTML identifier. In panel.textContent = \"Open\" the dot picks a property and = supplies new text. Uppercase S and C in the two names matter.",
+  "examples": [
+    {
+      "code": "const panel = document.querySelector(\"#notice\");\npanel.textContent = \"Counter open\";\nconsole.log(panel.textContent);",
+      "log": [
+        "Counter open"
+      ],
+      "output": "Console output · Counter open",
+      "lines": [
+        "Find the paragraph with the matching identifier in index.html.",
+        "Replace Waiting on the visible page. The fixed practice document guarantees this element exists.",
+        "Read back the current text so the console and page can be compared."
+      ]
+    },
+    {
+      "code": "const panel = document.querySelector(\"#missing\");\nif (panel === null) {\n  console.log(\"Check the id\");\n} else {\n  panel.textContent = \"Found\";\n}",
+      "log": [
+        "Check the id"
+      ],
+      "output": "Console output · Check the id",
+      "lines": [
+        "Deliberately request an identifier absent from this practice page.",
+        "Compare the result with null before accessing it.",
+        "The missing element is reported without causing a property error.",
+        "The other path runs only for a real match.",
+        "This assignment is skipped in the supplied setup.",
+        "Finish the guard. Waiting remains unchanged in the browser."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Locate the notice paragraph. Read its initial text, change it to Ready for pickup, then read again. Compare the two messages to the visible paragraph.",
+      "starter": "const panel = document.querySelector(\"#notice\");",
+      "solution": "const panel = document.querySelector(\"#notice\");\nconsole.log(panel.textContent);\npanel.textContent = \"Ready for pickup\";\nconsole.log(panel.textContent);",
+      "expected": "Waiting then Ready for pickup. Only the latter stays visible in the paragraph.",
+      "hints": [
+        "DOM: the browser’s live representation of the document. Selector: a pattern that identifies an element. null: a value used here for a missing match. Property assignment: changing information belonging to an object.",
+        "Read the same property on each side of the assignment.",
+        "const panel = document.querySelector(\"#notice\");\nconsole.log(panel.textConte…"
+      ],
+      "why": "The first read reports the original markup. The assignment updates the live document for the second read.",
+      "alternative": "Use the Elements panel to compare the live paragraph with View page source."
+    },
+    "first": {
+      "problem": "Replace the heading with the text Stock report by selecting its tag.",
+      "starter": "",
+      "solution": "const heading = document.querySelector(\"h1\");\nheading.textContent = \"Stock report\";",
+      "expected": "The first heading reads Stock report.",
+      "hints": [
+        "Find a page element from a script, replace its text and handle a missing match.",
+        "A type selector uses just the tag name.",
+        "const heading = document.querySelector(\"h…"
+      ],
+      "why": "The selector matches the first heading. Updating its text does not touch the paragraph.",
+      "alternative": "Give the heading its own id and select it using a hash."
+    },
+    "second": {
+      "problem": "Show a total calculated from three items at 18 pesos each in the notice.",
+      "starter": "",
+      "solution": "const panel = document.querySelector(\"#notice\");\nconst amount = 3 * 18;\npanel.textContent = \"Due ₱\" + amount;",
+      "expected": "Due ₱54",
+      "hints": [
+        "A display board has labeled slots. You find the slot by its label and replace the note inside it. The original printed template at the office has not changed.",
+        "Calculate before joining the label.",
+        "const panel = document.querySelector(\"#notice\");\nconst…"
+      ],
+      "why": "The numeric expression finishes in its own statement. The resulting string is assigned to the paragraph.",
+      "alternative": "Group the multiplication directly within the assignment."
+    },
+    "challenge": {
+      "problem": "Write a function that accepts a selector and message. Return false if missing and true after a successful update. Test two selectors.",
+      "starter": "",
+      "solution": "function show(selector, message) {\n  const target = document.querySelector(selector);\n  if (target === null) { return false; }\n  target.textContent = message;\n  return true;\n}\nconsole.log(show(\"#notice\", \"Open\"));\nconsole.log(show(\"#absent\", \"Closed\"));",
+      "expected": "true then false. The paragraph reads Open.",
+      "hints": [
+        "The dot in document.querySelector selects a method. The quoted #notice is a CSS selector for id=\"notice\". The hash is part of the selector, not the HTML identifier. In panel.textContent = \"Open\" the dot picks a property and = supplies new text. Uppercase S and C in the two names matter.",
+        "Check for absence before the property write.",
+        "function show(selector, message) {\n  const target = document.querySelector(selector);\n  if (target === null) { return false; }…"
+      ],
+      "why": "An early return avoids writing to null. The second call fails safely without overwriting the first result.",
+      "alternative": "Use if and else to keep the two return paths visibly separate."
+    },
+    "debug": {
+      "problem": "A TypeError mentions setting textContent on null. Compare the selector with the practice HTML and repair it.",
+      "starter": "const panel = document.querySelector(\"notice\");\npanel.textContent = \"Done\";",
+      "solution": "const panel = document.querySelector(\"#notice\");\npanel.textContent = \"Done\";",
+      "expected": "Done appears in the paragraph.",
+      "hints": [
+        "DOM: the browser’s live representation of the document. Selector: a pattern that identifies an element. null: a value used here for a missing match. Property assignment: changing information belonging to an object.",
+        "A bare word selects by tag name.",
+        "const panel = document.querySelector(\"…"
+      ],
+      "why": "The page contains a p with an identifier, not a notice tag. The hash switches to identifier matching.",
+      "alternative": "Select p#notice to require both the tag and its identifier."
+    }
+  },
+  "tip": "Keep the defer attribute on the loaded script. Use textContent for plain text, especially when the text comes from someone else.",
+  "summary": "Select one element, handle a missing match and update the smallest target. DOM changes last only for the current page instance.",
+  "questions": [
+    {
+      "id": "js-document-1",
+      "prompt": "Which browser name refers to the current document?",
+      "answer": "document",
+      "lesson": "js-document",
+      "topic": "DOM selection and textContent",
+      "difficulty": "Easy",
+      "choices": [
+        "document",
+        "console"
+      ],
+      "explanation": "Document provides access to the page tree.",
+      "incorrect": "Console provides diagnostic tools."
+    },
+    {
+      "id": "js-document-2",
+      "prompt": "Type the selector for id=\"bill\".",
+      "answer": "#bill",
+      "lesson": "js-document",
+      "topic": "DOM selection and textContent",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "A hash before a name selects its HTML identifier."
+    },
+    {
+      "id": "js-document-3",
+      "prompt": "What value signals that querySelector found no element?",
+      "answer": "null",
+      "lesson": "js-document",
+      "topic": "DOM selection and textContent",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The method uses null to represent an absent match."
+    },
+    {
+      "id": "js-document-4",
+      "prompt": "Which property replaces the contents of an element with plain text?",
+      "answer": "textContent",
+      "lesson": "js-document",
+      "topic": "DOM selection and textContent",
+      "difficulty": "Moderate",
+      "choices": [
+        "textContent",
+        "length"
+      ],
+      "explanation": "Assigning textContent creates text inside the element.",
+      "incorrect": "Length describes a count and does not change the paragraph."
+    },
+    {
+      "id": "js-document-5",
+      "prompt": "How many matching elements can one successful querySelector call return? Type a digit.",
+      "answer": "1",
+      "lesson": "js-document",
+      "topic": "DOM selection and textContent",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "It returns only the first matching element, even if several qualify."
+    },
+    {
+      "id": "js-document-6",
+      "prompt": "What does document.querySelector(\"p\") target?",
+      "answer": "The first paragraph",
+      "lesson": "js-document",
+      "topic": "DOM selection and textContent",
+      "difficulty": "Moderate",
+      "choices": [
+        "The first paragraph",
+        "The element with id p"
+      ],
+      "explanation": "A bare name is a tag selector.",
+      "incorrect": "An id selector would start with a hash."
+    },
+    {
+      "id": "js-document-7",
+      "prompt": "Does setting textContent to \"<b>Open</b>\" create bold markup?",
+      "answer": "No",
+      "lesson": "js-document",
+      "topic": "DOM selection and textContent",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "The bracket characters are inserted as plain text.",
+      "incorrect": "HTML parsing is not performed by this property."
+    },
+    {
+      "id": "js-document-8",
+      "prompt": "Why check an element against null before assigning textContent?",
+      "answer": "Avoid a property error when absent",
+      "lesson": "js-document",
+      "topic": "DOM selection and textContent",
+      "difficulty": "Hard",
+      "choices": [
+        "Avoid a property error when absent",
+        "Force the browser to download a stylesheet"
+      ],
+      "explanation": "A null reference has no writable textContent property.",
+      "incorrect": "The condition does not request any resources."
+    },
+    {
+      "id": "js-document-9",
+      "prompt": "The script sets a parent’s textContent and a nested button disappears. Why?",
+      "answer": "Replacing the contents removed the children",
+      "lesson": "js-document",
+      "topic": "DOM selection and textContent",
+      "difficulty": "Hard",
+      "choices": [
+        "Replacing the contents removed the children",
+        "The button moved automatically to head"
+      ],
+      "explanation": "Text replaces all existing child nodes of the target.",
+      "incorrect": "The DOM does not relocate the old button to the document head."
+    },
+    {
+      "id": "js-document-10",
+      "prompt": "A script in head runs before a paragraph exists. Which attribute on the external classic script lets HTML parsing finish first?",
+      "answer": "defer",
+      "lesson": "js-document",
+      "topic": "DOM selection and textContent",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "A deferred external script executes after parsing, so the paragraph is present at selection time."
+    }
+  ]
+}

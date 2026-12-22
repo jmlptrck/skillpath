@@ -1,0 +1,229 @@
+{
+  "slug": "page-assets",
+  "title": "Diagnose a page with a missing image",
+  "topic": "Page resources",
+  "minutes": 30,
+  "requires": "query-form",
+  "goal": "Distinguish an HTML request from a separate asset request and trace a broken reference.",
+  "intro": "A barangay logo disappears although the notice text loads. Rather than replacing the entire website, investigate the missing resource on its own.",
+  "discussion": "A page can refer to additional files called assets. While parsing the HTML, the browser discovers a picture address and may request it independently. Put a small local picture named logo.png beside lab.html. Use Network with the image filter and disable cache while Developer Tools is open. Reload the document. Compare the requested image path and status to the page request. The browser can display fallback text if it cannot show the picture.",
+  "analogy": "The HTML is a packing list. Each listed item still needs to arrive; receiving the list is not proof that every package arrived.",
+  "terms": "Asset: supporting file. Source URL: location to fetch. Fallback: substitute when the preferred result is unavailable. Cache: saved response that can be reused.",
+  "syntax": "img embeds a picture without a closing tag. src names the file. alt gives a text alternative describing its meaning. width=\"96\" requests a display width in CSS pixels; it does not reduce the file size. An empty alt is for purely decorative pictures.",
+  "examples": [
+    {
+      "code": "<img src=\"logo.png\" alt=\"Malaya clinic\" width=\"96\">",
+      "output": "With a valid logo.png, the page shows a small image. Network lists its request.",
+      "lines": [
+        "The relative source points beside the document. The alternative conveys the identity if the picture cannot be seen."
+      ]
+    },
+    {
+      "code": "<p>Clinic schedule</p>\n<img src=\"missing.png\" alt=\"Malaya clinic\" width=\"96\">",
+      "output": "The sentence remains. The deliberately missing asset returns 404; the browser may show fallback text.",
+      "lines": [
+        "The paragraph comes from the successful HTML response.",
+        "The second URL is requested separately. The alternative does not change its status."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "With a local logo in place, inspect the image request. Keep the file safe and change only the reference to missing.png. Add the schedule as ordinary text. Refresh and compare the document and image rows.",
+      "starter": "<img src=\"logo.png\" alt=\"Malaya clinic\" width=\"96\">",
+      "expected": "The sentence remains. The deliberately missing asset returns 404; the browser may show fallback text.",
+      "hints": [
+        "Asset: supporting file. Source URL: location to fetch. Fallback: substitute when the preferred result is unavailable. Cache: saved response that can be reused.",
+        "img embeds a picture without a closing tag. src names the file. alt gives a text alternative describing its meaning. width=\"96\" requests a display width in CSS pixels; it does not reduce the file size. An empty alt is for purely decorative pictures.",
+        "<p>Clinic schedule</p>\n<img src=\"missi…"
+      ],
+      "solution": "<p>Clinic schedule</p>\n<img src=\"missing.png\" alt=\"Malaya clinic\" width=\"96\">",
+      "why": "The paragraph comes from the successful HTML response. The second URL is requested separately. The alternative does not change its status.",
+      "alternative": "Try a smaller experiment first. Use a numeric width without a unit and describe what the logo identifies."
+    },
+    "first": {
+      "problem": "Display logo.png at a width of 64 pixels with a meaningful alternative.",
+      "starter": "",
+      "expected": "The logo is narrower while its source URL stays the same.",
+      "hints": [
+        "A document and its images can succeed or fail independently.",
+        "Use a numeric width without a unit and describe what the logo identifies.",
+        "<img src=\"logo.png\" alt=\"…"
+      ],
+      "solution": "<img src=\"logo.png\" alt=\"Malaya clinic\" width=\"64\">",
+      "why": "Only display width changed; the downloaded resource did not.",
+      "alternative": "Use a smaller original file if the goal is fewer bytes."
+    },
+    "second": {
+      "problem": "Copy the picture into a folder named images and reference that copy.",
+      "starter": "",
+      "expected": "The image request path ends in /images/logo.png.",
+      "hints": [
+        "The HTML is a packing list. Each listed item still needs to arrive; receiving the list is not proof that every package arrived.",
+        "Begin the relative address with the new directory name.",
+        "<img src=\"images/logo.p…"
+      ],
+      "solution": "<img src=\"images/logo.png\" alt=\"Malaya clinic\">",
+      "why": "src must include the folder from the document to the image.",
+      "alternative": "Use /images/logo.png from this server root."
+    },
+    "challenge": {
+      "problem": "Show the clinic name as text beside a redundant decorative logo. Avoid repeating the same accessible name.",
+      "starter": "",
+      "expected": "The name remains readable with pictures disabled.",
+      "hints": [
+        "img embeds a picture without a closing tag. src names the file. alt gives a text alternative describing its meaning. width=\"96\" requests a display width in CSS pixels; it does not reduce the file size. An empty alt is for purely decorative pictures.",
+        "Use an empty alternative if the nearby text already conveys the name.",
+        "<p>Malaya clinic <img src=\"logo.png\" alt=\"\" width=\"32\">…"
+      ],
+      "solution": "<p>Malaya clinic <img src=\"logo.png\" alt=\"\" width=\"32\"></p>",
+      "why": "Empty alt tells assistive technology to skip the decorative duplicate.",
+      "alternative": "Remove the decorative image entirely."
+    },
+    "debug": {
+      "problem": "Investigate: The file exists but no request for logo.png appears. Record your diagnosis before you repair the starter.",
+      "starter": "<img href=\"logo.png\" alt=\"Clinic\">",
+      "expected": "Network shows the logo request on an uncached load.",
+      "hints": [
+        "Asset: supporting file. Source URL: location to fetch. Fallback: substitute when the preferred result is unavailable. Cache: saved response that can be reused.",
+        "Compare the attribute for an image source with the one for a link destination.",
+        "<img ___alt=\"Clinic\">"
+      ],
+      "solution": "<img src=\"logo.png\" alt=\"Clinic\">",
+      "why": "href is for links here. An image needs a source before the browser can request it.",
+      "alternative": "Insert a fresh image element using the root-relative path /logo.png."
+    }
+  },
+  "tip": "Check whether the asset was requested before investigating its status, dimensions or encoding.",
+  "summary": "A document and its images can succeed or fail independently.",
+  "questions": [
+    {
+      "id": "page-assets-1",
+      "prompt": "Which tag embeds an image?",
+      "answer": "img",
+      "lesson": "page-assets",
+      "topic": "Page resources",
+      "difficulty": "Easy",
+      "choices": [
+        "img",
+        "a"
+      ],
+      "explanation": "img requests a picture to show in place.",
+      "incorrect": "An anchor normally creates a navigation link."
+    },
+    {
+      "id": "page-assets-2",
+      "prompt": "Type the image source attribute name.",
+      "answer": "src",
+      "lesson": "page-assets",
+      "topic": "Page resources",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The browser uses src to locate the picture."
+    },
+    {
+      "id": "page-assets-3",
+      "prompt": "Which attribute supplies a text alternative?",
+      "answer": "alt",
+      "lesson": "page-assets",
+      "topic": "Page resources",
+      "difficulty": "Easy",
+      "choices": [
+        "alt",
+        "width"
+      ],
+      "explanation": "alt communicates meaning without the picture.",
+      "incorrect": "Width controls display size."
+    },
+    {
+      "id": "page-assets-4",
+      "prompt": "Does an image need an ending img tag?",
+      "answer": "No",
+      "lesson": "page-assets",
+      "topic": "Page resources",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "img is a void element with no children.",
+      "incorrect": "A closing img tag does not contain alternative text."
+    },
+    {
+      "id": "page-assets-5",
+      "prompt": "In this lab without an index fallback, a 200 document references a missing picture. What status do you expect for the picture?",
+      "answer": "404",
+      "lesson": "page-assets",
+      "topic": "Page resources",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The image has its own missing-resource response."
+    },
+    {
+      "id": "page-assets-6",
+      "prompt": "Will changing width from 96 to 64 alone shrink the downloaded PNG file?",
+      "answer": "No",
+      "lesson": "page-assets",
+      "topic": "Page resources",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "It changes the displayed size only.",
+      "incorrect": "The requested file remains identical."
+    },
+    {
+      "id": "page-assets-7",
+      "prompt": "Which tool helps distinguish no request from a failed request?",
+      "answer": "Network",
+      "lesson": "page-assets",
+      "topic": "Page resources",
+      "difficulty": "Moderate",
+      "choices": [
+        "Network",
+        "Text alignment"
+      ],
+      "explanation": "The list shows each attempted download.",
+      "incorrect": "Alignment affects appearance, not request evidence."
+    },
+    {
+      "id": "page-assets-8",
+      "prompt": "A repeated decorative logo adds no information. What should its alt value be?",
+      "answer": "Empty string",
+      "lesson": "page-assets",
+      "topic": "Page resources",
+      "difficulty": "Hard",
+      "choices": [
+        "Empty string",
+        "Filename"
+      ],
+      "explanation": "An empty alternative marks it as decorative.",
+      "incorrect": "A filename usually adds noise."
+    },
+    {
+      "id": "page-assets-9",
+      "prompt": "What can explain seeing a previously loaded picture without a fresh download?",
+      "answer": "Cache",
+      "lesson": "page-assets",
+      "topic": "Page resources",
+      "difficulty": "Hard",
+      "choices": [
+        "Cache",
+        "Paragraph tag"
+      ],
+      "explanation": "Stored resources can be reused.",
+      "incorrect": "A paragraph does not store responses."
+    },
+    {
+      "id": "page-assets-10",
+      "prompt": "Write the relative src for mark.png inside a child folder named art.",
+      "answer": "art/mark.png",
+      "lesson": "page-assets",
+      "topic": "Page resources",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "Begin in the current document directory and descend into art."
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "slug": "php-foreach",
+  "title": "Build a report with foreach",
+  "topic": "PHP iteration and totals",
+  "language": "php",
+  "minutes": 45,
+  "requires": "php-records",
+  "goal": "Read each entry in a collection, pair keys with values and compute a report total.",
+  "intro": "A school store wants a report of units on hand. Yesterday there were two products and tomorrow there may be thirty. A useful report should adapt to the records it receives.",
+  "discussion": "The foreach statement visits array entries in their stored order. On each pass it gives the current value a local working name. If the key is meaningful you can retrieve that too. The usual form shown here assigns a value to the loop variable. Replacing that variable alone does not rewrite the original array entry. An empty array produces no passes. Keep an accumulator outside the repeated block so it remembers prior entries. Read the final result after the loop.",
+  "analogy": "A clerk turns over one stock card at a time, reads the label and quantity, and adds that number to a running inventory sheet.",
+  "terms": "Iteration: one visit to an entry. Accumulator: a running result. Key-value pair: an entry with its label and its contents.",
+  "syntax": "In foreach ($stock as $name => $units), as separates the collection from the working names. The double arrow gives the key to $name and value to $units. With only as $row you get just the value. Braces contain the repeated statements. The shorthand $total += $units means $total = $total + $units for these numbers.",
+  "examples": [
+    {
+      "code": "<?php\n$stock = [\"Pen\" => 6, \"Pad\" => 2];\nforeach ($stock as $name => $units) {\n  echo $name . \": \" . $units . PHP_EOL;\n}",
+      "log": [
+        "Pen: 6",
+        "Pad: 2"
+      ],
+      "output": "PHP output · Pen: 6 then Pad: 2",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Use a product name as each key and a quantity as its value.",
+        "First bind Pen and six. On the second pass bind Pad and two.",
+        "Join the current label and number. End each report row on its own line.",
+        "Repeat until there are no remaining entries."
+      ]
+    },
+    {
+      "code": "<?php\n$rows = [[\"qty\" => 3], [\"qty\" => 7]];\n$total = 0;\nforeach ($rows as $row) {\n  $total += $row[\"qty\"];\n}\necho $total;",
+      "log": [
+        "10"
+      ],
+      "output": "PHP output · 10",
+      "lines": [
+        "Enter PHP mode. Keep the opening tag on its own line so the interpreter recognizes what follows.",
+        "Prepare a list of two records.",
+        "Initialize once so even an empty list has a defined total.",
+        "On each pass $row holds one record rather than a number.",
+        "Extract the numeric field and add it. Three becomes ten on the second pass.",
+        "All records have been processed.",
+        "Print only the final total."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Print a price list. Label each line with the product name and format its value as pesos. Add a third item to check the loop adapts.",
+      "starter": "<?php\n$prices = [\"Ink\" => 850, \"Paper\" => 1250];",
+      "solution": "<?php\n$prices = [\"Ink\" => 850, \"Paper\" => 1250];\nforeach ($prices as $name => $price) {\n  echo $name . \" ₱\" . number_format($price / 100, 2) . PHP_EOL;\n}",
+      "expected": "Ink ₱8.50 and Paper ₱12.50 on separate lines.",
+      "hints": [
+        "Iteration: one visit to an entry. Accumulator: a running result. Key-value pair: an entry with its label and its contents.",
+        "Ask foreach for both the key and the value.",
+        "<?php\n$prices = [\"Ink\" => 850, \"Paper\" => 1250];\nforeach ($prices as $name => $…"
+      ],
+      "why": "The name belongs to the key, while division applies only to the integer value. PHP_EOL separates the rows.",
+      "alternative": "Store the formatted price in a separate variable inside each pass."
+    },
+    "first": {
+      "problem": "Count stock quantities of three or fewer in a list of nonnegative counts.",
+      "starter": "",
+      "solution": "<?php\n$low = 0;\nforeach ([1, 3, 8, 0] as $count) {\n  if ($count <= 3) { $low += 1; }\n}\necho $low;",
+      "expected": "3",
+      "hints": [
+        "Read each entry in a collection, pair keys with values and compute a report total.",
+        "Increment by one for each matching product.",
+        "<?php\n$low = 0;\nforeach ([1, 3, 8, 0] as $count) {\n…"
+      ],
+      "why": "One, three and zero meet the threshold. The count measures products rather than units.",
+      "alternative": "Store the low quantities in another list and count its entries."
+    },
+    "second": {
+      "problem": "Complete the missing update to sum payments.",
+      "starter": "<?php\n$sum = 0;\nforeach ([45, 15] as $payment) { ___ }\necho $sum;",
+      "solution": "<?php\n$sum = 0;\nforeach ([45, 15] as $payment) { $sum += $payment; }\necho $sum;",
+      "expected": "60",
+      "hints": [
+        "A clerk turns over one stock card at a time, reads the label and quantity, and adds that number to a running inventory sheet.",
+        "Use the previous sum when processing each payment.",
+        "<?php\n$sum = 0;\nforeach ([45, 15] as $paym…"
+      ],
+      "why": "The accumulator becomes 45 and then 60. Printing afterward gives one report value.",
+      "alternative": "Write the addition and assignment in full."
+    },
+    "challenge": {
+      "problem": "Build an order total from two or more records containing quantity and unit price in centavos. Check the empty-order case.",
+      "starter": "",
+      "solution": "<?php\n$rows = [[\"qty\" => 3, \"unit\" => 150], [\"qty\" => 2, \"unit\" => 250]];\n$sum = 0;\nforeach ($rows as $row) {\n  $sum += $row[\"qty\"] * $row[\"unit\"];\n}\necho \"₱\" . number_format($sum / 100, 2);",
+      "expected": "₱9.50 for the two rows and ₱0.00 for an empty list.",
+      "hints": [
+        "In foreach ($stock as $name => $units), as separates the collection from the working names. The double arrow gives the key to $name and value to $units. With only as $row you get just the value. Braces contain the repeated statements. The shorthand $total += $units means $total = $total + $units for these numbers.",
+        "Multiply within each row before adding it to the order.",
+        "<?php\n$rows = [[\"qty\" => 3, \"unit\" => 150], [\"qty\" => 2, \"unit\" => 250]];\n$sum = 0;\nforeach ($rows…"
+      ],
+      "why": "The two contributions are 450 and 500 centavos. Formatting happens after the sum to keep the calculation numeric.",
+      "alternative": "Use a named $lineTotal for the product inside the loop."
+    },
+    "debug": {
+      "problem": "The report returns 7 instead of 12. Track the accumulator at the beginning of each pass.",
+      "starter": "<?php\nforeach ([5, 7] as $n) { $sum = 0; $sum += $n; }\necho $sum;",
+      "solution": "<?php\n$sum = 0;\nforeach ([5, 7] as $n) { $sum += $n; }\necho $sum;",
+      "expected": "12",
+      "hints": [
+        "Iteration: one visit to an entry. Accumulator: a running result. Key-value pair: an entry with its label and its contents.",
+        "Move the one-time setup outside the repeated statements.",
+        "<?php\n$sum = 0;\nforeach ([5, 7] as …"
+      ],
+      "why": "Resetting to zero inside the loop discards the five. The corrected version initializes before processing and also handles empty lists.",
+      "alternative": "Use array_sum([5, 7]) when the list contains only the numeric values to add."
+    }
+  },
+  "tip": "Test an empty collection and multiple records. Use singular names for entries and plural names for collections.",
+  "summary": "Use foreach to read each entry. Initialize once, update for each record and report the total afterward.",
+  "questions": [
+    {
+      "id": "php-foreach-1",
+      "prompt": "Which PHP keyword directly iterates array entries?",
+      "answer": "foreach",
+      "lesson": "php-foreach",
+      "topic": "PHP iteration and totals",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The statement requests values, optionally with their keys, from a collection."
+    },
+    {
+      "id": "php-foreach-2",
+      "prompt": "Complete foreach ($rows ___ $row) with the missing keyword.",
+      "answer": "as",
+      "lesson": "php-foreach",
+      "topic": "PHP iteration and totals",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "It separates the input collection from the current entry name."
+    },
+    {
+      "id": "php-foreach-3",
+      "prompt": "For [\"Rice\" => 3] which value reaches $key in foreach ($stock as $key => $qty)?",
+      "answer": "Rice",
+      "lesson": "php-foreach",
+      "topic": "PHP iteration and totals",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "The first variable after as receives the key, while the second receives three."
+    },
+    {
+      "id": "php-foreach-4",
+      "prompt": "Which statement adds a numeric amount to a running total?",
+      "answer": "$total += $amount;",
+      "lesson": "php-foreach",
+      "topic": "PHP iteration and totals",
+      "difficulty": "Moderate",
+      "choices": [
+        "$total += $amount;",
+        "$total = $amount;"
+      ],
+      "explanation": "Compound assignment preserves the earlier total and adds the amount.",
+      "incorrect": "Plain assignment would discard previous entries."
+    },
+    {
+      "id": "php-foreach-5",
+      "prompt": "How many iterations does foreach perform for []?",
+      "answer": "0",
+      "lesson": "php-foreach",
+      "topic": "PHP iteration and totals",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The body cannot receive a value from an empty array."
+    },
+    {
+      "id": "php-foreach-6",
+      "prompt": "Which position reports a sum only once?",
+      "answer": "After the closing loop brace",
+      "lesson": "php-foreach",
+      "topic": "PHP iteration and totals",
+      "difficulty": "Moderate",
+      "choices": [
+        "After the closing loop brace",
+        "At the end of every pass"
+      ],
+      "explanation": "After the loop the result is final.",
+      "incorrect": "A log inside the repeated block shows partial results."
+    },
+    {
+      "id": "php-foreach-7",
+      "prompt": "What is the sum of the qty fields in [[\"qty\" => 6], [\"qty\" => 5]]?",
+      "answer": "11",
+      "lesson": "php-foreach",
+      "topic": "PHP iteration and totals",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "Each pass retrieves a numeric field and the two contributions add up to eleven."
+    },
+    {
+      "id": "php-foreach-8",
+      "prompt": "What does foreach ($items as $item) supply to $item?",
+      "answer": "The current value",
+      "lesson": "php-foreach",
+      "topic": "PHP iteration and totals",
+      "difficulty": "Hard",
+      "choices": [
+        "The current value",
+        "The entire collection every time"
+      ],
+      "explanation": "Each iteration assigns one entry’s value.",
+      "incorrect": "The source array is already available under $items."
+    },
+    {
+      "id": "php-foreach-9",
+      "prompt": "Why initialize a total even when the input may be empty?",
+      "answer": "So the empty case still yields zero",
+      "lesson": "php-foreach",
+      "topic": "PHP iteration and totals",
+      "difficulty": "Hard",
+      "choices": [
+        "So the empty case still yields zero",
+        "So foreach invents an initial entry"
+      ],
+      "explanation": "An initial value is defined before any iteration occurs.",
+      "incorrect": "Initialization does not add to the collection."
+    },
+    {
+      "id": "php-foreach-10",
+      "prompt": "Does assigning 0 to the ordinary value variable inside foreach ($a as $v) replace every integer in $a?",
+      "answer": "No",
+      "lesson": "php-foreach",
+      "topic": "PHP iteration and totals",
+      "difficulty": "Hard",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "The loop variable receives a value in this form.",
+      "incorrect": "A deliberate write to an array key would be needed to replace an original integer."
+    }
+  ]
+}

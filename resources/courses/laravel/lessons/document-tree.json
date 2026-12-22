@@ -1,0 +1,233 @@
+{
+  "slug": "document-tree",
+  "title": "Inspect the page the browser actually built",
+  "topic": "Document tree",
+  "minutes": 25,
+  "requires": "http-status",
+  "goal": "Trace parent, child and sibling elements and compare a temporary edit with a saved change.",
+  "intro": "A teacher wants to preview a different announcement without publishing it. The browser can edit its working copy independently of the saved file.",
+  "discussion": "The browser parses HTML, meaning it reads tags and constructs an organized tree called the Document Object Model or DOM. Right-click a word and choose Inspect. In Elements expand the little triangles. A child appears inside its parent. Siblings share a parent. Double-click a text node, change it, then refresh. The browser builds a new tree from the saved source. Browser repairs to invalid nesting can also make the tree differ from the file.",
+  "analogy": "Imagine a family tree. Indenting a name on paper does not change the family; the actual parent links do.",
+  "terms": "DOM: browser representation of the document. Node: one item in the tree. Parent: direct container. Sibling: another child of that container.",
+  "syntax": "A div groups content without giving it a special meaning. A span groups words inside a line. Matching end tags define boundaries. Indentation uses spaces to help humans see depth; it does not establish parenthood.",
+  "examples": [
+    {
+      "code": "<div>\n  <p>Grade 5</p>\n</div>",
+      "output": "A paragraph appears inside a div in Elements.",
+      "lines": [
+        "Start a generic container.",
+        "The paragraph becomes a child because the div is still open.",
+        "Close the parent after the child."
+      ]
+    },
+    {
+      "code": "<div>\n  <p>Grade <span>6</span></p>\n  <p>Morning</p>\n</div>",
+      "output": "Two paragraphs appear. Inspect 6 to see a span nested in the first.",
+      "lines": [
+        "Open the container shared by both paragraphs.",
+        "Only the digit is inside the span. Editing that node leaves Grade untouched.",
+        "This paragraph is a sibling of the first, not of the span.",
+        "End the shared parent."
+      ]
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Inspect the first div in Elements. Change the grade to 6 and wrap the digit in a span. Add a second paragraph inside the same div. Expand each branch and draw the tree.",
+      "starter": "<div>\n  <p>Grade 5</p>\n</div>",
+      "expected": "Two paragraphs appear. Inspect 6 to see a span nested in the first.",
+      "hints": [
+        "DOM: browser representation of the document. Node: one item in the tree. Parent: direct container. Sibling: another child of that container.",
+        "A div groups content without giving it a special meaning. A span groups words inside a line. Matching end tags define boundaries. Indentation uses spaces to help humans see depth; it does not establish parenthood.",
+        "<div>\n  <p>Grade <span>6</span>…"
+      ],
+      "solution": "<div>\n  <p>Grade <span>6</span></p>\n  <p>Morning</p>\n</div>",
+      "why": "Open the container shared by both paragraphs. Only the digit is inside the span. Editing that node leaves Grade untouched. This paragraph is a sibling of the first, not of the span. End the shared parent.",
+      "alternative": "Try a smaller experiment first. Keep the product name outside the small inner element."
+    },
+    "first": {
+      "problem": "Wrap only the price in a span inside a product paragraph.",
+      "starter": "",
+      "expected": "Inspecting the price identifies a span.",
+      "hints": [
+        "Tags create relationships. The working DOM is not the saved source.",
+        "Keep the product name outside the small inner element.",
+        "<p>Bag <span>₱250</span>…"
+      ],
+      "solution": "<p>Bag <span>₱250</span></p>",
+      "why": "The closing span appears before the paragraph closes.",
+      "alternative": "Keep the currency outside the span when only the number varies."
+    },
+    "second": {
+      "problem": "Create two paragraph siblings in one container.",
+      "starter": "",
+      "expected": "Elements shows two p children under the same div.",
+      "hints": [
+        "Imagine a family tree. Indenting a name on paper does not change the family; the actual parent links do.",
+        "Close the first paragraph before opening its neighbour. Keep both inside the container.",
+        "<div><p>North</p><p>…"
+      ],
+      "solution": "<div><p>North</p><p>South</p></div>",
+      "why": "Closing the first paragraph before opening the second makes the boundary explicit.",
+      "alternative": "Indent the siblings on separate lines."
+    },
+    "challenge": {
+      "problem": "Create an outer wrapper with two inner containers holding separate names. Temporarily edit one name and reload.",
+      "starter": "",
+      "expected": "The original names return. The inner containers share their outer parent.",
+      "hints": [
+        "A div groups content without giving it a special meaning. A span groups words inside a line. Matching end tags define boundaries. Indentation uses spaces to help humans see depth; it does not establish parenthood.",
+        "Close each inner container separately before closing the outer one.",
+        "<div><div>Ana</div><div>…"
+      ],
+      "solution": "<div><div>Ana</div><div>Noel</div></div>",
+      "why": "Inspect changes the current tree, not the source on disk.",
+      "alternative": "Save a change in the editor to make the comparison permanent."
+    },
+    "debug": {
+      "problem": "Investigate: Noel appears outside the intended shared group. Record your diagnosis before you repair the starter.",
+      "starter": "<div><p>Ana</p></div><p>Noel</p>",
+      "expected": "Both p nodes now have the same direct parent.",
+      "hints": [
+        "DOM: browser representation of the document. Node: one item in the tree. Parent: direct container. Sibling: another child of that container.",
+        "Find the closing tag that ends the shared parent.",
+        "<div><p>Ana</p><___p></div>"
+      ],
+      "solution": "<div><p>Ana</p><p>Noel</p></div>",
+      "why": "The div closed before the second paragraph. Move its closing tag below both children.",
+      "alternative": "Create a new outer container and move the two paragraphs into it."
+    }
+  },
+  "tip": "Use Inspect to experiment, then transfer wanted changes to the editor and verify after a reload.",
+  "summary": "Tags create relationships. The working DOM is not the saved source.",
+  "questions": [
+    {
+      "id": "document-tree-1",
+      "prompt": "What three uppercase letters name the browser document tree?",
+      "answer": "DOM",
+      "lesson": "document-tree",
+      "topic": "Document tree",
+      "difficulty": "Easy",
+      "format": "text",
+      "explanation": "Document Object Model is abbreviated DOM."
+    },
+    {
+      "id": "document-tree-2",
+      "prompt": "Which panel shows live element nesting?",
+      "answer": "Elements",
+      "lesson": "document-tree",
+      "topic": "Document tree",
+      "difficulty": "Easy",
+      "choices": [
+        "Elements",
+        "Network"
+      ],
+      "explanation": "Elements displays the working tree.",
+      "incorrect": "Network records transfers."
+    },
+    {
+      "id": "document-tree-3",
+      "prompt": "What directly contains the 6 in <p><span>6</span></p>?",
+      "answer": "span",
+      "lesson": "document-tree",
+      "topic": "Document tree",
+      "difficulty": "Easy",
+      "choices": [
+        "span",
+        "p"
+      ],
+      "explanation": "The span is the closest enclosing element.",
+      "incorrect": "The paragraph contains the span one level higher."
+    },
+    {
+      "id": "document-tree-4",
+      "prompt": "Does adding leading spaces alone move a paragraph into a div?",
+      "answer": "No",
+      "lesson": "document-tree",
+      "topic": "Document tree",
+      "difficulty": "Moderate",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "explanation": "Opening and closing tags set these relationships.",
+      "incorrect": "Indentation only illustrates them here."
+    },
+    {
+      "id": "document-tree-5",
+      "prompt": "What relationship do two direct children share?",
+      "answer": "Siblings",
+      "lesson": "document-tree",
+      "topic": "Document tree",
+      "difficulty": "Moderate",
+      "choices": [
+        "Siblings",
+        "Parent and child"
+      ],
+      "explanation": "Both have the same parent.",
+      "incorrect": "Neither contains the other."
+    },
+    {
+      "id": "document-tree-6",
+      "prompt": "Type the closing tag for a generic block container.",
+      "answer": "</div>",
+      "lesson": "document-tree",
+      "topic": "Document tree",
+      "difficulty": "Moderate",
+      "format": "text",
+      "explanation": "The slash ends the div boundary."
+    },
+    {
+      "id": "document-tree-7",
+      "prompt": "Where should you save an edit that must survive a reload?",
+      "answer": "Source file",
+      "lesson": "document-tree",
+      "topic": "Document tree",
+      "difficulty": "Moderate",
+      "choices": [
+        "Source file",
+        "Elements text editor"
+      ],
+      "explanation": "A reload reads saved content again.",
+      "incorrect": "The edited live node is temporary."
+    },
+    {
+      "id": "document-tree-8",
+      "prompt": "Which element can group a single word inside a paragraph?",
+      "answer": "span",
+      "lesson": "document-tree",
+      "topic": "Document tree",
+      "difficulty": "Hard",
+      "choices": [
+        "span",
+        "div"
+      ],
+      "explanation": "A span fits within paragraph text.",
+      "incorrect": "A div is a block container and can force a paragraph to close."
+    },
+    {
+      "id": "document-tree-9",
+      "prompt": "Can the parsed DOM contain a body element missing from the source text?",
+      "answer": "Yes",
+      "lesson": "document-tree",
+      "topic": "Document tree",
+      "difficulty": "Hard",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "explanation": "The browser constructs required structure during parsing.",
+      "incorrect": "The DOM need not be a literal copy of the input."
+    },
+    {
+      "id": "document-tree-10",
+      "prompt": "How many direct element children has <div><p><span>A</span></p></div>?",
+      "answer": "1",
+      "lesson": "document-tree",
+      "topic": "Document tree",
+      "difficulty": "Hard",
+      "format": "text",
+      "explanation": "Only p is direct; span belongs to p."
+    }
+  ]
+}
