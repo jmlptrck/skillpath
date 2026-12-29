@@ -1,0 +1,394 @@
+{
+  "slug": "py-ml-cutoff",
+  "title": "Design features at a decision cutoff",
+  "topic": "Design features at a decision cutoff",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-ml-question",
+  "goal": "Construct a predictor matrix that excludes later events, identifiers and the target.",
+  "intro": "A Laguna warehouse wants a warning before dispatch if a parcel will miss a delivery promise. The archive includes the quoted distance, packed weight, actual arrival delay and a final late flag. Build the model view as it would exist at dispatch.",
+  "discussion": "Scikit-learn calls the rectangular input table X. Each row is a prediction opportunity. The corresponding one-dimensional outcome is y. Keep shipment keys separately for reconciliation. Knowing the final delay would answer the question directly, yet it arrives too late to help dispatch. Record when each source becomes available, including delayed updates, before approving a feature.",
+  "terms": "A cutoff is the moment of prediction. Leakage happens when training uses information unavailable then. A proxy is an indirect signal for something else.",
+  "analogy": "Predicting a race from the starting positions is fair. Reading the finish photograph gives the answer away.",
+  "syntax": "Use double brackets to select an ordered list of columns and preserve two dimensions. Save the matching target separately with before[\"late\"]. Keep IDs for later audit.",
+  "manual": "Three parcels and two valid fields form a 3 × 2 matrix with six entries. A delay of 12 minutes exceeds zero, so the matching late label is 1.",
+  "decision": "Would a high score with actual delay justify automatic warnings?",
+  "summary": "No. Delay reproduces the outcome exactly here. Reconstruct the dispatch snapshot and assess distance and weight on unseen parcels.",
+  "tip": "Delay is a later observation disguised as a useful predictor. Simulate the production timestamp before accepting predictor fields.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "all",
+    "iloc",
+    "loc",
+    "astype"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\"]].copy()\nprint(after.columns.tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use double brackets to select an ordered list of columns and preserve two dimensions. Save the matching target separately with before[\"late\"]. Keep IDs for later audit.",
+        "Check that every input exists before the vehicle leaves."
+      ],
+      "output": "['km', 'kg']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nprint(((before[\"delay\"]>0).astype(int)==before[\"late\"]).all())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Test whether a suspect field reconstructs the outcome directly."
+      ],
+      "output": "True"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Construct a predictor matrix that excludes later events, identifiers and the target.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\n____\nprint(after.columns.tolist())",
+      "expected": "Check your result against ['km', 'kg']. Explain what changed and what stayed the same.",
+      "hints": [
+        "A cutoff is the moment of prediction. Leakage happens when training uses information unavailable then. A proxy is an indirect signal for something else.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = ____\nprint(after.columns.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\"]].copy()\nprint(after.columns.tolist())",
+      "result": "['km', 'kg']",
+      "why": "Use double brackets to select an ordered list of columns and preserve two dimensions. Save the matching target separately with before[\"late\"]. Keep IDs for later audit.",
+      "alternative": "Test whether a suspect field reconstructs the outcome directly."
+    },
+    "first": {
+      "problem": "Count usable predictors.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\"]].copy()\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "The second shape component counts columns.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\"]].copy()\nprint(after.____[1])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\"]].copy()\nprint(after.shape[1])",
+      "result": "2",
+      "why": "The second shape component counts columns.",
+      "alternative": "Three parcels and two valid fields form a 3 × 2 matrix with six entries. A delay of 12 minutes exceeds zero, so the matching late label is 1."
+    },
+    "second": {
+      "problem": "Extract the target vector in original row order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nprint(____)",
+      "expected": "Check your result against [0, 1, 0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use single brackets for a Series.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nprint(before[\"late\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nprint(before[\"late\"].tolist())",
+      "result": "[0, 1, 0]",
+      "why": "Use single brackets for a Series.",
+      "alternative": "Three parcels and two valid fields form a 3 × 2 matrix with six entries. A delay of 12 minutes exceeds zero, so the matching late label is 1."
+    },
+    "third": {
+      "problem": "Print the second parcel's input pair.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\"]].copy()\nprint(____)",
+      "expected": "Check your result against [12, 5]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Keep distance first and weight second.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\"]].copy()\nprint(after.____[1].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\"]].copy()\nprint(after.iloc[1].tolist())",
+      "result": "[12, 5]",
+      "why": "Keep distance first and weight second.",
+      "alternative": "Three parcels and two valid fields form a 3 × 2 matrix with six entries. A delay of 12 minutes exceeds zero, so the matching late label is 1."
+    },
+    "challenge": {
+      "problem": "Find the IDs of late parcels for an audit without adding IDs to X.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nprint(____)",
+      "expected": "Check your result against ['P9']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the original table as a keyed audit trail.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nprint(before.____[before[\"late\"]==1,\"id\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nprint(before.loc[before[\"late\"]==1,\"id\"].tolist())",
+      "result": "['P9']",
+      "why": "Use the original table as a keyed audit trail.",
+      "alternative": "Three parcels and two valid fields form a 3 × 2 matrix with six entries. A delay of 12 minutes exceeds zero, so the matching late label is 1."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Construct a predictor matrix that excludes later events, identifiers and the target.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\",\"delay\"]].copy()\nprint(after.columns.tolist())",
+      "expected": "Observed ['km', 'kg', 'delay']. Expected ['km', 'kg']. Identify the cause and explain the business risk.",
+      "hints": [
+        "A cutoff is the moment of prediction. Leakage happens when training uses information unavailable then. A proxy is an indirect signal for something else.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\n____\nprint(after.columns.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\"]].copy()\nprint(after.columns.tolist())",
+      "result": "['km', 'kg']",
+      "why": "Delay is a later observation disguised as a useful predictor. Simulate the production timestamp before accepting predictor fields.",
+      "alternative": "Use double brackets to select an ordered list of columns and preserve two dimensions. Save the matching target separately with before[\"late\"]. Keep IDs for later audit."
+    },
+    "business": {
+      "problem": "Would a high score with actual delay justify automatic warnings? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Test whether a suspect field reconstructs the outcome directly.",
+        "Try all(). mask.all(axis=None) tests whether every entry is true.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nprint(((before[\"delay\"]>0).astype(int)==before[\"late\"]).all())",
+      "result": "True",
+      "why": "No. Delay reproduces the outcome exactly here. Reconstruct the dispatch snapshot and assess distance and weight on unseen parcels.",
+      "alternative": "Three parcels and two valid fields form a 3 × 2 matrix with six entries. A delay of 12 minutes exceeds zero, so the matching late label is 1."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-ml-cutoff-1",
+      "lesson": "py-ml-cutoff",
+      "topic": "Design features at a decision cutoff",
+      "prompt": "What is the prediction moment in this design?",
+      "answer": "Dispatch",
+      "explanation": "A warning must be actionable before departure.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Dispatch",
+        "Delivery confirmation"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-cutoff-2",
+      "lesson": "py-ml-cutoff",
+      "topic": "Design features at a decision cutoff",
+      "prompt": "Which recorded value gives away late status?",
+      "answer": "delay",
+      "explanation": "It measures the outcome after arrival.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-cutoff-3",
+      "lesson": "py-ml-cutoff",
+      "topic": "Design features at a decision cutoff",
+      "prompt": "What does X represent?",
+      "answer": "Predictor matrix",
+      "explanation": "Rows represent cases and columns represent inputs.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Predictor matrix",
+        "Error rate"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-cutoff-4",
+      "lesson": "py-ml-cutoff",
+      "topic": "Design features at a decision cutoff",
+      "prompt": "Which features are approved at packing time?",
+      "answer": "km · kg",
+      "explanation": "Both measurements precede delivery.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "km",
+        "kg",
+        "late"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "km",
+        "kg"
+      ]
+    },
+    {
+      "id": "py-ml-cutoff-5",
+      "lesson": "py-ml-cutoff",
+      "topic": "Design features at a decision cutoff",
+      "prompt": "Can a unique parcel ID still help outside the model?",
+      "answer": "Yes",
+      "explanation": "Keep it for matching predictions to cases.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-cutoff-6",
+      "lesson": "py-ml-cutoff",
+      "topic": "Design features at a decision cutoff",
+      "prompt": "What does one row of the matrix describe?",
+      "answer": "One parcel",
+      "explanation": "The unit follows the prediction question.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "One parcel",
+        "One carrier year"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-cutoff-7",
+      "lesson": "py-ml-cutoff",
+      "topic": "Design features at a decision cutoff",
+      "prompt": "Which selection preserves a one-column DataFrame?",
+      "answer": "before[[\"kg\"]]",
+      "explanation": "A list of columns returns a table.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "before[[\"kg\"]]",
+        "before[\"kg\"]"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-cutoff-8",
+      "lesson": "py-ml-cutoff",
+      "topic": "Design features at a decision cutoff",
+      "prompt": "Why record both event time and database arrival time?",
+      "answer": "Late posting may make a field unavailable",
+      "explanation": "A real system sees only posted records.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Late posting may make a field unavailable",
+        "All updates are instantaneous"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-cutoff-trace-first",
+      "lesson": "py-ml-cutoff",
+      "topic": "Design features at a decision cutoff",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\"]].copy()\nprint(after.shape[1])",
+      "answer": "2",
+      "explanation": "The second shape component counts columns.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\"]].copy()\nprint(after.shape[1])"
+    },
+    {
+      "id": "py-ml-cutoff-trace-third",
+      "lesson": "py-ml-cutoff",
+      "topic": "Design features at a decision cutoff",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\"]].copy()\nprint(after.iloc[1].tolist())",
+      "answer": "[12, 5]",
+      "explanation": "Keep distance first and weight second.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"P8\",\"P9\",\"P10\"],\"km\":[3,12,6],\"kg\":[2,5,3],\"delay\":[-1,12,0],\"late\":[0,1,0]})\nafter = before.copy()\nafter = before[[\"km\",\"kg\"]].copy()\nprint(after.iloc[1].tolist())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "id",
+        "km",
+        "kg",
+        "delay",
+        "late"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "P8",
+            "3",
+            "2",
+            "-1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "P9",
+            "12",
+            "5",
+            "12",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "P10",
+            "6",
+            "3",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "km",
+        "kg"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "3",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "12",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "6",
+            "3"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

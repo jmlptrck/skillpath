@@ -1,0 +1,471 @@
+{
+  "slug": "py-cleaning-log",
+  "title": "Deliver a cleaning log and a release decision",
+  "topic": "Deliver a cleaning log and a release decision",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-validate-clean",
+  "goal": "Document affected records, quantify exposure and decide which uses can proceed.",
+  "intro": "The Antipolo warehouse exports six bins. B2 has no reading. A2 and C2 have signed recounts. C1 is a legitimate large wholesale pallet. The buyer needs an order recommendation today.",
+  "discussion": "Preserve the raw delivery and record its version, received time and owner. Save a separate change log containing the business key, old and proposed values, rule, evidence, reviewer, date and decision. Keep unresolved gaps separate from verified zeros. Test the revised table against the log and document which downstream uses are blocked. A concise summary helps a buyer decide, while the row log supports an audit. Retain both.",
+  "terms": "A release note names the approved scope and limitations. A decision log records why each change was allowed or deferred.",
+  "analogy": "A repair receipt lists parts changed and outstanding work before the customer takes the vehicle.",
+  "syntax": "Subtract by aligned index. The signed adjustment stays missing for the unavailable count. A genuine zero change remains numeric zero.",
+  "manual": "A2 changes by −126 pieces under S11. C2 changes by +2 under S12. The net is −124. Five observations total 407 before and 283 after. B2 remains unknown. The 210-piece pallet accounts for most known stock and was independently verified.",
+  "decision": "What should the buyer receive while B2 remains blank?",
+  "summary": "Send a provisional report of 283 observed pieces across five of six bins. Hold the full replenishment decision, request a B2 recount and schedule a rerun. Keep the signed slips with the log.",
+  "tip": "This labels an unknown bin as a verified zero change. Show B2 as pending in the audit trail.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "map",
+    "fillna",
+    "print",
+    "sum",
+    "count",
+    "tolist",
+    "to_dict",
+    "isna",
+    "loc",
+    "notna"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after[\"units\"].sum(),after[\"units\"].count(),after[\"delta\"].isna().sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Look up the two approved quantities by their verified slip numbers.",
+        "Use the approved quantities where supplied and retain the original value everywhere else.",
+        "Subtract by aligned index. The signed adjustment stays missing for the unavailable count. A genuine zero change remains numeric zero.",
+        "Publish the known subtotal together with its coverage."
+      ],
+      "output": "283.0 5 1"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after.loc[after[\"slip\"].notna(),[\"bin\",\"slip\",\"delta\"]].to_dict(\"records\"))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Look up the two approved quantities by their verified slip numbers.",
+        "Use the approved quantities where supplied and retain the original value everywhere else.",
+        "Subtract by aligned index. The signed adjustment stays missing for the unavailable count. A genuine zero change remains numeric zero.",
+        "Extract the two traceable approvals as a compact change log."
+      ],
+      "output": "[{'bin': 'A2', 'slip': 'S11', 'delta': -126.0}, {'bin': 'C2', 'slip': 'S12', 'delta': 2.0}]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Document affected records, quantify exposure and decide which uses can proceed.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\n____\nprint(after[\"units\"].sum(),after[\"units\"].count(),after[\"delta\"].isna().sum())",
+      "expected": "Check your result against 283.0 5 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "A release note names the approved scope and limitations. A decision log records why each change was allowed or deferred.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = ____\nprint(after[\"units\"].sum(),after[\"units\"].count(),after[\"delta\"].isna().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after[\"units\"].sum(),after[\"units\"].count(),after[\"delta\"].isna().sum())",
+      "result": "283.0 5 1",
+      "why": "Subtract by aligned index. The signed adjustment stays missing for the unavailable count. A genuine zero change remains numeric zero.",
+      "alternative": "Extract the two traceable approvals as a compact change log."
+    },
+    "first": {
+      "problem": "List the bins still awaiting a count.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(____)",
+      "expected": "Check your result against ['B2']. Explain what changed and what stayed the same.",
+      "hints": [
+        "A missing physical count stays on the action list.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after.____[after[\"units\"].isna(),\"bin\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after.loc[after[\"units\"].isna(),\"bin\"].tolist())",
+      "result": "['B2']",
+      "why": "A missing physical count stays on the action list.",
+      "alternative": "A2 changes by −126 pieces under S11. C2 changes by +2 under S12. The net is −124. Five observations total 407 before and 283 after. B2 remains unknown. The 210-piece pallet accounts for most known stock and was independently verified."
+    },
+    "second": {
+      "problem": "Verify that the original subtotal plus the logged changes equals the corrected observed amount.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare totals over the same known population.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(before[\"units\"].____()+after[\"delta\"].sum()==after[\"units\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(before[\"units\"].sum()+after[\"delta\"].sum()==after[\"units\"].sum())",
+      "result": "True",
+      "why": "Compare totals over the same known population.",
+      "alternative": "A2 changes by −126 pieces under S11. C2 changes by +2 under S12. The net is −124. Five observations total 407 before and 283 after. B2 remains unknown. The 210-piece pallet accounts for most known stock and was independently verified."
+    },
+    "third": {
+      "problem": "Calculate the net signed change from the log.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(____)",
+      "expected": "Check your result against -124.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Confirm that decreases and increases offset correctly.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after[\"delta\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after[\"delta\"].sum())",
+      "result": "-124.0",
+      "why": "Confirm that decreases and increases offset correctly.",
+      "alternative": "A2 changes by −126 pieces under S11. C2 changes by +2 under S12. The net is −124. Five observations total 407 before and 283 after. B2 remains unknown. The 210-piece pallet accounts for most known stock and was independently verified."
+    },
+    "challenge": {
+      "problem": "How much measured stock would remain if C1 were wrongly suppressed as an outlier?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(____)",
+      "expected": "Check your result against 73.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare the restricted subtotal with the complete observed figure.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after.____[after[\"bin\"]!=\"C1\",\"units\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after.loc[after[\"bin\"]!=\"C1\",\"units\"].sum())",
+      "result": "73.0",
+      "why": "Compare the restricted subtotal with the complete observed figure.",
+      "alternative": "A2 changes by −126 pieces under S11. C2 changes by +2 under S12. The net is −124. Five observations total 407 before and 283 after. B2 remains unknown. The 210-piece pallet accounts for most known stock and was independently verified."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Document affected records, quantify exposure and decide which uses can proceed.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"].fillna(0)-before[\"units\"].fillna(0)\nprint(after[\"units\"].sum(),after[\"units\"].count(),after[\"delta\"].isna().sum())",
+      "expected": "Observed 283.0 5 0. Expected 283.0 5 1. Identify the cause and explain the business risk.",
+      "hints": [
+        "A release note names the approved scope and limitations. A decision log records why each change was allowed or deferred.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\n____\nprint(after[\"units\"].sum(),after[\"units\"].count(),after[\"delta\"].isna().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after[\"units\"].sum(),after[\"units\"].count(),after[\"delta\"].isna().sum())",
+      "result": "283.0 5 1",
+      "why": "This labels an unknown bin as a verified zero change. Show B2 as pending in the audit trail.",
+      "alternative": "Subtract by aligned index. The signed adjustment stays missing for the unavailable count. A genuine zero change remains numeric zero."
+    },
+    "business": {
+      "problem": "What should the buyer receive while B2 remains blank? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Extract the two traceable approvals as a compact change log.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after.loc[after[\"slip\"].notna(),[\"bin\",\"slip\",\"delta\"]].to_dict(\"records\"))",
+      "result": "[{'bin': 'A2', 'slip': 'S11', 'delta': -126.0}, {'bin': 'C2', 'slip': 'S12', 'delta': 2.0}]",
+      "why": "Send a provisional report of 283 observed pieces across five of six bins. Hold the full replenishment decision, request a B2 recount and schedule a rerun. Keep the signed slips with the log.",
+      "alternative": "A2 changes by −126 pieces under S11. C2 changes by +2 under S12. The net is −124. Five observations total 407 before and 283 after. B2 remains unknown. The 210-piece pallet accounts for most known stock and was independently verified."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-cleaning-log-1",
+      "lesson": "py-cleaning-log",
+      "topic": "Deliver a cleaning log and a release decision",
+      "prompt": "Which document records why a correction was authorized?",
+      "answer": "Decision log",
+      "explanation": "It links evidence to the change.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Decision log",
+        "Aggregate chart"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cleaning-log-2",
+      "lesson": "py-cleaning-log",
+      "topic": "Deliver a cleaning log and a release decision",
+      "prompt": "Which bin needs a new count?",
+      "answer": "B2",
+      "explanation": "The missing observation persists.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-cleaning-log-3",
+      "lesson": "py-cleaning-log",
+      "topic": "Deliver a cleaning log and a release decision",
+      "prompt": "Should S12 lower the quantity by two?",
+      "answer": "No",
+      "explanation": "The count increases from 19 to 21.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cleaning-log-4",
+      "lesson": "py-cleaning-log",
+      "topic": "Deliver a cleaning log and a release decision",
+      "prompt": "Which details let an auditor reverse the edit?",
+      "answer": "Original quantity · Stable bin key",
+      "explanation": "Together they identify the old state.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Original quantity",
+        "Stable bin key",
+        "Dashboard color"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Original quantity",
+        "Stable bin key"
+      ]
+    },
+    {
+      "id": "py-cleaning-log-5",
+      "lesson": "py-cleaning-log",
+      "topic": "Deliver a cleaning log and a release decision",
+      "prompt": "How many bins have measured revised stock?",
+      "answer": "5",
+      "explanation": "Six bins minus one unresolved.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-cleaning-log-6",
+      "lesson": "py-cleaning-log",
+      "topic": "Deliver a cleaning log and a release decision",
+      "prompt": "What is the corrected observed subtotal?",
+      "answer": "283",
+      "explanation": "407 less 124 gives 283.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-cleaning-log-7",
+      "lesson": "py-cleaning-log",
+      "topic": "Deliver a cleaning log and a release decision",
+      "prompt": "Why include C1 despite its size?",
+      "answer": "Wholesale pallet verified",
+      "explanation": "Evidence resolves the exception.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Wholesale pallet verified",
+        "Large values are always valid"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cleaning-log-8",
+      "lesson": "py-cleaning-log",
+      "topic": "Deliver a cleaning log and a release decision",
+      "prompt": "What would an all-bin claim omit?",
+      "answer": "Unmeasured B2 exposure",
+      "explanation": "One physical quantity is unknown.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Unmeasured B2 exposure",
+        "The recorded C1 pallet"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cleaning-log-trace-first",
+      "lesson": "py-cleaning-log",
+      "topic": "Deliver a cleaning log and a release decision",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after.loc[after[\"units\"].isna(),\"bin\"].tolist())",
+      "answer": "['B2']",
+      "explanation": "A missing physical count stays on the action list.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after.loc[after[\"units\"].isna(),\"bin\"].tolist())"
+    },
+    {
+      "id": "py-cleaning-log-trace-third",
+      "lesson": "py-cleaning-log",
+      "topic": "Deliver a cleaning log and a release decision",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after[\"delta\"].sum())",
+      "answer": "-124.0",
+      "explanation": "Confirm that decreases and increases offset correctly.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\",\"B2\",\"C1\",\"C2\"],\"units\":[38,140,0,None,210,19],\"slip\":[None,\"S11\",None,None,None,\"S12\"]})\nafter = before.copy()\nverified = before[\"slip\"].map({\"S11\":14,\"S12\":21})\nafter[\"units\"] = verified.fillna(before[\"units\"])\nafter[\"delta\"] = after[\"units\"]-before[\"units\"]\nprint(after[\"delta\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "bin",
+        "units",
+        "slip"
+      ],
+      "types": [
+        "object",
+        "float64",
+        "object"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A1",
+            "38.0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "A2",
+            "140.0",
+            "S11"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "B1",
+            "0.0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "B2",
+            "",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "C1",
+            "210.0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "C2",
+            "19.0",
+            "S12"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "bin",
+        "units",
+        "slip",
+        "delta"
+      ],
+      "types": [
+        "object",
+        "float64",
+        "object",
+        "float64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A1",
+            "38.0",
+            "",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "A2",
+            "14.0",
+            "S11",
+            "-126.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "B1",
+            "0.0",
+            "",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "B2",
+            "",
+            "",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "C1",
+            "210.0",
+            "",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "C2",
+            "21.0",
+            "S12",
+            "2.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

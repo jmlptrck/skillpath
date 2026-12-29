@@ -1,0 +1,377 @@
+{
+  "slug": "py-variable-kinds",
+  "title": "Separate measurements, counts, categories and codes",
+  "topic": "Separate measurements, counts, categories and codes",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-grain",
+  "goal": "Assign business types independently of how Pandas stores values.",
+  "intro": "A courier dataset uses 101 and 102 for branches, integers for parcel counts, decimals for weight and bronze or silver for membership. All four fields describe the same shipment differently.",
+  "discussion": "A numerical variable measures how much or how many. Discrete counts advance in whole steps. A continuous quantity such as weight can take intermediate values even if a scale rounds it. Nominal categories have names without a natural order. Ordinal categories have a meaningful order without a guaranteed distance between ranks. An identifier points to an entity. Confirm meaning with a source owner before summarizing. Arithmetic on a numeric branch label produces a meaningless average.",
+  "analogy": "A race bib, finishing place and elapsed time can all display digits. Only the last measures duration.",
+  "terms": "Discrete means countable values. Continuous describes a measured scale. Nominal means unordered labels. Ordinal means ranked labels.",
+  "syntax": "df.dtypes shows storage. Compare it with each field’s unit, permissible comparisons and intended summary. Use nunique for a category count.",
+  "dataframe": true,
+  "manual": "Two consignments have 2 and 3 parcels weighing 1.5 and 2.75 kg in total per consignment. Dispatch handles 5 parcels and 4.25 kg. Their two branch codes identify two sites.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "astype",
+    "sum",
+    "pd.Series",
+    "nunique",
+    "max",
+    "mean"
+  ],
+  "decision": "Can the hub average its branch codes to describe a typical shipment?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"site\":[101,102],\"parcels\":[2,3],\"kg\":[1.5,2.75],\"tier\":[\"silver\",\"bronze\"]})\nafter=before.copy()\nafter[\"site\"]=after[\"site\"].astype(\"string\")\nprint(after[\"site\"].dtype,after[\"kg\"].sum())",
+      "output": "string 4.25",
+      "lines": [
+        "Load Pandas.",
+        "Record two consignments with four different kinds of fields.",
+        "Copy so original storage can be inspected.",
+        "Represent site codes as text to discourage arithmetic.",
+        "Compare the new site dtype with the sum of actual measured mass."
+      ]
+    },
+    {
+      "code": "import pandas as pd\ns=pd.Series([101,102])\nprint(s.mean(),s.nunique())",
+      "output": "101.5 2",
+      "lines": [
+        "Load Pandas.",
+        "Represent sites in their supplied numeric storage.",
+        "Contrast an uninterpretable midpoint with the number of observed sites."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which field is a discrete count?",
+      "id": "py-variable-kinds-1",
+      "answer": "Parcel quantity",
+      "explanation": "Parcels arrive in whole units.",
+      "topic": "Separate measurements, counts, categories and codes",
+      "lesson": "py-variable-kinds",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Parcel quantity",
+        "Branch number"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What kind of label has a meaningful order?",
+      "id": "py-variable-kinds-2",
+      "answer": "ordinal",
+      "explanation": "Ranked categories have an order.",
+      "topic": "Separate measurements, counts, categories and codes",
+      "lesson": "py-variable-kinds",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Weights become counts when rounded to whole kilograms.",
+      "id": "py-variable-kinds-3",
+      "answer": "False",
+      "explanation": "Rounding changes precision.",
+      "topic": "Separate measurements, counts, categories and codes",
+      "lesson": "py-variable-kinds",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which fields have an arbitrary label order?",
+      "id": "py-variable-kinds-4",
+      "answer": "City · Payment method",
+      "explanation": "Neither has a built-in rank.",
+      "topic": "Separate measurements, counts, categories and codes",
+      "lesson": "py-variable-kinds",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "City",
+        "Payment method",
+        "Service priority"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "City",
+        "Payment method"
+      ]
+    },
+    {
+      "prompt": "How many kilograms are in both worked consignments combined?",
+      "id": "py-variable-kinds-5",
+      "answer": "4.25",
+      "explanation": "Add 1.5 and 2.75.",
+      "topic": "Separate measurements, counts, categories and codes",
+      "lesson": "py-variable-kinds",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Why keep a site field as text?",
+      "id": "py-variable-kinds-6",
+      "answer": "Discourage arithmetic on labels",
+      "explanation": "Site numbers stand for names.",
+      "topic": "Separate measurements, counts, categories and codes",
+      "lesson": "py-variable-kinds",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Discourage arithmetic on labels",
+        "Enable a geographic average"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which calculation assumes equal spacing between bronze, silver and gold codes?",
+      "id": "py-variable-kinds-7",
+      "answer": "Mean rank interpreted as measured service quality",
+      "explanation": "The step sizes have no measured units.",
+      "topic": "Separate measurements, counts, categories and codes",
+      "lesson": "py-variable-kinds",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Mean rank interpreted as measured service quality",
+        "Counting gold members"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What can be lost before converting numeric codes to strings?",
+      "id": "py-variable-kinds-8",
+      "answer": "Original leading zeros",
+      "explanation": "Converting later cannot reconstruct dropped digits.",
+      "topic": "Separate measurements, counts, categories and codes",
+      "lesson": "py-variable-kinds",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Original leading zeros",
+        "Row count"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which summary suits a nominal delivery mode?",
+      "id": "py-variable-kinds-9",
+      "answer": "Most common mode",
+      "explanation": "Frequency needs no ordering.",
+      "topic": "Separate measurements, counts, categories and codes",
+      "lesson": "py-variable-kinds",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Most common mode",
+        "Median of arbitrary mode codes"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-variable-kinds-trace-first",
+      "lesson": "py-variable-kinds",
+      "topic": "Separate measurements, counts, categories and codes",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(pd.Series([\"red\",\"blue\",\"red\"]).nunique())",
+      "source": "import pandas as pd\nprint(pd.Series([\"red\",\"blue\",\"red\"]).nunique())",
+      "answer": "2",
+      "explanation": "Categories are compared for equality."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Assign business types independently of how Pandas stores values.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"site\":[101,102],\"parcels\":[2,3],\"kg\":[1.5,2.75],\"tier\":[\"silver\",\"bronze\"]})\nafter=before.copy()\nafter[\"site\"]=after[\"site\"].astype(\"string\")\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"site\":[101,102],\"parcels\":[2,3],\"kg\":[1.5,2.75],\"tier\":[\"silver\",\"bronze\"]})\nafter=before.copy()\nafter[\"site\"]=after[\"site\"].astype(\"string\")\nprint(after[\"site\"].dtype,after[\"kg\"].sum())",
+      "result": "string 4.25",
+      "why": "Compare the new site dtype with the sum of actual measured mass.",
+      "expected": "Compare with string 4.25. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.dtypes shows storage. Compare it with each field’s unit, permissible comparisons and intended summary. Use nunique for a category count.",
+      "hints": [
+        "Discrete means countable values. Continuous describes a measured scale. Nominal means unordered labels. Ordinal means ranked labels.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"site\":[101,102],\"parcels\":[2,3],\"kg\":[1.5,2.75],\"tier\":[\"silver\",\"bronze\"]})\nafter=before.____()\nafter[\"site\"]=after[\"site\"].astype(\"string\")\nprint(after[\"site\"].dtype,after[\"kg\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "Count distinct nominal colors red, blue and red.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([\"red\",\"blue\",\"red\"]).nunique())",
+      "result": "2",
+      "why": "Categories are compared for equality.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.dtypes shows storage. Compare it with each field’s unit, permissible comparisons and intended summary. Use nunique for a category count.",
+      "hints": [
+        "Categories are compared for equality.",
+        "Use nunique() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([\"red\",\"blue\",\"red\"]).____())"
+      ]
+    },
+    "second": {
+      "problem": "Count how many shipments have more than one parcel in 1,3,1,4.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint((pd.Series([1,3,1,4])>1).sum())",
+      "result": "2",
+      "why": "A whole-number threshold applies to the count.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.dtypes shows storage. Compare it with each field’s unit, permissible comparisons and intended summary. Use nunique for a category count.",
+      "hints": [
+        "A whole-number threshold applies to the count.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\nprint((____([1,3,1,4])>1).sum())"
+      ]
+    },
+    "third": {
+      "problem": "Show the approved rank of silver using bronze, silver, gold ranked 1 to 3.",
+      "starter": "",
+      "solution": "ranks={\"bronze\":1,\"silver\":2,\"gold\":3}\nprint(ranks[\"silver\"])",
+      "result": "2",
+      "why": "Use a documented ordering.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.dtypes shows storage. Compare it with each field’s unit, permissible comparisons and intended summary. Use nunique for a category count.",
+      "hints": [
+        "Use a documented ordering.",
+        "Use print() and check the inputs against the formula.",
+        "ranks={\"bronze\":1,\"silver\":2,\"gold\":3}\n____(ranks[\"silver\"])"
+      ]
+    },
+    "challenge": {
+      "problem": "Calculate kilograms per parcel across both consignments.",
+      "starter": "",
+      "solution": "print((1.5+2.75)/(2+3))",
+      "result": "0.85",
+      "why": "Total kilograms divided by total pieces weights each parcel equally.",
+      "expected": "Compare with 0.85. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.dtypes shows storage. Compare it with each field’s unit, permissible comparisons and intended summary. Use nunique for a category count.",
+      "hints": [
+        "Total kilograms divided by total pieces weights each parcel equally.",
+        "Use print() and check the inputs against the formula.",
+        "____((1.5+2.75)/(2+3))"
+      ]
+    },
+    "debug": {
+      "problem": "Find the highest tier in bronze, silver, gold using the approved ranking. Diagnose the faulty expression and repair it.",
+      "starter": "print(max([\"bronze\",\"silver\",\"gold\"]))",
+      "solution": "r={\"bronze\":1,\"silver\":2,\"gold\":3}\nprint(max(r,key=r.get))",
+      "result": "gold",
+      "why": "Alphabetical comparison chooses silver. Supply the ranking lookup as the comparison key.",
+      "expected": "Observed silver. Expected gold. Explain the difference.",
+      "alternative": "Check one source row by hand. df.dtypes shows storage. Compare it with each field’s unit, permissible comparisons and intended summary. Use nunique for a category count.",
+      "hints": [
+        "df.dtypes shows storage. Compare it with each field’s unit, permissible comparisons and intended summary. Use nunique for a category count.",
+        "Use max() and check the inputs against the formula.",
+        "r={\"bronze\":1,\"silver\":2,\"gold\":3}\nprint(____(r,key=r.get))"
+      ]
+    },
+    "business": {
+      "problem": "Can the hub average its branch codes to describe a typical shipment? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([101,102])\nprint(s.mean(),s.nunique())",
+      "result": "101.5 2",
+      "why": "Report counts by branch and a separate distribution of shipment weights. An average site number has no operational unit.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. df.dtypes shows storage. Compare it with each field’s unit, permissible comparisons and intended summary. Use nunique for a category count.",
+      "hints": [
+        "Discrete means countable values. Continuous describes a measured scale. Nominal means unordered labels. Ordinal means ranked labels.",
+        "Use mean() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([101,102])\nprint(s.____(),s.nunique())"
+      ]
+    }
+  },
+  "summary": "Report counts by branch and a separate distribution of shipment weights. An average site number has no operational unit.",
+  "tip": "Alphabetical comparison chooses silver. Supply the ranking lookup as the comparison key.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "site",
+        "parcels",
+        "kg",
+        "tier"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "float64",
+        "object"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "101",
+            "2",
+            "1.5",
+            "silver"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "102",
+            "3",
+            "2.75",
+            "bronze"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "site",
+        "parcels",
+        "kg",
+        "tier"
+      ],
+      "types": [
+        "string",
+        "int64",
+        "float64",
+        "object"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "101",
+            "2",
+            "1.5",
+            "silver"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "102",
+            "3",
+            "2.75",
+            "bronze"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

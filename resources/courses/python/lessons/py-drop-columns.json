@@ -1,0 +1,384 @@
+{
+  "slug": "py-drop-columns",
+  "title": "Choose columns without losing the audit trail",
+  "topic": "Choose columns without losing the audit trail",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-drop-scope",
+  "goal": "Remove an export artifact and preserve the keys needed to explain a stock adjustment.",
+  "intro": "The Antipolo depot wants a short review sheet. Its export repeats a page number and has mostly empty recount slips. Which of these fields can you safely omit?",
+  "discussion": "Ask who will use the output and how a disputed count could be reconstructed. The page number changes with printer settings. The slip connects a correction to signed evidence. Select a fixed list for an external handoff because new private fields then stay out. Drop a documented artifact for an internal review that needs all other fields, but inspect new columns before sharing. Check row identity and quantity totals in either case.",
+  "terms": "Projection means choosing columns. A reconciliation key lets you trace a result to evidence.",
+  "analogy": "Keep the claim ticket even when most customers never need to collect a bag.",
+  "syntax": "The columns argument takes a list of exact headings. drop returns the remaining table. Leaving columns out makes labels refer to rows by default.",
+  "manual": "The three bins hold 38 + 140 + 0 = 178 recorded pieces. Two slips are blank. Discarding the slip column hides the only link explaining the proposed 140 to 14 correction. Column selection alone must leave 178 unchanged.",
+  "decision": "Should the manager remove every column with more than half its entries missing?",
+  "summary": "Retain slip S11. A single signed exception could explain a 126-piece difference. Remove the page counter from this review copy only.",
+  "tip": "Blank frequency alone removed a useful field. Compare the retained headings against the reviewer’s needs.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "drop",
+    "print",
+    "tolist",
+    "equals",
+    "sum",
+    "len",
+    "isna",
+    "loc",
+    "notna"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = before.drop(columns=[\"page\"])\nprint(after.columns.tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "The columns argument takes a list of exact headings. drop returns the remaining table. Leaving columns out makes labels refer to rows by default.",
+        "Read the retained headings in order and locate the evidence field."
+      ],
+      "output": "['bin', 'units', 'slip']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = before.drop(columns=[\"page\"])\nprint(before[\"units\"].sum(),after[\"units\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "The columns argument takes a list of exact headings. drop returns the remaining table. Leaving columns out makes labels refer to rows by default.",
+        "The source and review totals must balance before any quantity correction."
+      ],
+      "output": "178 178"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Remove an export artifact and preserve the keys needed to explain a stock adjustment.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\n____\nprint(after.columns.tolist())",
+      "expected": "Check your result against ['bin', 'units', 'slip']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Projection means choosing columns. A reconciliation key lets you trace a result to evidence.",
+        "Try drop(). df.drop(columns=['note']) returns a table without note.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = ____\nprint(after.columns.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = before.drop(columns=[\"page\"])\nprint(after.columns.tolist())",
+      "result": "['bin', 'units', 'slip']",
+      "why": "The columns argument takes a list of exact headings. drop returns the remaining table. Leaving columns out makes labels refer to rows by default.",
+      "alternative": "The source and review totals must balance before any quantity correction."
+    },
+    "first": {
+      "problem": "List the bins with signed recount evidence.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nprint(____)",
+      "expected": "Check your result against ['A2']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use presence of the reference to select bins.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nprint(before.____[before[\"slip\"].notna(),\"bin\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nprint(before.loc[before[\"slip\"].notna(),\"bin\"].tolist())",
+      "result": "['A2']",
+      "why": "Use presence of the reference to select bins.",
+      "alternative": "The three bins hold 38 + 140 + 0 = 178 recorded pieces. Two slips are blank. Discarding the slip column hides the only link explaining the proposed 140 to 14 correction. Column selection alone must leave 178 unchanged."
+    },
+    "second": {
+      "problem": "Construct the same review by explicitly selecting bin, units and slip. Compare to the worked table.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = before.drop(columns=[\"page\"])\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use an allowlist for a fixed delivery contract.",
+        "Try equals(). a.equals(b) checks a table or Series against another including labels and value types.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = before.drop(columns=[\"page\"])\nprint(before[[\"bin\",\"units\",\"slip\"]].____(after))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = before.drop(columns=[\"page\"])\nprint(before[[\"bin\",\"units\",\"slip\"]].equals(after))",
+      "result": "True",
+      "why": "Use an allowlist for a fixed delivery contract.",
+      "alternative": "The three bins hold 38 + 140 + 0 = 178 recorded pieces. Two slips are blank. Discarding the slip column hides the only link explaining the proposed 140 to 14 correction. Column selection alone must leave 178 unchanged."
+    },
+    "third": {
+      "problem": "Count blank slip references.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "The absence of a routine recount is expected.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nprint(before[\"slip\"].____().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nprint(before[\"slip\"].isna().sum())",
+      "result": "2",
+      "why": "The absence of a routine recount is expected.",
+      "alternative": "The three bins hold 38 + 140 + 0 = 178 recorded pieces. Two slips are blank. Discarding the slip column hides the only link explaining the proposed 140 to 14 correction. Column selection alone must leave 178 unchanged."
+    },
+    "challenge": {
+      "problem": "Check that the bin sequence and count survived.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = before.drop(columns=[\"page\"])\nprint(____)",
+      "expected": "Check your result against True 3. Explain what changed and what stayed the same.",
+      "hints": [
+        "An equal sum alone cannot detect switched bins.",
+        "Try equals(). a.equals(b) checks a table or Series against another including labels and value types.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = before.drop(columns=[\"page\"])\nprint(after[\"bin\"].____(before[\"bin\"]),len(after))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = before.drop(columns=[\"page\"])\nprint(after[\"bin\"].equals(before[\"bin\"]),len(after))",
+      "result": "True 3",
+      "why": "An equal sum alone cannot detect switched bins.",
+      "alternative": "The three bins hold 38 + 140 + 0 = 178 recorded pieces. Two slips are blank. Discarding the slip column hides the only link explaining the proposed 140 to 14 correction. Column selection alone must leave 178 unchanged."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Remove an export artifact and preserve the keys needed to explain a stock adjustment.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = before.drop(columns=[\"slip\"])\nprint(after.columns.tolist())",
+      "expected": "Observed ['bin', 'units', 'page']. Expected ['bin', 'units', 'slip']. Identify the cause and explain the business risk.",
+      "hints": [
+        "Projection means choosing columns. A reconciliation key lets you trace a result to evidence.",
+        "Try drop(). df.drop(columns=['note']) returns a table without note.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\n____\nprint(after.columns.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = before.drop(columns=[\"page\"])\nprint(after.columns.tolist())",
+      "result": "['bin', 'units', 'slip']",
+      "why": "Blank frequency alone removed a useful field. Compare the retained headings against the reviewer’s needs.",
+      "alternative": "The columns argument takes a list of exact headings. drop returns the remaining table. Leaving columns out makes labels refer to rows by default."
+    },
+    "business": {
+      "problem": "Should the manager remove every column with more than half its entries missing? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "The source and review totals must balance before any quantity correction.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = before.drop(columns=[\"page\"])\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nafter = before.copy()\nafter = before.drop(columns=[\"page\"])\nprint(before[\"units\"].sum(),after[\"units\"].sum())",
+      "result": "178 178",
+      "why": "Retain slip S11. A single signed exception could explain a 126-piece difference. Remove the page counter from this review copy only.",
+      "alternative": "The three bins hold 38 + 140 + 0 = 178 recorded pieces. Two slips are blank. Discarding the slip column hides the only link explaining the proposed 140 to 14 correction. Column selection alone must leave 178 unchanged."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-drop-columns-1",
+      "lesson": "py-drop-columns",
+      "topic": "Choose columns without losing the audit trail",
+      "prompt": "Which depot field changes with print layout?",
+      "answer": "page",
+      "explanation": "The printer controls page breaks.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-drop-columns-2",
+      "lesson": "py-drop-columns",
+      "topic": "Choose columns without losing the audit trail",
+      "prompt": "Which drop keyword targets fields?",
+      "answer": "columns",
+      "explanation": "Its labels refer to column names.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-drop-columns-3",
+      "lesson": "py-drop-columns",
+      "topic": "Choose columns without losing the audit trail",
+      "prompt": "A blank slip proves the count is wrong.",
+      "answer": "False",
+      "explanation": "Most bins were never recounted.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-drop-columns-4",
+      "lesson": "py-drop-columns",
+      "topic": "Choose columns without losing the audit trail",
+      "prompt": "Which fields trace the A2 correction?",
+      "answer": "bin · slip",
+      "explanation": "Together they locate the stock and evidence.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "bin",
+        "slip",
+        "page"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "bin",
+        "slip"
+      ]
+    },
+    {
+      "id": "py-drop-columns-5",
+      "lesson": "py-drop-columns",
+      "topic": "Choose columns without losing the audit trail",
+      "prompt": "How many units disappear when only page is dropped?",
+      "answer": "0",
+      "explanation": "No rows change.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-drop-columns-6",
+      "lesson": "py-drop-columns",
+      "topic": "Choose columns without losing the audit trail",
+      "prompt": "A supplier adds a phone field. Which export policy excludes it automatically?",
+      "answer": "Select approved headings",
+      "explanation": "The field was never approved.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Select approved headings",
+        "Drop only page"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-drop-columns-7",
+      "lesson": "py-drop-columns",
+      "topic": "Choose columns without losing the audit trail",
+      "prompt": "What signals a misspelled field under the default drop policy?",
+      "answer": "KeyError",
+      "explanation": "Pandas cannot locate the requested label.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-drop-columns-8",
+      "lesson": "py-drop-columns",
+      "topic": "Choose columns without losing the audit trail",
+      "prompt": "Which approved correction needs S11?",
+      "answer": "140 to 14",
+      "explanation": "S11 belongs to A2.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "140 to 14",
+        "38 to 0"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-drop-columns-trace-first",
+      "lesson": "py-drop-columns",
+      "topic": "Choose columns without losing the audit trail",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nprint(before.loc[before[\"slip\"].notna(),\"bin\"].tolist())",
+      "answer": "['A2']",
+      "explanation": "Use presence of the reference to select bins.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nprint(before.loc[before[\"slip\"].notna(),\"bin\"].tolist())"
+    },
+    {
+      "id": "py-drop-columns-trace-third",
+      "lesson": "py-drop-columns",
+      "topic": "Choose columns without losing the audit trail",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nprint(before[\"slip\"].isna().sum())",
+      "answer": "2",
+      "explanation": "The absence of a routine recount is expected.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A1\",\"A2\",\"B1\"],\"units\":[38,140,0],\"slip\":[None,\"S11\",None],\"page\":[1,1,1]})\nprint(before[\"slip\"].isna().sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "bin",
+        "units",
+        "slip",
+        "page"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A1",
+            "38",
+            "",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "A2",
+            "140",
+            "S11",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "B1",
+            "0",
+            "",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "bin",
+        "units",
+        "slip"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A1",
+            "38",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "A2",
+            "140",
+            "S11"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "B1",
+            "0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

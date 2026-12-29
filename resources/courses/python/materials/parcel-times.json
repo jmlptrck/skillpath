@@ -1,0 +1,433 @@
+{
+  "name": "parcel-times",
+  "title": "Dumaguete courier planning",
+  "goal": "Decide whether to pilot a route-duration forecast against a historical median. Freeze the forecasting rule before opening the last 30 dispatches.",
+  "fields": {
+    "job": "Unique parcel in dispatch order",
+    "km": "Route kilometers known at booking",
+    "stops": "Planned drop-offs, occasionally missing after a sync fault",
+    "minutes": "Completed trip duration observed after delivery"
+  },
+  "policy": "Use rows 0 through 89 for training. Only analyze rows 90 through 119 after fixing the rule. All earlier trips finish before the later batch begins. Missing stop counts reflect sync failures, never zero stops. Keep a flag in the source audit. Avoid ID and final duration as inputs.",
+  "output": "90 30 3\n[10.0, 4.0]\n10.53 1.58",
+  "question": "Would supplying actual trip minutes improve dispatch decisions? Which rows need estimated stop counts? Choose the model only if it saves at least two minutes of average absolute error.",
+  "decision": "The training medians are 10 km and four stops. Three later jobs have missing stop counts. MAE drops from 10.53 to 1.58 minutes, comfortably clearing the two-minute improvement rule. Pilot with monitoring because these synthetic relationships may change during busy periods.",
+  "challenge": "Compare error on trips with and without missing stop counts. Report each group size and explain why any change to the procedure requires a new test period.",
+  "explanation": "Verify the order of dispatch IDs. The first 90 trips teach the imputation medians and straight-line relationship in one fit. Predict on the last 30 without refitting. Compare mean absolute errors in minutes for the constant plan first and the fitted procedure second. Preserve the split in the prepared export.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"parcel-times.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error\ndf = pd.read_csv(source)\nassert df.job.is_unique and df.job.is_monotonic_increasing\ntrain, test = df.iloc[:90], df.iloc[90:]\nfields = [\"km\",\"stops\"]\nmodel = Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")), (\"time\", LinearRegression())])\nmodel.fit(train[fields], train.minutes)\nprediction = model.predict(test[fields])\nbaseline = [train.minutes.median()] * len(test)\nprepared = [{**r, \"role\": \"train\" if i<90 else \"test\"} for i,r in enumerate(raw)]\nprint(len(train),len(test),int(test.stops.isna().sum()))\nprint(model.named_steps[\"fill\"].statistics_.tolist())\nprint(round(mean_absolute_error(test.minutes,baseline),2),round(mean_absolute_error(test.minutes,prediction),2))",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "job",
+        "km",
+        "stops",
+        "minutes"
+      ],
+      "types": [
+        "text",
+        "int",
+        "text",
+        "int"
+      ],
+      "count": 120,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "D000",
+            "1",
+            "",
+            "11"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "D001",
+            "8",
+            "6",
+            "41"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "D002",
+            "15",
+            "4",
+            "50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "D003",
+            "3",
+            "2",
+            "21"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "D004",
+            "10",
+            "7",
+            "51"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "D005",
+            "17",
+            "5",
+            "55"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "D006",
+            "5",
+            "3",
+            "26"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "D007",
+            "12",
+            "1",
+            "35"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 8,
+          "cells": [
+            "D008",
+            "19",
+            "6",
+            "65"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 9,
+          "cells": [
+            "D009",
+            "7",
+            "4",
+            "36"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 10,
+          "cells": [
+            "D010",
+            "14",
+            "2",
+            "40"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 11,
+          "cells": [
+            "D011",
+            "2",
+            "7",
+            "32"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 12,
+          "cells": [
+            "D012",
+            "9",
+            "5",
+            "41"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 13,
+          "cells": [
+            "D013",
+            "16",
+            "",
+            "50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 14,
+          "cells": [
+            "D014",
+            "4",
+            "1",
+            "21"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "job",
+        "km",
+        "stops",
+        "minutes",
+        "role"
+      ],
+      "types": [
+        "text",
+        "int",
+        "text",
+        "int",
+        "text"
+      ],
+      "count": 120,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "D000",
+            "1",
+            "",
+            "11",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "D001",
+            "8",
+            "6",
+            "41",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "D002",
+            "15",
+            "4",
+            "50",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "D003",
+            "3",
+            "2",
+            "21",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "D004",
+            "10",
+            "7",
+            "51",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "D005",
+            "17",
+            "5",
+            "55",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "D006",
+            "5",
+            "3",
+            "26",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "D007",
+            "12",
+            "1",
+            "35",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 8,
+          "cells": [
+            "D008",
+            "19",
+            "6",
+            "65",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 9,
+          "cells": [
+            "D009",
+            "7",
+            "4",
+            "36",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 10,
+          "cells": [
+            "D010",
+            "14",
+            "2",
+            "40",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 11,
+          "cells": [
+            "D011",
+            "2",
+            "7",
+            "32",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 12,
+          "cells": [
+            "D012",
+            "9",
+            "5",
+            "41",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 13,
+          "cells": [
+            "D013",
+            "16",
+            "",
+            "50",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 14,
+          "cells": [
+            "D014",
+            "4",
+            "1",
+            "21",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

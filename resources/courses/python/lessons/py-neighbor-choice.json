@@ -1,0 +1,420 @@
+{
+  "slug": "py-neighbor-choice",
+  "title": "Classify purchases using nearby customers",
+  "topic": "Classify purchases using nearby customers",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-purchase-forest",
+  "goal": "Scale comparable features and trace a three-neighbor vote.",
+  "intro": "A neighborhood retailer wants to test recommendations for a new member. Prior visit count and earlier spending are available. The five completed cases have purchase labels. The final row represents an independent validation case.",
+  "discussion": "K-nearest neighbors stores training examples. For a new row it measures distances and lets the closest k labels vote. Similarity is sensitive to the chosen features and scale. Standardize from training only when raw units would dominate. Larger k smooths local variation and can suppress a minority class. Compare settings on validation folds with enough training examples.",
+  "terms": "Euclidean distance = √(Δv² + Δs²). Δv and Δs are differences in standardized visits and spending. A uniform vote counts each selected neighbor once.",
+  "analogy": "Ask the three most similar previous shoppers what they purchased and follow the majority for a trial recommendation.",
+  "syntax": "Select the share of neighbors in class one. Fractional votes are local evidence and may be poorly calibrated.",
+  "manual": "Training visits 1 to 5 have mean 3 and population variance 2. Spending 100 to 500 has mean 300 and variance 20,000. The query (3,300) exactly matches row three. Rows two and four each have distance √(1÷2 + 10,000÷20,000) = 1. Their labels with row three are 0, 1, 1 so the fraction buying is 2÷3.",
+  "decision": "Is a two-thirds neighbor vote strong enough to launch a large campaign?",
+  "summary": "Use it as a candidate signal. Spending repeats the same information as visits in this tiny table. Evaluate broader independent samples and compare against an inexpensive baseline.",
+  "tip": "A hard class discards the split vote. Use predict_proba when the business needs a share.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "Pipeline",
+    "fit",
+    "print",
+    "predict_proba",
+    "tolist",
+    "mean",
+    "sum",
+    "var",
+    "iloc",
+    "StandardScaler",
+    "KNeighborsClassifier",
+    "round",
+    "predict"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nafter = before.copy()\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neighbors import KNeighborsClassifier\nX = before[[\"visits\",\"spend\"]]\nmodel = Pipeline([(\"scale\",StandardScaler()),(\"vote\",KNeighborsClassifier(n_neighbors=3))])\nmodel.fit(X.iloc[:5],before[\"buy\"].iloc[:5])\nafter = before.iloc[5:].copy()\nafter[\"vote\"] = model.predict_proba(X.iloc[5:])[:,1]\nprint(after[\"vote\"].round(3).tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a training sequence so preparation stays inside each fit.",
+        "Scale features using training means and population spreads.",
+        "Use nearby training outcomes for a class vote.",
+        "Build the two-feature input in a fixed order.",
+        "Use three neighbors with equal voting weights.",
+        "Learn scales and store only the first five examples.",
+        "Reserve the last labeled shopper for a check.",
+        "Select the share of neighbors in class one. Fractional votes are local evidence and may be poorly calibrated.",
+        "Match the reported fraction to two positive votes among three."
+      ],
+      "output": "[0.667]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nafter = before.copy()\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neighbors import KNeighborsClassifier\nX = before[[\"visits\",\"spend\"]]\nmodel = Pipeline([(\"scale\",StandardScaler()),(\"vote\",KNeighborsClassifier(n_neighbors=3))])\nmodel.fit(X.iloc[:5],before[\"buy\"].iloc[:5])\nafter = before.iloc[5:].copy()\nafter[\"vote\"] = model.predict_proba(X.iloc[5:])[:,1]\nprint(model.predict(X.iloc[5:]).tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a training sequence so preparation stays inside each fit.",
+        "Scale features using training means and population spreads.",
+        "Use nearby training outcomes for a class vote.",
+        "Build the two-feature input in a fixed order.",
+        "Use three neighbors with equal voting weights.",
+        "Learn scales and store only the first five examples.",
+        "Reserve the last labeled shopper for a check.",
+        "Select the share of neighbors in class one. Fractional votes are local evidence and may be poorly calibrated.",
+        "Read the winning class separately from the vote share."
+      ],
+      "output": "[1]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Scale comparable features and trace a three-neighbor vote.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nafter = before.copy()\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neighbors import KNeighborsClassifier\nX = before[[\"visits\",\"spend\"]]\nmodel = Pipeline([(\"scale\",StandardScaler()),(\"vote\",KNeighborsClassifier(n_neighbors=3))])\nmodel.fit(X.iloc[:5],before[\"buy\"].iloc[:5])\nafter = before.iloc[5:].copy()\n____\nprint(after[\"vote\"].round(3).tolist())",
+      "expected": "Check your result against [0.667]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Euclidean distance = √(Δv² + Δs²). Δv and Δs are differences in standardized visits and spending. A uniform vote counts each selected neighbor once.",
+        "Try Pipeline(). Pipeline([(\"scale\", transformer), (\"model\", estimator)]) returns a sequence trained by one fit.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nafter = before.copy()\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neighbors import KNeighborsClassifier\nX = before[[\"visits\",\"spend\"]]\nmodel = Pipeline([(\"scale\",StandardScaler()),(\"vote\",KNeighborsClassifier(n_neighbors=3))])\nmodel.fit(X.iloc[:5],before[\"buy\"].iloc[:5])\nafter = before.iloc[5:].copy()\nafter[\"vote\"] = ____\nprint(after[\"vote\"].round(3).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nafter = before.copy()\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neighbors import KNeighborsClassifier\nX = before[[\"visits\",\"spend\"]]\nmodel = Pipeline([(\"scale\",StandardScaler()),(\"vote\",KNeighborsClassifier(n_neighbors=3))])\nmodel.fit(X.iloc[:5],before[\"buy\"].iloc[:5])\nafter = before.iloc[5:].copy()\nafter[\"vote\"] = model.predict_proba(X.iloc[5:])[:,1]\nprint(after[\"vote\"].round(3).tolist())",
+      "result": "[0.667]",
+      "why": "Select the share of neighbors in class one. Fractional votes are local evidence and may be poorly calibrated.",
+      "alternative": "Read the winning class separately from the vote share."
+    },
+    "first": {
+      "problem": "Compute the training visit mean.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(____)",
+      "expected": "Check your result against 3.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Keep out the query row.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(before[\"visits\"].____[:5].mean())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(before[\"visits\"].iloc[:5].mean())",
+      "result": "3.0",
+      "why": "Keep out the query row.",
+      "alternative": "Training visits 1 to 5 have mean 3 and population variance 2. Spending 100 to 500 has mean 300 and variance 20,000. The query (3,300) exactly matches row three. Rows two and four each have distance √(1÷2 + 10,000÷20,000) = 1. Their labels with row three are 0, 1, 1 so the fraction buying is 2÷3."
+    },
+    "second": {
+      "problem": "Recover the three nearby labels in visit order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(____)",
+      "expected": "Check your result against [0, 1, 1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "The query matches the center and has two adjacent neighbors.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(before[\"buy\"].____[1:4].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(before[\"buy\"].iloc[1:4].tolist())",
+      "result": "[0, 1, 1]",
+      "why": "The query matches the center and has two adjacent neighbors.",
+      "alternative": "Training visits 1 to 5 have mean 3 and population variance 2. Spending 100 to 500 has mean 300 and variance 20,000. The query (3,300) exactly matches row three. Rows two and four each have distance √(1÷2 + 10,000÷20,000) = 1. Their labels with row three are 0, 1, 1 so the fraction buying is 2÷3."
+    },
+    "third": {
+      "problem": "Count positive votes among those three.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Sum the binary purchase outcomes.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(before[\"buy\"].____[1:4].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(before[\"buy\"].iloc[1:4].sum())",
+      "result": "2",
+      "why": "Sum the binary purchase outcomes.",
+      "alternative": "Training visits 1 to 5 have mean 3 and population variance 2. Spending 100 to 500 has mean 300 and variance 20,000. The query (3,300) exactly matches row three. Rows two and four each have distance √(1÷2 + 10,000÷20,000) = 1. Their labels with row three are 0, 1, 1 so the fraction buying is 2÷3."
+    },
+    "challenge": {
+      "problem": "Compute training spending variance with the same convention as the scaler.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(____)",
+      "expected": "Check your result against 20000.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the population denominator for StandardScaler.",
+        "Try var(). s.var(ddof=1) returns sample variance.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(before[\"spend\"].____[:5].var(ddof=0))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(before[\"spend\"].iloc[:5].var(ddof=0))",
+      "result": "20000.0",
+      "why": "Use the population denominator for StandardScaler.",
+      "alternative": "Training visits 1 to 5 have mean 3 and population variance 2. Spending 100 to 500 has mean 300 and variance 20,000. The query (3,300) exactly matches row three. Rows two and four each have distance √(1÷2 + 10,000÷20,000) = 1. Their labels with row three are 0, 1, 1 so the fraction buying is 2÷3."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Scale comparable features and trace a three-neighbor vote.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nafter = before.copy()\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neighbors import KNeighborsClassifier\nX = before[[\"visits\",\"spend\"]]\nmodel = Pipeline([(\"scale\",StandardScaler()),(\"vote\",KNeighborsClassifier(n_neighbors=3))])\nmodel.fit(X.iloc[:5],before[\"buy\"].iloc[:5])\nafter = before.iloc[5:].copy()\nafter[\"vote\"] = model.predict(X.iloc[5:])\nprint(after[\"vote\"].round(3).tolist())",
+      "expected": "Observed [1]. Expected [0.667]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Euclidean distance = √(Δv² + Δs²). Δv and Δs are differences in standardized visits and spending. A uniform vote counts each selected neighbor once.",
+        "Try Pipeline(). Pipeline([(\"scale\", transformer), (\"model\", estimator)]) returns a sequence trained by one fit.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nafter = before.copy()\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neighbors import KNeighborsClassifier\nX = before[[\"visits\",\"spend\"]]\nmodel = Pipeline([(\"scale\",StandardScaler()),(\"vote\",KNeighborsClassifier(n_neighbors=3))])\nmodel.fit(X.iloc[:5],before[\"buy\"].iloc[:5])\nafter = before.iloc[5:].copy()\n____\nprint(after[\"vote\"].round(3).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nafter = before.copy()\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neighbors import KNeighborsClassifier\nX = before[[\"visits\",\"spend\"]]\nmodel = Pipeline([(\"scale\",StandardScaler()),(\"vote\",KNeighborsClassifier(n_neighbors=3))])\nmodel.fit(X.iloc[:5],before[\"buy\"].iloc[:5])\nafter = before.iloc[5:].copy()\nafter[\"vote\"] = model.predict_proba(X.iloc[5:])[:,1]\nprint(after[\"vote\"].round(3).tolist())",
+      "result": "[0.667]",
+      "why": "A hard class discards the split vote. Use predict_proba when the business needs a share.",
+      "alternative": "Select the share of neighbors in class one. Fractional votes are local evidence and may be poorly calibrated."
+    },
+    "business": {
+      "problem": "Is a two-thirds neighbor vote strong enough to launch a large campaign? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Read the winning class separately from the vote share.",
+        "Try predict(). model.predict(X) applies a fitted estimator to rows and returns one prediction per row for a single outcome.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nafter = before.copy()\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neighbors import KNeighborsClassifier\nX = before[[\"visits\",\"spend\"]]\nmodel = Pipeline([(\"scale\",StandardScaler()),(\"vote\",KNeighborsClassifier(n_neighbors=3))])\nmodel.fit(X.iloc[:5],before[\"buy\"].iloc[:5])\nafter = before.iloc[5:].copy()\nafter[\"vote\"] = model.predict_proba(X.iloc[5:])[:,1]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nafter = before.copy()\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.neighbors import KNeighborsClassifier\nX = before[[\"visits\",\"spend\"]]\nmodel = Pipeline([(\"scale\",StandardScaler()),(\"vote\",KNeighborsClassifier(n_neighbors=3))])\nmodel.fit(X.iloc[:5],before[\"buy\"].iloc[:5])\nafter = before.iloc[5:].copy()\nafter[\"vote\"] = model.predict_proba(X.iloc[5:])[:,1]\nprint(model.predict(X.iloc[5:]).tolist())",
+      "result": "[1]",
+      "why": "Use it as a candidate signal. Spending repeats the same information as visits in this tiny table. Evaluate broader independent samples and compare against an inexpensive baseline.",
+      "alternative": "Training visits 1 to 5 have mean 3 and population variance 2. Spending 100 to 500 has mean 300 and variance 20,000. The query (3,300) exactly matches row three. Rows two and four each have distance √(1÷2 + 10,000÷20,000) = 1. Their labels with row three are 0, 1, 1 so the fraction buying is 2÷3."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-neighbor-choice-1",
+      "lesson": "py-neighbor-choice",
+      "topic": "Classify purchases using nearby customers",
+      "prompt": "What does k specify?",
+      "answer": "Number of neighbors",
+      "explanation": "It sets the voting group size.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Number of neighbors",
+        "Number of columns"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-neighbor-choice-2",
+      "lesson": "py-neighbor-choice",
+      "topic": "Classify purchases using nearby customers",
+      "prompt": "Which class wins a uniform vote of zero, one and one?",
+      "answer": "1",
+      "explanation": "Two of three neighbors bought.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-neighbor-choice-3",
+      "lesson": "py-neighbor-choice",
+      "topic": "Classify purchases using nearby customers",
+      "prompt": "Why scale visits and pesos?",
+      "answer": "Their numeric ranges differ",
+      "explanation": "Unscaled pesos may dominate distance.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Their numeric ranges differ",
+        "Scaling creates purchase labels"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-neighbor-choice-4",
+      "lesson": "py-neighbor-choice",
+      "topic": "Classify purchases using nearby customers",
+      "prompt": "Which quantities are learned only on the five training cases?",
+      "answer": "Mean spending · Visit spread",
+      "explanation": "Freeze scaling before validation.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Mean spending",
+        "Visit spread",
+        "The query's future purchase"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Mean spending",
+        "Visit spread"
+      ]
+    },
+    {
+      "id": "py-neighbor-choice-5",
+      "lesson": "py-neighbor-choice",
+      "topic": "Classify purchases using nearby customers",
+      "prompt": "Can a query have identical features to another independent shopper?",
+      "answer": "Yes",
+      "explanation": "Equal measurements need not identify the same individual.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-neighbor-choice-6",
+      "lesson": "py-neighbor-choice",
+      "topic": "Classify purchases using nearby customers",
+      "prompt": "What is the distance to an exact match?",
+      "answer": "0",
+      "explanation": "Each coordinate difference vanishes.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-neighbor-choice-7",
+      "lesson": "py-neighbor-choice",
+      "topic": "Classify purchases using nearby customers",
+      "prompt": "Which option assigns a larger influence to closer neighbors?",
+      "answer": "Distance weights",
+      "explanation": "Uniform voting treats near and far selected neighbors equally.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Distance weights",
+        "Uniform weights"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-neighbor-choice-8",
+      "lesson": "py-neighbor-choice",
+      "topic": "Classify purchases using nearby customers",
+      "prompt": "What fraction of the three neighbors did not buy, rounded to three decimals?",
+      "answer": "0.333",
+      "explanation": "One out of three is negative.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-neighbor-choice-trace-first",
+      "lesson": "py-neighbor-choice",
+      "topic": "Classify purchases using nearby customers",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(before[\"visits\"].iloc[:5].mean())",
+      "answer": "3.0",
+      "explanation": "Keep out the query row.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(before[\"visits\"].iloc[:5].mean())"
+    },
+    {
+      "id": "py-neighbor-choice-trace-third",
+      "lesson": "py-neighbor-choice",
+      "topic": "Classify purchases using nearby customers",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(before[\"buy\"].iloc[1:4].sum())",
+      "answer": "2",
+      "explanation": "Sum the binary purchase outcomes.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[1,2,3,4,5,3],\"spend\":[100,200,300,400,500,300],\"buy\":[0,0,1,1,1,1]})\nprint(before[\"buy\"].iloc[1:4].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "visits",
+        "spend",
+        "buy"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "100",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2",
+            "200",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3",
+            "300",
+            "1"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "4",
+            "400",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "5",
+            "500",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "3",
+            "300",
+            "1"
+          ],
+          "duplicate": true,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "visits",
+        "spend",
+        "buy",
+        "vote"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 1,
+      "rows": [
+        {
+          "index": "5",
+          "cells": [
+            "3.0",
+            "300.0",
+            "1.0",
+            "0.6666666666666666"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

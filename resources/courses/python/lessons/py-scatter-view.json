@@ -1,0 +1,476 @@
+{
+  "slug": "py-scatter-view",
+  "title": "Investigate a point off the sales pattern",
+  "topic": "Investigate a point off the sales pattern",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-hist-view",
+  "goal": "Pair daily visits with sales and annotate a day worth checking.",
+  "intro": "An outlet reports visitors and pesos for six days. The store lead wants to know whether a busy entrance usually coincides with stronger revenue. Preserve the pairing within each date.",
+  "discussion": "A scatter plot places one dot at each horizontal and vertical coordinate pair. Read across for visitors and up for pesos. Look for direction, spread and isolated observations. Points can sit on top of each other. Transparency helps reveal overlap. Check the till log and opening times before explaining a surprising day.",
+  "terms": "An observation is one day here. An annotation points to evidence. Association means two measurements vary together.",
+  "analogy": "Pin each day's receipt to a wall grid using traffic across and money up.",
+  "syntax": "Divide aligned sales by positive visit counts. Round to two decimals for display. Investigate zero exposure separately before division on a new file.",
+  "manual": "For 50 visitors the store earns 500 ÷ 50 = ₱10 per visitor. For 60 it earns 100 ÷ 60 ≈ ₱1.67. The drop may reflect a register outage or low purchase intent.",
+  "decision": "Would you launch a traffic campaign using these six days?",
+  "summary": "Review the 60-visitor day first. Its unusually low revenue per visitor makes a simple projection risky. Request purchase counts to separate conversion from basket size.",
+  "tip": "Reversing the operands gives visitors per peso. Write the intended unit before choosing the numerator.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "round",
+    "print",
+    "tolist",
+    "max",
+    "sum",
+    "min",
+    "loc",
+    "subplots",
+    "scatter",
+    "annotate",
+    "ax.set",
+    "show"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\nafter[\"per_visit\"] = (before[\"php\"]/before[\"visits\"]).round(2)\nprint(after[\"per_visit\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Divide aligned sales by positive visit counts. Round to two decimals for display. Investigate zero exposure separately before division on a new file.",
+        "Compare each day's pesos per visitor with the other points."
+      ],
+      "output": "[10.0, 10.0, 10.0, 10.0, 10.0, 1.67]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\nafter[\"per_visit\"] = (before[\"php\"]/before[\"visits\"]).round(2)\nprint(after[\"per_visit\"].min())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Divide aligned sales by positive visit counts. Round to two decimals for display. Investigate zero exposure separately before division on a new file.",
+        "Locate the lowest observed yield, then refer to the underlying day."
+      ],
+      "output": "1.67"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Pair daily visits with sales and annotate a day worth checking.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\n____\nprint(after[\"per_visit\"].tolist())",
+      "expected": "Check your result against [10.0, 10.0, 10.0, 10.0, 10.0, 1.67]. Explain what changed and what stayed the same.",
+      "hints": [
+        "An observation is one day here. An annotation points to evidence. Association means two measurements vary together.",
+        "Try round(). Use round(number, ndigits) for a shorter display.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\nafter[\"per_visit\"] = ____\nprint(after[\"per_visit\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\nafter[\"per_visit\"] = (before[\"php\"]/before[\"visits\"]).round(2)\nprint(after[\"per_visit\"].tolist())",
+      "result": "[10.0, 10.0, 10.0, 10.0, 10.0, 1.67]",
+      "why": "Divide aligned sales by positive visit counts. Round to two decimals for display. Investigate zero exposure separately before division on a new file.",
+      "alternative": "Locate the lowest observed yield, then refer to the underlying day."
+    },
+    "first": {
+      "problem": "Read the rightmost point's horizontal coordinate.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nprint(____)",
+      "expected": "Check your result against 60. Explain what changed and what stayed the same.",
+      "hints": [
+        "Rightmost means largest x.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nprint(before[\"visits\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nprint(before[\"visits\"].max())",
+      "result": "60",
+      "why": "Rightmost means largest x.",
+      "alternative": "For 50 visitors the store earns 500 ÷ 50 = ₱10 per visitor. For 60 it earns 100 ÷ 60 ≈ ₱1.67. The drop may reflect a register outage or low purchase intent."
+    },
+    "second": {
+      "problem": "Print the revenue at the highest traffic level.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nprint(____)",
+      "expected": "Check your result against [100]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Filter both measurements using the same day.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nprint(before.____[before[\"visits\"]==60,\"php\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nprint(before.loc[before[\"visits\"]==60,\"php\"].tolist())",
+      "result": "[100]",
+      "why": "Filter both measurements using the same day.",
+      "alternative": "For 50 visitors the store earns 500 ÷ 50 = ₱10 per visitor. For 60 it earns 100 ÷ 60 ≈ ₱1.67. The drop may reflect a register outage or low purchase intent."
+    },
+    "third": {
+      "problem": "How many days reached at least ₱10 per visitor?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\nafter[\"per_visit\"] = (before[\"php\"]/before[\"visits\"]).round(2)\nprint(____)",
+      "expected": "Check your result against 5. Explain what changed and what stayed the same.",
+      "hints": [
+        "Count the values meeting the yield target.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\nafter[\"per_visit\"] = (before[\"php\"]/before[\"visits\"]).round(2)\nprint( (after[\"per_visit\"]>=10).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\nafter[\"per_visit\"] = (before[\"php\"]/before[\"visits\"]).round(2)\nprint( (after[\"per_visit\"]>=10).sum())",
+      "result": "5",
+      "why": "Count the values meeting the yield target.",
+      "alternative": "For 50 visitors the store earns 500 ÷ 50 = ₱10 per visitor. For 60 it earns 100 ÷ 60 ≈ ₱1.67. The drop may reflect a register outage or low purchase intent."
+    },
+    "challenge": {
+      "problem": "Compute overall sales per visitor to two decimals. Why does the busiest day matter more here?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nprint(____)",
+      "expected": "Check your result against 7.62. Explain what changed and what stayed the same.",
+      "hints": [
+        "The ratio of totals weights each day by its visitor count.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nprint(round(before[\"php\"].____()/before[\"visits\"].sum(),2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nprint(round(before[\"php\"].sum()/before[\"visits\"].sum(),2))",
+      "result": "7.62",
+      "why": "The ratio of totals weights each day by its visitor count.",
+      "alternative": "For 50 visitors the store earns 500 ÷ 50 = ₱10 per visitor. For 60 it earns 100 ÷ 60 ≈ ₱1.67. The drop may reflect a register outage or low purchase intent."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Pair daily visits with sales and annotate a day worth checking.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\nafter[\"per_visit\"] = (before[\"visits\"]/before[\"php\"]).round(2)\nprint(after[\"per_visit\"].tolist())",
+      "expected": "Observed [0.1, 0.1, 0.1, 0.1, 0.1, 0.6]. Expected [10.0, 10.0, 10.0, 10.0, 10.0, 1.67]. Identify the cause and explain the business risk.",
+      "hints": [
+        "An observation is one day here. An annotation points to evidence. Association means two measurements vary together.",
+        "Try round(). Use round(number, ndigits) for a shorter display.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\n____\nprint(after[\"per_visit\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\nafter[\"per_visit\"] = (before[\"php\"]/before[\"visits\"]).round(2)\nprint(after[\"per_visit\"].tolist())",
+      "result": "[10.0, 10.0, 10.0, 10.0, 10.0, 1.67]",
+      "why": "Reversing the operands gives visitors per peso. Write the intended unit before choosing the numerator.",
+      "alternative": "Divide aligned sales by positive visit counts. Round to two decimals for display. Investigate zero exposure separately before division on a new file."
+    },
+    "business": {
+      "problem": "Would you launch a traffic campaign using these six days? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Locate the lowest observed yield, then refer to the underlying day.",
+        "Try min(). Use min(a, b) to find the smaller limit or min(values) for a collection.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\nafter[\"per_visit\"] = (before[\"php\"]/before[\"visits\"]).round(2)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\nafter[\"per_visit\"] = (before[\"php\"]/before[\"visits\"]).round(2)\nprint(after[\"per_visit\"].min())",
+      "result": "1.67",
+      "why": "Review the 60-visitor day first. Its unusually low revenue per visitor makes a simple projection risky. Request purchase counts to separate conversion from basket size.",
+      "alternative": "For 50 visitors the store earns 500 ÷ 50 = ₱10 per visitor. For 60 it earns 100 ÷ 60 ≈ ₱1.67. The drop may reflect a register outage or low purchase intent."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-scatter-view-1",
+      "lesson": "py-scatter-view",
+      "topic": "Investigate a point off the sales pattern",
+      "prompt": "What does one point represent here?",
+      "answer": "A trading day",
+      "explanation": "Daily totals are paired.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "A trading day",
+        "One order"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-scatter-view-2",
+      "lesson": "py-scatter-view",
+      "topic": "Investigate a point off the sales pattern",
+      "prompt": "Which coordinate specifies sales?",
+      "answer": "y",
+      "explanation": "Revenue controls vertical position.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-scatter-view-3",
+      "lesson": "py-scatter-view",
+      "topic": "Investigate a point off the sales pattern",
+      "prompt": "What does alpha adjust?",
+      "answer": "Opacity",
+      "explanation": "Transparency helps with overlap.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Opacity",
+        "Traffic"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-scatter-view-4",
+      "lesson": "py-scatter-view",
+      "topic": "Investigate a point off the sales pattern",
+      "prompt": "Select reasons a busy day could show low sales.",
+      "answer": "Till outage · Low conversion",
+      "explanation": "Operational context can affect observed revenue.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Till outage",
+        "Low conversion",
+        "Point color"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Till outage",
+        "Low conversion"
+      ]
+    },
+    {
+      "id": "py-scatter-view-5",
+      "lesson": "py-scatter-view",
+      "topic": "Investigate a point off the sales pattern",
+      "prompt": "How many visitors correspond to the highest point?",
+      "answer": "50",
+      "explanation": "The largest sales amount is 500.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-scatter-view-6",
+      "lesson": "py-scatter-view",
+      "topic": "Investigate a point off the sales pattern",
+      "prompt": "Can five aligned points establish that advertising caused sales?",
+      "answer": "No",
+      "explanation": "Advertising exposure was never recorded.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-scatter-view-7",
+      "lesson": "py-scatter-view",
+      "topic": "Investigate a point off the sales pattern",
+      "prompt": "Which argument locates the arrow tip in annotate?",
+      "answer": "xy",
+      "explanation": "xytext locates the message.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-scatter-view-8",
+      "lesson": "py-scatter-view",
+      "topic": "Investigate a point off the sales pattern",
+      "prompt": "What happens if each column is sorted independently?",
+      "answer": "Daily matches can break",
+      "explanation": "A pair requires a common row key.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Daily matches can break",
+        "Pairs stay intact automatically"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-scatter-view-trace-first",
+      "lesson": "py-scatter-view",
+      "topic": "Investigate a point off the sales pattern",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nprint(before[\"visits\"].max())",
+      "answer": "60",
+      "explanation": "Rightmost means largest x.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nprint(before[\"visits\"].max())"
+    },
+    {
+      "id": "py-scatter-view-trace-third",
+      "lesson": "py-scatter-view",
+      "topic": "Investigate a point off the sales pattern",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\nafter[\"per_visit\"] = (before[\"php\"]/before[\"visits\"]).round(2)\nprint( (after[\"per_visit\"]>=10).sum())",
+      "answer": "5",
+      "explanation": "Count the values meeting the yield target.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"php\":[100,200,300,400,500,100]})\nafter = before.copy()\nafter[\"per_visit\"] = (before[\"php\"]/before[\"visits\"]).round(2)\nprint( (after[\"per_visit\"]>=10).sum())"
+    }
+  ],
+  "chart": {
+    "type": "static",
+    "caption": "Five days follow a rising pattern. The point at 60 visitors and ₱100 calls for a register check.",
+    "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots(figsize=(7, 4), layout=\"constrained\")\nax.scatter(before[\"visits\"],before[\"php\"],s=65,alpha=0.8,color=\"#175db7\")\nax.annotate(\"Check till log\",xy=(60,100),xytext=(39,165),arrowprops={\"arrowstyle\":\"->\"})\nax.set(title=\"One busy day earned little\",xlabel=\"Visitors\",ylabel=\"Sales (PHP)\")\nplt.show()",
+    "lines": [
+      "Load Matplotlib’s plotting interface as plt.",
+      "Create a seven-by-four inch figure and one drawing area. Increase figsize for more space. Constrained layout reserves room for labels.",
+      "Draw one point per matched pair. s controls area and alpha controls opacity. Repeated positions can overlap.",
+      "Point to an unusual observation by data coordinates. Offset the text so the point remains visible.",
+      "Name both units. Horizontal position does not establish causation.",
+      "Display the current figure in Jupyter. Use fig.savefig with a fresh file path before show to export a static copy."
+    ]
+  },
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "visits",
+        "php"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "20",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "30",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "40",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "50",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "60",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "visits",
+        "php",
+        "per_visit"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10.0",
+            "100.0",
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "20.0",
+            "200.0",
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "30.0",
+            "300.0",
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "40.0",
+            "400.0",
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "50.0",
+            "500.0",
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "60.0",
+            "100.0",
+            "1.67"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

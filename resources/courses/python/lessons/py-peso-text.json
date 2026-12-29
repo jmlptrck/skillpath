@@ -1,0 +1,391 @@
+{
+  "slug": "py-peso-text",
+  "title": "Parse peso amounts with an explicit format",
+  "topic": "Parse peso amounts with an explicit format",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-category-repair",
+  "goal": "Remove approved currency decoration and isolate unfamiliar formats.",
+  "intro": "A cashier’s Philippine export includes a peso sign and thousands commas. One amount carries a dollar sign. The supplier confirms grouped thousands and whole pesos for the approved pattern.",
+  "discussion": "Test the entire token before stripping characters. Use a narrowly defined pattern for this exact export. Reject unexpected currencies and malformed groups for manual review. Removing all nondigits would erase decimal points and signs and quietly turn foreign amounts into pesos. Preserve the source, reconcile counts and require an approved conversion policy before mixing currencies.",
+  "terms": "A regular expression is a pattern for text. Full matching checks the entire token against that pattern.",
+  "analogy": "A currency counter checks the denomination before adding a note to its drawer.",
+  "syntax": "Convert approved numeric strings with strict parsing. Unapproved tokens remain missing in the numeric column and readable in amount.",
+  "manual": "₱1,200 plus ₱80 gives ₱1,280 confirmed. The dollar entry is outside scope. Removing every currency symbol would add an unsupported 10 pesos.",
+  "decision": "Can finance treat the numeric total as a complete cash figure?",
+  "summary": "Report ₱1,280 in verified pesos and send the dollar receipt for currency review. Do not combine different denominations without a dated conversion rule.",
+  "tip": "A nondigit removal rule treats the dollar amount as local currency and would also erase signs.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fullmatch",
+    "replace",
+    "pd.to_numeric",
+    "print",
+    "sum",
+    "tolist",
+    "round",
+    "iloc",
+    "removeprefix",
+    "isna",
+    "startswith",
+    "dropna",
+    "max",
+    "loc",
+    "where",
+    "pd.Series"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = pd.to_numeric(text)\nprint(after[\"php\"].sum(),after[\"php\"].isna().sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Require the peso sign, one to three initial digits and zero or more comma groups of exactly three digits.",
+        "Mask unapproved tokens before removing the peso prefix and literal commas.",
+        "Convert approved numeric strings with strict parsing. Unapproved tokens remain missing in the numeric column and readable in amount.",
+        "Report confirmed local value and the size of the review queue."
+      ],
+      "output": "1280.0 1"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = pd.to_numeric(text)\nprint(after.loc[after[\"php\"].isna(),\"amount\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Require the peso sign, one to three initial digits and zero or more comma groups of exactly three digits.",
+        "Mask unapproved tokens before removing the peso prefix and literal commas.",
+        "Convert approved numeric strings with strict parsing. Unapproved tokens remain missing in the numeric column and readable in amount.",
+        "Retrieve the original unfamiliar denomination."
+      ],
+      "output": "['$10']"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Remove approved currency decoration and isolate unfamiliar formats.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\n____\nprint(after[\"php\"].sum(),after[\"php\"].isna().sum())",
+      "expected": "Check your result against 1280.0 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "A regular expression is a pattern for text. Full matching checks the entire token against that pattern.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = ____\nprint(after[\"php\"].sum(),after[\"php\"].isna().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = pd.to_numeric(text)\nprint(after[\"php\"].sum(),after[\"php\"].isna().sum())",
+      "result": "1280.0 1",
+      "why": "Convert approved numeric strings with strict parsing. Unapproved tokens remain missing in the numeric column and readable in amount.",
+      "alternative": "Retrieve the original unfamiliar denomination."
+    },
+    "first": {
+      "problem": "Count tokens beginning with the peso symbol.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "A prefix is only the first screening step.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nprint(before[\"amount\"].str.____(\"₱\").sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nprint(before[\"amount\"].str.startswith(\"₱\").sum())",
+      "result": "2",
+      "why": "A prefix is only the first screening step.",
+      "alternative": "₱1,200 plus ₱80 gives ₱1,280 confirmed. The dollar entry is outside scope. Removing every currency symbol would add an unsupported 10 pesos."
+    },
+    "second": {
+      "problem": "List confirmed peso values as numbers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = pd.to_numeric(text)\nprint(____)",
+      "expected": "Check your result against [1200.0, 80.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "This observed-only list excludes a separately documented review item.",
+        "Try dropna(). df.dropna(subset=[\"Customer_ID\"]) returns a separate table of rows with an observed Customer_ID.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = pd.to_numeric(text)\nprint(after[\"php\"].____().tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = pd.to_numeric(text)\nprint(after[\"php\"].dropna().tolist())",
+      "result": "[1200.0, 80.0]",
+      "why": "This observed-only list excludes a separately documented review item.",
+      "alternative": "₱1,200 plus ₱80 gives ₱1,280 confirmed. The dollar entry is outside scope. Removing every currency symbol would add an unsupported 10 pesos."
+    },
+    "third": {
+      "problem": "Test whether ₱1,20 conforms to the required grouping.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nprint(____)",
+      "expected": "Check your result against False. Explain what changed and what stayed the same.",
+      "hints": [
+        "Every comma needs three following digits.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nprint(pd.Series([\"₱1,20\"]).str.____(\"₱[0-9]{1,3}(,[0-9]{3})*\").iloc[0])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nprint(pd.Series([\"₱1,20\"]).str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\").iloc[0])",
+      "result": "False",
+      "why": "Every comma needs three following digits.",
+      "alternative": "₱1,200 plus ₱80 gives ₱1,280 confirmed. The dollar entry is outside scope. Removing every currency symbol would add an unsupported 10 pesos."
+    },
+    "challenge": {
+      "problem": "Find the largest confirmed payment as a share of the peso subtotal rounded to two decimals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = pd.to_numeric(text)\nprint(____)",
+      "expected": "Check your result against 93.75. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use only comparable local values in both terms.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = pd.to_numeric(text)\nprint(round(100*after[\"php\"].____()/after[\"php\"].sum(),2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = pd.to_numeric(text)\nprint(round(100*after[\"php\"].max()/after[\"php\"].sum(),2))",
+      "result": "93.75",
+      "why": "Use only comparable local values in both terms.",
+      "alternative": "₱1,200 plus ₱80 gives ₱1,280 confirmed. The dollar entry is outside scope. Removing every currency symbol would add an unsupported 10 pesos."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Remove approved currency decoration and isolate unfamiliar formats.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = pd.to_numeric(before[\"amount\"].str.replace(\"[^0-9]\",\"\",regex=True))\nprint(after[\"php\"].sum(),after[\"php\"].isna().sum())",
+      "expected": "Observed 1290 0. Expected 1280.0 1. Identify the cause and explain the business risk.",
+      "hints": [
+        "A regular expression is a pattern for text. Full matching checks the entire token against that pattern.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\n____\nprint(after[\"php\"].sum(),after[\"php\"].isna().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = pd.to_numeric(text)\nprint(after[\"php\"].sum(),after[\"php\"].isna().sum())",
+      "result": "1280.0 1",
+      "why": "A nondigit removal rule treats the dollar amount as local currency and would also erase signs.",
+      "alternative": "Convert approved numeric strings with strict parsing. Unapproved tokens remain missing in the numeric column and readable in amount."
+    },
+    "business": {
+      "problem": "Can finance treat the numeric total as a complete cash figure? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Retrieve the original unfamiliar denomination.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = pd.to_numeric(text)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nafter = before.copy()\nok = before[\"amount\"].str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\")\ntext = before[\"amount\"].where(ok).str.removeprefix(\"₱\").str.replace(\",\",\"\",regex=False)\nafter[\"php\"] = pd.to_numeric(text)\nprint(after.loc[after[\"php\"].isna(),\"amount\"].tolist())",
+      "result": "['$10']",
+      "why": "Report ₱1,280 in verified pesos and send the dollar receipt for currency review. Do not combine different denominations without a dated conversion rule.",
+      "alternative": "₱1,200 plus ₱80 gives ₱1,280 confirmed. The dollar entry is outside scope. Removing every currency symbol would add an unsupported 10 pesos."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-peso-text-1",
+      "lesson": "py-peso-text",
+      "topic": "Parse peso amounts with an explicit format",
+      "prompt": "Which mark denotes pesos in this delivery?",
+      "answer": "₱",
+      "explanation": "The contract specifies local currency.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "₱",
+        "$"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-peso-text-2",
+      "lesson": "py-peso-text",
+      "topic": "Parse peso amounts with an explicit format",
+      "prompt": "Which token is outside the approved denomination?",
+      "answer": "$10",
+      "explanation": "A dollar sign needs review.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "$10",
+        "₱80"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-peso-text-3",
+      "lesson": "py-peso-text",
+      "topic": "Parse peso amounts with an explicit format",
+      "prompt": "Can a thousands comma be stripped safely in every locale?",
+      "answer": "No",
+      "explanation": "Some systems use decimal commas.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-peso-text-4",
+      "lesson": "py-peso-text",
+      "topic": "Parse peso amounts with an explicit format",
+      "prompt": "Which details must a currency parser respect?",
+      "answer": "Denomination · Separator convention",
+      "explanation": "Both affect value.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Denomination",
+        "Separator convention",
+        "Font size"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Denomination",
+        "Separator convention"
+      ]
+    },
+    {
+      "id": "py-peso-text-5",
+      "lesson": "py-peso-text",
+      "topic": "Parse peso amounts with an explicit format",
+      "prompt": "What is the verified whole-peso subtotal?",
+      "answer": "1280",
+      "explanation": "Add 1200 and 80.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-peso-text-6",
+      "lesson": "py-peso-text",
+      "topic": "Parse peso amounts with an explicit format",
+      "prompt": "Which method tests an entire currency pattern?",
+      "answer": "fullmatch",
+      "explanation": "Partial matching could accept extra characters.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-peso-text-7",
+      "lesson": "py-peso-text",
+      "topic": "Parse peso amounts with an explicit format",
+      "prompt": "What does regex=False do in comma replacement?",
+      "answer": "Treats the pattern literally",
+      "explanation": "A literal separator is targeted.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Treats the pattern literally",
+        "Drops the entire row"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-peso-text-8",
+      "lesson": "py-peso-text",
+      "topic": "Parse peso amounts with an explicit format",
+      "prompt": "Why does the demonstrated pattern reject ₱1200?",
+      "answer": "Grouping is required above three digits",
+      "explanation": "The supplier specified grouped thousands.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Grouping is required above three digits",
+        "The amount is negative"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-peso-text-trace-first",
+      "lesson": "py-peso-text",
+      "topic": "Parse peso amounts with an explicit format",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nprint(before[\"amount\"].str.startswith(\"₱\").sum())",
+      "answer": "2",
+      "explanation": "A prefix is only the first screening step.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nprint(before[\"amount\"].str.startswith(\"₱\").sum())"
+    },
+    {
+      "id": "py-peso-text-trace-third",
+      "lesson": "py-peso-text",
+      "topic": "Parse peso amounts with an explicit format",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nprint(pd.Series([\"₱1,20\"]).str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\").iloc[0])",
+      "answer": "False",
+      "explanation": "Every comma needs three following digits.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[\"₱1,200\",\"₱80\",\"$10\"]})\nprint(pd.Series([\"₱1,20\"]).str.fullmatch(\"₱[0-9]{1,3}(,[0-9]{3})*\").iloc[0])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "amount"
+      ],
+      "types": [
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "₱1,200"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "₱80"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "$10"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "amount",
+        "php"
+      ],
+      "types": [
+        "object",
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "₱1,200",
+            "1200.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "₱80",
+            "80.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "$10",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

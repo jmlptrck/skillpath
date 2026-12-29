@@ -1,0 +1,377 @@
+{
+  "slug": "py-exports",
+  "title": "Export CSV and Excel and verify the round trip",
+  "topic": "Export CSV and Excel and verify the round trip",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-edit-table",
+  "goal": "Prepare an analysis-ready extract, export it twice and read both results back.",
+  "intro": "A branch manager needs an Excel report. A colleague needs the same data in CSV for an automated comparison. Their totals and branch codes must agree.",
+  "discussion": "Select only approved fields and preserve key formatting. Choose a new destination name for each version. CSV is portable plain text and does not store column types. Excel supports named worksheets and cell formats but still needs explicit import checks. The examples use memory buffers for safe reruns. For local exports substitute a new filename such as sales-v1.csv or sales-v1.xlsx for the buffer. Existing files can be overwritten. Never replace the source.",
+  "analogy": "Packing a shipment is only half the job. The receiving clerk checks the contents against the manifest.",
+  "terms": "A round trip exports and reimports the same data. A control is a known count, label or total used for comparison.",
+  "syntax": "df.to_csv(destination, index=False, encoding=\"utf-8\") writes text. df.to_excel(destination, sheet_name=\"Sales\", index=False) writes a workbook. Use read_csv or read_excel with explicit identifier types to verify the result.",
+  "dataframe": true,
+  "manual": "Codes 01 and 02 correspond to 120 and 180 pesos. Two rows and ₱300 are necessary controls. Also compare the exact text codes, column list and absence of internal notes. A matching sum can hide a changed code.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "StringIO",
+    "to_csv",
+    "seek",
+    "pd.read_csv",
+    "tolist",
+    "sum",
+    "splitlines",
+    "BytesIO",
+    "to_excel",
+    "pd.read_excel",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Which checks must pass before sending either file?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nfrom io import StringIO\nbefore = pd.DataFrame({\"branch\":[\"01\",\"02\"],\"php\":[120,180],\"work_note\":[\"ok\",\"reviewed\"]})\nbuffer = StringIO()\nbefore[[\"branch\",\"php\"]].to_csv(buffer,index=False)\nbuffer.seek(0)\nafter = pd.read_csv(buffer,dtype={\"branch\":\"string\"})\nprint(after[\"branch\"].tolist(), after[\"php\"].sum())",
+      "output": "['01', '02'] 300",
+      "lines": [
+        "Import Pandas.",
+        "Import the in-memory text container.",
+        "Build a source containing a private working column.",
+        "Create an empty output destination.",
+        "Write only the selected fields with no positional index.",
+        "Return to the start of the written text.",
+        "Read back with a fixed branch type.",
+        "Verify both IDs and the amount."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nfrom io import BytesIO\nbook = BytesIO()\ndf = pd.DataFrame({\"branch\":[\"01\",\"02\"],\"php\":[120,180]})\ndf.to_excel(book,sheet_name=\"Sales\",index=False,engine=\"openpyxl\")\nreadback = pd.read_excel(book,sheet_name=\"Sales\",dtype={\"branch\":\"string\"})\nprint(readback.shape, readback[\"php\"].sum(), readback.loc[0,\"branch\"])",
+      "output": "(2, 2) 300 01",
+      "lines": [
+        "Import the library.",
+        "Load a binary buffer.",
+        "Reserve workbook storage.",
+        "Select the approved fields only.",
+        "Create the named sheet with no generated index.",
+        "Reopen the exact worksheet and preserve codes.",
+        "Check dimensions, total and the first code."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which method exports delimited text?",
+      "id": "py-exports-1",
+      "answer": "to_csv",
+      "explanation": "It writes or returns CSV.",
+      "topic": "Export CSV and Excel and verify the round trip",
+      "lesson": "py-exports",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Which method creates a workbook sheet?",
+      "id": "py-exports-2",
+      "answer": "to_excel",
+      "explanation": "Excel supports named sheets.",
+      "topic": "Export CSV and Excel and verify the round trip",
+      "lesson": "py-exports",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "to_excel",
+        "to_csv"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A CSV file guarantees the same inferred dtypes in every application.",
+      "id": "py-exports-3",
+      "answer": "False",
+      "explanation": "Readers interpret text independently.",
+      "topic": "Export CSV and Excel and verify the round trip",
+      "lesson": "py-exports",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which controls check both financial and structural integrity?",
+      "id": "py-exports-4",
+      "answer": "Net sum · Row count",
+      "explanation": "A count and value total catch different failures.",
+      "topic": "Export CSV and Excel and verify the round trip",
+      "lesson": "py-exports",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Net sum",
+        "Row count",
+        "Window size"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Net sum",
+        "Row count"
+      ]
+    },
+    {
+      "prompt": "Which option omits an automatically generated row number?",
+      "id": "py-exports-5",
+      "answer": "index=False",
+      "explanation": "The index is otherwise included.",
+      "topic": "Export CSV and Excel and verify the round trip",
+      "lesson": "py-exports",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "When should a business index be saved as a regular column?",
+      "id": "py-exports-6",
+      "answer": "When recipients need that identifier",
+      "explanation": "Preserve meaningful keys before suppressing the index.",
+      "topic": "Export CSV and Excel and verify the round trip",
+      "lesson": "py-exports",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "When recipients need that identifier",
+        "Only when the number is zero"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What does seek(0) accomplish in this text example?",
+      "id": "py-exports-7",
+      "answer": "Return the cursor to the beginning",
+      "explanation": "Read from the first character after writing.",
+      "topic": "Export CSV and Excel and verify the round trip",
+      "lesson": "py-exports",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Return the cursor to the beginning",
+        "Erase the file"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What protects a source from accidental export overwrite?",
+      "id": "py-exports-8",
+      "answer": "A new versioned output path",
+      "explanation": "Separate destination and source.",
+      "topic": "Export CSV and Excel and verify the round trip",
+      "lesson": "py-exports",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "A new versioned output path",
+        "Using the same filename"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What should accompany totals for padded branch identifiers?",
+      "id": "py-exports-9",
+      "answer": "Exact text comparison",
+      "explanation": "Totals cannot detect identity loss.",
+      "topic": "Export CSV and Excel and verify the round trip",
+      "lesson": "py-exports",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Exact text comparison",
+        "Only number of digits in the total"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-exports-trace-first",
+      "lesson": "py-exports",
+      "topic": "Export CSV and Excel and verify the round trip",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\ntext=pd.DataFrame({\"php\":[20]}).to_csv(index=False)\nprint(text.splitlines()[0])",
+      "source": "import pandas as pd\ntext=pd.DataFrame({\"php\":[20]}).to_csv(index=False)\nprint(text.splitlines()[0])",
+      "answer": "php",
+      "explanation": "The header should contain only the requested field."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Prepare an analysis-ready extract, export it twice and read both results back.",
+      "starter": "import pandas as pd\nfrom io import StringIO\nbefore = pd.DataFrame({\"branch\":[\"01\",\"02\"],\"php\":[120,180],\"work_note\":[\"ok\",\"reviewed\"]})\nbuffer = StringIO()\nbefore[[\"branch\",\"php\"]].to_csv(buffer,index=False)\nbuffer.seek(0)\nafter = pd.read_csv(buffer,dtype={\"branch\":\"string\"})\nprint(____)",
+      "solution": "import pandas as pd\nfrom io import StringIO\nbefore = pd.DataFrame({\"branch\":[\"01\",\"02\"],\"php\":[120,180],\"work_note\":[\"ok\",\"reviewed\"]})\nbuffer = StringIO()\nbefore[[\"branch\",\"php\"]].to_csv(buffer,index=False)\nbuffer.seek(0)\nafter = pd.read_csv(buffer,dtype={\"branch\":\"string\"})\nprint(after[\"branch\"].tolist(), after[\"php\"].sum())",
+      "result": "['01', '02'] 300",
+      "why": "Verify both IDs and the amount.",
+      "expected": "Compare with ['01', '02'] 300. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.to_csv(destination, index=False, encoding=\"utf-8\") writes text. df.to_excel(destination, sheet_name=\"Sales\", index=False) writes a workbook. Use read_csv or read_excel with explicit identifier types to verify the result.",
+      "hints": [
+        "A round trip exports and reimports the same data. A control is a known count, label or total used for comparison.",
+        "Use StringIO() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\nbefore = pd.DataFrame({\"branch\":[\"01\",\"02\"],\"php\":[120,180],\"work_note\":[\"ok\",\"reviewed\"]})\nbuffer = ____()\nbefore[[\"branch\",\"php\"]].to_csv(buffer,index=False)\nbuffer.seek(0)\nafter = pd.read_csv(buffer,dtype={\"branch\":\"string\"})\nprint(after[\"branch\"].tolist(), after[\"php\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "Return a CSV string for a one-column report and show its header only.",
+      "starter": "",
+      "solution": "import pandas as pd\ntext=pd.DataFrame({\"php\":[20]}).to_csv(index=False)\nprint(text.splitlines()[0])",
+      "result": "php",
+      "why": "The header should contain only the requested field.",
+      "expected": "Compare with php. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.to_csv(destination, index=False, encoding=\"utf-8\") writes text. df.to_excel(destination, sheet_name=\"Sales\", index=False) writes a workbook. Use read_csv or read_excel with explicit identifier types to verify the result.",
+      "hints": [
+        "The header should contain only the requested field.",
+        "Use to_csv() and check the inputs against the formula.",
+        "import pandas as pd\ntext=pd.DataFrame({\"php\":[20]}).____(index=False)\nprint(text.splitlines()[0])"
+      ]
+    },
+    "second": {
+      "problem": "Write two sales to a CSV string, reimport and verify their sum.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import StringIO\ns=pd.DataFrame({\"php\":[40,70]}).to_csv(index=False)\nprint(pd.read_csv(StringIO(s))[\"php\"].sum())",
+      "result": "110",
+      "why": "A read-back tests what the recipient sees.",
+      "expected": "Compare with 110. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.to_csv(destination, index=False, encoding=\"utf-8\") writes text. df.to_excel(destination, sheet_name=\"Sales\", index=False) writes a workbook. Use read_csv or read_excel with explicit identifier types to verify the result.",
+      "hints": [
+        "A read-back tests what the recipient sees.",
+        "Use to_csv() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\ns=pd.DataFrame({\"php\":[40,70]}).____(index=False)\nprint(pd.read_csv(StringIO(s))[\"php\"].sum())"
+      ]
+    },
+    "third": {
+      "problem": "Export one branch to an Excel buffer with no extra index and check its shape.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import BytesIO\nb=BytesIO()\npd.DataFrame({\"branch\":[\"Cebu\"]}).to_excel(b,index=False,engine=\"openpyxl\")\nprint(pd.read_excel(b).shape)",
+      "result": "(1, 1)",
+      "why": "One row and field must remain.",
+      "expected": "Compare with (1, 1). Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.to_csv(destination, index=False, encoding=\"utf-8\") writes text. df.to_excel(destination, sheet_name=\"Sales\", index=False) writes a workbook. Use read_csv or read_excel with explicit identifier types to verify the result.",
+      "hints": [
+        "One row and field must remain.",
+        "Use BytesIO() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import BytesIO\nb=____()\npd.DataFrame({\"branch\":[\"Cebu\"]}).to_excel(b,index=False,engine=\"openpyxl\")\nprint(pd.read_excel(b).shape)"
+      ]
+    },
+    "challenge": {
+      "problem": "Use CSV to preserve the padded text A01 and 002. Report whether both labels survive in order.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import StringIO\ndf=pd.DataFrame({\"id\":[\"A01\",\"002\"]})\ns=df.to_csv(index=False)\nprint(pd.read_csv(StringIO(s),dtype={\"id\":\"string\"})[\"id\"].tolist()==df[\"id\"].tolist())",
+      "result": "True",
+      "why": "Compare the actual labels instead of relying on row count.",
+      "expected": "Compare with True. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.to_csv(destination, index=False, encoding=\"utf-8\") writes text. df.to_excel(destination, sheet_name=\"Sales\", index=False) writes a workbook. Use read_csv or read_excel with explicit identifier types to verify the result.",
+      "hints": [
+        "Compare the actual labels instead of relying on row count.",
+        "Use to_csv() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\ndf=pd.DataFrame({\"id\":[\"A01\",\"002\"]})\ns=df.____(index=False)\nprint(pd.read_csv(StringIO(s),dtype={\"id\":\"string\"})[\"id\"].tolist()==df[\"id\"].tolist())"
+      ]
+    },
+    "debug": {
+      "problem": "Export a single numeric field without adding a generated column. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nfrom io import StringIO\ns=pd.DataFrame({\"qty\":[3]}).to_csv()\nprint(pd.read_csv(StringIO(s)).shape)",
+      "solution": "import pandas as pd\nfrom io import StringIO\ns=pd.DataFrame({\"qty\":[3]}).to_csv(index=False)\nprint(pd.read_csv(StringIO(s)).shape)",
+      "result": "(1, 1)",
+      "why": "The default exports the index as an extra column.",
+      "expected": "Observed (1, 2). Expected (1, 1). Explain the difference.",
+      "alternative": "Check one source row by hand. df.to_csv(destination, index=False, encoding=\"utf-8\") writes text. df.to_excel(destination, sheet_name=\"Sales\", index=False) writes a workbook. Use read_csv or read_excel with explicit identifier types to verify the result.",
+      "hints": [
+        "df.to_csv(destination, index=False, encoding=\"utf-8\") writes text. df.to_excel(destination, sheet_name=\"Sales\", index=False) writes a workbook. Use read_csv or read_excel with explicit identifier types to verify the result.",
+        "Use to_csv() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\ns=pd.DataFrame({\"qty\":[3]}).____(index=False)\nprint(pd.read_csv(StringIO(s)).shape)"
+      ]
+    },
+    "business": {
+      "problem": "Which checks must pass before sending either file? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import BytesIO\nbook = BytesIO()\ndf = pd.DataFrame({\"branch\":[\"01\",\"02\"],\"php\":[120,180]})\ndf.to_excel(book,sheet_name=\"Sales\",index=False,engine=\"openpyxl\")\nreadback = pd.read_excel(book,sheet_name=\"Sales\",dtype={\"branch\":\"string\"})\nprint(readback.shape, readback[\"php\"].sum(), readback.loc[0,\"branch\"])",
+      "result": "(2, 2) 300 01",
+      "why": "Confirm the two IDs, approved columns, row count and ₱300 total. Retain the export version and date with the reconciliation.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. df.to_csv(destination, index=False, encoding=\"utf-8\") writes text. df.to_excel(destination, sheet_name=\"Sales\", index=False) writes a workbook. Use read_csv or read_excel with explicit identifier types to verify the result.",
+      "hints": [
+        "A round trip exports and reimports the same data. A control is a known count, label or total used for comparison.",
+        "Use BytesIO() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import BytesIO\nbook = ____()\ndf = pd.DataFrame({\"branch\":[\"01\",\"02\"],\"php\":[120,180]})\ndf.to_excel(book,sheet_name=\"Sales\",index=False,engine=\"openpyxl\")\nreadback = pd.read_excel(book,sheet_name=\"Sales\",dtype={\"branch\":\"string\"})\nprint(readback.shape, readback[\"php\"].sum(), readback.loc[0,\"branch\"])"
+      ]
+    }
+  },
+  "summary": "Confirm the two IDs, approved columns, row count and ₱300 total. Retain the export version and date with the reconciliation.",
+  "tip": "The default exports the index as an extra column.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "branch",
+        "php",
+        "work_note"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "object"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "01",
+            "120",
+            "ok"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "02",
+            "180",
+            "reviewed"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "branch",
+        "php"
+      ],
+      "types": [
+        "string",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "01",
+            "120"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "02",
+            "180"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

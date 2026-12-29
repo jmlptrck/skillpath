@@ -1,0 +1,201 @@
+{
+  "name": "service-desk",
+  "title": "Pasig permit desk",
+  "goal": "Should the supervisor trial a second desk if fewer than 75% of recorded visits finish within ten minutes?",
+  "fields": {
+    "ticket": "Unique visit code",
+    "shift": "Assigned shift",
+    "minutes": "Whole minutes to service. Blank means unknown."
+  },
+  "policy": "The export log confirms one replay of P05. Flag both copies for inspection and count the first once. Retain P04 as unknown and report its effect on coverage.",
+  "output": "6 5 3 60.0",
+  "question": "If the missing ticket was on time, could the office meet 75%? What if it was late?",
+  "decision": "Three of five measured tickets met the limit. One is missing. Even the favorable case is only 4/6 or 66.7%. Try an extra desk for one comparable shift and measure again before a permanent hire.",
+  "challenge": "Compare AM and PM coverage. Explain why the small PM sample limits the conclusion.",
+  "explanation": "The set records tickets already counted. Each prepared row copies a record and adds a classification. Only known durations enter the denominator. The final values are visits, measured visits, on-time visits and the percentage.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"service-desk.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nseen = set()\nprepared = []\nfor row in raw:\n    key = row[\"ticket\"]\n    if key in seen:\n        continue\n    seen.add(key)\n    value = row[\"minutes\"]\n    result = \"Unknown\" if not value else (\"On time\" if int(value) <= 10 else \"Late\")\n    prepared.append({**row, \"result\": result})\nknown = [r for r in prepared if r[\"result\"] != \"Unknown\"]\non_time = sum(r[\"result\"] == \"On time\" for r in known)\nprint(len(prepared), len(known), on_time, round(100 * on_time / len(known), 1))",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "ticket",
+        "shift",
+        "minutes"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int"
+      ],
+      "count": 7,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "P01",
+            "AM",
+            "7"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "P02",
+            "AM",
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "P03",
+            "PM",
+            "14"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "P04",
+            "PM",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "P05",
+            "PM",
+            "13"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "P05",
+            "PM",
+            "13"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "P06",
+            "AM",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "ticket",
+        "shift",
+        "minutes",
+        "result"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "text"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "P01",
+            "AM",
+            "7",
+            "On time"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "P02",
+            "AM",
+            "8",
+            "On time"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "P03",
+            "PM",
+            "14",
+            "Late"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "P04",
+            "PM",
+            "",
+            "Unknown"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "P05",
+            "PM",
+            "13",
+            "Late"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "P06",
+            "AM",
+            "10",
+            "On time"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

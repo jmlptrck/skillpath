@@ -1,0 +1,401 @@
+{
+  "slug": "py-schema",
+  "title": "Read shape, index, dtypes, info and describe",
+  "topic": "Read shape, index, dtypes, info and describe",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-first-look",
+  "goal": "Audit structure, completeness and numeric summaries without mixing field types.",
+  "intro": "A supplier gives an inventory sheet with stock quantities and product references. A blank stock count appears near the end. The team needs a quick assessment of what can safely be totaled.",
+  "discussion": "Start with shape and field labels. Look at the index separately because it need not be an identifier. dtypes tells you how each column is stored. info reports structural details and non-null counts, while describe returns a summary table. Numeric summaries usually exclude missing values and default to numeric columns in mixed data. A stored number can still be a code or an invalid amount.",
+  "analogy": "A warehouse manifest identifies crates and contents. Opening a sample crate checks whether the declared contents are plausible.",
+  "terms": "A dtype is a storage type. A non-null count measures recorded cells. A summary statistic describes a collection with one value.",
+  "syntax": "df.info() writes a report and returns None. Capture it with buf if you need text. df.describe() returns a new DataFrame. Its count is the observed base and std uses the sample convention.",
+  "dataframe": true,
+  "manual": "The sheet holds 3 rows × 2 columns. Stock is known for 2 of 3 rows. The observed mean is (4 + 8)/2 = 6. Missing coverage is one third. The summary row labeled count is not the full row count.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "describe",
+    "len",
+    "pd.Series",
+    "tolist",
+    "StringIO",
+    "info",
+    "str",
+    "getvalue",
+    "loc",
+    "iloc"
+  ],
+  "decision": "May the analyst forecast inventory by multiplying the observed mean by three?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"stock\":[4,8,None]})\nafter = before[[\"stock\"]].describe().loc[[\"count\",\"mean\",\"min\",\"max\"]]\nprint(before.shape, after.loc[\"count\",\"stock\"], after.loc[\"mean\",\"stock\"])",
+      "output": "(3, 2) 2.0 6.0",
+      "lines": [
+        "Import the library.",
+        "Model an inventory table with one unrecorded count.",
+        "Describe the numeric column and retain four diagnostic rows.",
+        "Compare physical rows with measured count and mean."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nfrom io import StringIO\ndf = pd.DataFrame({\"stock\":[4,8,None]})\nbuffer = StringIO()\ndf.info(buf=buffer,show_counts=True)\nprint(df.columns.tolist(), df.index.tolist(), str(df.dtypes[\"stock\"]))\nprint(\"2 non-null\" in buffer.getvalue())",
+      "output": "['stock'] [0, 1, 2] float64\nTrue",
+      "lines": [
+        "Load Pandas.",
+        "Import a writable text buffer.",
+        "Create one column that needs to represent missing values.",
+        "Prepare a place to collect printed output.",
+        "Ask for the counts even when automatic settings might omit them.",
+        "Show labels, positions and the stored dtype.",
+        "Confirm the report includes two measured readings."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What does df.info normally return?",
+      "id": "py-schema-1",
+      "answer": "None",
+      "explanation": "It writes a structural report.",
+      "topic": "Read shape, index, dtypes, info and describe",
+      "lesson": "py-schema",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "None",
+        "A new table"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which attribute gives a type per column?",
+      "id": "py-schema-2",
+      "answer": "dtypes",
+      "explanation": "Read the plural property on a DataFrame.",
+      "topic": "Read shape, index, dtypes, info and describe",
+      "lesson": "py-schema",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "A default integer index guarantees a stable business key.",
+      "id": "py-schema-3",
+      "answer": "False",
+      "explanation": "The positions can change during import.",
+      "topic": "Read shape, index, dtypes, info and describe",
+      "lesson": "py-schema",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which items are numeric describe rows?",
+      "id": "py-schema-4",
+      "answer": "mean · max",
+      "explanation": "The summary includes center and extremes.",
+      "topic": "Read shape, index, dtypes, info and describe",
+      "lesson": "py-schema",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "mean",
+        "max",
+        "column_width"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "mean",
+        "max"
+      ]
+    },
+    {
+      "prompt": "Which shape element counts rows?",
+      "id": "py-schema-5",
+      "answer": "First",
+      "explanation": "Rows precede columns.",
+      "topic": "Read shape, index, dtypes, info and describe",
+      "lesson": "py-schema",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "First",
+        "Second"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Why can describe count be lower than len?",
+      "id": "py-schema-6",
+      "answer": "Missing observations",
+      "explanation": "Numeric count omits missing cells.",
+      "topic": "Read shape, index, dtypes, info and describe",
+      "lesson": "py-schema",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Missing observations",
+        "Alphabetical sorting"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What does std in a numeric Pandas description use by default?",
+      "id": "py-schema-7",
+      "answer": "Sample divisor",
+      "explanation": "It subtracts one degree of freedom.",
+      "topic": "Read shape, index, dtypes, info and describe",
+      "lesson": "py-schema",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Sample divisor",
+        "Population divisor"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which option requests counts in an info report?",
+      "id": "py-schema-8",
+      "answer": "show_counts=True",
+      "explanation": "This option controls completeness reporting.",
+      "topic": "Read shape, index, dtypes, info and describe",
+      "lesson": "py-schema",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "show_counts=True",
+        "ascending=True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A column is float64 but holds employee codes. What remains necessary?",
+      "id": "py-schema-9",
+      "answer": "Semantic classification",
+      "explanation": "Storage type cannot define business role.",
+      "topic": "Read shape, index, dtypes, info and describe",
+      "lesson": "py-schema",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Semantic classification",
+        "Automatic averaging"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-schema-trace-first",
+      "lesson": "py-schema",
+      "topic": "Read shape, index, dtypes, info and describe",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(len(pd.DataFrame({\"sku\":[\"A\"],\"price\":[10]}).columns))",
+      "source": "import pandas as pd\nprint(len(pd.DataFrame({\"sku\":[\"A\"],\"price\":[10]}).columns))",
+      "answer": "2",
+      "explanation": "The column index names both fields."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Audit structure, completeness and numeric summaries without mixing field types.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"stock\":[4,8,None]})\nafter = before[[\"stock\"]].describe().loc[[\"count\",\"mean\",\"min\",\"max\"]]\nprint(____)",
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"stock\":[4,8,None]})\nafter = before[[\"stock\"]].describe().loc[[\"count\",\"mean\",\"min\",\"max\"]]\nprint(before.shape, after.loc[\"count\",\"stock\"], after.loc[\"mean\",\"stock\"])",
+      "result": "(3, 2) 2.0 6.0",
+      "why": "Compare physical rows with measured count and mean.",
+      "expected": "Compare with (3, 2) 2.0 6.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.info() writes a report and returns None. Capture it with buf if you need text. df.describe() returns a new DataFrame. Its count is the observed base and std uses the sample convention.",
+      "hints": [
+        "A dtype is a storage type. A non-null count measures recorded cells. A summary statistic describes a collection with one value.",
+        "Use describe() and check the inputs against the formula.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"stock\":[4,8,None]})\nafter = before[[\"stock\"]].____().loc[[\"count\",\"mean\",\"min\",\"max\"]]\nprint(before.shape, after.loc[\"count\",\"stock\"], after.loc[\"mean\",\"stock\"])"
+      ]
+    },
+    "first": {
+      "problem": "Count the fields in a two-column one-row table with columns sku and price.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(len(pd.DataFrame({\"sku\":[\"A\"],\"price\":[10]}).columns))",
+      "result": "2",
+      "why": "The column index names both fields.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.info() writes a report and returns None. Capture it with buf if you need text. df.describe() returns a new DataFrame. Its count is the observed base and std uses the sample convention.",
+      "hints": [
+        "The column index names both fields.",
+        "Use len() and check the inputs against the formula.",
+        "import pandas as pd\nprint(____(pd.DataFrame({\"sku\":[\"A\"],\"price\":[10]}).columns))"
+      ]
+    },
+    "second": {
+      "problem": "Show the describe maximum for quantities 2, 5 and 8.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([2,5,8]).describe().loc[\"max\"])",
+      "result": "8.0",
+      "why": "The summary index has a max label.",
+      "expected": "Compare with 8.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.info() writes a report and returns None. Capture it with buf if you need text. df.describe() returns a new DataFrame. Its count is the observed base and std uses the sample convention.",
+      "hints": [
+        "The summary index has a max label.",
+        "Use describe() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([2,5,8]).____().loc[\"max\"])"
+      ]
+    },
+    "third": {
+      "problem": "Print the default index labels for a two-row table.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.DataFrame({\"qty\":[9,3]}).index.tolist())",
+      "result": "[0, 1]",
+      "why": "Position labels begin at zero.",
+      "expected": "Compare with [0, 1]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.info() writes a report and returns None. Capture it with buf if you need text. df.describe() returns a new DataFrame. Its count is the observed base and std uses the sample convention.",
+      "hints": [
+        "Position labels begin at zero.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\nprint(____({\"qty\":[9,3]}).index.tolist())"
+      ]
+    },
+    "challenge": {
+      "problem": "Compare the count in describe with total rows for [4,8,None]. Print the number unmeasured.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([4,8,None])\nprint(len(s)-s.describe().loc[\"count\"])",
+      "result": "1.0",
+      "why": "The difference is the unobserved count.",
+      "expected": "Compare with 1.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.info() writes a report and returns None. Capture it with buf if you need text. df.describe() returns a new DataFrame. Its count is the observed base and std uses the sample convention.",
+      "hints": [
+        "The difference is the unobserved count.",
+        "Use describe() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([4,8,None])\nprint(len(s)-s.____().loc[\"count\"])"
+      ]
+    },
+    "debug": {
+      "problem": "Show the number of rows, not the number of fields, in a three-row quantity table. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nprint(pd.DataFrame({\"qty\":[1,2,3]}).shape[1])",
+      "solution": "import pandas as pd\nprint(pd.DataFrame({\"qty\":[1,2,3]}).shape[0])",
+      "result": "3",
+      "why": "The second shape entry counts fields.",
+      "expected": "Observed 1. Expected 3. Explain the difference.",
+      "alternative": "Check one source row by hand. df.info() writes a report and returns None. Capture it with buf if you need text. df.describe() returns a new DataFrame. Its count is the observed base and std uses the sample convention.",
+      "hints": [
+        "df.info() writes a report and returns None. Capture it with buf if you need text. df.describe() returns a new DataFrame. Its count is the observed base and std uses the sample convention.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\nprint(____({\"qty\":[1,2,3]}).shape[0])"
+      ]
+    },
+    "business": {
+      "problem": "May the analyst forecast inventory by multiplying the observed mean by three? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import StringIO\ndf = pd.DataFrame({\"stock\":[4,8,None]})\nbuffer = StringIO()\ndf.info(buf=buffer,show_counts=True)\nprint(df.columns.tolist(), df.index.tolist(), str(df.dtypes[\"stock\"]))\nprint(\"2 non-null\" in buffer.getvalue())",
+      "result": "['stock'] [0, 1, 2] float64\nTrue",
+      "why": "Only under a justified assumption about the missing count. Report known stock of twelve and request a physical check.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. df.info() writes a report and returns None. Capture it with buf if you need text. df.describe() returns a new DataFrame. Its count is the observed base and std uses the sample convention.",
+      "hints": [
+        "A dtype is a storage type. A non-null count measures recorded cells. A summary statistic describes a collection with one value.",
+        "Use StringIO() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\ndf = pd.DataFrame({\"stock\":[4,8,None]})\nbuffer = ____()\ndf.info(buf=buffer,show_counts=True)\nprint(df.columns.tolist(), df.index.tolist(), str(df.dtypes[\"stock\"]))\nprint(\"2 non-null\" in buffer.getvalue())"
+      ]
+    }
+  },
+  "summary": "Only under a justified assumption about the missing count. Report known stock of twelve and request a physical check.",
+  "tip": "The second shape entry counts fields.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "sku",
+        "stock"
+      ],
+      "types": [
+        "object",
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "4.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "8.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "stock"
+      ],
+      "types": [
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "count",
+          "cells": [
+            "2.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "mean",
+          "cells": [
+            "6.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "min",
+          "cells": [
+            "4.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "max",
+          "cells": [
+            "8.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

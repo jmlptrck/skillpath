@@ -1,0 +1,294 @@
+{
+  "goal": "Import a library, read business records and write a separate report safely.",
+  "intro": "A warehouse supervisor needs a closing quantity that can be recreated tomorrow. The raw movement file must survive every run.",
+  "discussion": "Use relative filenames inside a separate practice folder. A with block closes the handle even if processing fails. The examples create small fictional files with exclusive mode x, which refuses to overwrite an existing file. Use a fresh empty folder for each run. For the real practice CSV use the warehouse notebook in the package. Confirm field names, parse quantities, reconcile balances and export to a distinct name. Read the result back before handing it over.",
+  "analogy": "Treat the source like a signed delivery slip. Write your summary on a separate sheet.",
+  "terms": "A path locates a file. UTF-8 encodes text. A context manager closes a resource at the end of a block.",
+  "syntax": "Use import to load a module. Open with r to read or x to create. The two characters backslash and n inside a string represent a line break. Use csv.DictReader for CSV columns instead of splitting blindly at commas.",
+  "slug": "py-files",
+  "requires": "py-exceptions",
+  "title": "Read source files and export a checked report",
+  "topic": "Read source files and export a checked report",
+  "minutes": 35,
+  "language": "python",
+  "examples": [
+    {
+      "code": "with open(\"count.txt\",\"x\",encoding=\"utf-8\") as f:\n    f.write(\"12\")\nwith open(\"count.txt\",\"r\",encoding=\"utf-8\") as f:\n    print(int(f.read()) - 9)",
+      "lines": [
+        "Create a new practice file only if absent.",
+        "Write the opening quantity as text.",
+        "Reopen it for reading.",
+        "Parse the count and deduct nine releases."
+      ],
+      "output": "3"
+    },
+    {
+      "code": "import csv\nwith open(\"moves.csv\",\"x\",newline=\"\",encoding=\"utf-8\") as f:\n    f.write(\"delta\\n12\\n-9\\n1\\n\")\nwith open(\"moves.csv\",newline=\"\",encoding=\"utf-8\") as f:\n    rows = list(csv.DictReader(f))\nclosing = sum(int(r[\"delta\"]) for r in rows)\nwith open(\"closing.txt\",\"x\",encoding=\"utf-8\") as f:\n    f.write(str(closing))\nprint(closing)",
+      "lines": [
+        "Load the standard CSV library.",
+        "Create a fresh CSV and leave newline processing to the reader or writer.",
+        "Write a header and three signed changes.",
+        "Read the same relative file after closing the writer.",
+        "Map the header to each field and collect the rows before closing.",
+        "Convert each signed text value and sum the movements.",
+        "Create a separate report without overwriting an old one.",
+        "Convert the number to text for writing.",
+        "Check the result against 12 minus 9 plus 1."
+      ],
+      "output": "4"
+    }
+  ],
+  "decision": "May the closing report replace the movement export?",
+  "tip": "FileNotFoundError means the path cannot be resolved. Create the fictional fixture for this exercise. In production locate the real source.",
+  "summary": "Use relative filenames inside a separate practice folder. Keep separate versioned outputs and reconcile against the unchanged raw data.",
+  "tasks": {
+    "guided": {
+      "problem": "Trace the first example on paper. Complete the final line below, run the cell and explain the result.",
+      "solution": "with open(\"count.txt\",\"x\",encoding=\"utf-8\") as f:\n    f.write(\"12\")\nwith open(\"count.txt\",\"r\",encoding=\"utf-8\") as f:\n    print(int(f.read()) - 9)",
+      "result": "3",
+      "why": "Parse the count and deduct nine releases.",
+      "starter": "with open(\"count.txt\",\"x\",encoding=\"utf-8\") as f:\n    f.write(\"12\")\nwith open(\"count.txt\",\"r\",encoding=\"utf-8\") as f:\n    print(____)",
+      "expected": "Your program should display 3. Include the meaning of this result.",
+      "alternative": "Inspect the file in a text editor and compare its contents with the value read by Python.",
+      "hints": [
+        "Parse the count and deduct nine releases.",
+        "Use open() to access a file in the selected mode.",
+        "with open(\"count.txt\",\"x\",encoding=\"utf-8\") as f:\n    …"
+      ]
+    },
+    "first": {
+      "problem": "Create note.txt exclusively and display the number of characters written for Tea.",
+      "solution": "with open(\"note.txt\",\"x\",encoding=\"utf-8\") as f:\n    print(f.write(\"Tea\"))",
+      "result": "3",
+      "why": "write returns the character count.",
+      "starter": "",
+      "expected": "Your program should display 3. Include the meaning of this result.",
+      "alternative": "Inspect the file in a text editor and compare its contents with the value read by Python.",
+      "hints": [
+        "write returns the character count.",
+        "Use open() to access a file in the selected mode.",
+        "with open(\"note.txt\",\"x\",encoding=\"utf-8\") as f:\n    …"
+      ]
+    },
+    "second": {
+      "problem": "Import the math module and show the square root of 81 for a square display layout.",
+      "solution": "import math\nprint(math.sqrt(81))",
+      "result": "9.0",
+      "why": "Nine units on each side form 81 positions.",
+      "starter": "",
+      "expected": "Your program should display 9.0. Include the meaning of this result.",
+      "alternative": "Assign the expression inside print to a named variable first, then inspect that variable in a notebook cell.",
+      "hints": [
+        "Nine units on each side form 81 positions.",
+        "Use sqrt() to calculate the side of a square.",
+        "import math\n    …"
+      ]
+    },
+    "third": {
+      "problem": "Write 25 to price.txt and read it back as an integer doubled.",
+      "solution": "with open(\"price.txt\",\"x\",encoding=\"utf-8\") as f:\n    f.write(\"25\")\nwith open(\"price.txt\",encoding=\"utf-8\") as f:\n    print(int(f.read())*2)",
+      "result": "50",
+      "why": "Close the writer before reading the saved text.",
+      "starter": "",
+      "expected": "Your program should display 50. Include the meaning of this result.",
+      "alternative": "Inspect the file in a text editor and compare its contents with the value read by Python.",
+      "hints": [
+        "Close the writer before reading the saved text.",
+        "Use open() to access a file in the selected mode.",
+        "with open(\"price.txt\",\"x\",encoding=\"utf-8\") as f:\n    …"
+      ]
+    },
+    "debug": {
+      "problem": "Create the fictional fixture sample.txt containing Tea and read it safely in an empty folder. Identify the cause and fix the code.",
+      "solution": "with open(\"sample.txt\",\"x\",encoding=\"utf-8\") as f:\n    f.write(\"Tea\")\nwith open(\"sample.txt\",encoding=\"utf-8\") as f:\n    print(f.read())",
+      "result": "Tea",
+      "why": "FileNotFoundError means the path cannot be resolved. Create the fictional fixture for this exercise. In production locate the real source.",
+      "starter": "with open(\"missing.txt\",encoding=\"utf-8\") as f:\n    print(f.read())",
+      "expected": "Observed FileNotFoundError: [Errno 2] No such file or directory: 'missing.txt'. Expected Tea. Explain the difference.",
+      "alternative": "Inspect the file in a text editor and compare its contents with the value read by Python.",
+      "hints": [
+        "Use import to load a module. Open with r to read or x to create. The two characters backslash and n inside a string represent a line break. Use csv.DictReader for CSV columns instead of splitting blindly at commas.",
+        "Use open() to access a file in the selected mode.",
+        "with open(\"sample.txt\",\"x\",encoding=\"utf-8\") as f:\n    …"
+      ]
+    },
+    "business": {
+      "problem": "May the closing report replace the movement export? Support your recommendation with the worked evidence.",
+      "solution": "import csv\nwith open(\"moves.csv\",\"x\",newline=\"\",encoding=\"utf-8\") as f:\n    f.write(\"delta\\n12\\n-9\\n1\\n\")\nwith open(\"moves.csv\",newline=\"\",encoding=\"utf-8\") as f:\n    rows = list(csv.DictReader(f))\nclosing = sum(int(r[\"delta\"]) for r in rows)\nwith open(\"closing.txt\",\"x\",encoding=\"utf-8\") as f:\n    f.write(str(closing))\nprint(closing)\n# Keep separate versioned outputs and reconcile against the unchanged raw data.",
+      "result": "4",
+      "why": "Keep separate versioned outputs and reconcile against the unchanged raw data.",
+      "starter": "",
+      "expected": "Check the displayed result and explain it in context. Compare with the reference after your attempt.",
+      "alternative": "Trace each iteration in a table with a row for each input and the result so far.",
+      "hints": [
+        "Describe the decision, the evidence and one uncertainty before choosing an action.",
+        "Use sum() to combine numeric entries.",
+        "import csv\n    …"
+      ]
+    },
+    "challenge": {
+      "problem": "Write the sum of 10, -4 and -1 to rice.txt then read it back and compare to five.",
+      "solution": "with open(\"rice.txt\",\"x\",encoding=\"utf-8\") as f:\n    f.write(str(sum([10,-4,-1])))\nwith open(\"rice.txt\",encoding=\"utf-8\") as f:\n    print(int(f.read())==5)",
+      "result": "True",
+      "why": "Reading the output back verifies the export.",
+      "starter": "",
+      "expected": "Your program should display True. Include the meaning of this result.",
+      "alternative": "Inspect the file in a text editor and compare its contents with the value read by Python.",
+      "hints": [
+        "Reading the output back verifies the export.",
+        "Use open() to access a file in the selected mode.",
+        "with open(\"rice.txt\",\"x\",encoding=\"utf-8\") as f:\n    …"
+      ]
+    }
+  },
+  "questions": [
+    {
+      "prompt": "Which mode refuses an existing filename?",
+      "answer": "x",
+      "explanation": "Exclusive creation protects existing files.",
+      "lesson": "py-files",
+      "topic": "Read source files and export a checked report",
+      "difficulty": "Easy",
+      "id": "py-files-1",
+      "format": "text"
+    },
+    {
+      "prompt": "What closes the file at block exit?",
+      "answer": "with",
+      "explanation": "The context manager releases it.",
+      "lesson": "py-files",
+      "topic": "Read source files and export a checked report",
+      "difficulty": "Easy",
+      "id": "py-files-2",
+      "format": "choice",
+      "choices": [
+        "with",
+        "print"
+      ],
+      "incorrect": "Compare your choice with the stated assumptions."
+    },
+    {
+      "prompt": "Write mode can erase an existing report.",
+      "answer": "True",
+      "explanation": "Write mode truncates the file.",
+      "lesson": "py-files",
+      "topic": "Read source files and export a checked report",
+      "difficulty": "Easy",
+      "id": "py-files-3",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Compare your choice with the stated assumptions."
+    },
+    {
+      "prompt": "Which choices protect the original export?",
+      "answer": "Read mode · Separate output name",
+      "explanation": "Keep original evidence intact.",
+      "lesson": "py-files",
+      "topic": "Read source files and export a checked report",
+      "difficulty": "Moderate",
+      "id": "py-files-4",
+      "format": "multi",
+      "choices": [
+        "Read mode",
+        "Separate output name",
+        "Reuse source with w"
+      ],
+      "incorrect": "Compare your choice with the stated assumptions.",
+      "keys": [
+        "Read mode",
+        "Separate output name"
+      ]
+    },
+    {
+      "prompt": "What module understands quoted CSV fields?",
+      "answer": "csv",
+      "explanation": "A CSV parser handles delimiters inside quotes.",
+      "lesson": "py-files",
+      "topic": "Read source files and export a checked report",
+      "difficulty": "Moderate",
+      "id": "py-files-5",
+      "format": "text"
+    },
+    {
+      "prompt": "What provides dictionary keys to DictReader by default?",
+      "answer": "Header row",
+      "explanation": "The first row supplies field names.",
+      "lesson": "py-files",
+      "topic": "Read source files and export a checked report",
+      "difficulty": "Moderate",
+      "id": "py-files-6",
+      "format": "choice",
+      "choices": [
+        "Header row",
+        "Last row"
+      ],
+      "incorrect": "Compare your choice with the stated assumptions."
+    },
+    {
+      "prompt": "Which encoding is used in the warehouse examples?",
+      "answer": "utf-8",
+      "explanation": "It is explicit in the file calls.",
+      "lesson": "py-files",
+      "topic": "Read source files and export a checked report",
+      "difficulty": "Moderate",
+      "id": "py-files-7",
+      "format": "text"
+    },
+    {
+      "prompt": "Predict the printed output\nwith open(\"note.txt\",\"x\",encoding=\"utf-8\") as f:\n    print(f.write(\"Tea\"))",
+      "answer": "3",
+      "explanation": "write returns the character count.",
+      "lesson": "py-files",
+      "topic": "Read source files and export a checked report",
+      "difficulty": "Hard",
+      "id": "py-files-13",
+      "format": "text",
+      "source": "with open(\"note.txt\",\"x\",encoding=\"utf-8\") as f:\n    print(f.write(\"Tea\"))"
+    },
+    {
+      "prompt": "A colleague opens a report created with x a second time in the same folder. How should a new run preserve the previous result?",
+      "answer": "Use a new output filename",
+      "explanation": "Exclusive creation protects the prior run.",
+      "lesson": "py-files",
+      "topic": "Read source files and export a checked report",
+      "difficulty": "Moderate",
+      "id": "py-files-14",
+      "format": "choice",
+      "choices": [
+        "Use a new output filename",
+        "Change to w on the same file"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    },
+    {
+      "prompt": "A CSV header is named delta but a reader requests Delta. Which repair respects the source schema?",
+      "answer": "Use the exact header spelling",
+      "explanation": "Dictionary lookup depends on the actual key.",
+      "lesson": "py-files",
+      "topic": "Read source files and export a checked report",
+      "difficulty": "Hard",
+      "id": "py-files-15",
+      "format": "choice",
+      "choices": [
+        "Use the exact header spelling",
+        "Skip the first data record"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    }
+  ],
+  "functions": [
+    "DictReader",
+    "print",
+    "int",
+    "str",
+    "sum",
+    "list",
+    "open",
+    "write",
+    "read",
+    "sqrt"
+  ]
+}

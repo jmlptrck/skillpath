@@ -1,0 +1,476 @@
+{
+  "slug": "py-purchase-forest",
+  "title": "Aggregate customer purchase estimates with a forest",
+  "topic": "Aggregate customer purchase estimates with a forest",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-attrition-tree",
+  "goal": "Fit a small random forest and interpret averaged class probabilities.",
+  "intro": "An online store predicts whether a shopper will purchase after a product visit. It knows previous product views and whether a basket already existed at the visit start. The first eight rows teach the model and the final two are validation visits from different shoppers.",
+  "discussion": "A random forest fits many trees to samples drawn with replacement. At each split a random subset of features can compete. Averaging helps reduce the effect of unstable individual trees. Similar trees may still share a bias. Scikit-learn averages the trees' class probabilities before choosing a class. Extra trees cost computing time and cannot repair outcome leakage.",
+  "terms": "A bootstrap sample draws training rows with replacement. An ensemble combines models. The forest score for class one is the sum of individual tree probabilities divided by the number of trees.",
+  "analogy": "Ask several shopkeepers to estimate buying chances after reviewing different subsets of receipts, then average their estimates.",
+  "syntax": "For classes ordered zero and one, select the second probability from each prediction. These scores need calibration checks on a larger sample.",
+  "manual": "Suppose three leaves estimate 0.1, 0.6 and 0.5. The average is (0.1 + 0.6 + 0.5) ÷ 3 = 0.4. The fitted example below uses 25 trees, so the computed probabilities differ from this hand example.",
+  "decision": "Should a coupon be sent to every shopper with a score above one half?",
+  "summary": "Treat the count as an estimate of contact workload. Test incremental profit with a comparison group since likely buyers may already purchase without a coupon.",
+  "tip": "Selecting column zero estimates no purchase. Confirm probability labels before spending money.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fit",
+    "print",
+    "predict_proba",
+    "tolist",
+    "len",
+    "sum",
+    "round",
+    "RandomForestClassifier",
+    "iloc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(after[\"chance\"].round(3).tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import an ensemble that predicts classes.",
+        "Restrict inputs to information recorded at the start of the visit.",
+        "Fit 25 shallow trees using the first eight histories and a fixed seed.",
+        "Hold the last two visits aside for validation.",
+        "For classes ordered zero and one, select the second probability from each prediction. These scores need calibration checks on a larger sample.",
+        "Read the two average probabilities of purchase."
+      ],
+      "output": "[0.0, 0.973]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint((after[\"chance\"]>.5).sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import an ensemble that predicts classes.",
+        "Restrict inputs to information recorded at the start of the visit.",
+        "Fit 25 shallow trees using the first eight histories and a fixed seed.",
+        "Hold the last two visits aside for validation.",
+        "For classes ordered zero and one, select the second probability from each prediction. These scores need calibration checks on a larger sample.",
+        "Count shoppers who would receive the proposed message."
+      ],
+      "output": "1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Fit a small random forest and interpret averaged class probabilities.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\n____\nprint(after[\"chance\"].round(3).tolist())",
+      "expected": "Check your result against [0.0, 0.973]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A bootstrap sample draws training rows with replacement. An ensemble combines models. The forest score for class one is the sum of individual tree probabilities divided by the number of trees.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = ____\nprint(after[\"chance\"].round(3).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(after[\"chance\"].round(3).tolist())",
+      "result": "[0.0, 0.973]",
+      "why": "For classes ordered zero and one, select the second probability from each prediction. These scores need calibration checks on a larger sample.",
+      "alternative": "Count shoppers who would receive the proposed message."
+    },
+    "first": {
+      "problem": "Count fitted trees.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(____)",
+      "expected": "Check your result against 25. Explain what changed and what stayed the same.",
+      "hints": [
+        "A fitted estimator is stored for each tree.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(len(model.e____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(len(model.estimators_))",
+      "result": "25",
+      "why": "A fitted estimator is stored for each tree.",
+      "alternative": "Suppose three leaves estimate 0.1, 0.6 and 0.5. The average is (0.1 + 0.6 + 0.5) ÷ 3 = 0.4. The fitted example below uses 25 trees, so the computed probabilities differ from this hand example."
+    },
+    "second": {
+      "problem": "List the forest's class order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(____)",
+      "expected": "Check your result against [0, 1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Match each probability column to the corresponding class.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(model.classes_.____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(model.classes_.tolist())",
+      "result": "[0, 1]",
+      "why": "Match each probability column to the corresponding class.",
+      "alternative": "Suppose three leaves estimate 0.1, 0.6 and 0.5. The average is (0.1 + 0.6 + 0.5) ÷ 3 = 0.4. The fitted example below uses 25 trees, so the computed probabilities differ from this hand example."
+    },
+    "third": {
+      "problem": "Find the number of buyers in the training sample.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nprint(____)",
+      "expected": "Check your result against 4. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use only the first eight labels.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nprint(before[\"bought\"].____[:8].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nprint(before[\"bought\"].iloc[:8].sum())",
+      "result": "4",
+      "why": "Use only the first eight labels.",
+      "alternative": "Suppose three leaves estimate 0.1, 0.6 and 0.5. The average is (0.1 + 0.6 + 0.5) ÷ 3 = 0.4. The fitted example below uses 25 trees, so the computed probabilities differ from this hand example."
+    },
+    "challenge": {
+      "problem": "Average all tree probabilities for the second validation record by hand in Python.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(____)",
+      "expected": "Check your result against 0.973. Explain what changed and what stayed the same.",
+      "hints": [
+        "Take the class-one probability from each tree for the same view count and basket flag.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(round(sum(t.____([[7,1]])[0,1] for t in model.estimators_)/len(model.estimators_),3))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(round(sum(t.predict_proba([[7,1]])[0,1] for t in model.estimators_)/len(model.estimators_),3))",
+      "result": "0.973",
+      "why": "Take the class-one probability from each tree for the same view count and basket flag.",
+      "alternative": "Suppose three leaves estimate 0.1, 0.6 and 0.5. The average is (0.1 + 0.6 + 0.5) ÷ 3 = 0.4. The fitted example below uses 25 trees, so the computed probabilities differ from this hand example."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Fit a small random forest and interpret averaged class probabilities.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,0]\nprint(after[\"chance\"].round(3).tolist())",
+      "expected": "Observed [1.0, 0.027]. Expected [0.0, 0.973]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A bootstrap sample draws training rows with replacement. An ensemble combines models. The forest score for class one is the sum of individual tree probabilities divided by the number of trees.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\n____\nprint(after[\"chance\"].round(3).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(after[\"chance\"].round(3).tolist())",
+      "result": "[0.0, 0.973]",
+      "why": "Selecting column zero estimates no purchase. Confirm probability labels before spending money.",
+      "alternative": "For classes ordered zero and one, select the second probability from each prediction. These scores need calibration checks on a larger sample."
+    },
+    "business": {
+      "problem": "Should a coupon be sent to every shopper with a score above one half? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Count shoppers who would receive the proposed message.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint((after[\"chance\"]>.5).sum())",
+      "result": "1",
+      "why": "Treat the count as an estimate of contact workload. Test incremental profit with a comparison group since likely buyers may already purchase without a coupon.",
+      "alternative": "Suppose three leaves estimate 0.1, 0.6 and 0.5. The average is (0.1 + 0.6 + 0.5) ÷ 3 = 0.4. The fitted example below uses 25 trees, so the computed probabilities differ from this hand example."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-purchase-forest-1",
+      "lesson": "py-purchase-forest",
+      "topic": "Aggregate customer purchase estimates with a forest",
+      "prompt": "Which model combines many randomized trees?",
+      "answer": "Random forest",
+      "explanation": "The forest averages outputs from multiple fitted trees.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Random forest",
+        "Single linear regression"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-purchase-forest-2",
+      "lesson": "py-purchase-forest",
+      "topic": "Aggregate customer purchase estimates with a forest",
+      "prompt": "What does n_estimators control in this forest?",
+      "answer": "Tree count",
+      "explanation": "The example fits 25 trees.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Tree count",
+        "Number of outcome categories"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-purchase-forest-3",
+      "lesson": "py-purchase-forest",
+      "topic": "Aggregate customer purchase estimates with a forest",
+      "prompt": "Can a training row appear twice in a bootstrap sample?",
+      "answer": "Yes",
+      "explanation": "Sampling uses replacement.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-purchase-forest-4",
+      "lesson": "py-purchase-forest",
+      "topic": "Aggregate customer purchase estimates with a forest",
+      "prompt": "Choose two sources of variation across trees.",
+      "answer": "Bootstrap draws · Random feature subsets",
+      "explanation": "Each source can change candidate splits.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Bootstrap draws",
+        "Random feature subsets",
+        "The final validation labels"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Bootstrap draws",
+        "Random feature subsets"
+      ]
+    },
+    {
+      "id": "py-purchase-forest-5",
+      "lesson": "py-purchase-forest",
+      "topic": "Aggregate customer purchase estimates with a forest",
+      "prompt": "What is the maximum tree depth here?",
+      "answer": "2",
+      "explanation": "The constructor limits every tree.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-purchase-forest-6",
+      "lesson": "py-purchase-forest",
+      "topic": "Aggregate customer purchase estimates with a forest",
+      "prompt": "What is averaged before class selection in this classifier?",
+      "answer": "Class probabilities",
+      "explanation": "Each tree contributes a per-class estimate.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Class probabilities",
+        "Member IDs"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-purchase-forest-7",
+      "lesson": "py-purchase-forest",
+      "topic": "Aggregate customer purchase estimates with a forest",
+      "prompt": "Does a seed remove sampling bias?",
+      "answer": "No",
+      "explanation": "Repeatability cannot repair unrepresentative training data.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-purchase-forest-8",
+      "lesson": "py-purchase-forest",
+      "topic": "Aggregate customer purchase estimates with a forest",
+      "prompt": "When should basket status be captured?",
+      "answer": "At the prediction cutoff",
+      "explanation": "Later basket state can reveal purchase.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "At the prediction cutoff",
+        "After checkout"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-purchase-forest-trace-first",
+      "lesson": "py-purchase-forest",
+      "topic": "Aggregate customer purchase estimates with a forest",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(len(model.estimators_))",
+      "answer": "25",
+      "explanation": "A fitted estimator is stored for each tree.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.ensemble import RandomForestClassifier\nX = before[[\"views\",\"basket\"]]\nmodel = RandomForestClassifier(n_estimators=25,max_depth=2,random_state=9).fit(X.iloc[:8],before[\"bought\"].iloc[:8])\nafter = before.iloc[8:].copy()\nafter[\"chance\"] = model.predict_proba(X.iloc[8:])[:,1]\nprint(len(model.estimators_))"
+    },
+    {
+      "id": "py-purchase-forest-trace-third",
+      "lesson": "py-purchase-forest",
+      "topic": "Aggregate customer purchase estimates with a forest",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nprint(before[\"bought\"].iloc[:8].sum())",
+      "answer": "4",
+      "explanation": "Use only the first eight labels.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"views\":[1,2,3,4,5,6,7,8,2,7],\"basket\":[0,0,0,1,0,1,1,1,0,1],\"bought\":[0,0,0,1,0,1,1,1,0,1]})\nprint(before[\"bought\"].iloc[:8].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "views",
+        "basket",
+        "bought"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 10,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2",
+            "0",
+            "0"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "4",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "5",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "6",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "7",
+            "1",
+            "1"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "7",
+          "cells": [
+            "8",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "8",
+          "cells": [
+            "2",
+            "0",
+            "0"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "9",
+          "cells": [
+            "7",
+            "1",
+            "1"
+          ],
+          "duplicate": true,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "views",
+        "basket",
+        "bought",
+        "chance"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "8",
+          "cells": [
+            "2.0",
+            "0.0",
+            "0.0",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "9",
+          "cells": [
+            "7.0",
+            "1.0",
+            "1.0",
+            "0.9733333333333333"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

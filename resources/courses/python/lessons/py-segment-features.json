@@ -1,0 +1,416 @@
+{
+  "slug": "py-segment-features",
+  "title": "Construct customer behavior features at a cutoff",
+  "topic": "Construct customer behavior features at a cutoff",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-age-bands",
+  "goal": "Combine visit frequency, spend per visit and inactivity without peeking ahead.",
+  "intro": "A neighborhood retailer wants behavior profiles as of June 30. Its snapshot contains one row per customer with purchases in the prior 30 days, settled pesos and days since last purchase.",
+  "discussion": "Check that each row represents one eligible customer and that totals share the same time window. Normalize spend by visits to distinguish frequent small purchases from occasional large ones. A customer without visits has no basket size. Retain them for reactivation analysis and define a separate inactivity flag. Avoid customer IDs as measures of behavior.",
+  "terms": "Frequency is a count over a stated window. Recency is elapsed time since the last event. A feature cutoff limits what the calculation may see.",
+  "analogy": "Two regular commuters can spend the same monthly fare through many short trips or a few long ones.",
+  "syntax": "Compare elapsed days with the stated threshold. A True value identifies a candidate for review without changing purchase history.",
+  "manual": "A makes four visits and spends ₱800, averaging ₱200. B makes one visit for ₱800. C has zero visits, so a basket average is undefined. With the approved inactivity cutoff of 30 days only C qualifies.",
+  "decision": "Should A and B receive the same offer because both spent ₱800?",
+  "summary": "Consider a visit incentive for B and a larger-basket experiment for A. C belongs in a separate reactivation review. Test response before promising incremental revenue.",
+  "tip": "Confusing days with visits removes the inactive customer from review. Check each field’s unit.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "where",
+    "print",
+    "tolist",
+    "round",
+    "mean",
+    "sum",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(after[\"basket\"].tolist(),after[\"inactive\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use a missing denominator when there was no shopping occasion.",
+        "Divide the settled amount by observed visits within each customer.",
+        "Compare elapsed days with the stated threshold. A True value identifies a candidate for review without changing purchase history.",
+        "Compare A and B and inspect the missing basket for C."
+      ],
+      "output": "[200.0, 800.0, nan] [False, False, True]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nprint(before[\"php\"].sum()/before[\"visits\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Use all five shopping occasions for the network-wide average basket."
+      ],
+      "output": "320.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Combine visit frequency, spend per visit and inactivity without peeking ahead.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\n____\nprint(after[\"basket\"].tolist(),after[\"inactive\"].tolist())",
+      "expected": "Check your result against [200.0, 800.0, nan] [False, False, True]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Frequency is a count over a stated window. Recency is elapsed time since the last event. A feature cutoff limits what the calculation may see.",
+        "Try where(). s.where(condition, other) keeps entries where True and substitutes other elsewhere.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = ____\nprint(after[\"basket\"].tolist(),after[\"inactive\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(after[\"basket\"].tolist(),after[\"inactive\"].tolist())",
+      "result": "[200.0, 800.0, nan] [False, False, True]",
+      "why": "Compare elapsed days with the stated threshold. A True value identifies a candidate for review without changing purchase history.",
+      "alternative": "Use all five shopping occasions for the network-wide average basket."
+    },
+    "first": {
+      "problem": "List customers with positive visits and high baskets of at least ₱500.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(____)",
+      "expected": "Check your result against ['B']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Unknown basket size does not meet the threshold.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(after.____[after[\"basket\"]>=500,\"id\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(after.loc[after[\"basket\"]>=500,\"id\"].tolist())",
+      "result": "['B']",
+      "why": "Unknown basket size does not meet the threshold.",
+      "alternative": "A makes four visits and spends ₱800, averaging ₱200. B makes one visit for ₱800. C has zero visits, so a basket average is undefined. With the approved inactivity cutoff of 30 days only C qualifies."
+    },
+    "second": {
+      "problem": "Find the share of customers with at least one visit in percent to one decimal place.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nprint(____)",
+      "expected": "Check your result against 66.7. Explain what changed and what stayed the same.",
+      "hints": [
+        "All three customers belong in reach calculations.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nprint(round(100*(before[\"visits\"]>0).____(),1))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nprint(round(100*(before[\"visits\"]>0).mean(),1))",
+      "result": "66.7",
+      "why": "All three customers belong in reach calculations.",
+      "alternative": "A makes four visits and spends ₱800, averaging ₱200. B makes one visit for ₱800. C has zero visits, so a basket average is undefined. With the approved inactivity cutoff of 30 days only C qualifies."
+    },
+    "third": {
+      "problem": "Compute the equal-customer mean of known basket averages.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(____)",
+      "expected": "Check your result against 500.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Each active customer receives one vote.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(after[\"basket\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(after[\"basket\"].mean())",
+      "result": "500.0",
+      "why": "Each active customer receives one vote.",
+      "alternative": "A makes four visits and spends ₱800, averaging ₱200. B makes one visit for ₱800. C has zero visits, so a basket average is undefined. With the approved inactivity cutoff of 30 days only C qualifies."
+    },
+    "challenge": {
+      "problem": "Compare customer-weighted and visit-weighted averages.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(____)",
+      "expected": "Check your result against 500.0 320.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The larger spender per visit made fewer visits.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(after[\"basket\"].____(),before[\"php\"].sum()/before[\"visits\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(after[\"basket\"].mean(),before[\"php\"].sum()/before[\"visits\"].sum())",
+      "result": "500.0 320.0",
+      "why": "The larger spender per visit made fewer visits.",
+      "alternative": "A makes four visits and spends ₱800, averaging ₱200. B makes one visit for ₱800. C has zero visits, so a basket average is undefined. With the approved inactivity cutoff of 30 days only C qualifies."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Combine visit frequency, spend per visit and inactivity without peeking ahead.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"visits\"]>=30\nprint(after[\"basket\"].tolist(),after[\"inactive\"].tolist())",
+      "expected": "Observed [200.0, 800.0, nan] [False, False, False]. Expected [200.0, 800.0, nan] [False, False, True]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Frequency is a count over a stated window. Recency is elapsed time since the last event. A feature cutoff limits what the calculation may see.",
+        "Try where(). s.where(condition, other) keeps entries where True and substitutes other elsewhere.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\n____\nprint(after[\"basket\"].tolist(),after[\"inactive\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(after[\"basket\"].tolist(),after[\"inactive\"].tolist())",
+      "result": "[200.0, 800.0, nan] [False, False, True]",
+      "why": "Confusing days with visits removes the inactive customer from review. Check each field’s unit.",
+      "alternative": "Compare elapsed days with the stated threshold. A True value identifies a candidate for review without changing purchase history."
+    },
+    "business": {
+      "problem": "Should A and B receive the same offer because both spent ₱800? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Use all five shopping occasions for the network-wide average basket.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nprint(before[\"php\"].sum()/before[\"visits\"].sum())",
+      "result": "320.0",
+      "why": "Consider a visit incentive for B and a larger-basket experiment for A. C belongs in a separate reactivation review. Test response before promising incremental revenue.",
+      "alternative": "A makes four visits and spends ₱800, averaging ₱200. B makes one visit for ₱800. C has zero visits, so a basket average is undefined. With the approved inactivity cutoff of 30 days only C qualifies."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-segment-features-1",
+      "lesson": "py-segment-features",
+      "topic": "Construct customer behavior features at a cutoff",
+      "prompt": "What is the snapshot grain?",
+      "answer": "Customer",
+      "explanation": "Each ID occupies one row.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Customer",
+        "Receipt"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-segment-features-2",
+      "lesson": "py-segment-features",
+      "topic": "Construct customer behavior features at a cutoff",
+      "prompt": "Which field captures elapsed inactivity?",
+      "answer": "days",
+      "explanation": "A large value means a longer gap.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-segment-features-3",
+      "lesson": "py-segment-features",
+      "topic": "Construct customer behavior features at a cutoff",
+      "prompt": "Should C receive a measured basket size of zero?",
+      "answer": "No",
+      "explanation": "No visits means no observed basket.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-segment-features-4",
+      "lesson": "py-segment-features",
+      "topic": "Construct customer behavior features at a cutoff",
+      "prompt": "Which customers have equal total spend?",
+      "answer": "A · B",
+      "explanation": "Each paid 800 pesos.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "A",
+        "B",
+        "C"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "py-segment-features-5",
+      "lesson": "py-segment-features",
+      "topic": "Construct customer behavior features at a cutoff",
+      "prompt": "What is A’s basket average in pesos?",
+      "answer": "200",
+      "explanation": "Divide 800 by four.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-segment-features-6",
+      "lesson": "py-segment-features",
+      "topic": "Construct customer behavior features at a cutoff",
+      "prompt": "What makes B distinctive here?",
+      "answer": "One large basket",
+      "explanation": "Frequency and size differ despite equal spend.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "One large basket",
+        "Four small baskets"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-segment-features-7",
+      "lesson": "py-segment-features",
+      "topic": "Construct customer behavior features at a cutoff",
+      "prompt": "Which number is the visit-weighted basket amount?",
+      "answer": "320",
+      "explanation": "Divide 1600 by five.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "320",
+        "500"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-segment-features-8",
+      "lesson": "py-segment-features",
+      "topic": "Construct customer behavior features at a cutoff",
+      "prompt": "Is a July purchase eligible in this snapshot?",
+      "answer": "No",
+      "explanation": "The cutoff is June 30.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-segment-features-trace-first",
+      "lesson": "py-segment-features",
+      "topic": "Construct customer behavior features at a cutoff",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(after.loc[after[\"basket\"]>=500,\"id\"].tolist())",
+      "answer": "['B']",
+      "explanation": "Unknown basket size does not meet the threshold.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(after.loc[after[\"basket\"]>=500,\"id\"].tolist())"
+    },
+    {
+      "id": "py-segment-features-trace-third",
+      "lesson": "py-segment-features",
+      "topic": "Construct customer behavior features at a cutoff",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(after[\"basket\"].mean())",
+      "answer": "500.0",
+      "explanation": "Each active customer receives one vote.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"visits\":[4,1,0],\"php\":[800,800,0],\"days\":[2,15,45]})\nafter = before.copy()\nbase = before[\"visits\"].where(before[\"visits\"]>0)\nafter[\"basket\"] = before[\"php\"]/base\nafter[\"inactive\"] = before[\"days\"]>=30\nprint(after[\"basket\"].mean())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "id",
+        "visits",
+        "php",
+        "days"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "4",
+            "800",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "1",
+            "800",
+            "15"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "0",
+            "0",
+            "45"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "id",
+        "visits",
+        "php",
+        "days",
+        "basket",
+        "inactive"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "float64",
+        "bool"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "4",
+            "800",
+            "2",
+            "200.0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "1",
+            "800",
+            "15",
+            "800.0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "0",
+            "0",
+            "45",
+            "",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

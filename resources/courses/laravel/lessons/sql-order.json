@@ -1,0 +1,241 @@
+{
+  "slug": "sql-order",
+  "title": "Choose a reproducible top result",
+  "topic": "Choose a reproducible top result",
+  "language": "php",
+  "minutes": 45,
+  "requires": "sql-filter",
+  "goal": "Break ties explicitly before limiting rows.",
+  "intro": "The stock report highlights a different top product after an import.",
+  "discussion": "Rows have no guaranteed order without ORDER BY. Sort first by quantity descending, then by a stable unique key to choose a deterministic winner. LIMIT controls how many rows are returned. OFFSET skips rows in the sorted result. A single winner hides other tied products. Use a maximum comparison if the business needs every leader.",
+  "terms": "Descending places larger values first. A secondary sort breaks ties. An offset skips initial rows.",
+  "analogy": "When runners finish together, a published tie rule decides how medals are assigned.",
+  "syntax": "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+  "examples": [
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ORDER BY qty DESC, id LIMIT 1\")->fetchColumn();",
+      "log": [
+        "Pen"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "Highest stock comes first. The smaller key wins the tie."
+      ],
+      "output": "Pen"
+    },
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ORDER BY qty DESC, id DESC LIMIT 1\")->fetchColumn();",
+      "log": [
+        "Bag"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "Reverse the tie rule while leaving the quantity order unchanged."
+      ],
+      "output": "Bag"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Highest stock comes first. The smaller key wins the tie.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ORDER BY qty DESC, id LIMIT ____",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ORDER BY qty DESC, id LIMIT 1\")->fetchColumn();",
+      "expected": "Pen",
+      "why": "Highest stock comes first. The smaller key wins the tie.",
+      "hints": [
+        "Descending places larger values first. A secondary sort breaks ties. An offset skips initial rows.",
+        "Highest stock comes first. The smaller key wins the tie.",
+        "echo $db->query(\"SELECT label FROM items ORD…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Reverse the tie rule while leaving the quantity order unchanged."
+    },
+    "first": {
+      "problem": "Choose the alphabetically first label.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ORDER BY label LIMIT 1\")->fetchColumn();",
+      "expected": "Bag",
+      "why": "Default ascending text order places Bag first.",
+      "hints": [
+        "Descending places larger values first. A secondary sort breaks ties. An offset skips initial rows.",
+        "Default ascending text order places Bag first.",
+        "echo $db->query(\"SELECT label FROM items…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Reverse the tie rule while leaving the quantity order unchanged."
+    },
+    "second": {
+      "problem": "Report the smallest known quantity.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT qty FROM items WHERE qty IS NOT NULL ORDER BY qty LIMIT 1\")->fetchColumn();",
+      "expected": "2",
+      "why": "Remove unmeasured counts from this ranking only.",
+      "hints": [
+        "Descending places larger values first. A secondary sort breaks ties. An offset skips initial rows.",
+        "Remove unmeasured counts from this ranking only.",
+        "echo $db->query(\"SELECT qty FROM items WHERE qty …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Reverse the tie rule while leaving the quantity order unchanged."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ORDER BY id LIMIT 1\")->fetchColumn();",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ORDER BY id DESC LIMIT 1\")->fetchColumn();",
+      "expected": "Pad",
+      "why": "Descending ID order retrieves the largest fixture key.",
+      "hints": [
+        "Descending places larger values first. A secondary sort breaks ties. An offset skips initial rows.",
+        "Descending ID order retrieves the largest fixture key.",
+        "echo $db->query(\"SELECT label FROM items …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Reverse the tie rule while leaving the quantity order unchanged."
+    },
+    "challenge": {
+      "problem": "Find the second product in the high-to-low quantity list with ascending ID ties.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ORDER BY qty DESC, id LIMIT 1 OFFSET 1\")->fetchColumn();",
+      "expected": "Bag",
+      "why": "Skip the first sorted card and take one.",
+      "hints": [
+        "Descending places larger values first. A secondary sort breaks ties. An offset skips initial rows.",
+        "Skip the first sorted card and take one.",
+        "echo $db->query(\"SELECT label FROM items ORDER B…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Reverse the tie rule while leaving the quantity order unchanged."
+    }
+  },
+  "tip": "Descending ID order retrieves the largest fixture key.",
+  "summary": "Rows have no guaranteed order without ORDER BY. Highest stock comes first. The smaller key wins the tie.",
+  "questions": [
+    {
+      "prompt": "Which clause orders a SQL result?",
+      "answer": "ORDER BY",
+      "lesson": "sql-order",
+      "topic": "Choose a reproducible top result",
+      "difficulty": "Easy",
+      "explanation": "Limiting alone gives no sorting rule.",
+      "format": "choice",
+      "choices": [
+        "ORDER BY",
+        "LIMIT"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-order-1"
+    },
+    {
+      "prompt": "Which direction puts larger known quantities first?",
+      "answer": "DESC",
+      "lesson": "sql-order",
+      "topic": "Choose a reproducible top result",
+      "difficulty": "Easy",
+      "explanation": "Descending starts at the high end.",
+      "format": "choice",
+      "choices": [
+        "DESC",
+        "ASC"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-order-2"
+    },
+    {
+      "prompt": "What offset skips exactly the first sorted product?",
+      "answer": "1",
+      "lesson": "sql-order",
+      "topic": "Choose a reproducible top result",
+      "difficulty": "Easy",
+      "explanation": "Offset counts skipped rows.",
+      "format": "text",
+      "id": "sql-order-3"
+    },
+    {
+      "prompt": "Can a sort on quantity alone distinguish Pen from Bag?",
+      "answer": "No",
+      "lesson": "sql-order",
+      "topic": "Choose a reproducible top result",
+      "difficulty": "Moderate",
+      "explanation": "Their counts tie.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-order-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ORDER BY label LIMIT 1\")->fetchColumn();",
+      "answer": "Bag",
+      "lesson": "sql-order",
+      "topic": "Choose a reproducible top result",
+      "difficulty": "Moderate",
+      "explanation": "Default ascending text order places Bag first.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ORDER BY label LIMIT 1\")->fetchColumn();",
+      "id": "sql-order-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT qty FROM items WHERE qty IS NOT NULL ORDER BY qty LIMIT 1\")->fetchColumn();",
+      "answer": "2",
+      "lesson": "sql-order",
+      "topic": "Choose a reproducible top result",
+      "difficulty": "Moderate",
+      "explanation": "Remove unmeasured counts from this ranking only.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT qty FROM items WHERE qty IS NOT NULL ORDER BY qty LIMIT 1\")->fetchColumn();",
+      "id": "sql-order-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ORDER BY qty DESC, id LIMIT 1 OFFSET 1\")->fetchColumn();",
+      "answer": "Bag",
+      "lesson": "sql-order",
+      "topic": "Choose a reproducible top result",
+      "difficulty": "Moderate",
+      "explanation": "Skip the first sorted card and take one.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ORDER BY qty DESC, id LIMIT 1 OFFSET 1\")->fetchColumn();",
+      "id": "sql-order-7"
+    },
+    {
+      "prompt": "Choose a reproducible top result · Which ending gives Pad?\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");",
+      "answer": "echo $db->query(\"SELECT label FROM items ORDER BY id DESC LIMIT 1\")->fetchColumn();",
+      "lesson": "sql-order",
+      "topic": "Choose a reproducible top result",
+      "difficulty": "Hard",
+      "explanation": "Descending ID order retrieves the largest fixture key.",
+      "format": "choice",
+      "choices": [
+        "echo $db->query(\"SELECT label FROM items ORDER BY id DESC LIMIT 1\")->fetchColumn();",
+        "echo $db->query(\"SELECT label FROM items ORDER BY id LIMIT 1\")->fetchColumn();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-order-8"
+    },
+    {
+      "prompt": "Supply the missing token for output Pen. Keep the spelling used in the first worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ____ BY qty DESC, id LIMIT 1\")->fetchColumn();",
+      "answer": "ORDER",
+      "lesson": "sql-order",
+      "topic": "Choose a reproducible top result",
+      "difficulty": "Hard",
+      "explanation": "Highest stock comes first. The smaller key wins the tie.",
+      "format": "text",
+      "id": "sql-order-9"
+    },
+    {
+      "prompt": "Supply the missing token for output Bag. Keep the spelling used in the second worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items ORDER BY qty DESC, id ____ LIMIT 1\")->fetchColumn();",
+      "answer": "DESC",
+      "lesson": "sql-order",
+      "topic": "Choose a reproducible top result",
+      "difficulty": "Hard",
+      "explanation": "Reverse the tie rule while leaving the quantity order unchanged.",
+      "format": "text",
+      "id": "sql-order-10"
+    }
+  ],
+  "flow": [
+    "Temporary SQLite database",
+    "echo $db->query(\"SELECT label FROM items ORDER BY qty DESC, id LIMIT 1\")->fetchColumn();",
+    "Pen"
+  ]
+}

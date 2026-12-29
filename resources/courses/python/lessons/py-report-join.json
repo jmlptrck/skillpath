@@ -1,0 +1,465 @@
+{
+  "slug": "py-report-join",
+  "title": "Enrich events and prove the join",
+  "topic": "Enrich events and prove the join",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-report-corrections",
+  "goal": "Attach one region to each event without multiplying pesos.",
+  "intro": "After desk cleanup, the distributor supplies a routing table. North belongs to Luzon and South to Visayas in this operational classification. The region column describes the destination desk territory. A repeated routing key would duplicate every matching event.",
+  "discussion": "Start from the event ledger so even unmatched desk codes remain visible. Validate a many-to-one join and inspect its match indicator. Check event uniqueness, record counts and signed totals. A total can agree by coincidence if positive and negative duplicates cancel, so use several independent controls.",
+  "terms": "A lookup holds one approved attribute row per key. A many-to-one join permits repeated desk names on the event side. A match indicator identifies where each combined row came from.",
+  "analogy": "Attach one destination sticker to each existing parcel. An extra label entry should raise a question before a parcel is counted twice.",
+  "syntax": "Join on desk, retain every source event and require unique lookup keys. The _merge column lets you distinguish matched rows from unresolved left-only rows. A repeated right key raises MergeError.",
+  "manual": "North has three events and South two. Five records must remain. A second North lookup row would create three additional records and repeat ₱500, inflating the all-event signed total from ₱1,000 to ₱1,500.",
+  "decision": "Can a correctly summed export with an unmatched desk be released as a complete territory report?",
+  "summary": "Resolve unmatched desk keys before claiming full territory coverage. Here all five rows match and the signed total is conserved. Record that evidence beside the joined file.",
+  "tip": "A repeated North key violates the approved lookup grain. Resolve conflicting records with the owner before joining.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "merge",
+    "print",
+    "tolist",
+    "nunique",
+    "sum"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"region\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Recreate the two verified routing records for a self-contained exercise.",
+        "Join on desk, retain every source event and require unique lookup keys. The _merge column lets you distinguish matched rows from unresolved left-only rows. A repeated right key raises MergeError.",
+        "Check that each desk receives the intended territory."
+      ],
+      "output": "['Luzon', 'Luzon', 'Luzon', 'Visayas', 'Visayas']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint((after[\"_merge\"]==\"both\").sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Recreate the two verified routing records for a self-contained exercise.",
+        "Join on desk, retain every source event and require unique lookup keys. The _merge column lets you distinguish matched rows from unresolved left-only rows. A repeated right key raises MergeError.",
+        "Count confirmed matches against the received row count."
+      ],
+      "output": "5"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Attach one region to each event without multiplying pesos.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\n____\nprint(after[\"region\"].tolist())",
+      "expected": "Check your result against ['Luzon', 'Luzon', 'Luzon', 'Visayas', 'Visayas']. Explain what changed and what stayed the same.",
+      "hints": [
+        "A lookup holds one approved attribute row per key. A many-to-one join permits repeated desk names on the event side. A match indicator identifies where each combined row came from.",
+        "Try merge(). orders.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True) attaches one master per order and flags coverage.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = ____\nprint(after[\"region\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"region\"].tolist())",
+      "result": "['Luzon', 'Luzon', 'Luzon', 'Visayas', 'Visayas']",
+      "why": "Join on desk, retain every source event and require unique lookup keys. The _merge column lets you distinguish matched rows from unresolved left-only rows. A repeated right key raises MergeError.",
+      "alternative": "Count confirmed matches against the received row count."
+    },
+    "first": {
+      "problem": "Count distinct events after joining.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(____)",
+      "expected": "Check your result against 5. Explain what changed and what stayed the same.",
+      "hints": [
+        "Check the primary event key.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"event\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"event\"].nunique())",
+      "result": "5",
+      "why": "Check the primary event key.",
+      "alternative": "North has three events and South two. Five records must remain. A second North lookup row would create three additional records and repeat ₱500, inflating the all-event signed total from ₱1,000 to ₱1,500."
+    },
+    "second": {
+      "problem": "Compute the change in signed total after enrichment.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(____)",
+      "expected": "Check your result against 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare signed values at the same grain.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"php\"].____()-before[\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"php\"].sum()-before[\"php\"].sum())",
+      "result": "0",
+      "why": "Compare signed values at the same grain.",
+      "alternative": "North has three events and South two. Five records must remain. A second North lookup row would create three additional records and repeat ₱500, inflating the all-event signed total from ₱1,000 to ₱1,500."
+    },
+    "third": {
+      "problem": "Find the number of unmatched events.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(____)",
+      "expected": "Check your result against 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the indicator to check unresolved codes.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint((after[\"_merge\"]==\"left_only\").____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint((after[\"_merge\"]==\"left_only\").sum())",
+      "result": "0",
+      "why": "Use the indicator to check unresolved codes.",
+      "alternative": "North has three events and South two. Five records must remain. A second North lookup row would create three additional records and repeat ₱500, inflating the all-event signed total from ₱1,000 to ₱1,500."
+    },
+    "challenge": {
+      "problem": "Quantify how many extra records would result from duplicating the North lookup.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(____)",
+      "expected": "Check your result against 3. Explain what changed and what stayed the same.",
+      "hints": [
+        "Each North event would find one additional partner.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nprint((before[\"desk\"]==\"North\").____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nprint((before[\"desk\"]==\"North\").sum())",
+      "result": "3",
+      "why": "Each North event would find one additional partner.",
+      "alternative": "North has three events and South two. Five records must remain. A second North lookup row would create three additional records and repeat ₱500, inflating the all-event signed total from ₱1,000 to ₱1,500."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Attach one region to each event without multiplying pesos.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(pd.concat([lookup,lookup.iloc[:1]]),on=\"desk\",how=\"left\",validate=\"many_to_one\")\nprint(after[\"region\"].tolist())",
+      "expected": "Observed MergeError: Merge keys are not unique in right dataset; not a many-to-one merge. Expected ['Luzon', 'Luzon', 'Luzon', 'Visayas', 'Visayas']. Identify the cause and explain the business risk.",
+      "hints": [
+        "A lookup holds one approved attribute row per key. A many-to-one join permits repeated desk names on the event side. A match indicator identifies where each combined row came from.",
+        "Try merge(). orders.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True) attaches one master per order and flags coverage.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\n____\nprint(after[\"region\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"region\"].tolist())",
+      "result": "['Luzon', 'Luzon', 'Luzon', 'Visayas', 'Visayas']",
+      "why": "A repeated North key violates the approved lookup grain. Resolve conflicting records with the owner before joining.",
+      "alternative": "Join on desk, retain every source event and require unique lookup keys. The _merge column lets you distinguish matched rows from unresolved left-only rows. A repeated right key raises MergeError."
+    },
+    "business": {
+      "problem": "Can a correctly summed export with an unmatched desk be released as a complete territory report? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Count confirmed matches against the received row count.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint((after[\"_merge\"]==\"both\").sum())",
+      "result": "5",
+      "why": "Resolve unmatched desk keys before claiming full territory coverage. Here all five rows match and the signed total is conserved. Record that evidence beside the joined file.",
+      "alternative": "North has three events and South two. Five records must remain. A second North lookup row would create three additional records and repeat ₱500, inflating the all-event signed total from ₱1,000 to ₱1,500."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-report-join-1",
+      "lesson": "py-report-join",
+      "topic": "Enrich events and prove the join",
+      "prompt": "Which table defines the retained population?",
+      "answer": "Event ledger",
+      "explanation": "The report must account for all source events.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Event ledger",
+        "Territory list"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-join-2",
+      "lesson": "py-report-join",
+      "topic": "Enrich events and prove the join",
+      "prompt": "Which key links the two tables?",
+      "answer": "desk",
+      "explanation": "It is shared after cleanup.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-report-join-3",
+      "lesson": "py-report-join",
+      "topic": "Enrich events and prove the join",
+      "prompt": "Can the same desk appear on several ledger records?",
+      "answer": "Yes",
+      "explanation": "A desk processes many events.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-join-4",
+      "lesson": "py-report-join",
+      "topic": "Enrich events and prove the join",
+      "prompt": "Which checks help detect unintended fanout?",
+      "answer": "Unique event check · Row count comparison",
+      "explanation": "Repeated matches can increase record count.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Unique event check",
+        "Row count comparison",
+        "Font consistency"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Unique event check",
+        "Row count comparison"
+      ]
+    },
+    {
+      "id": "py-report-join-5",
+      "lesson": "py-report-join",
+      "topic": "Enrich events and prove the join",
+      "prompt": "What value marks a successful pair in the merge indicator?",
+      "answer": "both",
+      "explanation": "Both tables contributed.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-report-join-6",
+      "lesson": "py-report-join",
+      "topic": "Enrich events and prove the join",
+      "prompt": "How many rows should remain after the correct join?",
+      "answer": "5",
+      "explanation": "Every source event matches once.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-report-join-7",
+      "lesson": "py-report-join",
+      "topic": "Enrich events and prove the join",
+      "prompt": "Which side must have one desk per key?",
+      "answer": "Right lookup",
+      "explanation": "The relationship is many to one.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Right lookup",
+        "Left ledger"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-join-8",
+      "lesson": "py-report-join",
+      "topic": "Enrich events and prove the join",
+      "prompt": "What would an inner join conceal here if a desk were missing?",
+      "answer": "Unmatched events",
+      "explanation": "Only keys present on both sides remain.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Unmatched events",
+        "Region spelling in matched records"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-join-trace-first",
+      "lesson": "py-report-join",
+      "topic": "Enrich events and prove the join",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"event\"].nunique())",
+      "answer": "5",
+      "explanation": "Check the primary event key.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"event\"].nunique())"
+    },
+    {
+      "id": "py-report-join-trace-third",
+      "lesson": "py-report-join",
+      "topic": "Enrich events and prove the join",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint((after[\"_merge\"]==\"left_only\").sum())",
+      "answer": "0",
+      "explanation": "Use the indicator to check unresolved codes.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nlookup = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"]})\nafter = before.merge(lookup,on=\"desk\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint((after[\"_merge\"]==\"left_only\").sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "event",
+        "desk",
+        "status",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "001",
+            "North",
+            "posted",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "002",
+            "North",
+            "posted",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "003",
+            "North",
+            "posted",
+            "-50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "004",
+            "South",
+            "posted",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "005",
+            "South",
+            "pending",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "event",
+        "desk",
+        "status",
+        "php",
+        "region",
+        "_merge"
+      ],
+      "types": [
+        "object",
+        "object",
+        "object",
+        "int64",
+        "object",
+        "category"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "001",
+            "North",
+            "posted",
+            "300",
+            "Luzon",
+            "both"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "002",
+            "North",
+            "posted",
+            "250",
+            "Luzon",
+            "both"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "003",
+            "North",
+            "posted",
+            "-50",
+            "Luzon",
+            "both"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "004",
+            "South",
+            "posted",
+            "400",
+            "Visayas",
+            "both"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "005",
+            "South",
+            "pending",
+            "100",
+            "Visayas",
+            "both"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

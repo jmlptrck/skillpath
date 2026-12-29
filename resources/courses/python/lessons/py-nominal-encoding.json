@@ -1,0 +1,397 @@
+{
+  "slug": "py-nominal-encoding",
+  "title": "Represent unordered features with one-hot columns",
+  "topic": "Represent unordered features with one-hot columns",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-label-encoding",
+  "goal": "Encode sales channels without implying numeric distances and inspect unseen inputs.",
+  "intro": "A marketplace needs a channel feature for a demand model. Phone and Web are channels, with no natural ordering. A new Kiosk channel appears after training.",
+  "discussion": "Fit a one-hot encoder on training channels. Each learned category becomes a separate yes-or-no column. This avoids treating one channel as twice another. Many rare labels create wide matrices, so use sparse output for large data. Here keep all columns for clarity. An unrecognized category can raise an error or produce all zeros under an explicit policy. Track its frequency.",
+  "terms": "Nominal labels have no inherent rank. A one-hot vector activates a single indicator for a known category.",
+  "analogy": "A customer checks one box on a form. The box position does not rank the answer.",
+  "syntax": "With these confirmed sorted categories, assign the two output columns in learned order. In changing datasets inspect categories_ or use get_feature_names_out before naming columns.",
+  "manual": "Phone and Web define two columns in that order. Web becomes [0, 1] and Phone becomes [1, 0]. With unknowns ignored Kiosk gives [0, 0]. It is distinct from both training patterns.",
+  "decision": "Does an all-zero Kiosk vector mean the customer bought nothing?",
+  "summary": "It means the channel is outside the training vocabulary. Monitor unseen rates and evaluate whether retraining is needed. The purchase still exists.",
+  "tip": "The indicators are numerically valid but named in reverse. Check names against a known example.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fit",
+    "transform",
+    "print",
+    "tolist",
+    "sum",
+    "all",
+    "OneHotEncoder",
+    "unique",
+    "get_feature_names_out"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(after[[\"phone\",\"web\"]].values.tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the transformer for nominal feature tables.",
+        "Learn the training vocabulary from a two-dimensional table and request small integer indicators.",
+        "With these confirmed sorted categories, assign the two output columns in learned order. In changing datasets inspect categories_ or use get_feature_names_out before naming columns.",
+        "Each known row activates exactly one indicator."
+      ],
+      "output": "[[0, 1], [1, 0], [0, 1]]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(model.transform(pd.DataFrame({\"channel\":[\"Kiosk\"]})).tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the transformer for nominal feature tables.",
+        "Learn the training vocabulary from a two-dimensional table and request small integer indicators.",
+        "With these confirmed sorted categories, assign the two output columns in learned order. In changing datasets inspect categories_ or use get_feature_names_out before naming columns.",
+        "Reuse the fitted training vocabulary on an unseen category to observe the stated unknown policy."
+      ],
+      "output": "[[0, 0]]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Encode sales channels without implying numeric distances and inspect unseen inputs.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\n____\nprint(after[[\"phone\",\"web\"]].values.tolist())",
+      "expected": "Check your result against [[0, 1], [1, 0], [0, 1]]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Nominal labels have no inherent rank. A one-hot vector activates a single indicator for a known category.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = ____\nprint(after[[\"phone\",\"web\"]].values.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(after[[\"phone\",\"web\"]].values.tolist())",
+      "result": "[[0, 1], [1, 0], [0, 1]]",
+      "why": "With these confirmed sorted categories, assign the two output columns in learned order. In changing datasets inspect categories_ or use get_feature_names_out before naming columns.",
+      "alternative": "Reuse the fitted training vocabulary on an unseen category to observe the stated unknown policy."
+    },
+    "first": {
+      "problem": "List the input channels in first-seen order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nprint(____)",
+      "expected": "Check your result against ['Web', 'Phone']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Encounter order can differ from the encoder’s column order.",
+        "Try unique(). s.unique() returns distinct values in encounter order, so B,A,B gives B,A.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nprint(before[\"channel\"].____().tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nprint(before[\"channel\"].unique().tolist())",
+      "result": "['Web', 'Phone']",
+      "why": "Encounter order can differ from the encoder’s column order.",
+      "alternative": "Phone and Web define two columns in that order. Web becomes [0, 1] and Phone becomes [1, 0]. With unknowns ignored Kiosk gives [0, 0]. It is distinct from both training patterns."
+    },
+    "second": {
+      "problem": "Print the fitted output headings.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(____)",
+      "expected": "Check your result against ['channel_Phone', 'channel_Web']. Explain what changed and what stayed the same.",
+      "hints": [
+        "The transformer records source and category together.",
+        "Try get_feature_names_out(). model.get_feature_names_out() returns learned feature names such as channel_Web.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(model.____().tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(model.get_feature_names_out().tolist())",
+      "result": "['channel_Phone', 'channel_Web']",
+      "why": "The transformer records source and category together.",
+      "alternative": "Phone and Web define two columns in that order. Web becomes [0, 1] and Phone becomes [1, 0]. With unknowns ignored Kiosk gives [0, 0]. It is distinct from both training patterns."
+    },
+    "third": {
+      "problem": "How many rows activate the web column?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Adding binary indicators counts members.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(after[\"web\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(after[\"web\"].sum())",
+      "result": "2",
+      "why": "Adding binary indicators counts members.",
+      "alternative": "Phone and Web define two columns in that order. Web becomes [0, 1] and Phone becomes [1, 0]. With unknowns ignored Kiosk gives [0, 0]. It is distinct from both training patterns."
+    },
+    "challenge": {
+      "problem": "Confirm every training row has one active channel.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "A one-hot integrity check scans across each row.",
+        "Try all(). mask.all(axis=None) tests whether every entry is true.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint((after[[\"phone\",\"web\"]].____(axis=1)==1).all())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint((after[[\"phone\",\"web\"]].sum(axis=1)==1).all())",
+      "result": "True",
+      "why": "A one-hot integrity check scans across each row.",
+      "alternative": "Phone and Web define two columns in that order. Web becomes [0, 1] and Phone becomes [1, 0]. With unknowns ignored Kiosk gives [0, 0]. It is distinct from both training patterns."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Encode sales channels without implying numeric distances and inspect unseen inputs.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"web\",\"phone\"]] = model.transform(before[[\"channel\"]])\nprint(after[[\"phone\",\"web\"]].values.tolist())",
+      "expected": "Observed [[1, 0], [0, 1], [1, 0]]. Expected [[0, 1], [1, 0], [0, 1]]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Nominal labels have no inherent rank. A one-hot vector activates a single indicator for a known category.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\n____\nprint(after[[\"phone\",\"web\"]].values.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(after[[\"phone\",\"web\"]].values.tolist())",
+      "result": "[[0, 1], [1, 0], [0, 1]]",
+      "why": "The indicators are numerically valid but named in reverse. Check names against a known example.",
+      "alternative": "With these confirmed sorted categories, assign the two output columns in learned order. In changing datasets inspect categories_ or use get_feature_names_out before naming columns."
+    },
+    "business": {
+      "problem": "Does an all-zero Kiosk vector mean the customer bought nothing? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Reuse the fitted training vocabulary on an unseen category to observe the stated unknown policy.",
+        "Try transform(). model.transform(X) applies fitted rules to data in the training column order.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(model.transform(pd.DataFrame({\"channel\":[\"Kiosk\"]})).tolist())",
+      "result": "[[0, 0]]",
+      "why": "It means the channel is outside the training vocabulary. Monitor unseen rates and evaluate whether retraining is needed. The purchase still exists.",
+      "alternative": "Phone and Web define two columns in that order. Web becomes [0, 1] and Phone becomes [1, 0]. With unknowns ignored Kiosk gives [0, 0]. It is distinct from both training patterns."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-nominal-encoding-1",
+      "lesson": "py-nominal-encoding",
+      "topic": "Represent unordered features with one-hot columns",
+      "prompt": "Which variable has no natural order here?",
+      "answer": "Channel",
+      "explanation": "Channel names describe types.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Channel",
+        "Order size"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-nominal-encoding-2",
+      "lesson": "py-nominal-encoding",
+      "topic": "Represent unordered features with one-hot columns",
+      "prompt": "Which indicator activates for Phone?",
+      "answer": "First",
+      "explanation": "The learned vocabulary lists Phone first.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "First",
+        "Second"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-nominal-encoding-3",
+      "lesson": "py-nominal-encoding",
+      "topic": "Represent unordered features with one-hot columns",
+      "prompt": "Does ignore add a Kiosk column automatically?",
+      "answer": "No",
+      "explanation": "The training width is fixed.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-nominal-encoding-4",
+      "lesson": "py-nominal-encoding",
+      "topic": "Represent unordered features with one-hot columns",
+      "prompt": "What are costs of very high cardinality?",
+      "answer": "Wide output · More memory for dense arrays",
+      "explanation": "Each category can add a column.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Wide output",
+        "More memory for dense arrays",
+        "Automatic ranking"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Wide output",
+        "More memory for dense arrays"
+      ]
+    },
+    {
+      "id": "py-nominal-encoding-5",
+      "lesson": "py-nominal-encoding",
+      "topic": "Represent unordered features with one-hot columns",
+      "prompt": "What is the sum of the two indicators for an unseen Kiosk?",
+      "answer": "0",
+      "explanation": "Neither learned channel matches.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-nominal-encoding-6",
+      "lesson": "py-nominal-encoding",
+      "topic": "Represent unordered features with one-hot columns",
+      "prompt": "Which option requests a dense matrix?",
+      "answer": "sparse_output=False",
+      "explanation": "Dense output is convenient for this small example.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "sparse_output=False",
+        "handle_unknown=False"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-nominal-encoding-7",
+      "lesson": "py-nominal-encoding",
+      "topic": "Represent unordered features with one-hot columns",
+      "prompt": "What should determine indicator column names?",
+      "answer": "Fitted vocabulary",
+      "explanation": "Encounter order can differ from learned order.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Fitted vocabulary",
+        "First row alone"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-nominal-encoding-8",
+      "lesson": "py-nominal-encoding",
+      "topic": "Represent unordered features with one-hot columns",
+      "prompt": "Which problem can an all-zero pattern conceal after dropping a reference category?",
+      "answer": "Confusion with the omitted category",
+      "explanation": "Both could appear as zeros.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Confusion with the omitted category",
+        "Duplicated prices"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-nominal-encoding-trace-first",
+      "lesson": "py-nominal-encoding",
+      "topic": "Represent unordered features with one-hot columns",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nprint(before[\"channel\"].unique().tolist())",
+      "answer": "['Web', 'Phone']",
+      "explanation": "Encounter order can differ from the encoder’s column order.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nprint(before[\"channel\"].unique().tolist())"
+    },
+    {
+      "id": "py-nominal-encoding-trace-third",
+      "lesson": "py-nominal-encoding",
+      "topic": "Represent unordered features with one-hot columns",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(after[\"web\"].sum())",
+      "answer": "2",
+      "explanation": "Adding binary indicators counts members.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Web\",\"Phone\",\"Web\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OneHotEncoder\nmodel = OneHotEncoder(handle_unknown=\"ignore\",sparse_output=False,dtype=int).fit(before[[\"channel\"]])\nafter[[\"phone\",\"web\"]] = model.transform(before[[\"channel\"]])\nprint(after[\"web\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "channel"
+      ],
+      "types": [
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Web"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Phone"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "Web"
+          ],
+          "duplicate": true,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "channel",
+        "phone",
+        "web"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Web",
+            "0",
+            "1"
+          ],
+          "duplicate": true,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Phone",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "Web",
+            "0",
+            "1"
+          ],
+          "duplicate": true,
+          "changed": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

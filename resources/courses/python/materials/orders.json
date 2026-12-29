@@ -1,0 +1,151 @@
+{
+  "name": "orders",
+  "title": "Pasay marketplace order reconciliation",
+  "goal": "Rebuild order revenue from item quantities and prices, then reconcile regional reporting without losing unmatched customers.",
+  "fields": {
+    "order": "Distinct order identifier",
+    "customer": "Customer master reference at checkout",
+    "due": "Order amount in whole pesos before receipts"
+  },
+  "policy": "Prices are fixed for this batch. The merchant confirms all four orders. C9 is absent from the current master. Its region must stay unresolved. A customer without orders is legitimate.",
+  "output": "530 530 530\n['O4']\n{'Cebu': 200, 'Manila': 270}",
+  "question": "Which customer lacks a region? How much is missing from a report that sums only known regions? Why can C3 have no orders?",
+  "decision": "Five priced lines agree with four orders at ₱530. Manila and Cebu sum to ₱470. Report the ₱60 order O4 separately and ask the customer master owner to verify C9. Never discard that sale to force a region match.",
+  "challenge": "Use a cross-tabulation to count orders by region including Review. Compare product quantities with the top product by revenue and explain why the rankings can differ.",
+  "explanation": "Check unique lines and price key coverage. Price every line using a many-to-one match. Sum once per order and compare both sides using an outer join so unmatched orders fail the equality check. Use a separate left join to preserve order sequence and mark unresolved regions. The final group totals include only known regions.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"orders.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\norders = pd.read_csv(source)\ncustomers = pd.read_csv(\"customers.csv\")\nlines = pd.read_csv(\"order-details.csv\")\nproducts = pd.read_csv(\"products.csv\")\nassert lines[\"line\"].is_unique and products[\"sku\"].notna().all()\npriced = lines.merge(products, on=\"sku\", how=\"left\", validate=\"many_to_one\")\nassert len(priced) == len(lines) and priced[\"unit_php\"].notna().all()\npriced[\"amount\"] = priced[\"qty\"] * priced[\"unit_php\"]\ntotals = priced.groupby(\"order\", as_index=False)[\"amount\"].sum()\naudit = orders.merge(totals, on=\"order\", how=\"outer\", validate=\"one_to_one\")\nassert (audit[\"amount\"] == audit[\"due\"]).all()\nreport = orders.merge(customers, on=\"customer\", how=\"left\", validate=\"many_to_one\")\nassert report[\"order\"].tolist() == orders[\"order\"].tolist()\nprepared = [{**r, \"region\": v} for r, v in zip(raw, report[\"region\"].fillna(\"Review\"), strict=True)]\nprint(priced[\"amount\"].sum(), orders[\"due\"].sum(), report[\"due\"].sum())\nprint(report.loc[report[\"region\"].isna(), \"order\"].tolist())\nprint(report.groupby(\"region\")[\"due\"].sum().to_dict())",
+  "related": {
+    "customers": "Customer is the unique master key. Region is the assigned service area. Check the verified C1–C3 master against orders and retain unassigned orders.",
+    "products": "SKU is the unique product code. Item is a label. Unit_php is the contracted price in whole pesos for the entire order period. Verify every line has a price.",
+    "order-details": "Line is a unique item event. Order links to orders.csv. SKU links to products.csv. Qty is whole pieces. Price the lines and reconcile per order before attaching payments.",
+    "payments": "payment — Unique payment event. order — Submitted order reference. paid — Confirmed amount received in whole pesos."
+  },
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "order",
+        "customer",
+        "due"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "O1",
+            "C1",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "O2",
+            "C2",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "O3",
+            "C1",
+            "120"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "O4",
+            "C9",
+            "60"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "order",
+        "customer",
+        "due",
+        "region"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "text"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "O1",
+            "C1",
+            "150",
+            "Manila"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "O2",
+            "C2",
+            "200",
+            "Cebu"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "O3",
+            "C1",
+            "120",
+            "Manila"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "O4",
+            "C9",
+            "60",
+            "Review"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

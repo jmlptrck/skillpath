@@ -1,0 +1,248 @@
+{
+  "slug": "sql-links",
+  "title": "Join customers to orders safely",
+  "topic": "Join customers to orders safely",
+  "language": "php",
+  "minutes": 45,
+  "requires": "sql-groups",
+  "goal": "Use keys, foreign keys and outer joins to audit reach.",
+  "intro": "A loyalty export loses customers who placed no orders.",
+  "discussion": "The parent key uniquely identifies a buyer. A foreign key connects an order to that buyer. Enable SQLite foreign key enforcement on each connection before writing records. INNER JOIN retains matching pairs. LEFT JOIN also keeps unmatched left rows with NULLs on the right. A buyer can appear twice after a join because two orders belong to that buyer. Count distinct buyers when measuring reach.",
+  "terms": "A foreign key references another table. Cardinality describes the number of matching records.",
+  "analogy": "A library member can borrow several books or none. A loan list alone misses inactive members.",
+  "syntax": "Order IDs are separate from buyer IDs. The first buyer placed two orders.",
+  "examples": [
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT COUNT(*) FROM buyer b INNER JOIN orders o ON b.id=o.buyer_id\")->fetchColumn();",
+      "log": [
+        "3"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create three buyers with enforcement enabled.",
+        "Order IDs are separate from buyer IDs. The first buyer placed two orders.",
+        "Use b and o as table aliases. Each matched order contributes one pair."
+      ],
+      "output": "3"
+    },
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT COUNT(*) FROM buyer b LEFT JOIN orders o ON b.id=o.buyer_id\")->fetchColumn();",
+      "log": [
+        "4"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create three buyers with enforcement enabled.",
+        "Order IDs are separate from buyer IDs. The first buyer placed two orders.",
+        "Add the buyer with no order to the three matched pairs."
+      ],
+      "output": "4"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Use b and o as table aliases. Each matched order contributes one pair.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT COUNT(*) FROM buyer b INNER JOIN orders o ON ____",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT COUNT(*) FROM buyer b INNER JOIN orders o ON b.id=o.buyer_id\")->fetchColumn();",
+      "expected": "3",
+      "why": "Use b and o as table aliases. Each matched order contributes one pair.",
+      "hints": [
+        "A foreign key references another table. Cardinality describes the number of matching records.",
+        "Use b and o as table aliases. Each matched order contributes one pair.",
+        "echo $db->query(\"SELECT COUNT(*) FROM buyer b INNER…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add the buyer with no order to the three matched pairs."
+    },
+    "first": {
+      "problem": "Find the ID of the buyer with no order.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT b.id FROM buyer b LEFT JOIN orders o ON b.id=o.buyer_id WHERE o.id IS NULL\")->fetchColumn();",
+      "expected": "3",
+      "why": "An absent order ID identifies the unmatched left record.",
+      "hints": [
+        "A foreign key references another table. Cardinality describes the number of matching records.",
+        "An absent order ID identifies the unmatched left record.",
+        "echo $db->query(\"SELECT b.id FROM buyer b LEFT JOIN orders…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add the buyer with no order to the three matched pairs."
+    },
+    "second": {
+      "problem": "Count buyers who actually ordered.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT COUNT(DISTINCT buyer_id) FROM orders\")->fetchColumn();",
+      "expected": "2",
+      "why": "Two different buyer codes appear.",
+      "hints": [
+        "A foreign key references another table. Cardinality describes the number of matching records.",
+        "Two different buyer codes appear.",
+        "echo $db->query(\"SELECT COUNT(DISTINCT …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add the buyer with no order to the three matched pairs."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT COUNT(*) FROM buyer b LEFT JOIN orders o ON b.id=o.buyer_id\")->fetchColumn();",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT COUNT(o.id) FROM buyer b LEFT JOIN orders o ON b.id=o.buyer_id\")->fetchColumn();",
+      "expected": "3",
+      "why": "Count order IDs to exclude the unmatched buyer.",
+      "hints": [
+        "A foreign key references another table. Cardinality describes the number of matching records.",
+        "Count order IDs to exclude the unmatched buyer.",
+        "echo $db->query(\"SELECT COUNT(o.id) FROM buyer b LEF…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add the buyer with no order to the three matched pairs."
+    },
+    "challenge": {
+      "problem": "Find the buyer who placed more than one order.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT buyer_id FROM orders GROUP BY buyer_id HAVING COUNT(*)>1\")->fetchColumn();",
+      "expected": "1",
+      "why": "Aggregate the child rows by their parent reference.",
+      "hints": [
+        "A foreign key references another table. Cardinality describes the number of matching records.",
+        "Aggregate the child rows by their parent reference.",
+        "echo $db->query(\"SELECT buyer_id FROM orders GROU…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add the buyer with no order to the three matched pairs."
+    }
+  },
+  "tip": "Count order IDs to exclude the unmatched buyer.",
+  "summary": "The parent key uniquely identifies a buyer. Use b and o as table aliases. Each matched order contributes one pair.",
+  "questions": [
+    {
+      "prompt": "Which column links an order to a buyer?",
+      "answer": "buyer_id",
+      "lesson": "sql-links",
+      "topic": "Join customers to orders safely",
+      "difficulty": "Easy",
+      "explanation": "The order ID identifies the transaction.",
+      "format": "choice",
+      "choices": [
+        "buyer_id",
+        "orders.id"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-links-1"
+    },
+    {
+      "prompt": "Which join preserves buyers with no order?",
+      "answer": "LEFT JOIN from buyer",
+      "lesson": "sql-links",
+      "topic": "Join customers to orders safely",
+      "difficulty": "Easy",
+      "explanation": "The left input is retained.",
+      "format": "choice",
+      "choices": [
+        "LEFT JOIN from buyer",
+        "INNER JOIN"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-links-2"
+    },
+    {
+      "prompt": "Can one valid buyer ID occur in many order rows?",
+      "answer": "Yes",
+      "lesson": "sql-links",
+      "topic": "Join customers to orders safely",
+      "difficulty": "Easy",
+      "explanation": "Several orders may reference a single parent.",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-links-3"
+    },
+    {
+      "prompt": "Which SQLite setting enforces these foreign keys?",
+      "answer": "PRAGMA foreign_keys=ON",
+      "lesson": "sql-links",
+      "topic": "Join customers to orders safely",
+      "difficulty": "Moderate",
+      "explanation": "Set it before transactions on each connection.",
+      "format": "choice",
+      "choices": [
+        "PRAGMA foreign_keys=ON",
+        "PRAGMA foreign_keys=OFF"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-links-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT b.id FROM buyer b LEFT JOIN orders o ON b.id=o.buyer_id WHERE o.id IS NULL\")->fetchColumn();",
+      "answer": "3",
+      "lesson": "sql-links",
+      "topic": "Join customers to orders safely",
+      "difficulty": "Moderate",
+      "explanation": "An absent order ID identifies the unmatched left record.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT b.id FROM buyer b LEFT JOIN orders o ON b.id=o.buyer_id WHERE o.id IS NULL\")->fetchColumn();",
+      "id": "sql-links-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT COUNT(DISTINCT buyer_id) FROM orders\")->fetchColumn();",
+      "answer": "2",
+      "lesson": "sql-links",
+      "topic": "Join customers to orders safely",
+      "difficulty": "Moderate",
+      "explanation": "Two different buyer codes appear.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT COUNT(DISTINCT buyer_id) FROM orders\")->fetchColumn();",
+      "id": "sql-links-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT buyer_id FROM orders GROUP BY buyer_id HAVING COUNT(*)>1\")->fetchColumn();",
+      "answer": "1",
+      "lesson": "sql-links",
+      "topic": "Join customers to orders safely",
+      "difficulty": "Moderate",
+      "explanation": "Aggregate the child rows by their parent reference.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT buyer_id FROM orders GROUP BY buyer_id HAVING COUNT(*)>1\")->fetchColumn();",
+      "id": "sql-links-7"
+    },
+    {
+      "prompt": "Join customers to orders safely · Which ending gives 3?\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");",
+      "answer": "echo $db->query(\"SELECT COUNT(o.id) FROM buyer b LEFT JOIN orders o ON b.id=o.buyer_id\")->fetchColumn();",
+      "lesson": "sql-links",
+      "topic": "Join customers to orders safely",
+      "difficulty": "Hard",
+      "explanation": "Count order IDs to exclude the unmatched buyer.",
+      "format": "choice",
+      "choices": [
+        "echo $db->query(\"SELECT COUNT(o.id) FROM buyer b LEFT JOIN orders o ON b.id=o.buyer_id\")->fetchColumn();",
+        "echo $db->query(\"SELECT COUNT(*) FROM buyer b LEFT JOIN orders o ON b.id=o.buyer_id\")->fetchColumn();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-links-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 3. Keep the spelling used in the first worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT COUNT(*) FROM buyer b ____ JOIN orders o ON b.id=o.buyer_id\")->fetchColumn();",
+      "answer": "INNER",
+      "lesson": "sql-links",
+      "topic": "Join customers to orders safely",
+      "difficulty": "Hard",
+      "explanation": "Use b and o as table aliases. Each matched order contributes one pair.",
+      "format": "text",
+      "id": "sql-links-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 4. Keep the spelling used in the second worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"PRAGMA foreign_keys=ON; CREATE TABLE buyer(id INTEGER PRIMARY KEY); INSERT INTO buyer VALUES(1),(2),(3)\");\n$db->exec(\"CREATE TABLE orders(id INTEGER PRIMARY KEY, buyer_id INTEGER NOT NULL REFERENCES buyer(id)); INSERT INTO orders VALUES(8,1),(9,1),(10,2)\");\necho $db->query(\"SELECT COUNT(*) FROM buyer b ____ JOIN orders o ON b.id=o.buyer_id\")->fetchColumn();",
+      "answer": "LEFT",
+      "lesson": "sql-links",
+      "topic": "Join customers to orders safely",
+      "difficulty": "Hard",
+      "explanation": "Add the buyer with no order to the three matched pairs.",
+      "format": "text",
+      "id": "sql-links-10"
+    }
+  ],
+  "flow": [
+    "Temporary SQLite database",
+    "echo $db->query(\"SELECT COUNT(*) FROM buyer b INNER JOIN orders o ON b.id=o.buyer_id\")->fetchColumn();",
+    "3"
+  ]
+}

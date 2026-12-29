@@ -1,0 +1,282 @@
+{
+  "goal": "Calculate running balances without mixing product histories.",
+  "intro": "A Laguna store records an opening Tea count of 12, a release of nine and a return of one. Inventory decisions require the closing balance.",
+  "discussion": "A for loop visits each entry once. Start an accumulator before the loop and add each signed movement inside it. Trace 0 to 12 to 3 to 4. For multiple products, use the product code as a dictionary key. Only initialize an absent key to zero when the export includes the opening entry. Check the final balance against a physical count.",
+  "analogy": "A running ledger carries yesterday’s balance into today’s posting.",
+  "terms": "An iteration is one pass. An accumulator keeps the result so far. A loop variable receives each entry.",
+  "syntax": "The colon starts the repeated block. += adds to the current amount. Dedent print to report once after all postings.",
+  "slug": "py-loops",
+  "requires": "py-lookups",
+  "title": "Accumulate movements with a for loop",
+  "topic": "Accumulate movements with a for loop",
+  "minutes": 35,
+  "language": "python",
+  "examples": [
+    {
+      "code": "balance = 0\nfor delta in [12, -9, 1]:\n    balance += delta\nprint(balance)",
+      "lines": [
+        "Begin before the opening posting.",
+        "Visit each signed quantity in order.",
+        "Update the cumulative balance.",
+        "Display the closing pieces once."
+      ],
+      "output": "4"
+    },
+    {
+      "code": "stock = {}\nfor sku, delta in [(\"Tea\",12),(\"Rice\",10),(\"Tea\",-9)]:\n    stock[sku] = stock.get(sku,0) + delta\nprint(stock[\"Tea\"], stock[\"Rice\"])",
+      "lines": [
+        "Start a separate ledger.",
+        "Unpack each pair into a code and change.",
+        "Read the prior quantity or an initial zero, then update one item.",
+        "Compare the two distinct balances."
+      ],
+      "output": "3 10"
+    }
+  ],
+  "decision": "Can a combined positive stock balance rule out a shortage?",
+  "tip": "Resetting inside the loop forgets every prior entry.",
+  "summary": "A for loop visits each entry once. No. Compare each product with its own trigger and verify physical stock.",
+  "tasks": {
+    "guided": {
+      "problem": "Trace the first example on paper. Complete the final line below, run the cell and explain the result.",
+      "solution": "balance = 0\nfor delta in [12, -9, 1]:\n    balance += delta\nprint(balance)",
+      "result": "4",
+      "why": "Display the closing pieces once.",
+      "starter": "balance = 0\nfor delta in [12, -9, 1]:\n    balance += delta\nprint(____)",
+      "expected": "Your program should display 4. Include the meaning of this result.",
+      "alternative": "Trace each iteration in a table with a row for each input and the result so far.",
+      "hints": [
+        "Display the closing pieces once.",
+        "Use print() to inspect the result without changing it.",
+        "balance = 0\n    …"
+      ]
+    },
+    "first": {
+      "problem": "Loop over releases of 2 and 4 from opening stock 15.",
+      "solution": "x=15\nfor n in [2,4]:\n    x-=n\nprint(x)",
+      "result": "9",
+      "why": "Subtract positive release magnitudes.",
+      "starter": "",
+      "expected": "Your program should display 9. Include the meaning of this result.",
+      "alternative": "Trace each iteration in a table with a row for each input and the result so far.",
+      "hints": [
+        "Subtract positive release magnitudes.",
+        "Use print() to inspect the result without changing it.",
+        "x=15\n    …"
+      ]
+    },
+    "second": {
+      "problem": "Count shifts of at least eight hours in 6, 8, 9.",
+      "solution": "n=0\nfor h in [6,8,9]:\n    if h>=8:\n        n+=1\nprint(n)",
+      "result": "2",
+      "why": "Increment only when the test passes.",
+      "starter": "",
+      "expected": "Your program should display 2. Include the meaning of this result.",
+      "alternative": "Trace the selected branch with the opposite condition and compare outcomes.",
+      "hints": [
+        "Increment only when the test passes.",
+        "Use print() to inspect the result without changing it.",
+        "n=0\n    …"
+      ]
+    },
+    "third": {
+      "problem": "Total two sales of 125 and a refund of 40.",
+      "solution": "total=0\nfor x in [125,125,-40]:\n    total+=x\nprint(total)",
+      "result": "210",
+      "why": "Preserve both sales and the signed refund.",
+      "starter": "",
+      "expected": "Your program should display 210. Include the meaning of this result.",
+      "alternative": "Trace each iteration in a table with a row for each input and the result so far.",
+      "hints": [
+        "Preserve both sales and the signed refund.",
+        "Use print() to inspect the result without changing it.",
+        "total=0\n    …"
+      ]
+    },
+    "debug": {
+      "problem": "Carry forward every movement from the opening entry. Identify the cause and fix the code.",
+      "solution": "x=0\nfor n in [12,-9,1]:\n    x+=n\nprint(x)",
+      "result": "4",
+      "why": "Resetting inside the loop forgets every prior entry.",
+      "starter": "for n in [12,-9,1]:\n    x=0\n    x+=n\nprint(x)",
+      "expected": "Observed 1. Expected 4. Explain the difference.",
+      "alternative": "Trace each iteration in a table with a row for each input and the result so far.",
+      "hints": [
+        "The colon starts the repeated block. += adds to the current amount. Dedent print to report once after all postings.",
+        "Use print() to inspect the result without changing it.",
+        "x=0\n    …"
+      ]
+    },
+    "business": {
+      "problem": "Can a combined positive stock balance rule out a shortage? Support your recommendation with the worked evidence.",
+      "solution": "stock = {}\nfor sku, delta in [(\"Tea\",12),(\"Rice\",10),(\"Tea\",-9)]:\n    stock[sku] = stock.get(sku,0) + delta\nprint(stock[\"Tea\"], stock[\"Rice\"])\n# No. Compare each product with its own trigger and verify physical stock.",
+      "result": "3 10",
+      "why": "No. Compare each product with its own trigger and verify physical stock.",
+      "starter": "",
+      "expected": "Check the displayed result and explain it in context. Compare with the reference after your attempt.",
+      "alternative": "Trace each iteration in a table with a row for each input and the result so far.",
+      "hints": [
+        "Describe the decision, the evidence and one uncertainty before choosing an action.",
+        "Use get() to supply a fallback when a key is missing.",
+        "stock = {}\n    …"
+      ]
+    },
+    "challenge": {
+      "problem": "Track the lowest balance reached after opening 12 and changes -9 and 1.",
+      "solution": "x=12\nlow=x\nfor d in [-9,1]:\n    x+=d\n    low=min(low,x)\nprint(low)",
+      "result": "3",
+      "why": "A closing balance can hide a lower intraday point.",
+      "starter": "",
+      "expected": "Your program should display 3. Include the meaning of this result.",
+      "alternative": "Trace each iteration in a table with a row for each input and the result so far.",
+      "hints": [
+        "A closing balance can hide a lower intraday point.",
+        "Use min() to select the lower value.",
+        "x=12\n    …"
+      ]
+    }
+  },
+  "questions": [
+    {
+      "prompt": "Which keyword visits entries in a sequence?",
+      "answer": "for",
+      "explanation": "It consumes the iterable in order.",
+      "lesson": "py-loops",
+      "topic": "Accumulate movements with a for loop",
+      "difficulty": "Easy",
+      "id": "py-loops-1",
+      "format": "text"
+    },
+    {
+      "prompt": "Where should a running total start?",
+      "answer": "Before the loop",
+      "explanation": "Initialization must occur once.",
+      "lesson": "py-loops",
+      "topic": "Accumulate movements with a for loop",
+      "difficulty": "Easy",
+      "id": "py-loops-2",
+      "format": "choice",
+      "choices": [
+        "Before the loop",
+        "Inside every pass"
+      ],
+      "incorrect": "Compare your choice with the stated assumptions."
+    },
+    {
+      "prompt": "A negative movement always means a data error.",
+      "answer": "False",
+      "explanation": "Releases legitimately reduce stock.",
+      "lesson": "py-loops",
+      "topic": "Accumulate movements with a for loop",
+      "difficulty": "Easy",
+      "id": "py-loops-3",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Compare your choice with the stated assumptions."
+    },
+    {
+      "prompt": "Which fields support product balances?",
+      "answer": "SKU · Signed delta",
+      "explanation": "The key separates products and the delta measures change.",
+      "lesson": "py-loops",
+      "topic": "Accumulate movements with a for loop",
+      "difficulty": "Moderate",
+      "id": "py-loops-4",
+      "format": "multi",
+      "choices": [
+        "SKU",
+        "Signed delta",
+        "Employee nickname"
+      ],
+      "incorrect": "Compare your choice with the stated assumptions.",
+      "keys": [
+        "SKU",
+        "Signed delta"
+      ]
+    },
+    {
+      "prompt": "How many iterations occur over an empty list?",
+      "answer": "0",
+      "explanation": "There are no elements.",
+      "lesson": "py-loops",
+      "topic": "Accumulate movements with a for loop",
+      "difficulty": "Moderate",
+      "id": "py-loops-5",
+      "format": "text"
+    },
+    {
+      "prompt": "Which operator adds to the current variable?",
+      "answer": "+=",
+      "explanation": "It accumulates numeric values.",
+      "lesson": "py-loops",
+      "topic": "Accumulate movements with a for loop",
+      "difficulty": "Moderate",
+      "id": "py-loops-6",
+      "format": "text"
+    },
+    {
+      "prompt": "Where should a final-only report print?",
+      "answer": "After the loop",
+      "explanation": "Dedent to report once.",
+      "lesson": "py-loops",
+      "topic": "Accumulate movements with a for loop",
+      "difficulty": "Moderate",
+      "id": "py-loops-7",
+      "format": "choice",
+      "choices": [
+        "After the loop",
+        "Inside every pass"
+      ],
+      "incorrect": "Compare your choice with the stated assumptions."
+    },
+    {
+      "prompt": "Predict the printed output\nx=15\nfor n in [2,4]:\n    x-=n\nprint(x)",
+      "answer": "9",
+      "explanation": "Subtract positive release magnitudes.",
+      "lesson": "py-loops",
+      "topic": "Accumulate movements with a for loop",
+      "difficulty": "Hard",
+      "id": "py-loops-13",
+      "format": "text",
+      "source": "x=15\nfor n in [2,4]:\n    x-=n\nprint(x)"
+    },
+    {
+      "prompt": "A ledger opens at 4, releases 6 and receives 5. Which fact disappears if you store only the closing 3?",
+      "answer": "A temporary shortage occurred",
+      "explanation": "The intermediate balance was negative two.",
+      "lesson": "py-loops",
+      "topic": "Accumulate movements with a for loop",
+      "difficulty": "Moderate",
+      "id": "py-loops-14",
+      "format": "choice",
+      "choices": [
+        "A temporary shortage occurred",
+        "The ledger finished positive"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    },
+    {
+      "prompt": "Which accumulator update counts pieces rather than lines when qty holds units?",
+      "answer": "total += qty",
+      "explanation": "One line may carry multiple units.",
+      "lesson": "py-loops",
+      "topic": "Accumulate movements with a for loop",
+      "difficulty": "Hard",
+      "id": "py-loops-15",
+      "format": "choice",
+      "choices": [
+        "total += qty",
+        "total += 1"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    }
+  ],
+  "functions": [
+    "print",
+    "min",
+    "get"
+  ]
+}

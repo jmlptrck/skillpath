@@ -1,0 +1,468 @@
+{
+  "name": "basket-pilot",
+  "title": "Marikina grocery association study",
+  "goal": "Discover frequent product combinations with Apriori. Assess whether bread shoppers buy milk more often than expected before proposing a bundle experiment.",
+  "fields": {
+    "basket": "One completed checkout, unique across the sample",
+    "bread": "Bread present, 0 or 1",
+    "milk": "Milk present, 0 or 1",
+    "eggs": "Eggs present, 0 or 1",
+    "jam": "Jam present, 0 or 1"
+  },
+  "policy": "Each receipt contributes at most one presence per product. Other products are outside the selected assortment, so retain baskets with four zeros. Use minimum basket support of 30% throughout the search.",
+  "output": "[('bread',), ('bread', 'eggs'), ('bread', 'eggs', 'milk'), ('bread', 'milk'), ('eggs',), ('eggs', 'milk'), ('milk',)]\n0.5 0.833 1.389\n10",
+  "question": "Which products are frequent individually? Can a product absent from the first level appear in a frequent triple? What does the last printed count tell you about a four-product offer?",
+  "decision": "Bread and milk co-occur in 50% of baskets. Among bread baskets milk appears in 83.3% versus 60% overall. Lift near 1.39 supports a trial. Jam appears in only ten baskets, so no bundle containing it reaches the minimum.",
+  "challenge": "Recalculate the rules at 40% minimum support. Test display placement using matched store days and measure incremental gross profit after merchandising costs.",
+  "explanation": "Start with supported singletons. Join tuples sharing all but their last product. Check every immediate subset before scanning the basket rows. Count only rows where all requested flags are true. Increase the itemset size until no survivors remain. Divide pair support by bread support for confidence and then by milk prevalence for lift.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"basket-pilot.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\nfrom itertools import combinations\ndf = pd.read_csv(source)\nX = df.drop(columns=[\"basket\"])\nassert df.basket.is_unique and X.isin([0,1]).all().all()\nsupport = {(name,):float(X[name].mean()) for name in sorted(X) if X[name].mean() >= .3}\nlevel = set(support)\nsize = 2\nwhile level:\n    candidates = {tuple(sorted(set(a+b))) for a,b in combinations(sorted(level),2) if a[:-1]==b[:-1]}\n    following = set()\n    for items in sorted(candidates):\n        if all(subset in level for subset in combinations(items,size-1)):\n            rate = float(X[list(items)].all(axis=1).mean())\n            if rate >= .3:\n                support[items] = rate\n                following.add(items)\n    level = following\n    size += 1\njoint = support[(\"bread\",\"milk\")]\nconfidence = joint/support[(\"bread\",)]\nlift = confidence/support[(\"milk\",)]\nprepared = [{**r,\"bread_milk\":int(r[\"bread\"]==\"1\" and r[\"milk\"]==\"1\")} for r in raw]\nprint(sorted(support))\nprint(round(joint,3),round(confidence,3),round(lift,3))\nprint(int(X.all(axis=1).sum()))",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "basket",
+        "bread",
+        "milk",
+        "eggs",
+        "jam"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int",
+        "int",
+        "int"
+      ],
+      "count": 100,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "T000",
+            "1",
+            "1",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "T001",
+            "1",
+            "1",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "T002",
+            "1",
+            "1",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "T003",
+            "1",
+            "1",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "T004",
+            "1",
+            "1",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "T005",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "T006",
+            "0",
+            "0",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "T007",
+            "0",
+            "1",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 8,
+          "cells": [
+            "T008",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 9,
+          "cells": [
+            "T009",
+            "0",
+            "0",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 10,
+          "cells": [
+            "T010",
+            "1",
+            "1",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 11,
+          "cells": [
+            "T011",
+            "1",
+            "1",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 12,
+          "cells": [
+            "T012",
+            "1",
+            "1",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 13,
+          "cells": [
+            "T013",
+            "1",
+            "1",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 14,
+          "cells": [
+            "T014",
+            "1",
+            "1",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "basket",
+        "bread",
+        "milk",
+        "eggs",
+        "jam",
+        "bread_milk"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int",
+        "int",
+        "int",
+        "int"
+      ],
+      "count": 100,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "T000",
+            "1",
+            "1",
+            "1",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "T001",
+            "1",
+            "1",
+            "1",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "T002",
+            "1",
+            "1",
+            "1",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "T003",
+            "1",
+            "1",
+            "0",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "T004",
+            "1",
+            "1",
+            "0",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "T005",
+            "1",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "T006",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "T007",
+            "0",
+            "1",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 8,
+          "cells": [
+            "T008",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 9,
+          "cells": [
+            "T009",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 10,
+          "cells": [
+            "T010",
+            "1",
+            "1",
+            "1",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 11,
+          "cells": [
+            "T011",
+            "1",
+            "1",
+            "1",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 12,
+          "cells": [
+            "T012",
+            "1",
+            "1",
+            "1",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 13,
+          "cells": [
+            "T013",
+            "1",
+            "1",
+            "0",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 14,
+          "cells": [
+            "T014",
+            "1",
+            "1",
+            "0",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

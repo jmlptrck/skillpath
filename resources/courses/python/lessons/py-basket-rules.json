@@ -1,0 +1,465 @@
+{
+  "slug": "py-basket-rules",
+  "title": "Compute market basket association rules",
+  "topic": "Compute market basket association rules",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-customer-value",
+  "goal": "Calculate support, confidence and lift from distinct transactions.",
+  "intro": "A supermarket wants to know whether tea shoppers also buy biscuits. One row represents one valid basket, with a one if an item appears at least once. A basket containing three packets of tea still counts once. Preserve transactions containing neither product so the base rate is meaningful.",
+  "discussion": "Support measures reach. Confidence measures how often the consequent appears among baskets with the antecedent. Lift divides that conditional rate by the consequent's ordinary popularity. Lift above one describes positive association. Low support can make a large lift fragile. Test bundles against a comparison group because joint occurrence can reflect a common event.",
+  "terms": "Let N count baskets, A count tea baskets, B count biscuit baskets and J count both. Support = J ÷ N. Confidence for tea to biscuit = J ÷ A. Lift = (J ÷ A) ÷ (B ÷ N). Require positive denominators.",
+  "analogy": "A lunch companion who visits almost every table may also visit yours often. Compare their visits to your table with their usual attendance.",
+  "syntax": "Use two parenthesized presence checks and an elementwise AND. The mean of the resulting flag is joint support. Check basket uniqueness before counting.",
+  "manual": "Six baskets include three with tea, four with biscuits and three with both. Support = 3 ÷ 6 = 0.5. Confidence = 3 ÷ 3 = 1. Biscuit base rate = 4 ÷ 6. Lift = 1 ÷ (4 ÷ 6) = 1.5.",
+  "decision": "Should the store immediately discount biscuits for every tea shopper?",
+  "summary": "All three tea buyers already bought biscuits. A discount may subsidize existing purchases. Test a placement change and monitor contribution across many more baskets.",
+  "tip": "Equality also counts baskets with neither item. Require both flags to equal one.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "mean",
+    "sum",
+    "list"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(after[\"both\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use two parenthesized presence checks and an elementwise AND. The mean of the resulting flag is joint support. Check basket uniqueness before counting.",
+        "One True means both items appeared in that basket."
+      ],
+      "output": "[True, True, True, False, False, False]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(after[\"both\"].sum()/after[\"tea\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use two parenthesized presence checks and an elementwise AND. The mean of the resulting flag is joint support. Check basket uniqueness before counting.",
+        "Divide joint basket count by the antecedent count to compute confidence."
+      ],
+      "output": "1.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Calculate support, confidence and lift from distinct transactions.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\n____\nprint(after[\"both\"].tolist())",
+      "expected": "Check your result against [True, True, True, False, False, False]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Let N count baskets, A count tea baskets, B count biscuit baskets and J count both. Support = J ÷ N. Confidence for tea to biscuit = J ÷ A. Lift = (J ÷ A) ÷ (B ÷ N). Require positive denominators.",
+        "Try list(). Use list(items) to collect an iterable.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = ____\nprint(after[\"both\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(after[\"both\"].tolist())",
+      "result": "[True, True, True, False, False, False]",
+      "why": "Use two parenthesized presence checks and an elementwise AND. The mean of the resulting flag is joint support. Check basket uniqueness before counting.",
+      "alternative": "Divide joint basket count by the antecedent count to compute confidence."
+    },
+    "first": {
+      "problem": "Compute pair support.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(____)",
+      "expected": "Check your result against 0.5. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use all baskets as denominator.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(after[\"both\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(after[\"both\"].mean())",
+      "result": "0.5",
+      "why": "Use all baskets as denominator.",
+      "alternative": "Six baskets include three with tea, four with biscuits and three with both. Support = 3 ÷ 6 = 0.5. Confidence = 3 ÷ 3 = 1. Biscuit base rate = 4 ÷ 6. Lift = 1 ÷ (4 ÷ 6) = 1.5."
+    },
+    "second": {
+      "problem": "Find confidence for biscuits to tea.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(____)",
+      "expected": "Check your result against 0.75. Explain what changed and what stayed the same.",
+      "hints": [
+        "Reverse the antecedent denominator.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(after[\"both\"].____()/after[\"biscuit\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(after[\"both\"].sum()/after[\"biscuit\"].sum())",
+      "result": "0.75",
+      "why": "Reverse the antecedent denominator.",
+      "alternative": "Six baskets include three with tea, four with biscuits and three with both. Support = 3 ÷ 6 = 0.5. Confidence = 3 ÷ 3 = 1. Biscuit base rate = 4 ÷ 6. Lift = 1 ÷ (4 ÷ 6) = 1.5."
+    },
+    "third": {
+      "problem": "Calculate lift for tea to biscuit.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(____)",
+      "expected": "Check your result against 1.5. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare confidence with biscuit prevalence.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint((after[\"both\"].____()/after[\"tea\"].sum())/after[\"biscuit\"].mean())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint((after[\"both\"].sum()/after[\"tea\"].sum())/after[\"biscuit\"].mean())",
+      "result": "1.5",
+      "why": "Compare confidence with biscuit prevalence.",
+      "alternative": "Six baskets include three with tea, four with biscuits and three with both. Support = 3 ÷ 6 = 0.5. Confidence = 3 ÷ 3 = 1. Biscuit base rate = 4 ÷ 6. Lift = 1 ÷ (4 ÷ 6) = 1.5."
+    },
+    "challenge": {
+      "problem": "Count baskets containing neither product.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Keep the complete shopping population for support.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nprint(((before[\"tea\"]==0) & (before[\"biscuit\"]==0)).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nprint(((before[\"tea\"]==0) & (before[\"biscuit\"]==0)).sum())",
+      "result": "2",
+      "why": "Keep the complete shopping population for support.",
+      "alternative": "Six baskets include three with tea, four with biscuits and three with both. Support = 3 ÷ 6 = 0.5. Confidence = 3 ÷ 3 = 1. Biscuit base rate = 4 ÷ 6. Lift = 1 ÷ (4 ÷ 6) = 1.5."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Calculate support, confidence and lift from distinct transactions.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = before[\"tea\"]==before[\"biscuit\"]\nprint(after[\"both\"].tolist())",
+      "expected": "Observed [True, True, True, False, True, True]. Expected [True, True, True, False, False, False]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Let N count baskets, A count tea baskets, B count biscuit baskets and J count both. Support = J ÷ N. Confidence for tea to biscuit = J ÷ A. Lift = (J ÷ A) ÷ (B ÷ N). Require positive denominators.",
+        "Try list(). Use list(items) to collect an iterable.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\n____\nprint(after[\"both\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(after[\"both\"].tolist())",
+      "result": "[True, True, True, False, False, False]",
+      "why": "Equality also counts baskets with neither item. Require both flags to equal one.",
+      "alternative": "Use two parenthesized presence checks and an elementwise AND. The mean of the resulting flag is joint support. Check basket uniqueness before counting."
+    },
+    "business": {
+      "problem": "Should the store immediately discount biscuits for every tea shopper? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Divide joint basket count by the antecedent count to compute confidence.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(after[\"both\"].sum()/after[\"tea\"].sum())",
+      "result": "1.0",
+      "why": "All three tea buyers already bought biscuits. A discount may subsidize existing purchases. Test a placement change and monitor contribution across many more baskets.",
+      "alternative": "Six baskets include three with tea, four with biscuits and three with both. Support = 3 ÷ 6 = 0.5. Confidence = 3 ÷ 3 = 1. Biscuit base rate = 4 ÷ 6. Lift = 1 ÷ (4 ÷ 6) = 1.5."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-basket-rules-1",
+      "lesson": "py-basket-rules",
+      "topic": "Compute market basket association rules",
+      "prompt": "What is a basket in this analysis?",
+      "answer": "One completed transaction",
+      "explanation": "Presence is measured once per transaction.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "One completed transaction",
+        "One product line"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-basket-rules-2",
+      "lesson": "py-basket-rules",
+      "topic": "Compute market basket association rules",
+      "prompt": "Which metric measures joint reach?",
+      "answer": "Support",
+      "explanation": "Use the full basket count.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Support",
+        "Confidence"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-basket-rules-3",
+      "lesson": "py-basket-rules",
+      "topic": "Compute market basket association rules",
+      "prompt": "What is tea to biscuit confidence here?",
+      "answer": "1",
+      "explanation": "All tea baskets include biscuits.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-basket-rules-4",
+      "lesson": "py-basket-rules",
+      "topic": "Compute market basket association rules",
+      "prompt": "Which factors can make apparent association misleading?",
+      "answer": "A shared holiday · A tiny pair count",
+      "explanation": "Context and sample size matter.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "A shared holiday",
+        "A tiny pair count",
+        "Verified basket IDs"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "A shared holiday",
+        "A tiny pair count"
+      ]
+    },
+    {
+      "id": "py-basket-rules-5",
+      "lesson": "py-basket-rules",
+      "topic": "Compute market basket association rules",
+      "prompt": "What does lift one suggest?",
+      "answer": "Conditional rate equals base rate",
+      "explanation": "The antecedent adds no observed rate difference.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Conditional rate equals base rate",
+        "Items never co-occur"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-basket-rules-6",
+      "lesson": "py-basket-rules",
+      "topic": "Compute market basket association rules",
+      "prompt": "Is confidence usually symmetric?",
+      "answer": "No",
+      "explanation": "Changing direction changes the denominator.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-basket-rules-7",
+      "lesson": "py-basket-rules",
+      "topic": "Compute market basket association rules",
+      "prompt": "What is the reverse confidence as a decimal?",
+      "answer": "0.75",
+      "explanation": "Three joint baskets divided by four biscuit baskets.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-basket-rules-8",
+      "lesson": "py-basket-rules",
+      "topic": "Compute market basket association rules",
+      "prompt": "Can an association establish a discount's causal impact?",
+      "answer": "No",
+      "explanation": "An experiment can test incremental effects.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-basket-rules-trace-first",
+      "lesson": "py-basket-rules",
+      "topic": "Compute market basket association rules",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(after[\"both\"].mean())",
+      "answer": "0.5",
+      "explanation": "Use all baskets as denominator.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint(after[\"both\"].mean())"
+    },
+    {
+      "id": "py-basket-rules-trace-third",
+      "lesson": "py-basket-rules",
+      "topic": "Compute market basket association rules",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint((after[\"both\"].sum()/after[\"tea\"].sum())/after[\"biscuit\"].mean())",
+      "answer": "1.5",
+      "explanation": "Compare confidence with biscuit prevalence.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"basket\":list(\"ABCDEF\"),\"tea\":[1,1,1,0,0,0],\"biscuit\":[1,1,1,1,0,0]})\nafter = before.copy()\nafter[\"both\"] = (before[\"tea\"]==1) & (before[\"biscuit\"]==1)\nprint((after[\"both\"].sum()/after[\"tea\"].sum())/after[\"biscuit\"].mean())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "basket",
+        "tea",
+        "biscuit"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "E",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "F",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "basket",
+        "tea",
+        "biscuit",
+        "both"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "bool"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "1",
+            "1",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "1",
+            "1",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "1",
+            "1",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "0",
+            "1",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "E",
+            "0",
+            "0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "F",
+            "0",
+            "0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+{
+  "slug": "py-csv-import",
+  "title": "Read CSV without damaging identifiers",
+  "topic": "Read CSV without damaging identifiers",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-dataframe",
+  "goal": "Compare inferred CSV fields with a schema-aware import.",
+  "intro": "A transport clerk exports route codes 001 and 010 with passenger counts. A reader guesses the codes are numbers. A route lookup then fails even though the counts look plausible.",
+  "discussion": "CSV stores delimited text with a header. A parser decides how to represent the text in memory. Inspect a small raw sample and confirm delimiter, encoding, decimal convention, missing markers and code widths with the owner. Use dtype when a code must stay text. Read the original again if inference already lost padding. Simply converting 1 back to a string cannot tell whether it was 01 or 001.",
+  "analogy": "A postal sorter treats a code as an address label even when every character is a digit.",
+  "terms": "Inference is an automatic type guess. A schema declares expected columns and types. A delimiter separates fields in the file.",
+  "syntax": "pd.read_csv(source, sep=\",\", dtype={\"route\":\"string\"}) reads a path or text stream. StringIO recreates the file in memory. Each backslash-n begins a new row. In the module notebook the source can instead be a relative filename.",
+  "dataframe": true,
+  "manual": "Inspect the same text twice. Default inference gives 1 and 10. Declaring route as text yields 001 and 010. Passenger totals stay 8 + 12 = 20, so a balanced sum would miss the ID damage.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "pd.read_csv",
+    "StringIO",
+    "tolist",
+    "sum",
+    "len",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Why reimport the raw CSV if the total still matches?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nfrom io import StringIO\ntext = \"route,riders\\n001,8\\n010,12\"\nbefore = pd.read_csv(StringIO(text))\nafter = pd.read_csv(StringIO(text), dtype={\"route\":\"string\"})\nprint(after[\"route\"].tolist(), after[\"riders\"].sum())",
+      "output": "['001', '010'] 20",
+      "lines": [
+        "Import Pandas.",
+        "Load the standard text stream constructor.",
+        "Model the header and two records exactly.",
+        "Read with inference to expose lost padding.",
+        "Read a fresh stream from the raw text and specify the code type.",
+        "Compare preserved labels with a numeric control."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nfrom io import StringIO\ndf = pd.read_csv(StringIO(\"id;qty\\nA;3\"), sep=\";\")\nprint(df.columns.tolist())",
+      "output": "['id', 'qty']",
+      "lines": [
+        "Load the library.",
+        "Provide a temporary text source.",
+        "Select the separator used by this export.",
+        "Confirm two distinct headings were found."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What keyword sets a CSV separator?",
+      "id": "py-csv-import-1",
+      "answer": "sep",
+      "explanation": "It controls how the line is divided.",
+      "topic": "Read CSV without damaging identifiers",
+      "lesson": "py-csv-import",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Which option protects route padding?",
+      "id": "py-csv-import-2",
+      "answer": "Explicit string dtype",
+      "explanation": "A code is a label.",
+      "topic": "Read CSV without damaging identifiers",
+      "lesson": "py-csv-import",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Explicit string dtype",
+        "Default integer conversion"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "All CSV columns have embedded Python types.",
+      "id": "py-csv-import-3",
+      "answer": "False",
+      "explanation": "The file stores text and the reader interprets it.",
+      "topic": "Read CSV without damaging identifiers",
+      "lesson": "py-csv-import",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which source facts matter for importing text?",
+      "id": "py-csv-import-4",
+      "answer": "Encoding · Field delimiter",
+      "explanation": "Both affect decoding and column parsing.",
+      "topic": "Read CSV without damaging identifiers",
+      "lesson": "py-csv-import",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Encoding",
+        "Field delimiter",
+        "Sales target"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Encoding",
+        "Field delimiter"
+      ]
+    },
+    {
+      "prompt": "What class provides a file-like text stream?",
+      "id": "py-csv-import-5",
+      "answer": "StringIO",
+      "explanation": "It allows reproducible examples without disk files.",
+      "topic": "Read CSV without damaging identifiers",
+      "lesson": "py-csv-import",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Which parameter limits the number of imported data rows?",
+      "id": "py-csv-import-6",
+      "answer": "nrows",
+      "explanation": "It supports a small first inspection.",
+      "topic": "Read CSV without damaging identifiers",
+      "lesson": "py-csv-import",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What should you inspect if every field appears in one column?",
+      "id": "py-csv-import-7",
+      "answer": "Separator",
+      "explanation": "The parser may be reading the wrong delimiter.",
+      "topic": "Read CSV without damaging identifiers",
+      "lesson": "py-csv-import",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Separator",
+        "Number of employees"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which column should remain numeric here?",
+      "id": "py-csv-import-8",
+      "answer": "riders",
+      "explanation": "Only the passenger field represents a count.",
+      "topic": "Read CSV without damaging identifiers",
+      "lesson": "py-csv-import",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "riders",
+        "route"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Why might reading the same stream twice fail?",
+      "id": "py-csv-import-9",
+      "answer": "The cursor has already advanced",
+      "explanation": "Create a new stream or reset the cursor.",
+      "topic": "Read CSV without damaging identifiers",
+      "lesson": "py-csv-import",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "The cursor has already advanced",
+        "Headers are always deleted"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-csv-import-trace-first",
+      "lesson": "py-csv-import",
+      "topic": "Read CSV without damaging identifiers",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nfrom io import StringIO\nprint(len(pd.read_csv(StringIO(\"php\\n10\\n25\"))))",
+      "source": "import pandas as pd\nfrom io import StringIO\nprint(len(pd.read_csv(StringIO(\"php\\n10\\n25\"))))",
+      "answer": "2",
+      "explanation": "The header supplies the field name."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Compare inferred CSV fields with a schema-aware import.",
+      "starter": "import pandas as pd\nfrom io import StringIO\ntext = \"route,riders\\n001,8\\n010,12\"\nbefore = pd.read_csv(StringIO(text))\nafter = pd.read_csv(StringIO(text), dtype={\"route\":\"string\"})\nprint(____)",
+      "solution": "import pandas as pd\nfrom io import StringIO\ntext = \"route,riders\\n001,8\\n010,12\"\nbefore = pd.read_csv(StringIO(text))\nafter = pd.read_csv(StringIO(text), dtype={\"route\":\"string\"})\nprint(after[\"route\"].tolist(), after[\"riders\"].sum())",
+      "result": "['001', '010'] 20",
+      "why": "Compare preserved labels with a numeric control.",
+      "expected": "Compare with ['001', '010'] 20. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_csv(source, sep=\",\", dtype={\"route\":\"string\"}) reads a path or text stream. StringIO recreates the file in memory. Each backslash-n begins a new row. In the module notebook the source can instead be a relative filename.",
+      "hints": [
+        "Inference is an automatic type guess. A schema declares expected columns and types. A delimiter separates fields in the file.",
+        "Use pd.read_csv() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\ntext = \"route,riders\\n001,8\\n010,12\"\nbefore = ____(StringIO(text))\nafter = pd.read_csv(StringIO(text), dtype={\"route\":\"string\"})\nprint(after[\"route\"].tolist(), after[\"riders\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "Count rows in a CSV with a header and two amounts.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import StringIO\nprint(len(pd.read_csv(StringIO(\"php\\n10\\n25\"))))",
+      "result": "2",
+      "why": "The header supplies the field name.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_csv(source, sep=\",\", dtype={\"route\":\"string\"}) reads a path or text stream. StringIO recreates the file in memory. Each backslash-n begins a new row. In the module notebook the source can instead be a relative filename.",
+      "hints": [
+        "The header supplies the field name.",
+        "Use pd.read_csv() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\nprint(len(____(StringIO(\"php\\n10\\n25\"))))"
+      ]
+    },
+    "second": {
+      "problem": "Read code 0005 as a string and display it.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import StringIO\nprint(pd.read_csv(StringIO(\"code\\n0005\"),dtype={\"code\":\"string\"}).loc[0,\"code\"])",
+      "result": "0005",
+      "why": "Type declarations preserve formatting.",
+      "expected": "Compare with 0005. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_csv(source, sep=\",\", dtype={\"route\":\"string\"}) reads a path or text stream. StringIO recreates the file in memory. Each backslash-n begins a new row. In the module notebook the source can instead be a relative filename.",
+      "hints": [
+        "Type declarations preserve formatting.",
+        "Use pd.read_csv() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\nprint(____(StringIO(\"code\\n0005\"),dtype={\"code\":\"string\"}).loc[0,\"code\"])"
+      ]
+    },
+    "third": {
+      "problem": "Read only the first data row from values 6 and 9. Show the sum.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import StringIO\nprint(pd.read_csv(StringIO(\"qty\\n6\\n9\"),nrows=1)[\"qty\"].sum())",
+      "result": "6",
+      "why": "nrows limits data rows without counting the header.",
+      "expected": "Compare with 6. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_csv(source, sep=\",\", dtype={\"route\":\"string\"}) reads a path or text stream. StringIO recreates the file in memory. Each backslash-n begins a new row. In the module notebook the source can instead be a relative filename.",
+      "hints": [
+        "nrows limits data rows without counting the header.",
+        "Use pd.read_csv() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\nprint(____(StringIO(\"qty\\n6\\n9\"),nrows=1)[\"qty\"].sum())"
+      ]
+    },
+    "challenge": {
+      "problem": "The code NA is a valid region in this export. Keep it literally and display it.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import StringIO\nprint(pd.read_csv(StringIO(\"region\\nNA\"),keep_default_na=False).loc[0,\"region\"])",
+      "result": "NA",
+      "why": "Check the meaning of missing tokens before disabling default parsing.",
+      "expected": "Compare with NA. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_csv(source, sep=\",\", dtype={\"route\":\"string\"}) reads a path or text stream. StringIO recreates the file in memory. Each backslash-n begins a new row. In the module notebook the source can instead be a relative filename.",
+      "hints": [
+        "Check the meaning of missing tokens before disabling default parsing.",
+        "Use pd.read_csv() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\nprint(____(StringIO(\"region\\nNA\"),keep_default_na=False).loc[0,\"region\"])"
+      ]
+    },
+    "debug": {
+      "problem": "Parse two pipe-free fields id and count from a semicolon-separated export. Show shape. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nfrom io import StringIO\nprint(pd.read_csv(StringIO(\"id;count\\nA;3\")).shape)",
+      "solution": "import pandas as pd\nfrom io import StringIO\nprint(pd.read_csv(StringIO(\"id;count\\nA;3\"),sep=\";\").shape)",
+      "result": "(1, 2)",
+      "why": "An incorrect separator silently combines both values into one field.",
+      "expected": "Observed (1, 1). Expected (1, 2). Explain the difference.",
+      "alternative": "Check one source row by hand. pd.read_csv(source, sep=\",\", dtype={\"route\":\"string\"}) reads a path or text stream. StringIO recreates the file in memory. Each backslash-n begins a new row. In the module notebook the source can instead be a relative filename.",
+      "hints": [
+        "pd.read_csv(source, sep=\",\", dtype={\"route\":\"string\"}) reads a path or text stream. StringIO recreates the file in memory. Each backslash-n begins a new row. In the module notebook the source can instead be a relative filename.",
+        "Use pd.read_csv() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\nprint(____(StringIO(\"id;count\\nA;3\"),sep=\";\").shape)"
+      ]
+    },
+    "business": {
+      "problem": "Why reimport the raw CSV if the total still matches? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import StringIO\ndf = pd.read_csv(StringIO(\"id;qty\\nA;3\"), sep=\";\")\nprint(df.columns.tolist())",
+      "result": "['id', 'qty']",
+      "why": "The route identifiers link to schedules. A correct count cannot restore a broken lookup. Preserve the source and record the required text type.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. pd.read_csv(source, sep=\",\", dtype={\"route\":\"string\"}) reads a path or text stream. StringIO recreates the file in memory. Each backslash-n begins a new row. In the module notebook the source can instead be a relative filename.",
+      "hints": [
+        "Inference is an automatic type guess. A schema declares expected columns and types. A delimiter separates fields in the file.",
+        "Use pd.read_csv() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\ndf = ____(StringIO(\"id;qty\\nA;3\"), sep=\";\")\nprint(df.columns.tolist())"
+      ]
+    }
+  },
+  "summary": "The route identifiers link to schedules. A correct count cannot restore a broken lookup. Preserve the source and record the required text type.",
+  "tip": "An incorrect separator silently combines both values into one field.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "route",
+        "riders"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "10",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "route",
+        "riders"
+      ],
+      "types": [
+        "string",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "001",
+            "8"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "010",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

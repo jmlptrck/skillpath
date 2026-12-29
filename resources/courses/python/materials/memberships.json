@@ -1,0 +1,225 @@
+{
+  "name": "memberships",
+  "title": "Mandaluyong fitness club scoring rehearsal",
+  "goal": "Build a reproducible visit feature for a later cohort and report whether new observations exceed training support.",
+  "fields": {
+    "account": "Synthetic member ID",
+    "cohort": "train or later, assigned by enrollment period",
+    "visits": "Check-ins in the first complete month",
+    "tier": "Membership level at signup",
+    "renew": "Outcome observed after the first month for historical accounts only"
+  },
+  "policy": "Each row represents one member. Blank later outcomes are pending. Compare only visits from complete first months. Fit the scaler with historical customers only. Keep account IDs for audit. Elite was unavailable when training cohorts enrolled.",
+  "output": "2.0 10.0\n[0.0, 0.25, 0.75, 1.0, 1.5, 0.5]\n['Elite']",
+  "question": "Which account exceeds the original visit range? Which outcome fields must stay out of the feature matrix and why?",
+  "decision": "A05 has 14 visits against training bounds 2 to 10. Its score is 1.5 and its tier is new. Check deployment coverage before using a model for Elite accounts. Verify later outcomes before evaluating predictions.",
+  "challenge": "Create one-hot columns using only earlier levels. Show what an unknown membership tier would look like under an ignore policy and explain how to count unseen levels separately.",
+  "explanation": "Select the earlier rows before fitting. Verify which labels are known. Fit once using a single numeric column, then apply those same bounds to the full table in original order. Inspect the difference between later and earlier category sets.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"memberships.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\nfrom sklearn.preprocessing import MinMaxScaler\ndf = pd.read_csv(source)\ntrain = df.loc[df[\"cohort\"] == \"train\"]\nlater = df.loc[df[\"cohort\"] == \"later\"]\nassert train[\"renew\"].notna().all() and later[\"renew\"].isna().all()\nscaler = MinMaxScaler().fit(train[[\"visits\"]])\nvalues = scaler.transform(df[[\"visits\"]])[:,0]\nprepared = [{**r, \"scaled_visits\": float(v)} for r, v in zip(raw, values, strict=True)]\nprint(scaler.data_min_[0], scaler.data_max_[0])\nprint(values.tolist())\nprint(sorted(set(later[\"tier\"]) - set(train[\"tier\"])))",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "account",
+        "cohort",
+        "visits",
+        "tier",
+        "renew"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "text",
+        "int"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "A01",
+            "train",
+            "2",
+            "Basic",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "A02",
+            "train",
+            "4",
+            "Plus",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "A03",
+            "train",
+            "8",
+            "Basic",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "A04",
+            "train",
+            "10",
+            "Plus",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "A05",
+            "later",
+            "14",
+            "Elite",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "A06",
+            "later",
+            "6",
+            "Basic",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "account",
+        "cohort",
+        "visits",
+        "tier",
+        "renew",
+        "scaled_visits"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "text",
+        "int",
+        "float"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "A01",
+            "train",
+            "2",
+            "Basic",
+            "0",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "A02",
+            "train",
+            "4",
+            "Plus",
+            "1",
+            "0.25"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "A03",
+            "train",
+            "8",
+            "Basic",
+            "1",
+            "0.75"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "A04",
+            "train",
+            "10",
+            "Plus",
+            "0",
+            "1.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "A05",
+            "later",
+            "14",
+            "Elite",
+            "",
+            "1.5"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "A06",
+            "later",
+            "6",
+            "Basic",
+            "",
+            "0.5"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

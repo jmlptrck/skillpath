@@ -1,0 +1,362 @@
+{
+  "slug": "py-duplicate-proof",
+  "title": "Remove only a confirmed replay",
+  "topic": "Remove only a confirmed replay",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-interpolate",
+  "goal": "Distinguish repeated identifiers from copied transactions and reconcile a proven duplicate.",
+  "intro": "A Manila kiosk retries a failed upload. The processor confirms P7 settled once and its second identical row is a replay. P8 is a different purchase at the same price.",
+  "discussion": "First inspect complete duplicate rows and repeated references using keep=False. Check conflicting values separately. Here the batch is small and every repeated row has been verified. Restrict exclusion to the approved replay and keep raw row labels. Using an unrestricted duplicate rule could remove legitimate purchases in future batches. When evidence is absent, flag both rows and hold settlement.",
+  "terms": "A replay repeats the same source event. A business key identifies that event independently of file position.",
+  "analogy": "A second printout of one receipt differs from two receipts for identical drinks.",
+  "syntax": "Use the inverse of the replay flag to build a new table. Original row labels survive, so the excluded event can be traced.",
+  "manual": "P7, P7 and P8 each show ₱60. The file sum is 180. Removing the verified second P7 subtracts 60, leaving 120. Deduplicating by price alone would leave only 60.",
+  "decision": "Should the cashier discard every repeated amount?",
+  "summary": "Preserve P8 and the original export. Record the processor confirmation, excluded index 1 and ₱60 adjustment. Confirm the new total against settlement.",
+  "tip": "Price alone collapses different payments. Require confirmed identity and amount agreement.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "duplicated",
+    "tolist",
+    "sum",
+    "equals",
+    "loc",
+    "drop_duplicates"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nafter = before.copy()\napproved = before[\"ref\"]==\"P7\"\nreplay = approved & before.duplicated(keep=\"first\")\nafter = before.loc[replay==False].copy()\nprint(after[\"ref\"].tolist(),after[\"php\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Scope the review to the payment the processor confirmed.",
+        "Intersect the approved reference with later exact copies.",
+        "Use the inverse of the replay flag to build a new table. Original row labels survive, so the excluded event can be traced.",
+        "Reconcile distinct evidence and pesos."
+      ],
+      "output": "['P7', 'P8'] 120"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nafter = before.copy()\napproved = before[\"ref\"]==\"P7\"\nreplay = approved & before.duplicated(keep=\"first\")\nafter = before.loc[replay==False].copy()\nprint(before.duplicated([\"ref\"],keep=False).sum(),before[\"php\"].sum()-after[\"php\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Scope the review to the payment the processor confirmed.",
+        "Intersect the approved reference with later exact copies.",
+        "Use the inverse of the replay flag to build a new table. Original row labels survive, so the excluded event can be traced.",
+        "Compare the number under investigation with pesos excluded."
+      ],
+      "output": "2 60"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Distinguish repeated identifiers from copied transactions and reconcile a proven duplicate.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nafter = before.copy()\napproved = before[\"ref\"]==\"P7\"\nreplay = approved & before.duplicated(keep=\"first\")\n____\nprint(after[\"ref\"].tolist(),after[\"php\"].sum())",
+      "expected": "Check your result against ['P7', 'P8'] 120. Explain what changed and what stayed the same.",
+      "hints": [
+        "A replay repeats the same source event. A business key identifies that event independently of file position.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nafter = before.copy()\napproved = before[\"ref\"]==\"P7\"\nreplay = approved & before.duplicated(keep=\"first\")\nafter = ____\nprint(after[\"ref\"].tolist(),after[\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nafter = before.copy()\napproved = before[\"ref\"]==\"P7\"\nreplay = approved & before.duplicated(keep=\"first\")\nafter = before.loc[replay==False].copy()\nprint(after[\"ref\"].tolist(),after[\"php\"].sum())",
+      "result": "['P7', 'P8'] 120",
+      "why": "Use the inverse of the replay flag to build a new table. Original row labels survive, so the excluded event can be traced.",
+      "alternative": "Compare the number under investigation with pesos excluded."
+    },
+    "first": {
+      "problem": "List every row sharing a reference.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nprint(____)",
+      "expected": "Check your result against [0, 1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Review both the first and subsequent entries.",
+        "Try duplicated(). df.duplicated(subset=['ref'], keep=False) marks both rows for references A,A.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nprint(before.____[before.duplicated([\"ref\"],keep=False)].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nprint(before.index[before.duplicated([\"ref\"],keep=False)].tolist())",
+      "result": "[0, 1]",
+      "why": "Review both the first and subsequent entries.",
+      "alternative": "P7, P7 and P8 each show ₱60. The file sum is 180. Removing the verified second P7 subtracts 60, leaving 120. Deduplicating by price alone would leave only 60."
+    },
+    "second": {
+      "problem": "Test whether complete-row deduplication agrees with the approved result for this file only.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nafter = before.copy()\napproved = before[\"ref\"]==\"P7\"\nreplay = approved & before.duplicated(keep=\"first\")\nafter = before.loc[replay==False].copy()\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "This comparison is safe as a diagnostic on the reviewed batch.",
+        "Try equals(). a.equals(b) checks a table or Series against another including labels and value types.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nafter = before.copy()\napproved = before[\"ref\"]==\"P7\"\nreplay = approved & before.duplicated(keep=\"first\")\nafter = before.loc[replay==False].copy()\nprint(before.____().equals(after))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nafter = before.copy()\napproved = before[\"ref\"]==\"P7\"\nreplay = approved & before.duplicated(keep=\"first\")\nafter = before.loc[replay==False].copy()\nprint(before.drop_duplicates().equals(after))",
+      "result": "True",
+      "why": "This comparison is safe as a diagnostic on the reviewed batch.",
+      "alternative": "P7, P7 and P8 each show ₱60. The file sum is 180. Removing the verified second P7 subtracts 60, leaving 120. Deduplicating by price alone would leave only 60."
+    },
+    "third": {
+      "problem": "Count surplus identical rows beyond the first.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "A pair has only one extra copy.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nprint(before.____().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nprint(before.duplicated().sum())",
+      "result": "1",
+      "why": "A pair has only one extra copy.",
+      "alternative": "P7, P7 and P8 each show ₱60. The file sum is 180. Removing the verified second P7 subtracts 60, leaving 120. Deduplicating by price alone would leave only 60."
+    },
+    "challenge": {
+      "problem": "Check if repeated IDs could be conflicts in a sample R1 with amounts 6 and 9. Count exact repeats.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nprint(____)",
+      "expected": "Check your result against 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Different values require version review.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nprint(pd.DataFrame({\"id\":[\"R1\",\"R1\"],\"value\":[6,9]}).____().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nprint(pd.DataFrame({\"id\":[\"R1\",\"R1\"],\"value\":[6,9]}).duplicated().sum())",
+      "result": "0",
+      "why": "Different values require version review.",
+      "alternative": "P7, P7 and P8 each show ₱60. The file sum is 180. Removing the verified second P7 subtracts 60, leaving 120. Deduplicating by price alone would leave only 60."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Distinguish repeated identifiers from copied transactions and reconcile a proven duplicate.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nafter = before.copy()\napproved = before[\"ref\"]==\"P7\"\nreplay = approved & before.duplicated(keep=\"first\")\nafter = before.drop_duplicates(subset=[\"php\"])\nprint(after[\"ref\"].tolist(),after[\"php\"].sum())",
+      "expected": "Observed ['P7'] 60. Expected ['P7', 'P8'] 120. Identify the cause and explain the business risk.",
+      "hints": [
+        "A replay repeats the same source event. A business key identifies that event independently of file position.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nafter = before.copy()\napproved = before[\"ref\"]==\"P7\"\nreplay = approved & before.duplicated(keep=\"first\")\n____\nprint(after[\"ref\"].tolist(),after[\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nafter = before.copy()\napproved = before[\"ref\"]==\"P7\"\nreplay = approved & before.duplicated(keep=\"first\")\nafter = before.loc[replay==False].copy()\nprint(after[\"ref\"].tolist(),after[\"php\"].sum())",
+      "result": "['P7', 'P8'] 120",
+      "why": "Price alone collapses different payments. Require confirmed identity and amount agreement.",
+      "alternative": "Use the inverse of the replay flag to build a new table. Original row labels survive, so the excluded event can be traced."
+    },
+    "business": {
+      "problem": "Should the cashier discard every repeated amount? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare the number under investigation with pesos excluded.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nafter = before.copy()\napproved = before[\"ref\"]==\"P7\"\nreplay = approved & before.duplicated(keep=\"first\")\nafter = before.loc[replay==False].copy()\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nafter = before.copy()\napproved = before[\"ref\"]==\"P7\"\nreplay = approved & before.duplicated(keep=\"first\")\nafter = before.loc[replay==False].copy()\nprint(before.duplicated([\"ref\"],keep=False).sum(),before[\"php\"].sum()-after[\"php\"].sum())",
+      "result": "2 60",
+      "why": "Preserve P8 and the original export. Record the processor confirmation, excluded index 1 and ₱60 adjustment. Confirm the new total against settlement.",
+      "alternative": "P7, P7 and P8 each show ₱60. The file sum is 180. Removing the verified second P7 subtracts 60, leaving 120. Deduplicating by price alone would leave only 60."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-duplicate-proof-1",
+      "lesson": "py-duplicate-proof",
+      "topic": "Remove only a confirmed replay",
+      "prompt": "Which payment was replayed?",
+      "answer": "P7",
+      "explanation": "The processor verified it.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-duplicate-proof-2",
+      "lesson": "py-duplicate-proof",
+      "topic": "Remove only a confirmed replay",
+      "prompt": "How many transactions actually settled at the kiosk?",
+      "answer": "2",
+      "explanation": "P7 and P8 settled.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-duplicate-proof-3",
+      "lesson": "py-duplicate-proof",
+      "topic": "Remove only a confirmed replay",
+      "prompt": "Does keep=False mark both P7 candidates in duplicated?",
+      "answer": "Yes",
+      "explanation": "All group members are flagged.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-duplicate-proof-4",
+      "lesson": "py-duplicate-proof",
+      "topic": "Remove only a confirmed replay",
+      "prompt": "What supports excluding index 1?",
+      "answer": "Processor evidence · Exact match",
+      "explanation": "Identity and verified replay matter.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Processor evidence",
+        "Exact match",
+        "Shared price alone"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Processor evidence",
+        "Exact match"
+      ]
+    },
+    {
+      "id": "py-duplicate-proof-5",
+      "lesson": "py-duplicate-proof",
+      "topic": "Remove only a confirmed replay",
+      "prompt": "What amount does the unsafe price rule lose beyond the confirmed replay?",
+      "answer": "60",
+      "explanation": "It also erases P8.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-duplicate-proof-6",
+      "lesson": "py-duplicate-proof",
+      "topic": "Remove only a confirmed replay",
+      "prompt": "Which reference survives despite matching P7’s amount?",
+      "answer": "P8",
+      "explanation": "It represents a separate event.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-duplicate-proof-7",
+      "lesson": "py-duplicate-proof",
+      "topic": "Remove only a confirmed replay",
+      "prompt": "A repeated ID changes from paid to refunded. What should you check?",
+      "answer": "Event history",
+      "explanation": "Status events can be legitimate.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Event history",
+        "First row by default"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-duplicate-proof-8",
+      "lesson": "py-duplicate-proof",
+      "topic": "Remove only a confirmed replay",
+      "prompt": "Why retain original row labels in the exclusion log?",
+      "answer": "Locate excluded evidence",
+      "explanation": "Positions in the raw delivery aid traceability.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Locate excluded evidence",
+        "Inflate volume"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-duplicate-proof-trace-first",
+      "lesson": "py-duplicate-proof",
+      "topic": "Remove only a confirmed replay",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nprint(before.index[before.duplicated([\"ref\"],keep=False)].tolist())",
+      "answer": "[0, 1]",
+      "explanation": "Review both the first and subsequent entries.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nprint(before.index[before.duplicated([\"ref\"],keep=False)].tolist())"
+    },
+    {
+      "id": "py-duplicate-proof-trace-third",
+      "lesson": "py-duplicate-proof",
+      "topic": "Remove only a confirmed replay",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nprint(before.duplicated().sum())",
+      "answer": "1",
+      "explanation": "A pair has only one extra copy.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"ref\":[\"P7\",\"P7\",\"P8\"],\"php\":[60,60,60]})\nprint(before.duplicated().sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "ref",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "P7",
+            "60"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "P7",
+            "60"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "P8",
+            "60"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "ref",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "P7",
+            "60"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "P8",
+            "60"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,468 @@
+{
+  "name": "online-orders",
+  "title": "Cebu online shop",
+  "goal": "Which channel supplied more fulfilled sales across the export?",
+  "fields": {
+    "order": "Unique order ID",
+    "channel": "App or Web",
+    "units": "Items ordered",
+    "unit_php": "Pesos per item",
+    "state": "sent or void"
+  },
+  "policy": "A void order is retained with zero fulfilled value. One row is one order for a single item type. The sequence is deterministic teaching data.",
+  "output": "App 132000\nWeb 225000\n357000",
+  "question": "Is the channel difference evidence that the website causes larger baskets? Examine how units and status were generated.",
+  "decision": "Report Web ahead in fulfilled pesos. Examine item mix and void rates before investing in the website. The generation pattern links order numbers to basket size and channel.",
+  "challenge": "Aggregate sent order counts as well as sales to calculate revenue per fulfilled order.",
+  "explanation": "The function isolates the fulfillment policy. A comprehension creates copies with a new peso field. The loop reports channel totals, then the last sum reconciles them.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"online-orders.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\ndef earned(row):\n    if row[\"state\"] == \"void\":\n        return 0\n    return int(row[\"units\"]) * int(row[\"unit_php\"])\n\nprepared = [{**r, \"earned\": earned(r)} for r in raw]\nfor channel in [\"App\", \"Web\"]:\n    print(channel, sum(r[\"earned\"] for r in prepared if r[\"channel\"] == channel))\nprint(sum(r[\"earned\"] for r in prepared))",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "order",
+        "channel",
+        "units",
+        "unit_php",
+        "state"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int",
+        "text"
+      ],
+      "count": 1200,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "O0001",
+            "Web",
+            "2",
+            "100",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "O0002",
+            "App",
+            "3",
+            "125",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "O0003",
+            "Web",
+            "4",
+            "150",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "O0004",
+            "App",
+            "1",
+            "175",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "O0005",
+            "Web",
+            "2",
+            "75",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "O0006",
+            "App",
+            "3",
+            "100",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "O0007",
+            "Web",
+            "4",
+            "125",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "O0008",
+            "App",
+            "1",
+            "150",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 8,
+          "cells": [
+            "O0009",
+            "Web",
+            "2",
+            "175",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 9,
+          "cells": [
+            "O0010",
+            "App",
+            "3",
+            "75",
+            "void"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 10,
+          "cells": [
+            "O0011",
+            "Web",
+            "4",
+            "100",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 11,
+          "cells": [
+            "O0012",
+            "App",
+            "1",
+            "125",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 12,
+          "cells": [
+            "O0013",
+            "Web",
+            "2",
+            "150",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 13,
+          "cells": [
+            "O0014",
+            "App",
+            "3",
+            "175",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 14,
+          "cells": [
+            "O0015",
+            "Web",
+            "4",
+            "75",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "order",
+        "channel",
+        "units",
+        "unit_php",
+        "state",
+        "earned"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int",
+        "text",
+        "int"
+      ],
+      "count": 1200,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "O0001",
+            "Web",
+            "2",
+            "100",
+            "sent",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "O0002",
+            "App",
+            "3",
+            "125",
+            "sent",
+            "375"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "O0003",
+            "Web",
+            "4",
+            "150",
+            "sent",
+            "600"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "O0004",
+            "App",
+            "1",
+            "175",
+            "sent",
+            "175"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "O0005",
+            "Web",
+            "2",
+            "75",
+            "sent",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "O0006",
+            "App",
+            "3",
+            "100",
+            "sent",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "O0007",
+            "Web",
+            "4",
+            "125",
+            "sent",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "O0008",
+            "App",
+            "1",
+            "150",
+            "sent",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 8,
+          "cells": [
+            "O0009",
+            "Web",
+            "2",
+            "175",
+            "sent",
+            "350"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 9,
+          "cells": [
+            "O0010",
+            "App",
+            "3",
+            "75",
+            "void",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 10,
+          "cells": [
+            "O0011",
+            "Web",
+            "4",
+            "100",
+            "sent",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 11,
+          "cells": [
+            "O0012",
+            "App",
+            "1",
+            "125",
+            "sent",
+            "125"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 12,
+          "cells": [
+            "O0013",
+            "Web",
+            "2",
+            "150",
+            "sent",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 13,
+          "cells": [
+            "O0014",
+            "App",
+            "3",
+            "175",
+            "sent",
+            "525"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 14,
+          "cells": [
+            "O0015",
+            "Web",
+            "4",
+            "75",
+            "sent",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

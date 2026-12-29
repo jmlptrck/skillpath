@@ -1,0 +1,457 @@
+{
+  "slug": "py-spread-view",
+  "title": "Compare typical waits and tails",
+  "topic": "Compare typical waits and tails",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-scatter-view",
+  "goal": "Interpret box and violin plots using the underlying service times.",
+  "intro": "Two service sites recorded five visits each. A regional manager asks which typically serves customers faster and where extreme waits deserve attention. Both panels use minutes on the same vertical scale.",
+  "discussion": "Read the line inside the box as the median. The box spans the middle half. Whiskers stop at observed values within the fences and separated dots invite investigation. The violin estimates density by smoothing around each point. Wider regions suggest concentrations at that height. With five visits each, emphasize actual dots and quartiles over apparent clusters.",
+  "terms": "Quartiles divide ordered values into quarters. IQR is the upper quartile minus the lower. Density describes concentration over a range.",
+  "analogy": "Imagine a queue where you mark the middle customer and the middle half, then show everyone as dots beside those marks.",
+  "syntax": "Group by service site, keep labels as a column and take the middle ordered time. A mean would give the long wait more influence.",
+  "manual": "North has Q1 = 3, Q3 = 5 and IQR = 2. Its upper fence is 5 + 1.5 × 2 = 8. The largest observation within it is 5. South has median 7.",
+  "decision": "Where should the manager investigate exceptional waits?",
+  "summary": "North usually serves faster at four minutes versus seven, but its 16-minute wait exceeds the fence. Check that ticket and compare more shifts before reallocating support.",
+  "tip": "A mean answers a different question. North's long wait pulls its mean above the line in the box.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "median",
+    "print",
+    "tolist",
+    "quantile",
+    "sum",
+    "to_dict",
+    "max",
+    "min",
+    "groupby",
+    "iloc",
+    "subplots",
+    "boxplot",
+    "violinplot",
+    "ax.set",
+    "show"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nafter = before.copy()\nafter = before.groupby(\"site\",as_index=False)[\"wait\"].median()\nprint(after[\"wait\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Group by service site, keep labels as a column and take the middle ordered time. A mean would give the long wait more influence.",
+        "Read the median lines in alphabetical site order."
+      ],
+      "output": "[4.0, 7.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint(before.groupby(\"site\")[\"wait\"].max().to_dict())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Check the extreme dots against actual observed minutes."
+      ],
+      "output": "{'North': 16, 'South': 9}"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Interpret box and violin plots using the underlying service times.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nafter = before.copy()\n____\nprint(after[\"wait\"].tolist())",
+      "expected": "Check your result against [4.0, 7.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Quartiles divide ordered values into quarters. IQR is the upper quartile minus the lower. Density describes concentration over a range.",
+        "Try median(). s.median(skipna=True) gives the middle of observed numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nafter = before.copy()\nafter = ____\nprint(after[\"wait\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nafter = before.copy()\nafter = before.groupby(\"site\",as_index=False)[\"wait\"].median()\nprint(after[\"wait\"].tolist())",
+      "result": "[4.0, 7.0]",
+      "why": "Group by service site, keep labels as a column and take the middle ordered time. A mean would give the long wait more influence.",
+      "alternative": "Check the extreme dots against actual observed minutes."
+    },
+    "first": {
+      "problem": "Compute North's upper quartile using its first five rows.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint(____)",
+      "expected": "Check your result against 5.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The third quartile is the 75th percentile.",
+        "Try quantile(). s.quantile(0.25) finds the lower quartile.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint(before[\"wait\"].____[:5].quantile(.75))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint(before[\"wait\"].iloc[:5].quantile(.75))",
+      "result": "5.0",
+      "why": "The third quartile is the 75th percentile.",
+      "alternative": "North has Q1 = 3, Q3 = 5 and IQR = 2. Its upper fence is 5 + 1.5 × 2 = 8. The largest observation within it is 5. South has median 7."
+    },
+    "second": {
+      "problem": "Calculate the difference between the two medians.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nafter = before.copy()\nafter = before.groupby(\"site\",as_index=False)[\"wait\"].median()\nprint(____)",
+      "expected": "Check your result against 3.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare matching center measures.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nafter = before.copy()\nafter = before.groupby(\"site\",as_index=False)[\"wait\"].median()\nprint(after[\"wait\"].____()-after[\"wait\"].min())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nafter = before.copy()\nafter = before.groupby(\"site\",as_index=False)[\"wait\"].median()\nprint(after[\"wait\"].max()-after[\"wait\"].min())",
+      "result": "3.0",
+      "why": "Compare matching center measures.",
+      "alternative": "North has Q1 = 3, Q3 = 5 and IQR = 2. Its upper fence is 5 + 1.5 × 2 = 8. The largest observation within it is 5. South has median 7."
+    },
+    "third": {
+      "problem": "Count North visits outside the upper fence.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the manually derived site fence.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint((before[\"wait\"].____[:5]>8).sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint((before[\"wait\"].iloc[:5]>8).sum())",
+      "result": "1",
+      "why": "Use the manually derived site fence.",
+      "alternative": "North has Q1 = 3, Q3 = 5 and IQR = 2. Its upper fence is 5 + 1.5 × 2 = 8. The largest observation within it is 5. South has median 7."
+    },
+    "challenge": {
+      "problem": "Find both sites' middle-half widths and compare their tails.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint(____)",
+      "expected": "Check your result against {'North': 2.0, 'South': 2.0}. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract corresponding group quartiles. Matching IQRs can hide different extremes.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint((before.____(\"site\")[\"wait\"].quantile(.75)-before.groupby(\"site\")[\"wait\"].quantile(.25)).to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint((before.groupby(\"site\")[\"wait\"].quantile(.75)-before.groupby(\"site\")[\"wait\"].quantile(.25)).to_dict())",
+      "result": "{'North': 2.0, 'South': 2.0}",
+      "why": "Subtract corresponding group quartiles. Matching IQRs can hide different extremes.",
+      "alternative": "North has Q1 = 3, Q3 = 5 and IQR = 2. Its upper fence is 5 + 1.5 × 2 = 8. The largest observation within it is 5. South has median 7."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Interpret box and violin plots using the underlying service times.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nafter = before.copy()\nafter = before.groupby(\"site\",as_index=False)[\"wait\"].mean()\nprint(after[\"wait\"].tolist())",
+      "expected": "Observed [6.0, 7.0]. Expected [4.0, 7.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Quartiles divide ordered values into quarters. IQR is the upper quartile minus the lower. Density describes concentration over a range.",
+        "Try median(). s.median(skipna=True) gives the middle of observed numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nafter = before.copy()\n____\nprint(after[\"wait\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nafter = before.copy()\nafter = before.groupby(\"site\",as_index=False)[\"wait\"].median()\nprint(after[\"wait\"].tolist())",
+      "result": "[4.0, 7.0]",
+      "why": "A mean answers a different question. North's long wait pulls its mean above the line in the box.",
+      "alternative": "Group by service site, keep labels as a column and take the middle ordered time. A mean would give the long wait more influence."
+    },
+    "business": {
+      "problem": "Where should the manager investigate exceptional waits? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Check the extreme dots against actual observed minutes.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint(before.groupby(\"site\")[\"wait\"].max().to_dict())",
+      "result": "{'North': 16, 'South': 9}",
+      "why": "North usually serves faster at four minutes versus seven, but its 16-minute wait exceeds the fence. Check that ticket and compare more shifts before reallocating support.",
+      "alternative": "North has Q1 = 3, Q3 = 5 and IQR = 2. Its upper fence is 5 + 1.5 × 2 = 8. The largest observation within it is 5. South has median 7."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-spread-view-1",
+      "lesson": "py-spread-view",
+      "topic": "Compare typical waits and tails",
+      "prompt": "What does the line inside a standard box mark?",
+      "answer": "Median",
+      "explanation": "It separates the two halves.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Median",
+        "Maximum"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-spread-view-2",
+      "lesson": "py-spread-view",
+      "topic": "Compare typical waits and tails",
+      "prompt": "What is the North upper fence in minutes?",
+      "answer": "8",
+      "explanation": "Add three to Q3.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-spread-view-3",
+      "lesson": "py-spread-view",
+      "topic": "Compare typical waits and tails",
+      "prompt": "Does a point beyond a whisker establish a data error?",
+      "answer": "No",
+      "explanation": "Rare events may be genuine.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-spread-view-4",
+      "lesson": "py-spread-view",
+      "topic": "Compare typical waits and tails",
+      "prompt": "Choose two safeguards for small violin samples.",
+      "answer": "Expose observations · Discuss smoothing",
+      "explanation": "Shape depends on sample and bandwidth.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Expose observations",
+        "Discuss smoothing",
+        "Name every bulge a distinct segment"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Expose observations",
+        "Discuss smoothing"
+      ]
+    },
+    {
+      "id": "py-spread-view-5",
+      "lesson": "py-spread-view",
+      "topic": "Compare typical waits and tails",
+      "prompt": "Which argument limits the violin to observed extremes when set to zero?",
+      "answer": "cut",
+      "explanation": "It controls extension beyond the sample.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-spread-view-6",
+      "lesson": "py-spread-view",
+      "topic": "Compare typical waits and tails",
+      "prompt": "Which site has the higher typical wait by median?",
+      "answer": "South",
+      "explanation": "Seven exceeds four.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "South",
+        "North"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-spread-view-7",
+      "lesson": "py-spread-view",
+      "topic": "Compare typical waits and tails",
+      "prompt": "What does a wider violin region suggest within one site?",
+      "answer": "Greater local density",
+      "explanation": "Width represents relative concentration.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Greater local density",
+        "More minutes per visit by definition"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-spread-view-8",
+      "lesson": "py-spread-view",
+      "topic": "Compare typical waits and tails",
+      "prompt": "Why share the vertical scale across these panels?",
+      "answer": "Align minute positions",
+      "explanation": "Shared coordinates facilitate comparison.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Align minute positions",
+        "Force equal medians"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-spread-view-trace-first",
+      "lesson": "py-spread-view",
+      "topic": "Compare typical waits and tails",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint(before[\"wait\"].iloc[:5].quantile(.75))",
+      "answer": "5.0",
+      "explanation": "The third quartile is the 75th percentile.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint(before[\"wait\"].iloc[:5].quantile(.75))"
+    },
+    {
+      "id": "py-spread-view-trace-third",
+      "lesson": "py-spread-view",
+      "topic": "Compare typical waits and tails",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint((before[\"wait\"].iloc[:5]>8).sum())",
+      "answer": "1",
+      "explanation": "Use the manually derived site fence.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\"]*5+[\"South\"]*5,\"wait\":[2,3,4,5,16,5,6,7,8,9]})\nprint((before[\"wait\"].iloc[:5]>8).sum())"
+    }
+  ],
+  "chart": {
+    "type": "static",
+    "caption": "North has a median wait of four minutes and a 16-minute exception. South has a higher median. The box shows quartiles and the violin shows a smoothed distribution with observed points.",
+    "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nfig,(left,right)=plt.subplots(1,2,sharey=True,figsize=(8,4),layout=\"constrained\")\nsns.boxplot(data=before,x=\"site\",y=\"wait\",whis=1.5,color=\"#82b1ee\",ax=left)\nsns.violinplot(data=before,x=\"site\",y=\"wait\",cut=0,inner=\"point\",color=\"#86d3bc\",ax=right)\nleft.set(title=\"Quartiles\",ylabel=\"Wait (minutes)\",xlabel=\"Site\")\nright.set(title=\"Smoothed shape\",ylabel=\"\",xlabel=\"Site\")\nplt.show()",
+    "lines": [
+      "Load Matplotlib’s plotting interface as plt.",
+      "Load Seaborn for a statistical chart driven by table fields.",
+      "Share a vertical minute scale across panels. Independent scales could disguise the long wait.",
+      "Draw a box from Q1 to Q3 with a median line. Whiskers reach the most distant observations inside the 1.5 IQR fences.",
+      "Limit the smoothed shape to the observed range. Width indicates relative density. Inner points expose the small sample.",
+      "Identify the shared measurement unit.",
+      "Keep the same site order and avoid a redundant unit label.",
+      "Display the current figure in Jupyter. Use fig.savefig with a fresh file path before show to export a static copy."
+    ]
+  },
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "site",
+        "wait"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 10,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "North",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "North",
+            "3"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "North",
+            "4"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "North",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "North",
+            "16"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "South",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "South",
+            "6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "7",
+          "cells": [
+            "South",
+            "7"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "8",
+          "cells": [
+            "South",
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "9",
+          "cells": [
+            "South",
+            "9"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "site",
+        "wait"
+      ],
+      "types": [
+        "object",
+        "float64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "North",
+            "4.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "South",
+            "7.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,416 @@
+{
+  "slug": "py-kmeans",
+  "title": "Fit and inspect K-Means",
+  "topic": "Fit and inspect K-Means",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-centroid-update",
+  "goal": "Fit a reproducible two-center partition and match every stage to its sum of squares.",
+  "intro": "A retailer can run two reorder reminder schedules. Four example customer counts show how to trace a fit before scaling the analysis to a larger roster. Choose two groups for an operational trial and compare them with a single reminder strategy.",
+  "discussion": "Choose k initial centers, assign each record to its nearest center, update means and repeat until stable or a stopping rule applies. K-Means is efficient for compact roughly spherical groups. Long curved groups, isolated bulk buyers and unequal density can distort it. For an actual study use multiple initializations and inspect stability. The explicit initial centers below let you reproduce the diagram.",
+  "terms": "Inertia is the final WCSS. k counts centers. Convergence means the algorithm has met a stopping condition. A local minimum can depend on the starting centers.",
+  "analogy": "Two delivery hubs shift to the average position of their assigned stores. Stores then reconsider which hub is nearer.",
+  "syntax": "Learn centers from one order column and return the label for each input row. Keep the fitted object for inspecting inertia and assigning later observations.",
+  "manual": "Start at 1 and 8. Assign 1, 3 to the first center and 8, 10 to the second. New means are 2 and 9. The new boundary is 5.5, so membership stays fixed. Inertia = (1−2)² + (3−2)² + (8−9)² + (10−9)² = 4.",
+  "decision": "How should the retailer name and use these groups?",
+  "summary": "Describe the two means as occasional and frequent in this sample. Test reminder timing with an opt-out guardrail and check profit separately. A frequency label cannot establish customer quality.",
+  "tip": "Adding one breaks the zero-based mapping to rows of cluster_centers_. Preserve the raw label for lookup and use a separate name for presentation.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "KMeans",
+    "fit_predict",
+    "print",
+    "tolist",
+    "nunique",
+    "sorted",
+    "np.array",
+    "predict",
+    "loc",
+    "subplots",
+    "zip",
+    "show",
+    "scatter",
+    "ax.set",
+    "len"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(after[\"group\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the centroid-based clustering estimator.",
+        "Use a rectangular array to supply the initial center coordinates.",
+        "Start one run from two fixed centers for this hand trace. For broader searches use k-means++ and multiple starts.",
+        "Learn centers from one order column and return the label for each input row. Keep the fitted object for inspecting inertia and assigning later observations.",
+        "Match the labels to the plotted memberships."
+      ],
+      "output": "[0, 0, 1, 1]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(sorted(model.cluster_centers_[:,0].tolist()))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the centroid-based clustering estimator.",
+        "Use a rectangular array to supply the initial center coordinates.",
+        "Start one run from two fixed centers for this hand trace. For broader searches use k-means++ and multiple starts.",
+        "Learn centers from one order column and return the label for each input row. Keep the fitted object for inspecting inertia and assigning later observations.",
+        "Read the sole feature coordinate per center and sort the values for reporting."
+      ],
+      "output": "[2.0, 9.0]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Fit a reproducible two-center partition and match every stage to its sum of squares.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\n____\nprint(after[\"group\"].tolist())",
+      "expected": "Check your result against [0, 0, 1, 1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Inertia is the final WCSS. k counts centers. Convergence means the algorithm has met a stopping condition. A local minimum can depend on the starting centers.",
+        "Try KMeans(). KMeans(n_clusters=2, init=\"k-means++\", n_init=10, random_state=7) sets a group count and repeats the search from ten seeded starts.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = ____\nprint(after[\"group\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(after[\"group\"].tolist())",
+      "result": "[0, 0, 1, 1]",
+      "why": "Learn centers from one order column and return the label for each input row. Keep the fitted object for inspecting inertia and assigning later observations.",
+      "alternative": "Read the sole feature coordinate per center and sort the values for reporting."
+    },
+    "first": {
+      "problem": "Print the converged within-group sum of squares.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(____)",
+      "expected": "Check your result against 4.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Look for the fitted objective value.",
+        "Try KMeans(). KMeans(n_clusters=2, init=\"k-means++\", n_init=10, random_state=7) sets a group count and repeats the search from ten seeded starts.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(model.i____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(model.inertia_)",
+      "result": "4.0",
+      "why": "Look for the fitted objective value.",
+      "alternative": "Start at 1 and 8. Assign 1, 3 to the first center and 8, 10 to the second. New means are 2 and 9. The new boundary is 5.5, so membership stays fixed. Inertia = (1−2)² + (3−2)² + (8−9)² + (10−9)² = 4."
+    },
+    "second": {
+      "problem": "Find the observed order counts assigned to the first seeded group.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(____)",
+      "expected": "Check your result against [1, 3]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Select members sharing label zero in this specific run.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(after.____[after[\"group\"]==0,\"orders\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(after.loc[after[\"group\"]==0,\"orders\"].tolist())",
+      "result": "[1, 3]",
+      "why": "Select members sharing label zero in this specific run.",
+      "alternative": "Start at 1 and 8. Assign 1, 3 to the first center and 8, 10 to the second. New means are 2 and 9. The new boundary is 5.5, so membership stays fixed. Inertia = (1−2)² + (3−2)² + (8−9)² + (10−9)² = 4."
+    },
+    "third": {
+      "problem": "Count learned groups.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Count distinct labels rather than their sum.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(after[\"group\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(after[\"group\"].nunique())",
+      "result": "2",
+      "why": "Count distinct labels rather than their sum.",
+      "alternative": "Start at 1 and 8. Assign 1, 3 to the first center and 8, 10 to the second. New means are 2 and 9. The new boundary is 5.5, so membership stays fixed. Inertia = (1−2)² + (3−2)² + (8−9)² + (10−9)² = 4."
+    },
+    "challenge": {
+      "problem": "Assign a new account with nine orders using the frozen centers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(____)",
+      "expected": "Check your result against [1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare the new value with centers two and nine without refitting.",
+        "Try predict(). model.predict(X) applies a fitted estimator to rows and returns one prediction per row for a single outcome.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(model.____(pd.DataFrame({\"orders\":[9]})).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(model.predict(pd.DataFrame({\"orders\":[9]})).tolist())",
+      "result": "[1]",
+      "why": "Compare the new value with centers two and nine without refitting.",
+      "alternative": "Start at 1 and 8. Assign 1, 3 to the first center and 8, 10 to the second. New means are 2 and 9. The new boundary is 5.5, so membership stays fixed. Inertia = (1−2)² + (3−2)² + (8−9)² + (10−9)² = 4."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Fit a reproducible two-center partition and match every stage to its sum of squares.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]]) + 1\nprint(after[\"group\"].tolist())",
+      "expected": "Observed [1, 1, 2, 2]. Expected [0, 0, 1, 1]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Inertia is the final WCSS. k counts centers. Convergence means the algorithm has met a stopping condition. A local minimum can depend on the starting centers.",
+        "Try KMeans(). KMeans(n_clusters=2, init=\"k-means++\", n_init=10, random_state=7) sets a group count and repeats the search from ten seeded starts.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\n____\nprint(after[\"group\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(after[\"group\"].tolist())",
+      "result": "[0, 0, 1, 1]",
+      "why": "Adding one breaks the zero-based mapping to rows of cluster_centers_. Preserve the raw label for lookup and use a separate name for presentation.",
+      "alternative": "Learn centers from one order column and return the label for each input row. Keep the fitted object for inspecting inertia and assigning later observations."
+    },
+    "business": {
+      "problem": "How should the retailer name and use these groups? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Read the sole feature coordinate per center and sort the values for reporting.",
+        "Try sorted(). Use sorted(items, key=None, reverse=False) for a new ordered list.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(sorted(model.cluster_centers_[:,0].tolist()))",
+      "result": "[2.0, 9.0]",
+      "why": "Describe the two means as occasional and frequent in this sample. Test reminder timing with an opt-out guardrail and check profit separately. A frequency label cannot establish customer quality.",
+      "alternative": "Start at 1 and 8. Assign 1, 3 to the first center and 8, 10 to the second. New means are 2 and 9. The new boundary is 5.5, so membership stays fixed. Inertia = (1−2)² + (3−2)² + (8−9)² + (10−9)² = 4."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-kmeans-1",
+      "lesson": "py-kmeans",
+      "topic": "Fit and inspect K-Means",
+      "prompt": "How many centers are requested?",
+      "answer": "2",
+      "explanation": "The operational trial uses two schedules.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-kmeans-2",
+      "lesson": "py-kmeans",
+      "topic": "Fit and inspect K-Means",
+      "prompt": "Which keyword supplies the starting coordinates?",
+      "answer": "init",
+      "explanation": "An explicit array fixes both seeds.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-kmeans-3",
+      "lesson": "py-kmeans",
+      "topic": "Fit and inspect K-Means",
+      "prompt": "Which values mark the updated centers?",
+      "answer": "2 and 9",
+      "explanation": "Average the assigned order counts.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "2 and 9",
+        "1 and 8"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-kmeans-4",
+      "lesson": "py-kmeans",
+      "topic": "Fit and inspect K-Means",
+      "prompt": "Which circumstances can challenge K-Means?",
+      "answer": "Long curved groups · Extreme isolated purchases",
+      "explanation": "Euclidean centers favor compact groups and react to extremes.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Long curved groups",
+        "Extreme isolated purchases",
+        "Several compact clouds"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Long curved groups",
+        "Extreme isolated purchases"
+      ]
+    },
+    {
+      "id": "py-kmeans-5",
+      "lesson": "py-kmeans",
+      "topic": "Fit and inspect K-Means",
+      "prompt": "What is the midpoint after updating?",
+      "answer": "5.5",
+      "explanation": "Average two and nine.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-kmeans-6",
+      "lesson": "py-kmeans",
+      "topic": "Fit and inspect K-Means",
+      "prompt": "What fitted attribute records WCSS?",
+      "answer": "inertia_",
+      "explanation": "The trailing underscore identifies fitted information.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-kmeans-7",
+      "lesson": "py-kmeans",
+      "topic": "Fit and inspect K-Means",
+      "prompt": "Should a label change alone be interpreted as changed behavior?",
+      "answer": "No",
+      "explanation": "Cluster numbers can permute without moving points.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-kmeans-8",
+      "lesson": "py-kmeans",
+      "topic": "Fit and inspect K-Means",
+      "prompt": "Why use several random initializations on larger data?",
+      "answer": "Reduce dependence on a poor start",
+      "explanation": "Different starting centers may settle at different local solutions.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Reduce dependence on a poor start",
+        "Force every group to contain equal counts"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-kmeans-trace-first",
+      "lesson": "py-kmeans",
+      "topic": "Fit and inspect K-Means",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(model.inertia_)",
+      "answer": "4.0",
+      "explanation": "Look for the fitted objective value.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(model.inertia_)"
+    },
+    {
+      "id": "py-kmeans-trace-third",
+      "lesson": "py-kmeans",
+      "topic": "Fit and inspect K-Means",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(after[\"group\"].nunique())",
+      "answer": "2",
+      "explanation": "Count distinct labels rather than their sum.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import KMeans\nimport numpy as np\nmodel = KMeans(n_clusters=2,init=np.array([[1.0],[8.0]]),n_init=1,random_state=7)\nafter[\"group\"] = model.fit_predict(before[[\"orders\"]])\nprint(after[\"group\"].nunique())"
+    }
+  ],
+  "chart": {
+    "type": "static",
+    "caption": "Four shoppers at 1, 3, 8 and 10 purchases. Initial centers 1 and 8 move to 2 and 9. Final groups contain the first two and last two shoppers. Crosses mark centers.",
+    "code": "import matplotlib.pyplot as plt\nfig, panels = plt.subplots(1,3,figsize=(11,3.5),layout=\"constrained\")\nx = before[\"orders\"]\nfor ax, centers, title in zip(panels, [[1,8],[2,9],sorted(model.cluster_centers_[:,0])], [\"1 · Assign\",\"2 · Update\",\"3 · Stable\"]):\n    ax.scatter(x, [0]*len(x), c=after[\"group\"], cmap=\"coolwarm\", s=80)\n    ax.scatter(centers,[0.3,0.3],marker=\"x\",s=90,color=\"black\")\n    ax.set(title=title,xlabel=\"Orders\",xticks=[1,3,8,10],yticks=[],ylim=(-.3,.6))\nplt.show()",
+    "lines": [
+      "Load Matplotlib for the step comparison.",
+      "Create three panels for successive steps.",
+      "Use the horizontal position for orders.",
+      "Trace the supplied seeds, hand-computed means and fitted centers.",
+      "Draw the assigned observations. Membership stays fixed for this particular update.",
+      "Raise the center markers above the row to avoid hiding observations.",
+      "Show only the feature scale. Vertical offset has no business meaning.",
+      "Display the three stages together."
+    ]
+  },
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "orders"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "3"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "orders",
+        "group"
+      ],
+      "types": [
+        "int64",
+        "int32"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "3",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "8",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "10",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

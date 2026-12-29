@@ -1,0 +1,353 @@
+{
+  "slug": "py-excel-import",
+  "title": "Choose and verify an Excel worksheet",
+  "topic": "Choose and verify an Excel worksheet",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-csv-import",
+  "goal": "Read a named workbook sheet and check what Excel actually stored.",
+  "intro": "A regional workbook opens on a cover sheet with one summary. The next sheet holds order detail. Importing the first tab without checking its name would substitute one total for the line data.",
+  "discussion": "Install openpyxl using the course requirements. An xlsx workbook can contain several sheets with different grains. Identify the authoritative one and the real heading row. The example creates a small workbook in memory so you can repeat the import without changing a shared file. For an approved export use a copy such as pd.read_excel(\"orders.xlsx\", sheet_name=\"Lines\"). Verify formulas against the source report and watch for formatting that visually adds zeros to numeric cells.",
+  "analogy": "A workbook is a binder with separate tabs. The cover sheet is not necessarily the transaction ledger.",
+  "terms": "A worksheet is a named grid. An engine is the library handling a file format. A binary stream carries workbook bytes.",
+  "syntax": "BytesIO() holds an in-memory workbook. ExcelWriter manages multiple sheets. sheet_name selects the worksheet and index=False keeps a generated row number out of the file.",
+  "dataframe": true,
+  "manual": "The Summary tab has a total of ₱600. The Lines tab contains 240 and 360. Both reconcile to 600 but their row counts are one and two. Adding both sheets as transactions would double gross receipts.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "BytesIO",
+    "pd.ExcelWriter",
+    "to_excel",
+    "pd.read_excel",
+    "len",
+    "sum",
+    "list",
+    "loc",
+    "iloc"
+  ],
+  "decision": "May finance append the summary to the detail table?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nfrom io import BytesIO\nbook = BytesIO()\nwith pd.ExcelWriter(book,engine=\"openpyxl\") as writer:\n    pd.DataFrame({\"php\":[600]}).to_excel(writer,sheet_name=\"Summary\",index=False)\n    pd.DataFrame({\"php\":[240,360]}).to_excel(writer,sheet_name=\"Lines\",index=False)\nbefore = pd.read_excel(book,engine=\"openpyxl\")\nafter = pd.read_excel(book,sheet_name=\"Lines\",engine=\"openpyxl\")\nprint(len(before), len(after), after[\"php\"].sum())",
+      "output": "1 2 600",
+      "lines": [
+        "Load Pandas.",
+        "Import the byte buffer.",
+        "Create an empty workbook destination.",
+        "Open a writer whose block closes and finalizes the workbook.",
+        "Write one control amount.",
+        "Write the two contributing records on another sheet.",
+        "Read the first tab by default.",
+        "Select the detail sheet by name.",
+        "Compare counts and verify the sum."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nfrom io import BytesIO\nbuf = BytesIO()\npd.DataFrame({\"code\":[\"007\"]}).to_excel(buf,index=False,engine=\"openpyxl\")\ndf = pd.read_excel(buf,dtype={\"code\":\"string\"},engine=\"openpyxl\")\nprint(df.loc[0,\"code\"])",
+      "output": "007",
+      "lines": [
+        "Import the table library.",
+        "Load the memory buffer.",
+        "Prepare a blank destination.",
+        "Write an actual text cell containing the padded code.",
+        "Keep text when reading the worksheet.",
+        "Inspect the first code without losing zeros."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which keyword selects an Excel worksheet?",
+      "id": "py-excel-import-1",
+      "answer": "sheet_name",
+      "explanation": "It accepts a tab name or position.",
+      "topic": "Choose and verify an Excel worksheet",
+      "lesson": "py-excel-import",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Which installed engine handles the course xlsx files?",
+      "id": "py-excel-import-2",
+      "answer": "openpyxl",
+      "explanation": "Excel requires a workbook reader.",
+      "topic": "Choose and verify an Excel worksheet",
+      "lesson": "py-excel-import",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "openpyxl",
+        "CSV parser"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A workbook always contains exactly one worksheet.",
+      "id": "py-excel-import-3",
+      "answer": "False",
+      "explanation": "One file can hold several grains.",
+      "topic": "Choose and verify an Excel worksheet",
+      "lesson": "py-excel-import",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which checks distinguish summary from detail?",
+      "id": "py-excel-import-4",
+      "answer": "Row count · Tab name",
+      "explanation": "Both expose structural differences.",
+      "topic": "Choose and verify an Excel worksheet",
+      "lesson": "py-excel-import",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Row count",
+        "Tab name",
+        "Workbook icon"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Row count",
+        "Tab name"
+      ]
+    },
+    {
+      "prompt": "What is the default first sheet position?",
+      "id": "py-excel-import-5",
+      "answer": "0",
+      "explanation": "Pandas uses zero-based positions.",
+      "topic": "Choose and verify an Excel worksheet",
+      "lesson": "py-excel-import",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Why write index=False for a generated index?",
+      "id": "py-excel-import-6",
+      "answer": "Prevent an extra field",
+      "explanation": "An artificial counter need not travel.",
+      "topic": "Choose and verify an Excel worksheet",
+      "lesson": "py-excel-import",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Prevent an extra field",
+        "Erase all identifiers"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which buffer holds binary Excel data?",
+      "id": "py-excel-import-7",
+      "answer": "BytesIO",
+      "explanation": "Workbooks contain bytes.",
+      "topic": "Choose and verify an Excel worksheet",
+      "lesson": "py-excel-import",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "BytesIO",
+        "StringIO"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which object manages multiple worksheet writes?",
+      "id": "py-excel-import-8",
+      "answer": "ExcelWriter",
+      "explanation": "It finalizes the workbook when closed.",
+      "topic": "Choose and verify an Excel worksheet",
+      "lesson": "py-excel-import",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "prompt": "Does a numeric Excel cell displayed as 007 necessarily contain three characters?",
+      "id": "py-excel-import-9",
+      "answer": "No",
+      "explanation": "Display formatting can hide numeric storage.",
+      "topic": "Choose and verify an Excel worksheet",
+      "lesson": "py-excel-import",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-excel-import-trace-first",
+      "lesson": "py-excel-import",
+      "topic": "Choose and verify an Excel worksheet",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nfrom io import BytesIO\nb=BytesIO()\npd.DataFrame({\"x\":[8,12]}).to_excel(b,index=False,engine=\"openpyxl\")\nprint(pd.read_excel(b)[\"x\"].sum())",
+      "source": "import pandas as pd\nfrom io import BytesIO\nb=BytesIO()\npd.DataFrame({\"x\":[8,12]}).to_excel(b,index=False,engine=\"openpyxl\")\nprint(pd.read_excel(b)[\"x\"].sum())",
+      "answer": "20",
+      "explanation": "Verify the values after a round trip."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Read a named workbook sheet and check what Excel actually stored.",
+      "starter": "import pandas as pd\nfrom io import BytesIO\nbook = BytesIO()\nwith pd.ExcelWriter(book,engine=\"openpyxl\") as writer:\n    pd.DataFrame({\"php\":[600]}).to_excel(writer,sheet_name=\"Summary\",index=False)\n    pd.DataFrame({\"php\":[240,360]}).to_excel(writer,sheet_name=\"Lines\",index=False)\nbefore = pd.read_excel(book,engine=\"openpyxl\")\nafter = pd.read_excel(book,sheet_name=\"Lines\",engine=\"openpyxl\")\nprint(____)",
+      "solution": "import pandas as pd\nfrom io import BytesIO\nbook = BytesIO()\nwith pd.ExcelWriter(book,engine=\"openpyxl\") as writer:\n    pd.DataFrame({\"php\":[600]}).to_excel(writer,sheet_name=\"Summary\",index=False)\n    pd.DataFrame({\"php\":[240,360]}).to_excel(writer,sheet_name=\"Lines\",index=False)\nbefore = pd.read_excel(book,engine=\"openpyxl\")\nafter = pd.read_excel(book,sheet_name=\"Lines\",engine=\"openpyxl\")\nprint(len(before), len(after), after[\"php\"].sum())",
+      "result": "1 2 600",
+      "why": "Compare counts and verify the sum.",
+      "expected": "Compare with 1 2 600. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. BytesIO() holds an in-memory workbook. ExcelWriter manages multiple sheets. sheet_name selects the worksheet and index=False keeps a generated row number out of the file.",
+      "hints": [
+        "A worksheet is a named grid. An engine is the library handling a file format. A binary stream carries workbook bytes.",
+        "Use BytesIO() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import BytesIO\nbook = ____()\nwith pd.ExcelWriter(book,engine=\"openpyxl\") as writer:\n    pd.DataFrame({\"php\":[600]}).to_excel(writer,sheet_name=\"Summary\",index=False)\n    pd.DataFrame({\"php\":[240,360]}).to_excel(writer,sheet_name=\"Lines\",index=False)\nbefore = pd.read_excel(book,engine=\"openpyxl\")\nafter = pd.read_excel(book,sheet_name=\"Lines\",engine=\"openpyxl\")\nprint(len(before), len(after), after[\"php\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "Create a single worksheet with amounts 8 and 12. Read the workbook and sum amounts.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import BytesIO\nb=BytesIO()\npd.DataFrame({\"x\":[8,12]}).to_excel(b,index=False,engine=\"openpyxl\")\nprint(pd.read_excel(b)[\"x\"].sum())",
+      "result": "20",
+      "why": "Verify the values after a round trip.",
+      "expected": "Compare with 20. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. BytesIO() holds an in-memory workbook. ExcelWriter manages multiple sheets. sheet_name selects the worksheet and index=False keeps a generated row number out of the file.",
+      "hints": [
+        "Verify the values after a round trip.",
+        "Use BytesIO() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import BytesIO\nb=____()\npd.DataFrame({\"x\":[8,12]}).to_excel(b,index=False,engine=\"openpyxl\")\nprint(pd.read_excel(b)[\"x\"].sum())"
+      ]
+    },
+    "second": {
+      "problem": "Save one row named Tea to a sheet called Stock. Read Stock and display the item.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import BytesIO\nb=BytesIO()\npd.DataFrame({\"sku\":[\"Tea\"]}).to_excel(b,sheet_name=\"Stock\",index=False,engine=\"openpyxl\")\nprint(pd.read_excel(b,sheet_name=\"Stock\").loc[0,\"sku\"])",
+      "result": "Tea",
+      "why": "Select the source by its exact name.",
+      "expected": "Compare with Tea. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. BytesIO() holds an in-memory workbook. ExcelWriter manages multiple sheets. sheet_name selects the worksheet and index=False keeps a generated row number out of the file.",
+      "hints": [
+        "Select the source by its exact name.",
+        "Use BytesIO() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import BytesIO\nb=____()\npd.DataFrame({\"sku\":[\"Tea\"]}).to_excel(b,sheet_name=\"Stock\",index=False,engine=\"openpyxl\")\nprint(pd.read_excel(b,sheet_name=\"Stock\").loc[0,\"sku\"])"
+      ]
+    },
+    "third": {
+      "problem": "Import a two-column table without an extra index field and display its shape.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import BytesIO\nb=BytesIO()\npd.DataFrame({\"x\":[1],\"y\":[2]}).to_excel(b,index=False,engine=\"openpyxl\")\nprint(pd.read_excel(b).shape)",
+      "result": "(1, 2)",
+      "why": "Suppress the generated index at export.",
+      "expected": "Compare with (1, 2). Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. BytesIO() holds an in-memory workbook. ExcelWriter manages multiple sheets. sheet_name selects the worksheet and index=False keeps a generated row number out of the file.",
+      "hints": [
+        "Suppress the generated index at export.",
+        "Use BytesIO() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import BytesIO\nb=____()\npd.DataFrame({\"x\":[1],\"y\":[2]}).to_excel(b,index=False,engine=\"openpyxl\")\nprint(pd.read_excel(b).shape)"
+      ]
+    },
+    "challenge": {
+      "problem": "Read all sheets into a dictionary for a workbook containing only a Sales tab. Show the names.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import BytesIO\nb=BytesIO()\npd.DataFrame({\"x\":[1]}).to_excel(b,index=False,sheet_name=\"Sales\",engine=\"openpyxl\")\nprint(list(pd.read_excel(b,sheet_name=None)))",
+      "result": "['Sales']",
+      "why": "None requests every sheet as a named table.",
+      "expected": "Compare with ['Sales']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. BytesIO() holds an in-memory workbook. ExcelWriter manages multiple sheets. sheet_name selects the worksheet and index=False keeps a generated row number out of the file.",
+      "hints": [
+        "None requests every sheet as a named table.",
+        "Use BytesIO() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import BytesIO\nb=____()\npd.DataFrame({\"x\":[1]}).to_excel(b,index=False,sheet_name=\"Sales\",engine=\"openpyxl\")\nprint(list(pd.read_excel(b,sheet_name=None)))"
+      ]
+    },
+    "debug": {
+      "problem": "Retrieve the count from the sheet named Counts. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nfrom io import BytesIO\nb=BytesIO()\npd.DataFrame({\"qty\":[3]}).to_excel(b,sheet_name=\"Counts\",index=False,engine=\"openpyxl\")\nprint(pd.read_excel(b,sheet_name=\"Count\").loc[0,\"qty\"])",
+      "solution": "import pandas as pd\nfrom io import BytesIO\nb=BytesIO()\npd.DataFrame({\"qty\":[3]}).to_excel(b,sheet_name=\"Counts\",index=False,engine=\"openpyxl\")\nprint(pd.read_excel(b,sheet_name=\"Counts\").loc[0,\"qty\"])",
+      "result": "3",
+      "why": "A worksheet name mismatch raises ValueError. Check the tab before reading fields.",
+      "expected": "Observed ValueError: Worksheet named 'Count' not found. Expected 3. Explain the difference.",
+      "alternative": "Check one source row by hand. BytesIO() holds an in-memory workbook. ExcelWriter manages multiple sheets. sheet_name selects the worksheet and index=False keeps a generated row number out of the file.",
+      "hints": [
+        "BytesIO() holds an in-memory workbook. ExcelWriter manages multiple sheets. sheet_name selects the worksheet and index=False keeps a generated row number out of the file.",
+        "Use BytesIO() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import BytesIO\nb=____()\npd.DataFrame({\"qty\":[3]}).to_excel(b,sheet_name=\"Counts\",index=False,engine=\"openpyxl\")\nprint(pd.read_excel(b,sheet_name=\"Counts\").loc[0,\"qty\"])"
+      ]
+    },
+    "business": {
+      "problem": "May finance append the summary to the detail table? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import BytesIO\nbuf = BytesIO()\npd.DataFrame({\"code\":[\"007\"]}).to_excel(buf,index=False,engine=\"openpyxl\")\ndf = pd.read_excel(buf,dtype={\"code\":\"string\"},engine=\"openpyxl\")\nprint(df.loc[0,\"code\"])",
+      "result": "007",
+      "why": "Keep summary and detail separate. Use the summary as a control for the two detail lines.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. BytesIO() holds an in-memory workbook. ExcelWriter manages multiple sheets. sheet_name selects the worksheet and index=False keeps a generated row number out of the file.",
+      "hints": [
+        "A worksheet is a named grid. An engine is the library handling a file format. A binary stream carries workbook bytes.",
+        "Use BytesIO() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import BytesIO\nbuf = ____()\npd.DataFrame({\"code\":[\"007\"]}).to_excel(buf,index=False,engine=\"openpyxl\")\ndf = pd.read_excel(buf,dtype={\"code\":\"string\"},engine=\"openpyxl\")\nprint(df.loc[0,\"code\"])"
+      ]
+    }
+  },
+  "summary": "Keep summary and detail separate. Use the summary as a control for the two detail lines.",
+  "tip": "A worksheet name mismatch raises ValueError. Check the tab before reading fields.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "php"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 1,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "600"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "php"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "240"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "360"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

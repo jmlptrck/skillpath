@@ -1,0 +1,111 @@
+{
+  "name": "dispatch-times",
+  "title": "Cagayan de Oro dispatch audit",
+  "goal": "Estimate the mean dispatch time and decide whether the manager can confidently promise an average below eleven minutes.",
+  "fields": {
+    "job": "Randomly sampled dispatch ID",
+    "minutes": "Whole minutes from release to departure"
+  },
+  "policy": "Dispatch confirms distinct randomly chosen jobs, independent times and an approximately normal process based on longer records. Keep all observations. This small exercise does not validate those assumptions.",
+  "output": "10 2.0\n5.03 14.97",
+  "question": "Which figures estimate the typical duration, the variation among jobs and the uncertainty around the mean?",
+  "decision": "The mean is ten minutes, but the interval extends above eleven. Gather more representative jobs before committing to a target. This is an interval for the mean, not a limit on individual waits.",
+  "challenge": "At the same sample size use the supplied 90% multiplier 2.920. Explain why the interval narrows and why the confidence level must be chosen before seeing results.",
+  "explanation": "Use a two-sided 95% t interval for the population mean. The supplied table multiplier 4.303 belongs to two degrees of freedom. The assertion prevents reusing it after a sample-size change. Subtract the mean to obtain each signed difference.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"dispatch-times.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nfrom statistics import mean, stdev\ntimes = [int(row[\"minutes\"]) for row in raw]\ncenter = mean(times)\nprepared = [{**r, \"deviation\": int(r[\"minutes\"]) - center} for r in raw]\nassert len(times) == 3\nmargin = 4.303 * stdev(times) / len(times)**0.5\nprint(center, stdev(times))\nprint(round(center-margin, 2), round(center+margin, 2))",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "job",
+        "minutes"
+      ],
+      "types": [
+        "text",
+        "int"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "J21",
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "J08",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "J45",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "job",
+        "minutes",
+        "deviation"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "J21",
+            "8",
+            "-2"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "J08",
+            "10",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "J45",
+            "12",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

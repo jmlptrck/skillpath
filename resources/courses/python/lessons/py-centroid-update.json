@@ -1,0 +1,419 @@
+{
+  "slug": "py-centroid-update",
+  "title": "Assign customers and update centroids",
+  "topic": "Assign customers and update centroids",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-distance-grid",
+  "goal": "Perform one K-Means assignment and recompute center locations by hand.",
+  "intro": "An online retailer wants two buying-frequency groups. Each row is a customer's order count in the same month. Start with two proposed centers at one and six orders. Reassign all rows to their nearest center using absolute separation on this single axis.",
+  "discussion": "K-Means alternates assignment and updating. For squared Euclidean loss the mean minimizes the total squared distance within a fixed group. The center can be fractional or represent no real customer. A tie requires a consistent rule. Check empty groups instead of silently dividing by zero and compare different starts because a local solution may depend on the seeds.",
+  "terms": "The centroid μ = Σx ÷ n averages the observations x assigned to a group of size n. WCSS adds (x − μ)² over all members of all groups.",
+  "analogy": "Two pickup desks move toward the average position of the customers who chose them.",
+  "syntax": "Compute the mean within each group and repeat it on member rows. Compare with the initial centers before repeating assignment.",
+  "manual": "For orders 1, 3, 5 and 7, centers 1 and 6 yield distances (0,5), (2,3), (4,1) and (6,1). Updated centers are (1 + 3) ÷ 2 = 2 and (5 + 7) ÷ 2 = 6. WCSS falls from 0 + 4 + 1 + 1 = 6 to 1 + 1 + 1 + 1 = 4.",
+  "decision": "Would you call the second group better customers?",
+  "summary": "Describe the group as more frequent buyers. Compare contribution and returns before assigning a service budget. Swapping the numeric labels leaves the same grouping.",
+  "tip": "One global average erases the distinction between the two groups. Group before taking means.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "astype",
+    "transform",
+    "print",
+    "tolist",
+    "sum",
+    "to_dict",
+    "abs",
+    "groupby",
+    "min",
+    "max",
+    "mean"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(after[\"center\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Name the order column for the distance calculations.",
+        "Assign one when center six is strictly closer. A tie stays in group zero.",
+        "Compute the mean within each group and repeat it on member rows. Compare with the initial centers before repeating assignment.",
+        "Read the new representative for every customer."
+      ],
+      "output": "[2.0, 2.0, 6.0, 6.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(after.groupby(\"group\")[\"orders\"].mean().to_dict())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Name the order column for the distance calculations.",
+        "Assign one when center six is strictly closer. A tie stays in group zero.",
+        "Compute the mean within each group and repeat it on member rows. Compare with the initial centers before repeating assignment.",
+        "Summarize both frequency profiles in real units."
+      ],
+      "output": "{0: 2.0, 1: 6.0}"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Perform one K-Means assignment and recompute center locations by hand.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\n____\nprint(after[\"center\"].tolist())",
+      "expected": "Check your result against [2.0, 2.0, 6.0, 6.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "The centroid μ = Σx ÷ n averages the observations x assigned to a group of size n. WCSS adds (x − μ)² over all members of all groups.",
+        "Try astype(). s.astype('string') converts a column to text while preserving missing markers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = ____\nprint(after[\"center\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(after[\"center\"].tolist())",
+      "result": "[2.0, 2.0, 6.0, 6.0]",
+      "why": "Compute the mean within each group and repeat it on member rows. Compare with the initial centers before repeating assignment.",
+      "alternative": "Summarize both frequency profiles in real units."
+    },
+    "first": {
+      "problem": "Print the assigned cluster labels.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(____)",
+      "expected": "Check your result against [0, 0, 1, 1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "The comparison creates a zero or a one.",
+        "Try astype(). s.astype('string') converts a column to text while preserving missing markers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(after[\"group\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(after[\"group\"].tolist())",
+      "result": "[0, 0, 1, 1]",
+      "why": "The comparison creates a zero or a one.",
+      "alternative": "For orders 1, 3, 5 and 7, centers 1 and 6 yield distances (0,5), (2,3), (4,1) and (6,1). Updated centers are (1 + 3) ÷ 2 = 2 and (5 + 7) ÷ 2 = 6. WCSS falls from 0 + 4 + 1 + 1 = 6 to 1 + 1 + 1 + 1 = 4."
+    },
+    "second": {
+      "problem": "Compute the updated sum of squares.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(____)",
+      "expected": "Check your result against 4.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Square within-group deviations then add.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(((after[\"orders\"]-after[\"center\"])**2).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(((after[\"orders\"]-after[\"center\"])**2).sum())",
+      "result": "4.0",
+      "why": "Square within-group deviations then add.",
+      "alternative": "For orders 1, 3, 5 and 7, centers 1 and 6 yield distances (0,5), (2,3), (4,1) and (6,1). Updated centers are (1 + 3) ÷ 2 = 2 and (5 + 7) ÷ 2 = 6. WCSS falls from 0 + 4 + 1 + 1 = 6 to 1 + 1 + 1 + 1 = 4."
+    },
+    "third": {
+      "problem": "Count customers assigned to center two after updating.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare center values rather than customer values.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint((after[\"center\"]==2).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint((after[\"center\"]==2).sum())",
+      "result": "2",
+      "why": "Compare center values rather than customer values.",
+      "alternative": "For orders 1, 3, 5 and 7, centers 1 and 6 yield distances (0,5), (2,3), (4,1) and (6,1). Updated centers are (1 + 3) ÷ 2 = 2 and (5 + 7) ÷ 2 = 6. WCSS falls from 0 + 4 + 1 + 1 = 6 to 1 + 1 + 1 + 1 = 4."
+    },
+    "challenge": {
+      "problem": "Find the new nearest-center boundary on the number line.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(____)",
+      "expected": "Check your result against 4.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "For two distinct centers the midpoint is equally distant from each.",
+        "Try min(). Use min(a, b) to find the smaller limit or min(values) for a collection.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint((after[\"center\"].____()+after[\"center\"].max())/2)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint((after[\"center\"].min()+after[\"center\"].max())/2)",
+      "result": "4.0",
+      "why": "For two distinct centers the midpoint is equally distant from each.",
+      "alternative": "For orders 1, 3, 5 and 7, centers 1 and 6 yield distances (0,5), (2,3), (4,1) and (6,1). Updated centers are (1 + 3) ÷ 2 = 2 and (5 + 7) ÷ 2 = 6. WCSS falls from 0 + 4 + 1 + 1 = 6 to 1 + 1 + 1 + 1 = 4."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Perform one K-Means assignment and recompute center locations by hand.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after[\"orders\"].mean()\nprint(after[\"center\"].tolist())",
+      "expected": "Observed [4.0, 4.0, 4.0, 4.0]. Expected [2.0, 2.0, 6.0, 6.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "The centroid μ = Σx ÷ n averages the observations x assigned to a group of size n. WCSS adds (x − μ)² over all members of all groups.",
+        "Try astype(). s.astype('string') converts a column to text while preserving missing markers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\n____\nprint(after[\"center\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(after[\"center\"].tolist())",
+      "result": "[2.0, 2.0, 6.0, 6.0]",
+      "why": "One global average erases the distinction between the two groups. Group before taking means.",
+      "alternative": "Compute the mean within each group and repeat it on member rows. Compare with the initial centers before repeating assignment."
+    },
+    "business": {
+      "problem": "Would you call the second group better customers? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Summarize both frequency profiles in real units.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(after.groupby(\"group\")[\"orders\"].mean().to_dict())",
+      "result": "{0: 2.0, 1: 6.0}",
+      "why": "Describe the group as more frequent buyers. Compare contribution and returns before assigning a service budget. Swapping the numeric labels leaves the same grouping.",
+      "alternative": "For orders 1, 3, 5 and 7, centers 1 and 6 yield distances (0,5), (2,3), (4,1) and (6,1). Updated centers are (1 + 3) ÷ 2 = 2 and (5 + 7) ÷ 2 = 6. WCSS falls from 0 + 4 + 1 + 1 = 6 to 1 + 1 + 1 + 1 = 4."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-centroid-update-1",
+      "lesson": "py-centroid-update",
+      "topic": "Assign customers and update centroids",
+      "prompt": "What does assignment minimize for each point with fixed centers?",
+      "answer": "Distance to its selected center",
+      "explanation": "Each point goes to the nearest center.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Distance to its selected center",
+        "Customer spending"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-centroid-update-2",
+      "lesson": "py-centroid-update",
+      "topic": "Assign customers and update centroids",
+      "prompt": "Which summary updates a K-Means center?",
+      "answer": "Mean",
+      "explanation": "The mean minimizes within-group squared deviation.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Mean",
+        "Maximum"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-centroid-update-3",
+      "lesson": "py-centroid-update",
+      "topic": "Assign customers and update centroids",
+      "prompt": "Can a centroid fall between observed values?",
+      "answer": "Yes",
+      "explanation": "Means can be fractional.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-centroid-update-4",
+      "lesson": "py-centroid-update",
+      "topic": "Assign customers and update centroids",
+      "prompt": "Which operations form one iteration?",
+      "answer": "Assign nearest centers · Recalculate group averages",
+      "explanation": "Alternating these operations refines the partition.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Assign nearest centers",
+        "Recalculate group averages",
+        "Rank labels by profit"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Assign nearest centers",
+        "Recalculate group averages"
+      ]
+    },
+    {
+      "id": "py-centroid-update-5",
+      "lesson": "py-centroid-update",
+      "topic": "Assign customers and update centroids",
+      "prompt": "What is the updated center of shoppers with one and three orders?",
+      "answer": "2",
+      "explanation": "Their arithmetic mean is two.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-centroid-update-6",
+      "lesson": "py-centroid-update",
+      "topic": "Assign customers and update centroids",
+      "prompt": "Which group receives ties under this strict comparison?",
+      "answer": "0",
+      "explanation": "Only strictly closer to six becomes one.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-centroid-update-7",
+      "lesson": "py-centroid-update",
+      "topic": "Assign customers and update centroids",
+      "prompt": "What does WCSS measure?",
+      "answer": "Within-group squared dispersion",
+      "explanation": "Squared distances measure internal spread.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Within-group squared dispersion",
+        "Revenue growth"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-centroid-update-8",
+      "lesson": "py-centroid-update",
+      "topic": "Assign customers and update centroids",
+      "prompt": "Does label one guarantee greater value than label zero?",
+      "answer": "No",
+      "explanation": "Labels identify membership without a quality scale.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-centroid-update-trace-first",
+      "lesson": "py-centroid-update",
+      "topic": "Assign customers and update centroids",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(after[\"group\"].tolist())",
+      "answer": "[0, 0, 1, 1]",
+      "explanation": "The comparison creates a zero or a one.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint(after[\"group\"].tolist())"
+    },
+    {
+      "id": "py-centroid-update-trace-third",
+      "lesson": "py-centroid-update",
+      "topic": "Assign customers and update centroids",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint((after[\"center\"]==2).sum())",
+      "answer": "2",
+      "explanation": "Compare center values rather than customer values.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,5,7]})\nafter = before.copy()\nx = before[\"orders\"]\nafter[\"group\"] = ((x-6).abs() < (x-1).abs()).astype(int)\nafter[\"center\"] = after.groupby(\"group\")[\"orders\"].transform(\"mean\")\nprint((after[\"center\"]==2).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "orders"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "3"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "5"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "7"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "orders",
+        "group",
+        "center"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1.0",
+            "0.0",
+            "2.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "3.0",
+            "0.0",
+            "2.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "5.0",
+            "1.0",
+            "6.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "7.0",
+            "1.0",
+            "6.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

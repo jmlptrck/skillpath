@@ -1,0 +1,191 @@
+{
+  "name": "shop-returns",
+  "title": "Iloilo shop returns",
+  "goal": "Which branch has the higher net receipts once confirmed refunds are included?",
+  "fields": {
+    "receipt": "Unique payment event",
+    "branch": "Outlet that recorded the event",
+    "pesos": "Signed whole pesos, negative for approved refund"
+  },
+  "policy": "Accounting confirmed both reversals against original orders. Keep their signs. A payment event is not necessarily a new customer.",
+  "output": "750 950 1700",
+  "question": "Who would lead if the two refunds disappeared? Reconcile gross receipts, refunds and net receipts.",
+  "decision": "City leads gross receipts by ₱230 but trails net receipts by ₱200. The combined ₱2,270 less ₱570 reconciles to ₱1,700. Investigate return reasons before changing incentives.",
+  "challenge": "Would removing negative entries reverse your recommendation? Explain that risk in one sentence.",
+  "explanation": "Each signed amount updates only its branch. get supplies zero for a new branch. The three figures are City, Port and their combined receipts in pesos.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"shop-returns.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nprepared = []\ntotals = {}\nfor row in raw:\n    value = int(row[\"pesos\"])\n    branch = row[\"branch\"]\n    totals[branch] = totals.get(branch, 0) + value\n    prepared.append({**row, \"kind\": \"Refund\" if value < 0 else \"Sale\"})\nprint(totals[\"City\"], totals[\"Port\"], sum(totals.values()))",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "receipt",
+        "branch",
+        "pesos"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "A1",
+            "City",
+            "800"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "A2",
+            "City",
+            "450"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "A3",
+            "City",
+            "-500"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "B1",
+            "Port",
+            "600"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "B2",
+            "Port",
+            "420"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "B3",
+            "Port",
+            "-70"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "receipt",
+        "branch",
+        "pesos",
+        "kind"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "text"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "A1",
+            "City",
+            "800",
+            "Sale"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "A2",
+            "City",
+            "450",
+            "Sale"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "A3",
+            "City",
+            "-500",
+            "Refund"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "B1",
+            "Port",
+            "600",
+            "Sale"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "B2",
+            "Port",
+            "420",
+            "Sale"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "B3",
+            "Port",
+            "-70",
+            "Refund"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

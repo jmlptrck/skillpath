@@ -3,6 +3,7 @@
 use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\PythonToolkitController;
 use App\Http\Controllers\StudyController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,12 @@ Route::prefix('{current_team}')
         Route::get('activities/{assessment:slug}', [AssessmentController::class, 'show'])->name('activities.show');
         Route::get('attempts/{attempt}', [AssessmentController::class, 'history'])->whereNumber('attempt')->name('attempts.show');
         Route::get('datasets/store-sales.csv', [AssessmentController::class, 'download'])->name('sales.download');
+        Route::get('python/lab/ferry.csv', [AssessmentController::class, 'ferry'])->name('python.ferry');
+        Route::get('python/lab/{assessment:slug}/dataset', [AssessmentController::class, 'laboratory'])->name('python.laboratory');
+        Route::get('python/toolkit', [PythonToolkitController::class, 'show'])->name('python.toolkit');
+        Route::post('python/toolkit', [PythonToolkitController::class, 'compare'])->name('python.compare');
+        Route::get('python/{lesson:slug}/materials/{file}', [LearningController::class, 'material'])->name('python.material');
+        Route::get('python/{lesson:slug}/chart', [LearningController::class, 'chart'])->name('python.chart');
         Route::get('search', [LibraryController::class, 'search'])->name('search');
         Route::get('notes', [LibraryController::class, 'notes'])->name('notes');
         Route::get('lessons/{lesson:slug}/notes/new', [LibraryController::class, 'create'])->name('notes.create');

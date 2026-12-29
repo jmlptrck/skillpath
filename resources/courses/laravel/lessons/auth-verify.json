@@ -1,0 +1,250 @@
+{
+  "slug": "auth-verify",
+  "title": "Separate email verification from identity",
+  "topic": "Separate email verification from identity",
+  "language": "php",
+  "minutes": 45,
+  "requires": "auth-session",
+  "goal": "Check the verification condition independently of login.",
+  "intro": "An account exists but the owner has not confirmed access to the supplied email address.",
+  "discussion": "A Laravel user model can implement the MustVerifyEmail contract. The verification trait checks whether email_verified_at is present. Protect a confirmation-required route with auth and verified middleware. A verified email still does not imply team membership or a permission. The fixture creates two unsaved user objects. In a real app only the trusted confirmation flow should set verification state.",
+  "terms": "A verification timestamp records completion. Middleware enforces a prerequisite before an action.",
+  "analogy": "A registration card and confirmation of the delivery address represent separate checks.",
+  "syntax": "Simulate a previously verified fixture only. Never accept this field from a submitted profile.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $pending->hasVerifiedEmail() ? \"confirmed\" : \"pending\";",
+      "log": [
+        "pending"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Use Laravel’s authenticatable model and declare email verification support.",
+        "Keep the two fictional accounts separate.",
+        "Simulate a previously verified fixture only. Never accept this field from a submitted profile.",
+        "An unset timestamp represents pending verification."
+      ],
+      "output": "pending"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $confirmed->hasVerifiedEmail() ? \"verified\" : \"waiting\";",
+      "log": [
+        "verified"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Use Laravel’s authenticatable model and declare email verification support.",
+        "Keep the two fictional accounts separate.",
+        "Simulate a previously verified fixture only. Never accept this field from a submitted profile.",
+        "A timestamp is present on the second object."
+      ],
+      "output": "verified"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. An unset timestamp represents pending verification.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $pending->hasVerifiedEmail() ? \"confirmed\" : ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $pending->hasVerifiedEmail() ? \"confirmed\" : \"pending\";",
+      "expected": "pending",
+      "why": "An unset timestamp represents pending verification.",
+      "hints": [
+        "A verification timestamp records completion. Middleware enforces a prerequisite before an action.",
+        "An unset timestamp represents pending verification.",
+        "echo $pending->hasVerifiedEmai…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A timestamp is present on the second object."
+    },
+    "first": {
+      "problem": "Count confirmed fixtures.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho count(array_filter([$pending,$confirmed],fn ($u)=>$u->hasVerifiedEmail()));",
+      "expected": "1",
+      "why": "Only one object passes the trait check.",
+      "hints": [
+        "A verification timestamp records completion. Middleware enforces a prerequisite before an action.",
+        "Only one object passes the trait check.",
+        "echo count(array_filter([$pending,$confi…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A timestamp is present on the second object."
+    },
+    "second": {
+      "problem": "Check whether the pending model has been saved.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $pending->exists ? \"stored\" : \"unsaved\";",
+      "expected": "unsaved",
+      "why": "No insert has occurred.",
+      "hints": [
+        "A verification timestamp records completion. Middleware enforces a prerequisite before an action.",
+        "No insert has occurred.",
+        "echo $pending->exists …"
+      ],
+      "alternative": "Use the second worked example as a comparison. A timestamp is present on the second object."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $pending->hasVerifiedEmail() ? \"hold\" : \"allow\";",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $pending->hasVerifiedEmail() ? \"allow\" : \"hold\";",
+      "expected": "hold",
+      "why": "Let pending accounts reach the confirmation prompt instead of protected work.",
+      "hints": [
+        "A verification timestamp records completion. Middleware enforces a prerequisite before an action.",
+        "Let pending accounts reach the confirmation prompt instead of protected work.",
+        "echo $pending->hasVerified…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A timestamp is present on the second object."
+    },
+    "challenge": {
+      "problem": "Print yes if the model implements the verification contract.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $pending instanceof Illuminate\\Contracts\\Auth\\MustVerifyEmail ? \"yes\" : \"no\";",
+      "expected": "yes",
+      "why": "The account type declares the contract even before confirmation.",
+      "hints": [
+        "A verification timestamp records completion. Middleware enforces a prerequisite before an action.",
+        "The account type declares the contract even before confirmation.",
+        "echo $pending instanceof Illuminate\\Contr…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A timestamp is present on the second object."
+    }
+  },
+  "tip": "Let pending accounts reach the confirmation prompt instead of protected work.",
+  "summary": "A Laravel user model can implement the MustVerifyEmail contract. An unset timestamp represents pending verification.",
+  "questions": [
+    {
+      "prompt": "Which timestamp records confirmed email access?",
+      "answer": "email_verified_at",
+      "lesson": "auth-verify",
+      "topic": "Separate email verification from identity",
+      "difficulty": "Easy",
+      "explanation": "Creation does not imply confirmation.",
+      "format": "choice",
+      "choices": [
+        "email_verified_at",
+        "created_at"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-verify-1"
+    },
+    {
+      "prompt": "Which middleware checks email verification?",
+      "answer": "verified",
+      "lesson": "auth-verify",
+      "topic": "Separate email verification from identity",
+      "difficulty": "Easy",
+      "explanation": "Verified checks the verification contract.",
+      "format": "choice",
+      "choices": [
+        "verified",
+        "throttle"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-verify-2"
+    },
+    {
+      "prompt": "Does email confirmation grant membership in a team?",
+      "answer": "No",
+      "lesson": "auth-verify",
+      "topic": "Separate email verification from identity",
+      "difficulty": "Easy",
+      "explanation": "Membership is a separate relationship.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-verify-3"
+    },
+    {
+      "prompt": "Which method checks confirmation in the practice model?",
+      "answer": "hasVerifiedEmail",
+      "lesson": "auth-verify",
+      "topic": "Separate email verification from identity",
+      "difficulty": "Moderate",
+      "explanation": "The method reads verification state.",
+      "format": "choice",
+      "choices": [
+        "hasVerifiedEmail",
+        "getKey"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-verify-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho count(array_filter([$pending,$confirmed],fn ($u)=>$u->hasVerifiedEmail()));",
+      "answer": "1",
+      "lesson": "auth-verify",
+      "topic": "Separate email verification from identity",
+      "difficulty": "Moderate",
+      "explanation": "Only one object passes the trait check.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho count(array_filter([$pending,$confirmed],fn ($u)=>$u->hasVerifiedEmail()));",
+      "id": "auth-verify-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $pending->exists ? \"stored\" : \"unsaved\";",
+      "answer": "unsaved",
+      "lesson": "auth-verify",
+      "topic": "Separate email verification from identity",
+      "difficulty": "Moderate",
+      "explanation": "No insert has occurred.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $pending->exists ? \"stored\" : \"unsaved\";",
+      "id": "auth-verify-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $pending instanceof Illuminate\\Contracts\\Auth\\MustVerifyEmail ? \"yes\" : \"no\";",
+      "answer": "yes",
+      "lesson": "auth-verify",
+      "topic": "Separate email verification from identity",
+      "difficulty": "Moderate",
+      "explanation": "The account type declares the contract even before confirmation.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $pending instanceof Illuminate\\Contracts\\Auth\\MustVerifyEmail ? \"yes\" : \"no\";",
+      "id": "auth-verify-7"
+    },
+    {
+      "prompt": "Separate email verification from identity · Which ending gives hold?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";",
+      "answer": "echo $pending->hasVerifiedEmail() ? \"allow\" : \"hold\";",
+      "lesson": "auth-verify",
+      "topic": "Separate email verification from identity",
+      "difficulty": "Hard",
+      "explanation": "Let pending accounts reach the confirmation prompt instead of protected work.",
+      "format": "choice",
+      "choices": [
+        "echo $pending->hasVerifiedEmail() ? \"allow\" : \"hold\";",
+        "echo $pending->hasVerifiedEmail() ? \"hold\" : \"allow\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-verify-8"
+    },
+    {
+      "prompt": "Supply the missing token for output pending. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $pending->____() ? \"confirmed\" : \"pending\";",
+      "answer": "hasVerifiedEmail",
+      "lesson": "auth-verify",
+      "topic": "Separate email verification from identity",
+      "difficulty": "Hard",
+      "explanation": "An unset timestamp represents pending verification.",
+      "format": "text",
+      "id": "auth-verify-9"
+    },
+    {
+      "prompt": "Supply the missing token for output verified. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DemoMember extends Illuminate\\Foundation\\Auth\\User implements Illuminate\\Contracts\\Auth\\MustVerifyEmail {}\n$pending=new DemoMember(); $confirmed=new DemoMember();\n$confirmed->email_verified_at=\"2026-01-02 09:00:00\";\necho $confirmed->____() ? \"verified\" : \"waiting\";",
+      "answer": "hasVerifiedEmail",
+      "lesson": "auth-verify",
+      "topic": "Separate email verification from identity",
+      "difficulty": "Hard",
+      "explanation": "A timestamp is present on the second object.",
+      "format": "text",
+      "id": "auth-verify-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $pending->hasVerifiedEmail() ? \"confirmed\" : \"pending\";",
+    "pending"
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "slug": "auth-guard",
+  "title": "Handle signed-in and guest requests",
+  "topic": "Handle signed-in and guest requests",
+  "language": "php",
+  "minutes": 45,
+  "requires": "auth-identity",
+  "goal": "Inspect a guard before reading the current user.",
+  "intro": "A report looks up a user name even when a visitor has no session.",
+  "discussion": "A guard can report check, guest, user and id. A guest has no authenticated user and id may be null. Protect private pages with auth middleware and check the relevant policy. The exercise uses Laravel’s RequestGuard with a fixed resolver purely to simulate both outcomes. Never use a fixed identity as a production guard or attach this practice callback to the website.",
+  "terms": "A guest is unauthenticated. A resolver supplies an identity for the current request.",
+  "analogy": "A staffed counter may receive a verified employee or an unknown visitor.",
+  "syntax": "Return no identity for the second simulated request.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $member->check() ? \"signed in\" : \"guest\";",
+      "log": [
+        "signed in"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use an in-memory test identity. No real account is created.",
+        "Load the installed framework in the isolated practice process.",
+        "Start with a fictional clerk in team two.",
+        "Simulate a previously verified session for the practice clerk.",
+        "Return no identity for the second simulated request.",
+        "Check whether an identity is available."
+      ],
+      "output": "signed in"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $visitor->id() ?? \"guest\";",
+      "log": [
+        "guest"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use an in-memory test identity. No real account is created.",
+        "Load the installed framework in the isolated practice process.",
+        "Start with a fictional clerk in team two.",
+        "Simulate a previously verified session for the practice clerk.",
+        "Return no identity for the second simulated request.",
+        "Use a fallback for an absent identifier."
+      ],
+      "output": "guest"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Check whether an identity is available.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $member->check() ? \"signed in\" : ____",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $member->check() ? \"signed in\" : \"guest\";",
+      "expected": "signed in",
+      "why": "Check whether an identity is available.",
+      "hints": [
+        "A guest is unauthenticated. A resolver supplies an identity for the current request.",
+        "Check whether an identity is available.",
+        "echo $member->check() ?…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Use a fallback for an absent identifier."
+    },
+    "first": {
+      "problem": "Identify the signed-in guard’s account.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $member->id();",
+      "expected": "7",
+      "why": "The guard returns the clerk’s identifier.",
+      "hints": [
+        "A guest is unauthenticated. A resolver supplies an identity for the current request.",
+        "The guard returns the clerk’s identifier.",
+        "echo $mem…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Use a fallback for an absent identifier."
+    },
+    "second": {
+      "problem": "Check whether the visitor is a guest.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $visitor->guest() ? \"yes\" : \"no\";",
+      "expected": "yes",
+      "why": "A null user means no authenticated account.",
+      "hints": [
+        "A guest is unauthenticated. A resolver supplies an identity for the current request.",
+        "A null user means no authenticated account.",
+        "echo $visitor->gues…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Use a fallback for an absent identifier."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $visitor->check() ? \"login\" : \"private\";",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $visitor->guest() ? \"login\" : \"private\";",
+      "expected": "login",
+      "why": "Do not reverse the guest condition for a private page.",
+      "hints": [
+        "A guest is unauthenticated. A resolver supplies an identity for the current request.",
+        "Do not reverse the guest condition for a private page.",
+        "echo $visitor->guest()…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Use a fallback for an absent identifier."
+    },
+    "challenge": {
+      "problem": "Display the clerk role only if a member identity is present.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $member->user()?->role ?? \"unknown\";",
+      "expected": "clerk",
+      "why": "Guard against a missing identity before reading attributes.",
+      "hints": [
+        "A guest is unauthenticated. A resolver supplies an identity for the current request.",
+        "Guard against a missing identity before reading attributes.",
+        "echo $member->user()…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Use a fallback for an absent identifier."
+    }
+  },
+  "tip": "Do not reverse the guest condition for a private page.",
+  "summary": "A guard can report check, guest, user and id. Check whether an identity is available.",
+  "questions": [
+    {
+      "prompt": "Which guard method tests for an authenticated user?",
+      "answer": "check",
+      "lesson": "auth-guard",
+      "topic": "Handle signed-in and guest requests",
+      "difficulty": "Easy",
+      "explanation": "Check returns true when an identity exists.",
+      "format": "choice",
+      "choices": [
+        "check",
+        "guest"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-guard-1"
+    },
+    {
+      "prompt": "What can user return for a guest?",
+      "answer": "null",
+      "lesson": "auth-guard",
+      "topic": "Handle signed-in and guest requests",
+      "difficulty": "Easy",
+      "explanation": "No authenticated account exists.",
+      "format": "choice",
+      "choices": [
+        "null",
+        "Always a clerk"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-guard-2"
+    },
+    {
+      "prompt": "Which middleware normally restricts a route to signed-in users?",
+      "answer": "auth",
+      "lesson": "auth-guard",
+      "topic": "Handle signed-in and guest requests",
+      "difficulty": "Easy",
+      "explanation": "Guest middleware serves a different purpose.",
+      "format": "choice",
+      "choices": [
+        "auth",
+        "guest"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-guard-3"
+    },
+    {
+      "prompt": "Is this fixed resolver a production login mechanism?",
+      "answer": "No",
+      "lesson": "auth-guard",
+      "topic": "Handle signed-in and guest requests",
+      "difficulty": "Moderate",
+      "explanation": "It only supplies a local test identity.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-guard-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $member->id();",
+      "answer": "7",
+      "lesson": "auth-guard",
+      "topic": "Handle signed-in and guest requests",
+      "difficulty": "Moderate",
+      "explanation": "The guard returns the clerk’s identifier.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $member->id();",
+      "id": "auth-guard-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $visitor->guest() ? \"yes\" : \"no\";",
+      "answer": "yes",
+      "lesson": "auth-guard",
+      "topic": "Handle signed-in and guest requests",
+      "difficulty": "Moderate",
+      "explanation": "A null user means no authenticated account.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $visitor->guest() ? \"yes\" : \"no\";",
+      "id": "auth-guard-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $member->user()?->role ?? \"unknown\";",
+      "answer": "clerk",
+      "lesson": "auth-guard",
+      "topic": "Handle signed-in and guest requests",
+      "difficulty": "Moderate",
+      "explanation": "Guard against a missing identity before reading attributes.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $member->user()?->role ?? \"unknown\";",
+      "id": "auth-guard-7"
+    },
+    {
+      "prompt": "Handle signed-in and guest requests · Which ending gives login?\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());",
+      "answer": "echo $visitor->guest() ? \"login\" : \"private\";",
+      "lesson": "auth-guard",
+      "topic": "Handle signed-in and guest requests",
+      "difficulty": "Hard",
+      "explanation": "Do not reverse the guest condition for a private page.",
+      "format": "choice",
+      "choices": [
+        "echo $visitor->guest() ? \"login\" : \"private\";",
+        "echo $visitor->check() ? \"login\" : \"private\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-guard-8"
+    },
+    {
+      "prompt": "Supply the missing token for output signed in. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $member->____() ? \"signed in\" : \"guest\";",
+      "answer": "check",
+      "lesson": "auth-guard",
+      "topic": "Handle signed-in and guest requests",
+      "difficulty": "Hard",
+      "explanation": "Check whether an identity is available.",
+      "format": "text",
+      "id": "auth-guard-9"
+    },
+    {
+      "prompt": "Supply the missing token for output guest. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$member=new Illuminate\\Auth\\RequestGuard(fn()=>$staff,request());\n$visitor=new Illuminate\\Auth\\RequestGuard(fn()=>null,request());\necho $visitor->____() ?? \"guest\";",
+      "answer": "id",
+      "lesson": "auth-guard",
+      "topic": "Handle signed-in and guest requests",
+      "difficulty": "Hard",
+      "explanation": "Use a fallback for an absent identifier.",
+      "format": "text",
+      "id": "auth-guard-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $member->check() ? \"signed in\" : \"guest\";",
+    "signed in"
+  ]
+}

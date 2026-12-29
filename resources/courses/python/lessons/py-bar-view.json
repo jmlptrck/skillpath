@@ -1,0 +1,394 @@
+{
+  "slug": "py-bar-view",
+  "title": "Compare ticket volumes with bars",
+  "topic": "Compare ticket volumes with bars",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-eda-brief",
+  "goal": "Rank three branches and explain how a baseline affects apparent differences.",
+  "intro": "A ferry operator has one ticket total per branch for the same Saturday. Operations wants to allocate queue observers. First confirm that every desk reported a full day and that tickets count individual passengers.",
+  "discussion": "Matplotlib uses a figure as the page and axes as individual drawing areas. Trace from each category to the end of its bar and read the numeric axis. Both orientations encode magnitude by length. Truncating at 95 would make 140 look nine times as large as 100. Reserve a common zero baseline and choose horizontal bars for long place names.",
+  "terms": "A category names a group. A baseline is the starting value for a length. A subplot is one panel of a figure.",
+  "analogy": "Compare three measuring tapes anchored at the same wall.",
+  "syntax": "Pass the length field to sort_values. False puts the largest count first and moves entire rows together. Alphabetic sorting would ease lookup but hide rank.",
+  "manual": "Manila leads Iloilo by 140 − 100 = 40 passengers. Relative to Iloilo that is 40 ÷ 100 = 40%. The overall load is 365.",
+  "decision": "Which branch should get the first observer, and what could reverse that choice?",
+  "summary": "Start with Manila given its 140 tickets out of 365. Check peak-hour arrivals per open desk before moving staff.",
+  "tip": "Default ascending order puts the smallest ticket count first. Check the leading label against the maximum before naming a leader.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "sort_values",
+    "print",
+    "tolist",
+    "min",
+    "sum",
+    "max",
+    "iloc",
+    "subplots",
+    "bar",
+    "ax.set",
+    "barh",
+    "show"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nafter = before.copy()\nafter = before.sort_values(\"tickets\", ascending=False)\nprint(after[\"branch\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Pass the length field to sort_values. False puts the largest count first and moves entire rows together. Alphabetic sorting would ease lookup but hide rank.",
+        "Read category order from left to right for bar or bottom to top for barh."
+      ],
+      "output": "['Manila', 'Cebu', 'Iloilo']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nprint(before[\"tickets\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Recover total volume and check against the register."
+      ],
+      "output": "365"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Rank three branches and explain how a baseline affects apparent differences.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nafter = before.copy()\n____\nprint(after[\"branch\"].tolist())",
+      "expected": "Check your result against ['Manila', 'Cebu', 'Iloilo']. Explain what changed and what stayed the same.",
+      "hints": [
+        "A category names a group. A baseline is the starting value for a length. A subplot is one panel of a figure.",
+        "Try sort_values(). df.sort_values(['qty','id'], ascending=[False,True]) ranks larger quantities first and breaks ties by increasing ID.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nafter = before.copy()\nafter = ____\nprint(after[\"branch\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nafter = before.copy()\nafter = before.sort_values(\"tickets\", ascending=False)\nprint(after[\"branch\"].tolist())",
+      "result": "['Manila', 'Cebu', 'Iloilo']",
+      "why": "Pass the length field to sort_values. False puts the largest count first and moves entire rows together. Alphabetic sorting would ease lookup but hide rank.",
+      "alternative": "Recover total volume and check against the register."
+    },
+    "first": {
+      "problem": "Predict the shortest length in passengers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nprint(____)",
+      "expected": "Check your result against 100. Explain what changed and what stayed the same.",
+      "hints": [
+        "Read the smallest value on the length axis.",
+        "Try min(). Use min(a, b) to find the smaller limit or min(values) for a collection.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nprint(before[\"tickets\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nprint(before[\"tickets\"].min())",
+      "result": "100",
+      "why": "Read the smallest value on the length axis.",
+      "alternative": "Manila leads Iloilo by 140 − 100 = 40 passengers. Relative to Iloilo that is 40 ÷ 100 = 40%. The overall load is 365."
+    },
+    "second": {
+      "problem": "Print the leader from the ranked table.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nafter = before.copy()\nafter = before.sort_values(\"tickets\", ascending=False)\nprint(____)",
+      "expected": "Check your result against Manila. Explain what changed and what stayed the same.",
+      "hints": [
+        "Take position zero after sorting.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nafter = before.copy()\nafter = before.sort_values(\"tickets\", ascending=False)\nprint(after.____[0][\"branch\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nafter = before.copy()\nafter = before.sort_values(\"tickets\", ascending=False)\nprint(after.iloc[0][\"branch\"])",
+      "result": "Manila",
+      "why": "Take position zero after sorting.",
+      "alternative": "Manila leads Iloilo by 140 − 100 = 40 passengers. Relative to Iloilo that is 40 ÷ 100 = 40%. The overall load is 365."
+    },
+    "third": {
+      "problem": "Compute the gap between the longest and shortest bars.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nprint(____)",
+      "expected": "Check your result against 40. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract extremes in the same unit.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nprint(before[\"tickets\"].____()-before[\"tickets\"].min())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nprint(before[\"tickets\"].max()-before[\"tickets\"].min())",
+      "result": "40",
+      "why": "Subtract extremes in the same unit.",
+      "alternative": "Manila leads Iloilo by 140 − 100 = 40 passengers. Relative to Iloilo that is 40 ÷ 100 = 40%. The overall load is 365."
+    },
+    "challenge": {
+      "problem": "Change the horizontal panel to show the leader at the top. Print the needed input order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nafter = before.copy()\nafter = before.sort_values(\"tickets\", ascending=False)\nprint(____)",
+      "expected": "Check your result against ['Iloilo', 'Cebu', 'Manila']. Explain what changed and what stayed the same.",
+      "hints": [
+        "The first category appears at the bottom. Reverse both label and length sequences together when drawing.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nafter = before.copy()\nafter = before.sort_values(\"tickets\", ascending=False)\nprint(after[\"branch\"].____[::-1].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nafter = before.copy()\nafter = before.sort_values(\"tickets\", ascending=False)\nprint(after[\"branch\"].iloc[::-1].tolist())",
+      "result": "['Iloilo', 'Cebu', 'Manila']",
+      "why": "The first category appears at the bottom. Reverse both label and length sequences together when drawing.",
+      "alternative": "Manila leads Iloilo by 140 − 100 = 40 passengers. Relative to Iloilo that is 40 ÷ 100 = 40%. The overall load is 365."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Rank three branches and explain how a baseline affects apparent differences.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nafter = before.copy()\nafter = before.sort_values(\"tickets\")\nprint(after[\"branch\"].tolist())",
+      "expected": "Observed ['Iloilo', 'Cebu', 'Manila']. Expected ['Manila', 'Cebu', 'Iloilo']. Identify the cause and explain the business risk.",
+      "hints": [
+        "A category names a group. A baseline is the starting value for a length. A subplot is one panel of a figure.",
+        "Try sort_values(). df.sort_values(['qty','id'], ascending=[False,True]) ranks larger quantities first and breaks ties by increasing ID.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nafter = before.copy()\n____\nprint(after[\"branch\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nafter = before.copy()\nafter = before.sort_values(\"tickets\", ascending=False)\nprint(after[\"branch\"].tolist())",
+      "result": "['Manila', 'Cebu', 'Iloilo']",
+      "why": "Default ascending order puts the smallest ticket count first. Check the leading label against the maximum before naming a leader.",
+      "alternative": "Pass the length field to sort_values. False puts the largest count first and moves entire rows together. Alphabetic sorting would ease lookup but hide rank."
+    },
+    "business": {
+      "problem": "Which branch should get the first observer, and what could reverse that choice? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Recover total volume and check against the register.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nprint(before[\"tickets\"].sum())",
+      "result": "365",
+      "why": "Start with Manila given its 140 tickets out of 365. Check peak-hour arrivals per open desk before moving staff.",
+      "alternative": "Manila leads Iloilo by 140 − 100 = 40 passengers. Relative to Iloilo that is 40 ÷ 100 = 40%. The overall load is 365."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-bar-view-1",
+      "lesson": "py-bar-view",
+      "topic": "Compare ticket volumes with bars",
+      "prompt": "What controls the height in the vertical panel?",
+      "answer": "Ticket count",
+      "explanation": "Each number is a Saturday count.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Ticket count",
+        "Row index"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-bar-view-2",
+      "lesson": "py-bar-view",
+      "topic": "Compare ticket volumes with bars",
+      "prompt": "Which method draws horizontal bars?",
+      "answer": "barh",
+      "explanation": "The h signals horizontal orientation.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-bar-view-3",
+      "lesson": "py-bar-view",
+      "topic": "Compare ticket volumes with bars",
+      "prompt": "Can you read travel time from the ticket lengths?",
+      "answer": "No",
+      "explanation": "The measured unit is passengers.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-bar-view-4",
+      "lesson": "py-bar-view",
+      "topic": "Compare ticket volumes with bars",
+      "prompt": "What should survive a rank sort?",
+      "answer": "Branch and count pairing · Overall total",
+      "explanation": "Move each record together.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Branch and count pairing",
+        "Overall total",
+        "Original row positions"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Branch and count pairing",
+        "Overall total"
+      ]
+    },
+    {
+      "id": "py-bar-view-5",
+      "lesson": "py-bar-view",
+      "topic": "Compare ticket volumes with bars",
+      "prompt": "Choose the clearer setup for thirty long terminal names.",
+      "answer": "Tall horizontal chart",
+      "explanation": "More vertical space leaves room for names.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Tall horizontal chart",
+        "Narrow vertical panel"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-bar-view-6",
+      "lesson": "py-bar-view",
+      "topic": "Compare ticket volumes with bars",
+      "prompt": "Which branch sits in the middle by volume?",
+      "answer": "Cebu",
+      "explanation": "Its 125 tickets lie between 100 and 140.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-bar-view-7",
+      "lesson": "py-bar-view",
+      "topic": "Compare ticket volumes with bars",
+      "prompt": "A manager sets the vertical minimum to 99. What becomes distorted?",
+      "answer": "Length ratios",
+      "explanation": "Visible lengths now measure excess over 99.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Length ratios",
+        "Category spelling"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-bar-view-8",
+      "lesson": "py-bar-view",
+      "topic": "Compare ticket volumes with bars",
+      "prompt": "What extra data would help compare pressure on tellers?",
+      "answer": "Hours staffed",
+      "explanation": "Staff exposure determines load per staff hour.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Hours staffed",
+        "Bar color"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-bar-view-trace-first",
+      "lesson": "py-bar-view",
+      "topic": "Compare ticket volumes with bars",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nprint(before[\"tickets\"].min())",
+      "answer": "100",
+      "explanation": "Read the smallest value on the length axis.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nprint(before[\"tickets\"].min())"
+    },
+    {
+      "id": "py-bar-view-trace-third",
+      "lesson": "py-bar-view",
+      "topic": "Compare ticket volumes with bars",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nprint(before[\"tickets\"].max()-before[\"tickets\"].min())",
+      "answer": "40",
+      "explanation": "Subtract extremes in the same unit.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Iloilo\",\"Manila\"],\"tickets\":[125,100,140]})\nprint(before[\"tickets\"].max()-before[\"tickets\"].min())"
+    }
+  ],
+  "chart": {
+    "type": "static",
+    "caption": "Manila sold 140 tickets, Cebu 125 and Iloilo 100. Both views start at zero. Use horizontal bars to accommodate long branch names.",
+    "code": "import matplotlib.pyplot as plt\nfig,(left,right)=plt.subplots(1,2,figsize=(9,4),layout=\"constrained\")\nleft.bar(after[\"branch\"],after[\"tickets\"],color=\"#175db7\")\nleft.set(ylabel=\"Tickets\",title=\"Volume by branch\")\nright.barh(after[\"branch\"],after[\"tickets\"],color=\"#15755e\")\nright.set(xlabel=\"Tickets\",title=\"Same totals\")\nplt.show()",
+    "lines": [
+      "Load Matplotlib’s plotting interface as plt.",
+      "Create two drawing areas in one row to compare orientations on the same data.",
+      "Use branch labels for positions and ticket counts as heights. A single hue avoids implying extra groups.",
+      "State the measured quantity so heights have meaning.",
+      "Swap vertical height for horizontal length. The first category starts at the bottom.",
+      "Label the measurement axis. Keep the default zero baseline for magnitude comparisons.",
+      "Display the current figure in Jupyter. Use fig.savefig with a fresh file path before show to export a static copy."
+    ]
+  },
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "branch",
+        "tickets"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Cebu",
+            "125"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Iloilo",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "Manila",
+            "140"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "branch",
+        "tickets"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "2",
+          "cells": [
+            "Manila",
+            "140"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "0",
+          "cells": [
+            "Cebu",
+            "125"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Iloilo",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

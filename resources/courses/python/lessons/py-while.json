@@ -1,0 +1,289 @@
+{
+  "goal": "Use bounded repetition and distinguish break from continue.",
+  "intro": "A clerk checks a queue until a review limit is reached. Blank records need investigation, while a closing marker ends the file.",
+  "discussion": "Use while when repetition depends on a changing condition. Identify the starting state, continuation test and progress step. With three records left, decrement after each review until zero. break exits the nearest loop. continue skips only the remaining work in the current pass. In a while loop, update the position before a possible continue so it cannot stall.",
+  "analogy": "A ticket dispenser advances after each customer. A closed sign stops the queue entirely.",
+  "terms": "Termination means the loop ends. A sentinel is a special value marking a boundary. A counter tracks progress.",
+  "syntax": "Use while condition followed by a colon and an indented block. -= subtracts and reassigns. Compare with a for loop when the entries are already known.",
+  "slug": "py-while",
+  "requires": "py-loops",
+  "title": "Stop, skip and repeat deliberately",
+  "topic": "Stop, skip and repeat deliberately",
+  "minutes": 35,
+  "language": "python",
+  "examples": [
+    {
+      "code": "left = 3\nwhile left > 0:\n    left -= 1\nprint(left)",
+      "lines": [
+        "Start with three reviews.",
+        "Repeat only with work remaining.",
+        "Consume one entry each pass.",
+        "Confirm that nothing remains."
+      ],
+      "output": "0"
+    },
+    {
+      "code": "total = 0\nfor x in [20, None, 30, \"END\", 90]:\n    if x is None:\n        continue\n    if x == \"END\":\n        break\n    total += x\nprint(total)",
+      "lines": [
+        "Initialize the known subtotal.",
+        "Read a stream with a missing value and terminator.",
+        "Recognize a missing amount.",
+        "Skip addition for this record.",
+        "Check the end marker.",
+        "Stop before trailing records.",
+        "Accumulate known amounts only.",
+        "Report the subtotal and investigate the blank separately."
+      ],
+      "output": "50"
+    }
+  ],
+  "decision": "May the known subtotal be presented as complete when one amount is missing?",
+  "tip": "Including zero performs an extra decrement. Stop with no work left.",
+  "summary": "Use while when repetition depends on a changing condition. Disclose the missing amount and reconcile it before reporting a final total.",
+  "tasks": {
+    "guided": {
+      "problem": "Trace the first example on paper. Complete the final line below, run the cell and explain the result.",
+      "solution": "left = 3\nwhile left > 0:\n    left -= 1\nprint(left)",
+      "result": "0",
+      "why": "Confirm that nothing remains.",
+      "starter": "left = 3\nwhile left > 0:\n    left -= 1\nprint(____)",
+      "expected": "Your program should display 0. Include the meaning of this result.",
+      "alternative": "Trace each iteration in a table with a row for each input and the result so far.",
+      "hints": [
+        "Confirm that nothing remains.",
+        "Use print() to inspect the result without changing it.",
+        "left = 3\n    …"
+      ]
+    },
+    "first": {
+      "problem": "Count down from four to one and print the stopping value.",
+      "solution": "x=4\nwhile x>1:\n    x-=1\nprint(x)",
+      "result": "1",
+      "why": "The condition fails at one.",
+      "starter": "",
+      "expected": "Your program should display 1. Include the meaning of this result.",
+      "alternative": "Trace each iteration in a table with a row for each input and the result so far.",
+      "hints": [
+        "The condition fails at one.",
+        "Use print() to inspect the result without changing it.",
+        "x=4\n    …"
+      ]
+    },
+    "second": {
+      "problem": "Count records before STOP in A, STOP, B.",
+      "solution": "n=0\nfor x in [\"A\",\"STOP\",\"B\"]:\n    if x==\"STOP\":\n        break\n    n+=1\nprint(n)",
+      "result": "1",
+      "why": "The marker terminates processing.",
+      "starter": "",
+      "expected": "Your program should display 1. Include the meaning of this result.",
+      "alternative": "Trace the selected branch with the opposite condition and compare outcomes.",
+      "hints": [
+        "The marker terminates processing.",
+        "Use print() to inspect the result without changing it.",
+        "n=0\n    …"
+      ]
+    },
+    "third": {
+      "problem": "Skip closed claims and count open ones in open, closed, open.",
+      "solution": "n=0\nfor x in [\"open\",\"closed\",\"open\"]:\n    if x==\"closed\":\n        continue\n    n+=1\nprint(n)",
+      "result": "2",
+      "why": "The loop resumes after a skipped claim.",
+      "starter": "",
+      "expected": "Your program should display 2. Include the meaning of this result.",
+      "alternative": "Trace the selected branch with the opposite condition and compare outcomes.",
+      "hints": [
+        "The loop resumes after a skipped claim.",
+        "Use print() to inspect the result without changing it.",
+        "n=0\n    …"
+      ]
+    },
+    "debug": {
+      "problem": "Stop the countdown at zero. Identify the cause and fix the code.",
+      "solution": "x=3\nwhile x>0:\n    x-=1\nprint(x)",
+      "result": "0",
+      "why": "Including zero performs an extra decrement. Stop with no work left.",
+      "starter": "x=3\nwhile x>=0:\n    x-=1\nprint(x)",
+      "expected": "Observed -1. Expected 0. Explain the difference.",
+      "alternative": "Trace each iteration in a table with a row for each input and the result so far.",
+      "hints": [
+        "Use while condition followed by a colon and an indented block. -= subtracts and reassigns. Compare with a for loop when the entries are already known.",
+        "Use print() to inspect the result without changing it.",
+        "x=3\n    …"
+      ]
+    },
+    "business": {
+      "problem": "May the known subtotal be presented as complete when one amount is missing? Support your recommendation with the worked evidence.",
+      "solution": "total = 0\nfor x in [20, None, 30, \"END\", 90]:\n    if x is None:\n        continue\n    if x == \"END\":\n        break\n    total += x\nprint(total)\n# Disclose the missing amount and reconcile it before reporting a final total.",
+      "result": "50",
+      "why": "Disclose the missing amount and reconcile it before reporting a final total.",
+      "starter": "",
+      "expected": "Check the displayed result and explain it in context. Compare with the reference after your attempt.",
+      "alternative": "Trace the selected branch with the opposite condition and compare outcomes.",
+      "hints": [
+        "Describe the decision, the evidence and one uncertainty before choosing an action.",
+        "Use print() to inspect the result without changing it.",
+        "total = 0\n    …"
+      ]
+    },
+    "challenge": {
+      "problem": "Limit processing to two claims even when five are waiting. Print the remaining count.",
+      "solution": "left=5\ndone=0\nwhile left and done<2:\n    left-=1\n    done+=1\nprint(left)",
+      "result": "3",
+      "why": "A work limit is a second stopping condition.",
+      "starter": "",
+      "expected": "Your program should display 3. Include the meaning of this result.",
+      "alternative": "Trace each iteration in a table with a row for each input and the result so far.",
+      "hints": [
+        "A work limit is a second stopping condition.",
+        "Use print() to inspect the result without changing it.",
+        "left=5\n    …"
+      ]
+    }
+  },
+  "questions": [
+    {
+      "prompt": "Which statement exits the nearest loop?",
+      "answer": "break",
+      "explanation": "It ends iteration immediately.",
+      "lesson": "py-while",
+      "topic": "Stop, skip and repeat deliberately",
+      "difficulty": "Easy",
+      "id": "py-while-1",
+      "format": "text"
+    },
+    {
+      "prompt": "Which keyword skips just this pass?",
+      "answer": "continue",
+      "explanation": "It resumes at the next iteration.",
+      "lesson": "py-while",
+      "topic": "Stop, skip and repeat deliberately",
+      "difficulty": "Easy",
+      "id": "py-while-2",
+      "format": "text"
+    },
+    {
+      "prompt": "A while loop can execute zero times.",
+      "answer": "True",
+      "explanation": "The condition is tested first.",
+      "lesson": "py-while",
+      "topic": "Stop, skip and repeat deliberately",
+      "difficulty": "Easy",
+      "id": "py-while-3",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Compare your choice with the stated assumptions."
+    },
+    {
+      "prompt": "What helps prevent endless repetition?",
+      "answer": "Changing counter · Reachable stop condition",
+      "explanation": "The loop must make progress toward termination.",
+      "lesson": "py-while",
+      "topic": "Stop, skip and repeat deliberately",
+      "difficulty": "Moderate",
+      "id": "py-while-4",
+      "format": "multi",
+      "choices": [
+        "Changing counter",
+        "Reachable stop condition",
+        "Longer labels"
+      ],
+      "incorrect": "Compare your choice with the stated assumptions.",
+      "keys": [
+        "Changing counter",
+        "Reachable stop condition"
+      ]
+    },
+    {
+      "prompt": "What is a designated end marker called?",
+      "answer": "Sentinel",
+      "explanation": "It signals a stopping point.",
+      "lesson": "py-while",
+      "topic": "Stop, skip and repeat deliberately",
+      "difficulty": "Moderate",
+      "id": "py-while-5",
+      "format": "choice",
+      "choices": [
+        "Sentinel",
+        "Accumulator"
+      ],
+      "incorrect": "Compare your choice with the stated assumptions."
+    },
+    {
+      "prompt": "Which test recognizes an absent Python value?",
+      "answer": "is None",
+      "explanation": "Zero can be valid data.",
+      "lesson": "py-while",
+      "topic": "Stop, skip and repeat deliberately",
+      "difficulty": "Moderate",
+      "id": "py-while-6",
+      "format": "choice",
+      "choices": [
+        "is None",
+        "== 0"
+      ],
+      "incorrect": "Compare your choice with the stated assumptions."
+    },
+    {
+      "prompt": "Which loop fits a fixed list naturally?",
+      "answer": "for",
+      "explanation": "The iterable already defines the sequence.",
+      "lesson": "py-while",
+      "topic": "Stop, skip and repeat deliberately",
+      "difficulty": "Moderate",
+      "id": "py-while-7",
+      "format": "choice",
+      "choices": [
+        "for",
+        "Unbounded while True"
+      ],
+      "incorrect": "Compare your choice with the stated assumptions."
+    },
+    {
+      "prompt": "Predict the printed output\nx=4\nwhile x>1:\n    x-=1\nprint(x)",
+      "answer": "1",
+      "explanation": "The condition fails at one.",
+      "lesson": "py-while",
+      "topic": "Stop, skip and repeat deliberately",
+      "difficulty": "Hard",
+      "id": "py-while-13",
+      "format": "text",
+      "source": "x=4\nwhile x>1:\n    x-=1\nprint(x)"
+    },
+    {
+      "prompt": "A queue update sits after continue on the blank branch. What failure can a blank cause?",
+      "answer": "The same record can repeat forever",
+      "explanation": "The position never advances on that branch.",
+      "lesson": "py-while",
+      "topic": "Stop, skip and repeat deliberately",
+      "difficulty": "Moderate",
+      "id": "py-while-14",
+      "format": "choice",
+      "choices": [
+        "The same record can repeat forever",
+        "The file automatically closes"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    },
+    {
+      "prompt": "An export contains two batches separated by END. Which action limits a single pass to the first batch?",
+      "answer": "Break at END",
+      "explanation": "Continuing would process the second batch.",
+      "lesson": "py-while",
+      "topic": "Stop, skip and repeat deliberately",
+      "difficulty": "Hard",
+      "id": "py-while-15",
+      "format": "choice",
+      "choices": [
+        "Break at END",
+        "Continue at END"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    }
+  ],
+  "functions": [
+    "print"
+  ]
+}

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Closure;
 use Database\Factories\AssessmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -9,8 +10,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\In;
 
 /** @property list<array{prompt: string, choices?: list<string>, answer: string, explanation: string, topic?: string, lesson?: string, format?: string}> $questions */
 #[Fillable(['lesson_id', 'slug', 'title', 'type', 'instructions', 'questions', 'scope'])]
@@ -81,14 +80,27 @@ class Assessment extends Model
 
     /**
      * @param  array<string, mixed>  $question
-     * @return list<string|In>
+     * @return list<string|Closure>
      */
     public static function answerRules(array $question): array
     {
+        // Compare literal code tokens directly. CSV validation rules can absorb a trailing backslash.
+        $allowed = static function (string $attribute, mixed $value, Closure $fail) use ($question): void {
+            $seen = [];
+            foreach (is_array($value) ? $value : [$value] as $choice) {
+                if (! is_string($choice) || ! in_array($choice, $question['choices'], true) || isset($seen[$choice])) {
+                    $fail('Choose each answer from the available options at most once.');
+
+                    return;
+                }
+                $seen[$choice] = true;
+            }
+        };
+
         return match (true) {
-            ($question['format'] ?? null) === 'multi' => ['required', 'array', 'list', 'min:1', 'max:'.count($question['choices']), Rule::in($question['choices'])],
+            ($question['format'] ?? null) === 'multi' => ['required', 'array', 'list', 'min:1', 'max:'.count($question['choices']), $allowed],
             ($question['format'] ?? null) === 'text' => ['required', 'string', 'max:250'],
-            isset($question['choices']) => ['required', 'string', Rule::in($question['choices'])],
+            isset($question['choices']) => ['required', 'string', $allowed],
             ($question['format'] ?? null) === 'code' => ['required', 'string', 'max:250'],
             default => ['required', 'string', 'max:12', 'regex:/^\d+(\.\d{1,2})?$/'],
         };

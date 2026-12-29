@@ -1,0 +1,404 @@
+{
+  "slug": "py-eda-exceptions",
+  "title": "Investigate anomalies before recommending action",
+  "topic": "Investigate anomalies before recommending action",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-eda-product",
+  "goal": "Identify unusual inventory movements and connect them with operating events.",
+  "intro": "A warehouse sends 10 to 13 units most mornings. One transfer shows 95 and another 84. A confirmed school shipment explains the first movement. The second lacks authorization.",
+  "discussion": "Start with a documented operational threshold and list exceptions. Match event dates to promotions, transfer approvals and source vouchers. An unusual record with evidence may be valid and should remain in measured throughput. An unexplained one deserves review, without accusations. Compare totals under alternative assumptions and record who will resolve the uncertainty.",
+  "terms": "A contextual anomaly is unusual under specific conditions. An exception queue is a list requiring evidence review.",
+  "analogy": "A large truck at a small shop makes sense on a planned delivery day. Check the schedule first.",
+  "syntax": "Combine the volume screen with the event register. This validated example assumes only unknown events lack evidence.",
+  "manual": "Movements of 10, 12, 95 and 84 total 201. Both high values exceed the 50-unit review rule. Only 84 lacks an explanation. Verified activity totals 117 if that one row is held apart.",
+  "decision": "Should the supervisor remove both high transfers?",
+  "summary": "Keep the approved 95. Report 84 as unresolved and request its authorization from operations. Keep the observed 201 separate from the supported 117.",
+  "tip": "Size alone includes the cleared shipment. Keep the raw screen and the unresolved queue distinct.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "round",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nafter = before.copy()\nlarge = before[\"units\"]>50\nafter[\"investigate\"] = large & (before[\"event\"]==\"unknown\")\nprint(after[\"investigate\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Apply the warehouse’s review threshold.",
+        "Combine the volume screen with the event register. This validated example assumes only unknown events lack evidence.",
+        "Observe how the approved large shipment remains outside the unresolved queue."
+      ],
+      "output": "[False, False, False, True]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nafter = before.copy()\nlarge = before[\"units\"]>50\nafter[\"investigate\"] = large & (before[\"event\"]==\"unknown\")\nprint(before[\"units\"].sum(),after.loc[after[\"investigate\"]==False,\"units\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Apply the warehouse’s review threshold.",
+        "Combine the volume screen with the event register. This validated example assumes only unknown events lack evidence.",
+        "Show observed volume beside the supported subtotal."
+      ],
+      "output": "201 117"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Identify unusual inventory movements and connect them with operating events.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nafter = before.copy()\nlarge = before[\"units\"]>50\n____\nprint(after[\"investigate\"].tolist())",
+      "expected": "Check your result against [False, False, False, True]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A contextual anomaly is unusual under specific conditions. An exception queue is a list requiring evidence review.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nafter = before.copy()\nlarge = before[\"units\"]>50\nafter[\"investigate\"] = ____\nprint(after[\"investigate\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nafter = before.copy()\nlarge = before[\"units\"]>50\nafter[\"investigate\"] = large & (before[\"event\"]==\"unknown\")\nprint(after[\"investigate\"].tolist())",
+      "result": "[False, False, False, True]",
+      "why": "Combine the volume screen with the event register. This validated example assumes only unknown events lack evidence.",
+      "alternative": "Show observed volume beside the supported subtotal."
+    },
+    "first": {
+      "problem": "Count high-volume movements before checking evidence.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Both large transfers pass the review threshold.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nprint((before[\"units\"]>50).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nprint((before[\"units\"]>50).sum())",
+      "result": "2",
+      "why": "Both large transfers pass the review threshold.",
+      "alternative": "Movements of 10, 12, 95 and 84 total 201. Both high values exceed the 50-unit review rule. Only 84 lacks an explanation. Verified activity totals 117 if that one row is held apart."
+    },
+    "second": {
+      "problem": "Calculate unexplained movement as a percent of the full file to one decimal place.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nafter = before.copy()\nlarge = before[\"units\"]>50\nafter[\"investigate\"] = large & (before[\"event\"]==\"unknown\")\nprint(____)",
+      "expected": "Check your result against 41.8. Explain what changed and what stayed the same.",
+      "hints": [
+        "Quantify the uncertainty in units.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nafter = before.copy()\nlarge = before[\"units\"]>50\nafter[\"investigate\"] = large & (before[\"event\"]==\"unknown\")\nprint(round(100*after.____[after[\"investigate\"],\"units\"].sum()/before[\"units\"].sum(),1))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nafter = before.copy()\nlarge = before[\"units\"]>50\nafter[\"investigate\"] = large & (before[\"event\"]==\"unknown\")\nprint(round(100*after.loc[after[\"investigate\"],\"units\"].sum()/before[\"units\"].sum(),1))",
+      "result": "41.8",
+      "why": "Quantify the uncertainty in units.",
+      "alternative": "Movements of 10, 12, 95 and 84 total 201. Both high values exceed the 50-unit review rule. Only 84 lacks an explanation. Verified activity totals 117 if that one row is held apart."
+    },
+    "third": {
+      "problem": "Find verified school delivery size.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nprint(____)",
+      "expected": "Check your result against 95. Explain what changed and what stayed the same.",
+      "hints": [
+        "The event log explains one high record.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nprint(before.____[before[\"event\"]==\"school\",\"units\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nprint(before.loc[before[\"event\"]==\"school\",\"units\"].sum())",
+      "result": "95",
+      "why": "The event log explains one high record.",
+      "alternative": "Movements of 10, 12, 95 and 84 total 201. Both high values exceed the 50-unit review rule. Only 84 lacks an explanation. Verified activity totals 117 if that one row is held apart."
+    },
+    "challenge": {
+      "problem": "Compute the understated volume if every high transfer were omitted.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nprint(____)",
+      "expected": "Check your result against 22. Explain what changed and what stayed the same.",
+      "hints": [
+        "The unsafe policy excludes real throughput.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nprint(before.____[before[\"units\"]<=50,\"units\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nprint(before.loc[before[\"units\"]<=50,\"units\"].sum())",
+      "result": "22",
+      "why": "The unsafe policy excludes real throughput.",
+      "alternative": "Movements of 10, 12, 95 and 84 total 201. Both high values exceed the 50-unit review rule. Only 84 lacks an explanation. Verified activity totals 117 if that one row is held apart."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Identify unusual inventory movements and connect them with operating events.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nafter = before.copy()\nlarge = before[\"units\"]>50\nafter[\"investigate\"] = large\nprint(after[\"investigate\"].tolist())",
+      "expected": "Observed [False, False, True, True]. Expected [False, False, False, True]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A contextual anomaly is unusual under specific conditions. An exception queue is a list requiring evidence review.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nafter = before.copy()\nlarge = before[\"units\"]>50\n____\nprint(after[\"investigate\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nafter = before.copy()\nlarge = before[\"units\"]>50\nafter[\"investigate\"] = large & (before[\"event\"]==\"unknown\")\nprint(after[\"investigate\"].tolist())",
+      "result": "[False, False, False, True]",
+      "why": "Size alone includes the cleared shipment. Keep the raw screen and the unresolved queue distinct.",
+      "alternative": "Combine the volume screen with the event register. This validated example assumes only unknown events lack evidence."
+    },
+    "business": {
+      "problem": "Should the supervisor remove both high transfers? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Show observed volume beside the supported subtotal.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nafter = before.copy()\nlarge = before[\"units\"]>50\nafter[\"investigate\"] = large & (before[\"event\"]==\"unknown\")\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nafter = before.copy()\nlarge = before[\"units\"]>50\nafter[\"investigate\"] = large & (before[\"event\"]==\"unknown\")\nprint(before[\"units\"].sum(),after.loc[after[\"investigate\"]==False,\"units\"].sum())",
+      "result": "201 117",
+      "why": "Keep the approved 95. Report 84 as unresolved and request its authorization from operations. Keep the observed 201 separate from the supported 117.",
+      "alternative": "Movements of 10, 12, 95 and 84 total 201. Both high values exceed the 50-unit review rule. Only 84 lacks an explanation. Verified activity totals 117 if that one row is held apart."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-eda-exceptions-1",
+      "lesson": "py-eda-exceptions",
+      "topic": "Investigate anomalies before recommending action",
+      "prompt": "Which event explains the larger shipment?",
+      "answer": "School order",
+      "explanation": "The schedule confirms 95 units.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "School order",
+        "Missing authorization"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-exceptions-2",
+      "lesson": "py-eda-exceptions",
+      "topic": "Investigate anomalies before recommending action",
+      "prompt": "What volume triggers review under this rule?",
+      "answer": "More than 50",
+      "explanation": "The rule uses strict inequality.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "More than 50",
+        "Exactly 50 and below"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-exceptions-3",
+      "lesson": "py-eda-exceptions",
+      "topic": "Investigate anomalies before recommending action",
+      "prompt": "Does an unexplained transfer establish misconduct?",
+      "answer": "No",
+      "explanation": "Evidence remains incomplete.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-exceptions-4",
+      "lesson": "py-eda-exceptions",
+      "topic": "Investigate anomalies before recommending action",
+      "prompt": "Which sources can corroborate a transfer?",
+      "answer": "Dispatch voucher · Event schedule",
+      "explanation": "Both can confirm context.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Dispatch voucher",
+        "Event schedule",
+        "A guess based on size"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Dispatch voucher",
+        "Event schedule"
+      ]
+    },
+    {
+      "id": "py-eda-exceptions-5",
+      "lesson": "py-eda-exceptions",
+      "topic": "Investigate anomalies before recommending action",
+      "prompt": "How many units remain unresolved?",
+      "answer": "84",
+      "explanation": "Only the last movement lacks an explanation.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-exceptions-6",
+      "lesson": "py-eda-exceptions",
+      "topic": "Investigate anomalies before recommending action",
+      "prompt": "What is the observed movement total?",
+      "answer": "201",
+      "explanation": "All four rows belong to the original extract.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-exceptions-7",
+      "lesson": "py-eda-exceptions",
+      "topic": "Investigate anomalies before recommending action",
+      "prompt": "How many units would remain after dropping every large record?",
+      "answer": "22",
+      "explanation": "Only the two routine rows would remain.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-exceptions-8",
+      "lesson": "py-eda-exceptions",
+      "topic": "Investigate anomalies before recommending action",
+      "prompt": "Which label fits an observation unusual for a normal working day?",
+      "answer": "Contextual anomaly",
+      "explanation": "Its interpretation depends on circumstances.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Contextual anomaly",
+        "Categorical average"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-exceptions-trace-first",
+      "lesson": "py-eda-exceptions",
+      "topic": "Investigate anomalies before recommending action",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nprint((before[\"units\"]>50).sum())",
+      "answer": "2",
+      "explanation": "Both large transfers pass the review threshold.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nprint((before[\"units\"]>50).sum())"
+    },
+    {
+      "id": "py-eda-exceptions-trace-third",
+      "lesson": "py-eda-exceptions",
+      "topic": "Investigate anomalies before recommending action",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nprint(before.loc[before[\"event\"]==\"school\",\"units\"].sum())",
+      "answer": "95",
+      "explanation": "The event log explains one high record.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,12,95,84],\"event\":[\"routine\",\"routine\",\"school\",\"unknown\"]})\nprint(before.loc[before[\"event\"]==\"school\",\"units\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "units",
+        "event"
+      ],
+      "types": [
+        "int64",
+        "object"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10",
+            "routine"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "12",
+            "routine"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "95",
+            "school"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "84",
+            "unknown"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "units",
+        "event",
+        "investigate"
+      ],
+      "types": [
+        "int64",
+        "object",
+        "bool"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10",
+            "routine",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "12",
+            "routine",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "95",
+            "school",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "84",
+            "unknown",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

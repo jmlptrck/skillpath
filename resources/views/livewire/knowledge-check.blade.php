@@ -7,7 +7,15 @@
         <p class="muted mt-3 text-sm leading-6">
             {{ $practice ? 'Practice mode · Check one answer at a time. These answers do not affect grades, XP or your history. Changing modes clears this round.' : $assessment->instructions }}
         </p>
-        @if ($assessment->lesson->course && $score === null)
+        @if ($assessment->scope === 'lab')
+            <a class="action mt-4" href="{{ route('python.laboratory', ['assessment' => $assessment->slug]) }}" download>
+                Download {{ (new App\Learning\CourseCatalog('python'))->labFile($assessment->slug) }}
+            </a>
+            @if ($score !== null)
+                <h3 class="heading mt-4">Reference solution</h3>
+                <pre class="overflow-auto text-sm">{{ $assessment->questions[0]['reference'] }}</pre>
+            @endif
+        @elseif ($assessment->lesson->course && $score === null)
             <button type="button" wire:click="switchMode" wire:loading.attr="disabled" class="action mt-3">
                 {{ $practice ? 'Start graded round' : 'Start ungraded practice' }}
             </button>
@@ -38,7 +46,7 @@
                 <fieldset class="min-w-0 wrap-anywhere" @disabled($score !== null || isset($checked[$index]))>
                     <legend class="mb-4 font-semibold">
                         @isset($question['difficulty']) <span class="eyebrow mb-2 block">{{ $question['difficulty'] }} · {{ $question['topic'] }}</span> @endisset
-                        {{ $loop->iteration }}. {{ $question['prompt'] }}
+                        {{ $loop->iteration }}. <span class="whitespace-pre-wrap">{{ $question['prompt'] }}</span>
                     </legend>
                     @isset($question['choices'])
                         @php($multi = ($question['format'] ?? '') === 'multi')

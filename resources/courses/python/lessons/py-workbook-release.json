@@ -1,0 +1,370 @@
+{
+  "slug": "py-workbook-release",
+  "title": "Build and verify an Excel report",
+  "topic": "Build and verify an Excel report",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-csv-release",
+  "goal": "Write separate summary and control sheets and reopen the workbook.",
+  "intro": "The director wants a workbook with desk totals on the first sheet and reconciliation evidence on the second. Keep the numbers numeric for filtering and totals. Put the reporting period, source revision and metric definition in accompanying notes. This example uses approved synthetic labels only.",
+  "discussion": "ExcelWriter coordinates multiple sheets in one file. A context manager closes the file after both writes. Verify the returned workbook through the intended reader. Check sheet names, numeric amounts and completeness. Export aggregates appropriate for recipients and review untrusted text before spreadsheet sharing. Keep tabular data free of merged headings and decorative rows.",
+  "terms": "A worksheet is one named grid. A workbook contains several sheets. A context manager completes resource cleanup when a with block ends.",
+  "analogy": "A supervisor's binder has a summary page and a signed reconciliation page. Neither page should replace the other.",
+  "syntax": "Read the specified summary after closing the writer. The notebook uses a fresh relative output path for the same workflow. Use distinct worksheet names and verify both before release.",
+  "manual": "Summary rows are North 500 and South 400. The control sheet records 1,000 all-event pesos less 100 pending, giving the same ₱900 as the two summary rows.",
+  "decision": "What should the director receive if the reopened summary fails the control?",
+  "summary": "Hold the workbook and trace the difference to the event file, filters and import types. Release only after both sheets can be reproduced from the approved snapshot.",
+  "tip": "The wrong sheet lacks the posted column. Read the intended worksheet by name and check its headers.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "BytesIO",
+    "pd.read_excel",
+    "print",
+    "pd.ExcelWriter",
+    "to_excel",
+    "tolist",
+    "len",
+    "max",
+    "list",
+    "iloc",
+    "sum"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(after[\"posted\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load a memory buffer for the binary Excel format.",
+        "Reserve temporary storage for this demonstration.",
+        "Construct the independent ledger checks.",
+        "Open the writer once and close it automatically before reading.",
+        "Write the approved desk table to its own worksheet.",
+        "Write the ledger controls to another worksheet with the same writer.",
+        "Read the specified summary after closing the writer. The notebook uses a fresh relative output path for the same workflow. Use distinct worksheet names and verify both before release.",
+        "Check that North and South values survived as numbers."
+      ],
+      "output": "[500, 400]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(after[\"posted\"].sum()==controls[\"all_php\"].sum()-controls[\"pending\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load a memory buffer for the binary Excel format.",
+        "Reserve temporary storage for this demonstration.",
+        "Construct the independent ledger checks.",
+        "Open the writer once and close it automatically before reading.",
+        "Write the approved desk table to its own worksheet.",
+        "Write the ledger controls to another worksheet with the same writer.",
+        "Read the specified summary after closing the writer. The notebook uses a fresh relative output path for the same workflow. Use distinct worksheet names and verify both before release.",
+        "Compare the reopened figures against the independent control calculation."
+      ],
+      "output": "True"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Write separate summary and control sheets and reopen the workbook.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\n____\nprint(after[\"posted\"].tolist())",
+      "expected": "Check your result against [500, 400]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A worksheet is one named grid. A workbook contains several sheets. A context manager completes resource cleanup when a with block ends.",
+        "Try BytesIO(). BytesIO() holds binary content such as an Excel file in memory.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = ____\nprint(after[\"posted\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(after[\"posted\"].tolist())",
+      "result": "[500, 400]",
+      "why": "Read the specified summary after closing the writer. The notebook uses a fresh relative output path for the same workflow. Use distinct worksheet names and verify both before release.",
+      "alternative": "Compare the reopened figures against the independent control calculation."
+    },
+    "first": {
+      "problem": "Report the exported desk count.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Every row should describe one desk.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(len(a____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(len(after))",
+      "result": "2",
+      "why": "Every row should describe one desk.",
+      "alternative": "Summary rows are North 500 and South 400. The control sheet records 1,000 all-event pesos less 100 pending, giving the same ₱900 as the two summary rows."
+    },
+    "second": {
+      "problem": "Read the pending control from the actual workbook.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(____)",
+      "expected": "Check your result against 100. Explain what changed and what stayed the same.",
+      "hints": [
+        "Select the ledger-control sheet and the first value.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(pd.____(buffer,sheet_name=\"Controls\")[\"pending\"].iloc[0])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(pd.read_excel(buffer,sheet_name=\"Controls\")[\"pending\"].iloc[0])",
+      "result": "100",
+      "why": "Select the ledger-control sheet and the first value.",
+      "alternative": "Summary rows are North 500 and South 400. The control sheet records 1,000 all-event pesos less 100 pending, giving the same ₱900 as the two summary rows."
+    },
+    "third": {
+      "problem": "Find the largest published desk amount.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(____)",
+      "expected": "Check your result against 500. Explain what changed and what stayed the same.",
+      "hints": [
+        "Verify the measure stays numeric.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(after[\"posted\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(after[\"posted\"].max())",
+      "result": "500",
+      "why": "Verify the measure stays numeric.",
+      "alternative": "Summary rows are North 500 and South 400. The control sheet records 1,000 all-event pesos less 100 pending, giving the same ₱900 as the two summary rows."
+    },
+    "challenge": {
+      "problem": "List the sheet names returned by reading the full workbook.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(____)",
+      "expected": "Check your result against ['Summary', 'Controls']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Passing None reads a mapping keyed by worksheet title.",
+        "Try list(). Use list(items) to collect an iterable.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(list(pd.____(buffer,sheet_name=None)))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(list(pd.read_excel(buffer,sheet_name=None)))",
+      "result": "['Summary', 'Controls']",
+      "why": "Passing None reads a mapping keyed by worksheet title.",
+      "alternative": "Summary rows are North 500 and South 400. The control sheet records 1,000 all-event pesos less 100 pending, giving the same ₱900 as the two summary rows."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Write separate summary and control sheets and reopen the workbook.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Controls\",engine=\"openpyxl\")\nprint(after[\"posted\"].tolist())",
+      "expected": "Observed KeyError: 'posted'. Expected [500, 400]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A worksheet is one named grid. A workbook contains several sheets. A context manager completes resource cleanup when a with block ends.",
+        "Try BytesIO(). BytesIO() holds binary content such as an Excel file in memory.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\n____\nprint(after[\"posted\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(after[\"posted\"].tolist())",
+      "result": "[500, 400]",
+      "why": "The wrong sheet lacks the posted column. Read the intended worksheet by name and check its headers.",
+      "alternative": "Read the specified summary after closing the writer. The notebook uses a fresh relative output path for the same workflow. Use distinct worksheet names and verify both before release."
+    },
+    "business": {
+      "problem": "What should the director receive if the reopened summary fails the control? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare the reopened figures against the independent control calculation.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(after[\"posted\"].sum()==controls[\"all_php\"].sum()-controls[\"pending\"].sum())",
+      "result": "True",
+      "why": "Hold the workbook and trace the difference to the event file, filters and import types. Release only after both sheets can be reproduced from the approved snapshot.",
+      "alternative": "Summary rows are North 500 and South 400. The control sheet records 1,000 all-event pesos less 100 pending, giving the same ₱900 as the two summary rows."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-workbook-release-1",
+      "lesson": "py-workbook-release",
+      "topic": "Build and verify an Excel report",
+      "prompt": "Which engine writes this Excel example?",
+      "answer": "openpyxl",
+      "explanation": "It handles the workbook format.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-workbook-release-2",
+      "lesson": "py-workbook-release",
+      "topic": "Build and verify an Excel report",
+      "prompt": "Why keep a writer open across both exports?",
+      "answer": "Keep both sheets in one file",
+      "explanation": "One session coordinates all sheets.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Keep both sheets in one file",
+        "Turn every number into text"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-workbook-release-3",
+      "lesson": "py-workbook-release",
+      "topic": "Build and verify an Excel report",
+      "prompt": "Which keyword identifies the tab to read?",
+      "answer": "sheet_name",
+      "explanation": "The parameter can take a name.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-workbook-release-4",
+      "lesson": "py-workbook-release",
+      "topic": "Build and verify an Excel report",
+      "prompt": "Which details support a trustworthy workbook?",
+      "answer": "Reporting period · Control totals",
+      "explanation": "Readers need context and validation.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Reporting period",
+        "Control totals",
+        "Unrelated contact details"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Reporting period",
+        "Control totals"
+      ]
+    },
+    {
+      "id": "py-workbook-release-5",
+      "lesson": "py-workbook-release",
+      "topic": "Build and verify an Excel report",
+      "prompt": "When should the workbook be reopened for verification?",
+      "answer": "After closing the writer",
+      "explanation": "Finalize all contents first.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "After closing the writer",
+        "Halfway through the write"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-workbook-release-6",
+      "lesson": "py-workbook-release",
+      "topic": "Build and verify an Excel report",
+      "prompt": "Can separate sheet names improve traceability?",
+      "answer": "Yes",
+      "explanation": "They distinguish the business statement from controls.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-workbook-release-7",
+      "lesson": "py-workbook-release",
+      "topic": "Build and verify an Excel report",
+      "prompt": "Which field belongs on the Controls tab here?",
+      "answer": "pending",
+      "explanation": "The tab tracks excluded pesos.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "pending",
+        "desk"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-workbook-release-8",
+      "lesson": "py-workbook-release",
+      "topic": "Build and verify an Excel report",
+      "prompt": "What total should Summary reproduce?",
+      "answer": "900",
+      "explanation": "North plus South is nine hundred.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-workbook-release-trace-first",
+      "lesson": "py-workbook-release",
+      "topic": "Build and verify an Excel report",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(len(after))",
+      "answer": "2",
+      "explanation": "Every row should describe one desk.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(len(after))"
+    },
+    {
+      "id": "py-workbook-release-trace-third",
+      "lesson": "py-workbook-release",
+      "topic": "Build and verify an Excel report",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(after[\"posted\"].max())",
+      "answer": "500",
+      "explanation": "Verify the measure stays numeric.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400]})\nafter = before.copy()\nfrom io import BytesIO\nbuffer = BytesIO()\ncontrols = pd.DataFrame({\"all_php\":[1000],\"pending\":[100]})\nwith pd.ExcelWriter(buffer,engine=\"openpyxl\") as writer:\n    before.to_excel(writer,sheet_name=\"Summary\",index=False)\n    controls.to_excel(writer,sheet_name=\"Controls\",index=False)\nafter = pd.read_excel(buffer,sheet_name=\"Summary\",engine=\"openpyxl\")\nprint(after[\"posted\"].max())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "desk",
+        "posted"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "North",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "South",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "desk",
+        "posted"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "North",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "South",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

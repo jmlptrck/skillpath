@@ -1,0 +1,407 @@
+{
+  "slug": "py-capacity-rules",
+  "title": "Check impossible values against changing limits",
+  "topic": "Check impossible values against changing limits",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-negative-values",
+  "goal": "Identify invalid occupancy counts while retaining legitimate high demand.",
+  "intro": "A hotel sends occupied rooms and available rooms by day. Renovation lowers capacity on Wednesday. A valid sellout and a bad record both exceed a generic threshold of 90 rooms.",
+  "discussion": "Obtain sellable capacity for the same date, property and unit. Occupied physical rooms must be whole numbers from zero through capacity. Bookings may exceed room count under an overbooking policy, so this rule belongs only to actual occupied rooms. Flag exceptions for reconciliation with housekeeping. Capping counts at capacity is easy but silently invents a result.",
+  "terms": "A domain rule defines permitted values. A cross-field rule compares values from the same record.",
+  "analogy": "Check tickets against seats on that specific bus, even if a larger bus runs the route tomorrow.",
+  "syntax": "between includes both boundaries by default. A Series upper bound applies that day’s available rooms. Counts here are complete integers.",
+  "manual": "90 of 100 and 100 of 100 are possible. 95 of 80 exceeds capacity by 15. A count of −2 is impossible. The two supported days combine to 190 ÷ 200 = 95% occupancy.",
+  "decision": "Can the director report 95% occupancy for all four days?",
+  "summary": "Report 95% only for two validated days. Reconcile the excess 15 and the negative count. Missing days could materially change the period result.",
+  "tip": "A constant capacity overlooks closures. Align each occupancy count with its own limit.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "between",
+    "print",
+    "tolist",
+    "sum",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(after[\"valid\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "between includes both boundaries by default. A Series upper bound applies that day’s available rooms. Counts here are complete integers.",
+        "Distinguish a valid sellout from both impossible values."
+      ],
+      "output": "[True, True, False, False]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(after.loc[after[\"valid\"],\"occupied\"].sum(),after.loc[after[\"valid\"],\"rooms\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "between includes both boundaries by default. A Series upper bound applies that day’s available rooms. Counts here are complete integers.",
+        "Match the occupancy numerator and capacity denominator on the same eligible days."
+      ],
+      "output": "190 200"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Identify invalid occupancy counts while retaining legitimate high demand.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\n____\nprint(after[\"valid\"].tolist())",
+      "expected": "Check your result against [True, True, False, False]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A domain rule defines permitted values. A cross-field rule compares values from the same record.",
+        "Try between(). s.between(0,1) tests both endpoints inclusively.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = ____\nprint(after[\"valid\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(after[\"valid\"].tolist())",
+      "result": "[True, True, False, False]",
+      "why": "between includes both boundaries by default. A Series upper bound applies that day’s available rooms. Counts here are complete integers.",
+      "alternative": "Match the occupancy numerator and capacity denominator on the same eligible days."
+    },
+    "first": {
+      "problem": "List row labels needing reconciliation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(____)",
+      "expected": "Check your result against [2, 3]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Both low and high failures need attention.",
+        "Try between(). s.between(0,1) tests both endpoints inclusively.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(after.____[after[\"valid\"]==False].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(after.index[after[\"valid\"]==False].tolist())",
+      "result": "[2, 3]",
+      "why": "Both low and high failures need attention.",
+      "alternative": "90 of 100 and 100 of 100 are possible. 95 of 80 exceeds capacity by 15. A count of −2 is impossible. The two supported days combine to 190 ÷ 200 = 95% occupancy."
+    },
+    "second": {
+      "problem": "Calculate the excess on the renovation day at index 2.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nprint(____)",
+      "expected": "Check your result against 15. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract actual available rooms.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nprint(before.____[2,\"occupied\"]-before.loc[2,\"rooms\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nprint(before.loc[2,\"occupied\"]-before.loc[2,\"rooms\"])",
+      "result": "15",
+      "why": "Subtract actual available rooms.",
+      "alternative": "90 of 100 and 100 of 100 are possible. 95 of 80 exceeds capacity by 15. A count of −2 is impossible. The two supported days combine to 190 ÷ 200 = 95% occupancy."
+    },
+    "third": {
+      "problem": "Count confirmed sellouts.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Equality is permitted here.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nprint((before[\"occupied\"]==before[\"rooms\"]).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nprint((before[\"occupied\"]==before[\"rooms\"]).sum())",
+      "result": "1",
+      "why": "Equality is permitted here.",
+      "alternative": "90 of 100 and 100 of 100 are possible. 95 of 80 exceeds capacity by 15. A count of −2 is impossible. The two supported days combine to 190 ÷ 200 = 95% occupancy."
+    },
+    "challenge": {
+      "problem": "Calculate occupancy using only supported days as a percentage.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(____)",
+      "expected": "Check your result against 95.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Capacity weighting respects varying numbers of rooms.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(100*after.____[after[\"valid\"],\"occupied\"].sum()/after.loc[after[\"valid\"],\"rooms\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(100*after.loc[after[\"valid\"],\"occupied\"].sum()/after.loc[after[\"valid\"],\"rooms\"].sum())",
+      "result": "95.0",
+      "why": "Capacity weighting respects varying numbers of rooms.",
+      "alternative": "90 of 100 and 100 of 100 are possible. 95 of 80 exceeds capacity by 15. A count of −2 is impossible. The two supported days combine to 190 ÷ 200 = 95% occupancy."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Identify invalid occupancy counts while retaining legitimate high demand.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,100)\nprint(after[\"valid\"].tolist())",
+      "expected": "Observed [True, True, True, False]. Expected [True, True, False, False]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A domain rule defines permitted values. A cross-field rule compares values from the same record.",
+        "Try between(). s.between(0,1) tests both endpoints inclusively.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\n____\nprint(after[\"valid\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(after[\"valid\"].tolist())",
+      "result": "[True, True, False, False]",
+      "why": "A constant capacity overlooks closures. Align each occupancy count with its own limit.",
+      "alternative": "between includes both boundaries by default. A Series upper bound applies that day’s available rooms. Counts here are complete integers."
+    },
+    "business": {
+      "problem": "Can the director report 95% occupancy for all four days? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Match the occupancy numerator and capacity denominator on the same eligible days.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(after.loc[after[\"valid\"],\"occupied\"].sum(),after.loc[after[\"valid\"],\"rooms\"].sum())",
+      "result": "190 200",
+      "why": "Report 95% only for two validated days. Reconcile the excess 15 and the negative count. Missing days could materially change the period result.",
+      "alternative": "90 of 100 and 100 of 100 are possible. 95 of 80 exceeds capacity by 15. A count of −2 is impossible. The two supported days combine to 190 ÷ 200 = 95% occupancy."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-capacity-rules-1",
+      "lesson": "py-capacity-rules",
+      "topic": "Check impossible values against changing limits",
+      "prompt": "Which figure sets the physical upper bound?",
+      "answer": "Sellable rooms that day",
+      "explanation": "Availability varies by day.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Sellable rooms that day",
+        "Largest historical booking count"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-capacity-rules-2",
+      "lesson": "py-capacity-rules",
+      "topic": "Check impossible values against changing limits",
+      "prompt": "How many days violate the occupancy rule?",
+      "answer": "2",
+      "explanation": "The renovation day and negative count fail.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-capacity-rules-3",
+      "lesson": "py-capacity-rules",
+      "topic": "Check impossible values against changing limits",
+      "prompt": "Is 100 occupied out of 100 impossible?",
+      "answer": "No",
+      "explanation": "A sellout is allowed.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-capacity-rules-4",
+      "lesson": "py-capacity-rules",
+      "topic": "Check impossible values against changing limits",
+      "prompt": "Which conditions describe supported occupancy here?",
+      "answer": "At least zero · At most available rooms",
+      "explanation": "The physical range includes both ends.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "At least zero",
+        "At most available rooms",
+        "Below ninety"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "At least zero",
+        "At most available rooms"
+      ]
+    },
+    {
+      "id": "py-capacity-rules-5",
+      "lesson": "py-capacity-rules",
+      "topic": "Check impossible values against changing limits",
+      "prompt": "How many rooms exceed capacity on the renovation day?",
+      "answer": "15",
+      "explanation": "Subtract 80 from 95.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-capacity-rules-6",
+      "lesson": "py-capacity-rules",
+      "topic": "Check impossible values against changing limits",
+      "prompt": "Which measure might legitimately exceed available rooms?",
+      "answer": "Reservations accepted",
+      "explanation": "Overbooking concerns reservations.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Reservations accepted",
+        "Physical rooms occupied"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-capacity-rules-7",
+      "lesson": "py-capacity-rules",
+      "topic": "Check impossible values against changing limits",
+      "prompt": "Why avoid replacing 95 with 80?",
+      "answer": "It fabricates a sellout",
+      "explanation": "The corrected count is unknown.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "It fabricates a sellout",
+        "It preserves evidence"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-capacity-rules-8",
+      "lesson": "py-capacity-rules",
+      "topic": "Check impossible values against changing limits",
+      "prompt": "Which denominator supports the two valid dates?",
+      "answer": "200",
+      "explanation": "Only eligible room capacity belongs in the denominator.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "200",
+        "370"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-capacity-rules-trace-first",
+      "lesson": "py-capacity-rules",
+      "topic": "Check impossible values against changing limits",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(after.index[after[\"valid\"]==False].tolist())",
+      "answer": "[2, 3]",
+      "explanation": "Both low and high failures need attention.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nafter = before.copy()\nafter[\"valid\"] = before[\"occupied\"].between(0,before[\"rooms\"])\nprint(after.index[after[\"valid\"]==False].tolist())"
+    },
+    {
+      "id": "py-capacity-rules-trace-third",
+      "lesson": "py-capacity-rules",
+      "topic": "Check impossible values against changing limits",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nprint((before[\"occupied\"]==before[\"rooms\"]).sum())",
+      "answer": "1",
+      "explanation": "Equality is permitted here.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"rooms\":[100,100,80,90],\"occupied\":[90,100,95,-2]})\nprint((before[\"occupied\"]==before[\"rooms\"]).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "rooms",
+        "occupied"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "100",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "100",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "80",
+            "95"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "90",
+            "-2"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "rooms",
+        "occupied",
+        "valid"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "bool"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "100",
+            "90",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "100",
+            "100",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "80",
+            "95",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "90",
+            "-2",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

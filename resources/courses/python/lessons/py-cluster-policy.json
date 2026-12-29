@@ -1,0 +1,403 @@
+{
+  "slug": "py-cluster-policy",
+  "title": "Compare groupings and recommend an intervention",
+  "topic": "Compare groupings and recommend an intervention",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-diana",
+  "goal": "Compare cluster memberships independently of numeric labels and name profiles using evidence.",
+  "intro": "Two analysts grouped the same four customers. Their software assigned different numbers. The director asks whether the results disagree and whether the premium offer should automatically go to the highest numbered group.",
+  "discussion": "Compare row membership after matching stable IDs. Use a cross-tabulation to see whether each group maps to one group in the other run and check the reverse mapping. For compact continuous segments with a planned count try K-Means. For irregular dense regions and isolated records consider DBSCAN. For a nested tree start bottom up with agglomeration or split the widest group with DIANA. Compare feature choices, stability, coverage, interpretability and the cost of acting.",
+  "terms": "A profile summarizes real behavior within a group. A label permutation renames groups without changing members. Cross-tabulation counts combinations of assignments.",
+  "analogy": "Two store managers may use different colored shelf tags for exactly the same product sets.",
+  "syntax": "Count matched shoppers at every pair of labels. One nonempty cell per row and column indicates equivalent partitions when all records are assigned. Report noise and unmatched accounts separately.",
+  "manual": "The first two shoppers buy twice and four times. The second pair buy eight and ten times. Average orders are 3 and 9. Group zero in A maps entirely to one in B and group one in A maps entirely to zero in B. All four numeric labels differ but both groupings agree.",
+  "decision": "How would you present these results to a marketing manager?",
+  "summary": "Call the profiles occasional and frequent buyers for this period. Compare margins and test different reorder reminders with random assignment within each group. Monitor opt-outs and repeat contribution before extending the trial.",
+  "tip": "Comparing a run with itself hides disagreements. Verify both file origins and ID alignment before constructing a cross-table.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pd.crosstab",
+    "print",
+    "tolist",
+    "sum",
+    "to_dict",
+    "mean",
+    "groupby"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\nafter = pd.crosstab(before[\"run_a\"],before[\"run_b\"])\nprint(after.values.tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Count matched shoppers at every pair of labels. One nonempty cell per row and column indicates equivalent partitions when all records are assigned. Report noise and unmatched accounts separately.",
+        "The off-diagonal counts show that the names have swapped."
+      ],
+      "output": "[[0, 2], [2, 0]]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nprint(before.groupby(\"run_a\")[\"orders\"].mean().to_dict())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Use order frequencies to name the profiles and retain the label mapping for this run."
+      ],
+      "output": "{0: 3.0, 1: 9.0}"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compare cluster memberships independently of numeric labels and name profiles using evidence.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\n____\nprint(after.values.tolist())",
+      "expected": "Check your result against [[0, 2], [2, 0]]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A profile summarizes real behavior within a group. A label permutation renames groups without changing members. Cross-tabulation counts combinations of assignments.",
+        "Try pd.crosstab(). pd.crosstab(branch,channel) counts each intersection.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\nafter = ____\nprint(after.values.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\nafter = pd.crosstab(before[\"run_a\"],before[\"run_b\"])\nprint(after.values.tolist())",
+      "result": "[[0, 2], [2, 0]]",
+      "why": "Count matched shoppers at every pair of labels. One nonempty cell per row and column indicates equivalent partitions when all records are assigned. Report noise and unmatched accounts separately.",
+      "alternative": "Use order frequencies to name the profiles and retain the label mapping for this run."
+    },
+    "first": {
+      "problem": "Count matching raw numeric labels.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nprint(____)",
+      "expected": "Check your result against 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Matching numbers can be misleading under a label permutation.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nprint((before[\"run_a\"]==before[\"run_b\"]).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nprint((before[\"run_a\"]==before[\"run_b\"]).sum())",
+      "result": "0",
+      "why": "Matching numbers can be misleading under a label permutation.",
+      "alternative": "The first two shoppers buy twice and four times. The second pair buy eight and ten times. Average orders are 3 and 9. Group zero in A maps entirely to one in B and group one in A maps entirely to zero in B. All four numeric labels differ but both groupings agree."
+    },
+    "second": {
+      "problem": "Report each second-run group's mean orders.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nprint(____)",
+      "expected": "Check your result against {0: 9.0, 1: 3.0}. Explain what changed and what stayed the same.",
+      "hints": [
+        "Look for the same profiles under different names.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nprint(before.____(\"run_b\")[\"orders\"].mean().to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nprint(before.groupby(\"run_b\")[\"orders\"].mean().to_dict())",
+      "result": "{0: 9.0, 1: 3.0}",
+      "why": "Look for the same profiles under different names.",
+      "alternative": "The first two shoppers buy twice and four times. The second pair buy eight and ten times. Average orders are 3 and 9. Group zero in A maps entirely to one in B and group one in A maps entirely to zero in B. All four numeric labels differ but both groupings agree."
+    },
+    "third": {
+      "problem": "Count nonempty cells in each cross-table row.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\nafter = pd.crosstab(before[\"run_a\"],before[\"run_b\"])\nprint(____)",
+      "expected": "Check your result against [1, 1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Each original group should map to one partner.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\nafter = pd.crosstab(before[\"run_a\"],before[\"run_b\"])\nprint((after>0).____(axis=1).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\nafter = pd.crosstab(before[\"run_a\"],before[\"run_b\"])\nprint((after>0).sum(axis=1).tolist())",
+      "result": "[1, 1]",
+      "why": "Each original group should map to one partner.",
+      "alternative": "The first two shoppers buy twice and four times. The second pair buy eight and ten times. Average orders are 3 and 9. Group zero in A maps entirely to one in B and group one in A maps entirely to zero in B. All four numeric labels differ but both groupings agree."
+    },
+    "challenge": {
+      "problem": "Test the reverse mapping by counting nonempty cells down each column.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\nafter = pd.crosstab(before[\"run_a\"],before[\"run_b\"])\nprint(____)",
+      "expected": "Check your result against [1, 1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "One-way mapping alone can hide a merger of two groups.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\nafter = pd.crosstab(before[\"run_a\"],before[\"run_b\"])\nprint((after>0).____(axis=0).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\nafter = pd.crosstab(before[\"run_a\"],before[\"run_b\"])\nprint((after>0).sum(axis=0).tolist())",
+      "result": "[1, 1]",
+      "why": "One-way mapping alone can hide a merger of two groups.",
+      "alternative": "The first two shoppers buy twice and four times. The second pair buy eight and ten times. Average orders are 3 and 9. Group zero in A maps entirely to one in B and group one in A maps entirely to zero in B. All four numeric labels differ but both groupings agree."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compare cluster memberships independently of numeric labels and name profiles using evidence.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\nafter = pd.crosstab(before[\"run_a\"],before[\"run_a\"])\nprint(after.values.tolist())",
+      "expected": "Observed [[2, 0], [0, 2]]. Expected [[0, 2], [2, 0]]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A profile summarizes real behavior within a group. A label permutation renames groups without changing members. Cross-tabulation counts combinations of assignments.",
+        "Try pd.crosstab(). pd.crosstab(branch,channel) counts each intersection.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\n____\nprint(after.values.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\nafter = pd.crosstab(before[\"run_a\"],before[\"run_b\"])\nprint(after.values.tolist())",
+      "result": "[[0, 2], [2, 0]]",
+      "why": "Comparing a run with itself hides disagreements. Verify both file origins and ID alignment before constructing a cross-table.",
+      "alternative": "Count matched shoppers at every pair of labels. One nonempty cell per row and column indicates equivalent partitions when all records are assigned. Report noise and unmatched accounts separately."
+    },
+    "business": {
+      "problem": "How would you present these results to a marketing manager? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Use order frequencies to name the profiles and retain the label mapping for this run.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nprint(before.groupby(\"run_a\")[\"orders\"].mean().to_dict())",
+      "result": "{0: 3.0, 1: 9.0}",
+      "why": "Call the profiles occasional and frequent buyers for this period. Compare margins and test different reorder reminders with random assignment within each group. Monitor opt-outs and repeat contribution before extending the trial.",
+      "alternative": "The first two shoppers buy twice and four times. The second pair buy eight and ten times. Average orders are 3 and 9. Group zero in A maps entirely to one in B and group one in A maps entirely to zero in B. All four numeric labels differ but both groupings agree."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-cluster-policy-1",
+      "lesson": "py-cluster-policy",
+      "topic": "Compare groupings and recommend an intervention",
+      "prompt": "Which group identifier implies the best profitability?",
+      "answer": "Neither",
+      "explanation": "Identifiers are arbitrary.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Neither",
+        "Highest label"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-policy-2",
+      "lesson": "py-cluster-policy",
+      "topic": "Compare groupings and recommend an intervention",
+      "prompt": "What quantity supports naming the profiles here?",
+      "answer": "Mean orders",
+      "explanation": "The observed behavior supports frequency names.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Mean orders",
+        "Numeric label rank"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-policy-3",
+      "lesson": "py-cluster-policy",
+      "topic": "Compare groupings and recommend an intervention",
+      "prompt": "Do the two partitions disagree on membership?",
+      "answer": "No",
+      "explanation": "Every group maps to one counterpart.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-policy-4",
+      "lesson": "py-cluster-policy",
+      "topic": "Compare groupings and recommend an intervention",
+      "prompt": "Which factors matter for selecting a grouping method?",
+      "answer": "Geometry of the data · Operational purpose",
+      "explanation": "Match assumptions to the required action.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Geometry of the data",
+        "Operational purpose",
+        "Largest label number"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Geometry of the data",
+        "Operational purpose"
+      ]
+    },
+    {
+      "id": "py-cluster-policy-5",
+      "lesson": "py-cluster-policy",
+      "topic": "Compare groupings and recommend an intervention",
+      "prompt": "Which method explicitly marks isolated observations as noise?",
+      "answer": "DBSCAN",
+      "explanation": "Density reachability can leave records unassigned.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "DBSCAN",
+        "K-Means"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-policy-6",
+      "lesson": "py-cluster-policy",
+      "topic": "Compare groupings and recommend an intervention",
+      "prompt": "Which procedure grows groups from singleton rows?",
+      "answer": "Agglomerative clustering",
+      "explanation": "Agglomeration repeatedly merges.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Agglomerative clustering",
+        "DIANA"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-policy-7",
+      "lesson": "py-cluster-policy",
+      "topic": "Compare groupings and recommend an intervention",
+      "prompt": "Which method starts broad and forms splinter groups?",
+      "answer": "DIANA",
+      "explanation": "The widest active group splits.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "DIANA",
+        "Random forest"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-policy-8",
+      "lesson": "py-cluster-policy",
+      "topic": "Compare groupings and recommend an intervention",
+      "prompt": "Should a segment name claim loyalty from order count alone?",
+      "answer": "No",
+      "explanation": "Frequency does not establish lasting preference.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-policy-trace-first",
+      "lesson": "py-cluster-policy",
+      "topic": "Compare groupings and recommend an intervention",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nprint((before[\"run_a\"]==before[\"run_b\"]).sum())",
+      "answer": "0",
+      "explanation": "Matching numbers can be misleading under a label permutation.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nprint((before[\"run_a\"]==before[\"run_b\"]).sum())"
+    },
+    {
+      "id": "py-cluster-policy-trace-third",
+      "lesson": "py-cluster-policy",
+      "topic": "Compare groupings and recommend an intervention",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\nafter = pd.crosstab(before[\"run_a\"],before[\"run_b\"])\nprint((after>0).sum(axis=1).tolist())",
+      "answer": "[1, 1]",
+      "explanation": "Each original group should map to one partner.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\",\"D\"],\"orders\":[2,4,8,10],\"run_a\":[0,0,1,1],\"run_b\":[1,1,0,0]})\nafter = before.copy()\nafter = pd.crosstab(before[\"run_a\"],before[\"run_b\"])\nprint((after>0).sum(axis=1).tolist())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "customer",
+        "orders",
+        "run_a",
+        "run_b"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "2",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "4",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "8",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "10",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "0",
+        "1"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "0",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

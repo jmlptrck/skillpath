@@ -1,0 +1,484 @@
+{
+  "slug": "py-density",
+  "title": "Trace DBSCAN reachability",
+  "topic": "Trace DBSCAN reachability",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-cluster-count",
+  "goal": "Identify core points, border points and noise using an explicit radius.",
+  "intro": "A dispatcher groups stops along a straight road. A cluster needs a dense starting neighborhood and may extend through connected dense neighborhoods. The sample includes a legitimate remote stop, which still deserves service review.",
+  "discussion": "DBSCAN examines the closed radius around each point. A core has at least min_samples points including itself. Expand a cluster through adjacent cores and include their nearby noncore points as borders. A border cannot extend the chain. Remaining points are noise. This can recover irregular shapes and avoids selecting k in advance. One radius may struggle across regions with differing density. Inspect nearby distances and sensitivity before fixing it.",
+  "terms": "Epsilon, written eps, is the distance limit. N(x) contains each y with distance d(x,y) at most eps. Core status requires count N(x) ≥ min_samples. Label −1 marks unassigned noise.",
+  "analogy": "Busy stops within walking range can anchor a shared pickup zone. A quiet stop at its edge can join without becoming another anchor.",
+  "syntax": "Assign clusters by density reachability. Separate label minus one before counting groups. Check core_sample_indices_ to distinguish cores from borders inside each cluster.",
+  "manual": "With eps 1 and minimum 3, the stop at 1 reaches 0, 1 and 2. It is core. Stop 0 reaches only 0 and 1 but touches the core, making it border. Stop 7 is also core. Stop 12 reaches only itself and stays noise.",
+  "decision": "Should the depot delete the remote location?",
+  "summary": "No. Review an alternate route or special pickup. Two dense groups and one isolated location describe service geography. Verify record validity separately.",
+  "tip": "A smaller radius excludes adjacent stops exactly one kilometer away. All points lose the required neighborhood. Recheck distance units.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "DBSCAN",
+    "fit_predict",
+    "print",
+    "tolist",
+    "nunique",
+    "sum",
+    "loc",
+    "abs",
+    "isin",
+    "subplots",
+    "enumerate",
+    "show",
+    "scatter",
+    "ax.set",
+    "axvspan",
+    "annotate",
+    "len"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(after[\"group\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import density-based clustering.",
+        "Choose a one-kilometer inclusive neighborhood and require three observations including the point.",
+        "Assign clusters by density reachability. Separate label minus one before counting groups. Check core_sample_indices_ to distinguish cores from borders inside each cluster.",
+        "Trace both connected components and the final noise label."
+      ],
+      "output": "[0, 0, 0, 1, 1, 1, -1]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(after.loc[after[\"group\"]==-1,\"km\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import density-based clustering.",
+        "Choose a one-kilometer inclusive neighborhood and require three observations including the point.",
+        "Assign clusters by density reachability. Separate label minus one before counting groups. Check core_sample_indices_ to distinguish cores from borders inside each cluster.",
+        "List locations for individual service review."
+      ],
+      "output": "[12]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Identify core points, border points and noise using an explicit radius.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\n____\nprint(after[\"group\"].tolist())",
+      "expected": "Check your result against [0, 0, 0, 1, 1, 1, -1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Epsilon, written eps, is the distance limit. N(x) contains each y with distance d(x,y) at most eps. Core status requires count N(x) ≥ min_samples. Label −1 marks unassigned noise.",
+        "Try DBSCAN(). DBSCAN(eps=1, min_samples=3, metric=\"euclidean\") creates a density estimator.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = ____\nprint(after[\"group\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(after[\"group\"].tolist())",
+      "result": "[0, 0, 0, 1, 1, 1, -1]",
+      "why": "Assign clusters by density reachability. Separate label minus one before counting groups. Check core_sample_indices_ to distinguish cores from borders inside each cluster.",
+      "alternative": "List locations for individual service review."
+    },
+    "first": {
+      "problem": "Print the source positions of all cores.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(____)",
+      "expected": "Check your result against [1, 4]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Fitted core positions refer to original input order.",
+        "Try DBSCAN(). DBSCAN(eps=1, min_samples=3, metric=\"euclidean\") creates a density estimator.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(model.core_sample_indices_.____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(model.core_sample_indices_.tolist())",
+      "result": "[1, 4]",
+      "why": "Fitted core positions refer to original input order.",
+      "alternative": "With eps 1 and minimum 3, the stop at 1 reaches 0, 1 and 2. It is core. Stop 0 reaches only 0 and 1 but touches the core, making it border. Stop 7 is also core. Stop 12 reaches only itself and stays noise."
+    },
+    "second": {
+      "problem": "Count non-noise groups.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Exclude the sentinel only for counting clusters.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(after.____[after[\"group\"]!=-1,\"group\"].nunique())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(after.loc[after[\"group\"]!=-1,\"group\"].nunique())",
+      "result": "2",
+      "why": "Exclude the sentinel only for counting clusters.",
+      "alternative": "With eps 1 and minimum 3, the stop at 1 reaches 0, 1 and 2. It is core. Stop 0 reaches only 0 and 1 but touches the core, making it border. Stop 7 is also core. Stop 12 reaches only itself and stays noise."
+    },
+    "third": {
+      "problem": "Count the neighbors of stop zero including itself.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Check distance to zero against the closed radius.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nprint((before[\"km\"].____()<=1).sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nprint((before[\"km\"].abs()<=1).sum())",
+      "result": "2",
+      "why": "Check distance to zero against the closed radius.",
+      "alternative": "With eps 1 and minimum 3, the stop at 1 reaches 0, 1 and 2. It is core. Stop 0 reaches only 0 and 1 but touches the core, making it border. Stop 7 is also core. Stop 12 reaches only itself and stays noise."
+    },
+    "challenge": {
+      "problem": "Recover all border stop positions in kilometers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(____)",
+      "expected": "Check your result against [0, 2, 6, 8]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Select assigned points outside the core list.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(after.____[(after[\"group\"]!=-1) & (~after.index.isin(model.core_sample_indices_)),\"km\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(after.loc[(after[\"group\"]!=-1) & (~after.index.isin(model.core_sample_indices_)),\"km\"].tolist())",
+      "result": "[0, 2, 6, 8]",
+      "why": "Select assigned points outside the core list.",
+      "alternative": "With eps 1 and minimum 3, the stop at 1 reaches 0, 1 and 2. It is core. Stop 0 reaches only 0 and 1 but touches the core, making it border. Stop 7 is also core. Stop 12 reaches only itself and stays noise."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Identify core points, border points and noise using an explicit radius.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = DBSCAN(eps=.9,min_samples=3).fit_predict(before[[\"km\"]])\nprint(after[\"group\"].tolist())",
+      "expected": "Observed [-1, -1, -1, -1, -1, -1, -1]. Expected [0, 0, 0, 1, 1, 1, -1]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Epsilon, written eps, is the distance limit. N(x) contains each y with distance d(x,y) at most eps. Core status requires count N(x) ≥ min_samples. Label −1 marks unassigned noise.",
+        "Try DBSCAN(). DBSCAN(eps=1, min_samples=3, metric=\"euclidean\") creates a density estimator.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\n____\nprint(after[\"group\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(after[\"group\"].tolist())",
+      "result": "[0, 0, 0, 1, 1, 1, -1]",
+      "why": "A smaller radius excludes adjacent stops exactly one kilometer away. All points lose the required neighborhood. Recheck distance units.",
+      "alternative": "Assign clusters by density reachability. Separate label minus one before counting groups. Check core_sample_indices_ to distinguish cores from borders inside each cluster."
+    },
+    "business": {
+      "problem": "Should the depot delete the remote location? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "List locations for individual service review.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(after.loc[after[\"group\"]==-1,\"km\"].tolist())",
+      "result": "[12]",
+      "why": "No. Review an alternate route or special pickup. Two dense groups and one isolated location describe service geography. Verify record validity separately.",
+      "alternative": "With eps 1 and minimum 3, the stop at 1 reaches 0, 1 and 2. It is core. Stop 0 reaches only 0 and 1 but touches the core, making it border. Stop 7 is also core. Stop 12 reaches only itself and stays noise."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-density-1",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "prompt": "Which parameter controls the neighborhood radius?",
+      "answer": "eps",
+      "explanation": "It uses the chosen metric's units.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-density-2",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "prompt": "Does the point itself count toward min_samples here?",
+      "answer": "Yes",
+      "explanation": "The radius contains the query point.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-density-3",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "prompt": "Which stop is isolated at the chosen radius?",
+      "answer": "12",
+      "explanation": "Its nearest other stop is four kilometers away.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-density-4",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "prompt": "Select the core stops in kilometers.",
+      "answer": "1 · 7",
+      "explanation": "Each core sees itself and two neighboring stops.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "1",
+        "7",
+        "0",
+        "12"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "1",
+        "7"
+      ]
+    },
+    {
+      "id": "py-density-5",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "prompt": "Can a border point by itself propagate the cluster farther?",
+      "answer": "No",
+      "explanation": "Expansion proceeds through cores.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-density-6",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "prompt": "What label identifies noise in scikit-learn DBSCAN?",
+      "answer": "-1",
+      "explanation": "The negative sentinel indicates an unassigned observation.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-density-7",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "prompt": "What is a consequence of a very large radius?",
+      "answer": "Distinct areas may merge",
+      "explanation": "Neighborhoods can connect distant groups.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Distinct areas may merge",
+        "Every point must become isolated"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-density-8",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "prompt": "What is one advantage over a fixed k partition?",
+      "answer": "No predetermined group count",
+      "explanation": "Radius and density still need choices.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No predetermined group count",
+        "No parameters"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-density-trace-first",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(model.core_sample_indices_.tolist())",
+      "answer": "[1, 4]",
+      "explanation": "Fitted core positions refer to original input order.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nmodel = DBSCAN(eps=1,min_samples=3)\nafter[\"group\"] = model.fit_predict(before[[\"km\"]])\nprint(model.core_sample_indices_.tolist())"
+    },
+    {
+      "id": "py-density-trace-third",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nprint((before[\"km\"].abs()<=1).sum())",
+      "answer": "2",
+      "explanation": "Check distance to zero against the closed radius.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"km\":[0,1,2,6,7,8,12]})\nprint((before[\"km\"].abs()<=1).sum())"
+    }
+  ],
+  "chart": {
+    "type": "static",
+    "caption": "A one-kilometer radius around location 1 contains 0, 1 and 2. The core connects its two borders. A second group spans 6 to 8 and point 12 stays outside both.",
+    "code": "import matplotlib.pyplot as plt\nfig, panels = plt.subplots(1,3,figsize=(11,3.5),layout=\"constrained\")\nx = before[\"km\"]\nfor i, ax in enumerate(panels):\n    ax.scatter(x,[0]*len(x),c=after[\"group\"] if i==2 else [0]*len(x),cmap=\"viridis\",s=90)\n    if i < 2:\n        ax.axvspan(0,2,color=\"tab:blue\",alpha=.18)\n    if i == 1:\n        ax.axvspan(6,8,color=\"tab:green\",alpha=.18)\n    if i == 2:\n        ax.annotate(\"Noise\",xy=(12,0),xytext=(8,.45),arrowprops={\"arrowstyle\":\"->\"})\n    ax.set(title=[\"1 · Radius\",\"2 · Expand\",\"3 · Groups\"][i],xticks=x,xlabel=\"Road km\",yticks=[],ylim=(-1,1))\nplt.show()",
+    "lines": [
+      "Load Matplotlib for the step comparison.",
+      "Create three panels for successive steps.",
+      "Use route distance along the road.",
+      "Walk from neighborhood through expansion to the final groups.",
+      "Only the last panel colors points by resulting label.",
+      "Mark the expanding neighborhoods in the first two panels.",
+      "Shade the first core's one-km reach.",
+      "Show the separate dense area during expansion.",
+      "The gap between neighborhoods prevents merging.",
+      "Identify the unassigned location explicitly.",
+      "Point 12 lacks a reachable core.",
+      "The x axis carries all measured information.",
+      "Display the three stages together."
+    ]
+  },
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "km"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 7,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "2"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "7"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "12"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "km",
+        "group"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 7,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "2",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "6",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "7",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "8",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "6",
+          "cells": [
+            "12",
+            "-1"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,403 @@
+{
+  "slug": "py-category-audit",
+  "title": "Find inconsistent labels without merging real categories",
+  "topic": "Find inconsistent labels without merging real categories",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-repeats",
+  "goal": "Compare exact text, a normalized comparison key and an approved category list.",
+  "intro": "A delivery dashboard splits Cebu, CEBU and a padded spelling into three regions. It also contains Cebu City, which operations treats as a different service zone.",
+  "discussion": "Count raw spellings and preserve their original form for follow-up. Generate a provisional comparison column using outer-space trimming and uppercase. Compare that column with approved names. A shared key suggests candidates for review. Similar-looking names or shared prefixes cannot establish equivalent boundaries. Ask the zone owner for an effective-dated mapping and check whether codes changed after a service expansion.",
+  "analogy": "Filing index cards alphabetically can bring matching names together without proving they refer to the same person.",
+  "terms": "A canonical label is an approved spelling. A comparison key simplifies text to find possible matches. A collision occurs when multiple inputs map to the same key.",
+  "syntax": "s.str.strip().str.upper() applies two text methods to every available entry. Each returns a Series, so the second .str selects text operations again.",
+  "dataframe": true,
+  "manual": "Four distinct spellings become two proposed keys. Three entries suggest CEBU. One remains CEBU CITY. A prefix-only rule would put all four in one service zone.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "strip",
+    "upper",
+    "nunique",
+    "pd.Series",
+    "isin",
+    "tolist",
+    "value_counts",
+    "to_dict",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Should dispatch combine every label starting with Cebu?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"zone\":[\"Cebu\",\"CEBU\",\" Cebu \",\"Cebu City\"]})\nafter=before.copy()\nafter[\"candidate\"]=before[\"zone\"].str.strip().str.upper()\nprint(before[\"zone\"].nunique(),after[\"candidate\"].nunique())",
+      "output": "4 2",
+      "lines": [
+        "Load Pandas.",
+        "Include case variants, outside spaces and one separate city.",
+        "Retain the raw spelling next to the review key.",
+        "Trim outer spaces then uppercase each string.",
+        "Compare exact and proposed group counts."
+      ]
+    },
+    {
+      "code": "import pandas as pd\ns=pd.Series([\"CEBU\",\"CEBU\",\"CEBU\",\"CEBU CITY\"])\nprint(s.value_counts().to_dict())",
+      "output": "{'CEBU': 3, 'CEBU CITY': 1}",
+      "lines": [
+        "Load Pandas.",
+        "Enter the provisional keys.",
+        "Convert frequencies to a label-to-count lookup for dispatch."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What does a comparison key help locate?",
+      "id": "py-category-audit-1",
+      "answer": "Possible aliases",
+      "explanation": "It proposes review candidates.",
+      "topic": "Find inconsistent labels without merging real categories",
+      "lesson": "py-category-audit",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Possible aliases",
+        "Proof of fraud"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which Pandas accessor exposes string methods on a Series?",
+      "id": "py-category-audit-2",
+      "answer": "str",
+      "explanation": "It applies methods to individual entries.",
+      "topic": "Find inconsistent labels without merging real categories",
+      "lesson": "py-category-audit",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Trimming outer spaces removes the space between Cebu and City.",
+      "id": "py-category-audit-3",
+      "answer": "False",
+      "explanation": "Interior spacing remains.",
+      "topic": "Find inconsistent labels without merging real categories",
+      "lesson": "py-category-audit",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which transformations built the proposed zone key?",
+      "id": "py-category-audit-4",
+      "answer": "Trim spaces · Uppercase",
+      "explanation": "Both preserve word boundaries.",
+      "topic": "Find inconsistent labels without merging real categories",
+      "lesson": "py-category-audit",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Trim spaces",
+        "Uppercase",
+        "Remove every second word"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Trim spaces",
+        "Uppercase"
+      ]
+    },
+    {
+      "prompt": "How many confirmed zones should remain after spelling review here?",
+      "id": "py-category-audit-5",
+      "answer": "2",
+      "explanation": "City and the broader service zone differ.",
+      "topic": "Find inconsistent labels without merging real categories",
+      "lesson": "py-category-audit",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Why keep original zone text?",
+      "id": "py-category-audit-6",
+      "answer": "Trace source errors",
+      "explanation": "It allows reconciliation.",
+      "topic": "Find inconsistent labels without merging real categories",
+      "lesson": "py-category-audit",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Trace source errors",
+        "Force more reporting regions"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which lookup tests exact membership in a list of approved labels?",
+      "id": "py-category-audit-7",
+      "answer": "isin",
+      "explanation": "Membership checks permitted categories.",
+      "topic": "Find inconsistent labels without merging real categories",
+      "lesson": "py-category-audit",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "isin",
+        "mean"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A zone is renamed halfway through the year. What must the lookup include?",
+      "id": "py-category-audit-8",
+      "answer": "Effective dates",
+      "explanation": "An earlier code may have had a different boundary.",
+      "topic": "Find inconsistent labels without merging real categories",
+      "lesson": "py-category-audit",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Effective dates",
+        "Random ordering"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which mistake can combine Cebu City with Cebu?",
+      "id": "py-category-audit-9",
+      "answer": "Matching only a prefix",
+      "explanation": "Both labels begin with Cebu.",
+      "topic": "Find inconsistent labels without merging real categories",
+      "lesson": "py-category-audit",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Matching only a prefix",
+        "Counting exact names"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-category-audit-trace-first",
+      "lesson": "py-category-audit",
+      "topic": "Find inconsistent labels without merging real categories",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(pd.Series([\"East\",\"EAST\",\"East\"]).nunique())",
+      "source": "import pandas as pd\nprint(pd.Series([\"East\",\"EAST\",\"East\"]).nunique())",
+      "answer": "2",
+      "explanation": "Raw equality is case-sensitive."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Compare exact text, a normalized comparison key and an approved category list.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"zone\":[\"Cebu\",\"CEBU\",\" Cebu \",\"Cebu City\"]})\nafter=before.copy()\nafter[\"candidate\"]=before[\"zone\"].str.strip().str.upper()\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"zone\":[\"Cebu\",\"CEBU\",\" Cebu \",\"Cebu City\"]})\nafter=before.copy()\nafter[\"candidate\"]=before[\"zone\"].str.strip().str.upper()\nprint(before[\"zone\"].nunique(),after[\"candidate\"].nunique())",
+      "result": "4 2",
+      "why": "Compare exact and proposed group counts.",
+      "expected": "Compare with 4 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. s.str.strip().str.upper() applies two text methods to every available entry. Each returns a Series, so the second .str selects text operations again.",
+      "hints": [
+        "A canonical label is an approved spelling. A comparison key simplifies text to find possible matches. A collision occurs when multiple inputs map to the same key.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"zone\":[\"Cebu\",\"CEBU\",\" Cebu \",\"Cebu City\"]})\nafter=before.____()\nafter[\"candidate\"]=before[\"zone\"].str.strip().str.upper()\nprint(before[\"zone\"].nunique(),after[\"candidate\"].nunique())"
+      ]
+    },
+    "first": {
+      "problem": "Count raw spellings for East, EAST and East.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([\"East\",\"EAST\",\"East\"]).nunique())",
+      "result": "2",
+      "why": "Raw equality is case-sensitive.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. s.str.strip().str.upper() applies two text methods to every available entry. Each returns a Series, so the second .str selects text operations again.",
+      "hints": [
+        "Raw equality is case-sensitive.",
+        "Use nunique() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([\"East\",\"EAST\",\"East\"]).____())"
+      ]
+    },
+    "second": {
+      "problem": "Trim external spaces from the two-word name San Juan padded on both ends.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([\" San Juan \"]).str.strip().iloc[0])",
+      "result": "San Juan",
+      "why": "Internal spaces remain meaningful.",
+      "expected": "Compare with San Juan. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. s.str.strip().str.upper() applies two text methods to every available entry. Each returns a Series, so the second .str selects text operations again.",
+      "hints": [
+        "Internal spaces remain meaningful.",
+        "Use strip() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([\" San Juan \"]).str.____().iloc[0])"
+      ]
+    },
+    "third": {
+      "problem": "Check whether NORTH and N appear in the approved list NORTH, SOUTH.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([\"NORTH\",\"N\"]).isin([\"NORTH\",\"SOUTH\"]).tolist())",
+      "result": "[True, False]",
+      "why": "An abbreviation needs confirmation.",
+      "expected": "Compare with [True, False]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. s.str.strip().str.upper() applies two text methods to every available entry. Each returns a Series, so the second .str selects text operations again.",
+      "hints": [
+        "An abbreviation needs confirmation.",
+        "Use isin() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([\"NORTH\",\"N\"]).____([\"NORTH\",\"SOUTH\"]).tolist())"
+      ]
+    },
+    "challenge": {
+      "problem": "Identify the original spellings that map to A in A, a with trailing space, and AB.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([\"A\",\"a \",\"AB\"])\nprint(s[s.str.strip().str.upper()==\"A\"].tolist())",
+      "result": "['A', 'a ']",
+      "why": "Filter source values using the candidate column.",
+      "expected": "Compare with ['A', 'a ']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. s.str.strip().str.upper() applies two text methods to every available entry. Each returns a Series, so the second .str selects text operations again.",
+      "hints": [
+        "Filter source values using the candidate column.",
+        "Use strip() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([\"A\",\"a \",\"AB\"])\nprint(s[s.str.____().str.upper()==\"A\"].tolist())"
+      ]
+    },
+    "debug": {
+      "problem": "Uppercase each element of a Series containing Iloilo. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\ns=pd.Series([\"Iloilo\"])\nprint(s.upper().tolist())",
+      "solution": "import pandas as pd\ns=pd.Series([\"Iloilo\"])\nprint(s.str.upper().tolist())",
+      "result": "['ILOILO']",
+      "why": "A Series needs its str accessor for elementwise text operations.",
+      "expected": "Observed AttributeError: 'Series' object has no attribute 'upper'. Expected ['ILOILO']. Explain the difference.",
+      "alternative": "Check one source row by hand. s.str.strip().str.upper() applies two text methods to every available entry. Each returns a Series, so the second .str selects text operations again.",
+      "hints": [
+        "s.str.strip().str.upper() applies two text methods to every available entry. Each returns a Series, so the second .str selects text operations again.",
+        "Use upper() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([\"Iloilo\"])\nprint(s.str.____().tolist())"
+      ]
+    },
+    "business": {
+      "problem": "Should dispatch combine every label starting with Cebu? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([\"CEBU\",\"CEBU\",\"CEBU\",\"CEBU CITY\"])\nprint(s.value_counts().to_dict())",
+      "result": "{'CEBU': 3, 'CEBU CITY': 1}",
+      "why": "Preserve the separate city zone. Confirm the three spelling variants with operations and trace which export creates the extra spaces.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. s.str.strip().str.upper() applies two text methods to every available entry. Each returns a Series, so the second .str selects text operations again.",
+      "hints": [
+        "A canonical label is an approved spelling. A comparison key simplifies text to find possible matches. A collision occurs when multiple inputs map to the same key.",
+        "Use value_counts() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([\"CEBU\",\"CEBU\",\"CEBU\",\"CEBU CITY\"])\nprint(s.____().to_dict())"
+      ]
+    }
+  },
+  "summary": "Preserve the separate city zone. Confirm the three spelling variants with operations and trace which export creates the extra spaces.",
+  "tip": "A Series needs its str accessor for elementwise text operations.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "zone"
+      ],
+      "types": [
+        "object"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Cebu"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "CEBU"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            " Cebu "
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "Cebu City"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "zone",
+        "candidate"
+      ],
+      "types": [
+        "object",
+        "object"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Cebu",
+            "CEBU"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "CEBU",
+            "CEBU"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            " Cebu ",
+            "CEBU"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "Cebu City",
+            "CEBU CITY"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

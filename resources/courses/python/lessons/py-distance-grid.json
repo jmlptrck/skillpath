@@ -1,0 +1,395 @@
+{
+  "slug": "py-distance-grid",
+  "title": "Construct and read distance matrices",
+  "topic": "Construct and read distance matrices",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-cluster-features",
+  "goal": "Compare straight-line and grid distances and validate a pairwise matrix.",
+  "intro": "A transport planner groups pickup locations on a simplified map in kilometers. The vehicle may be able to travel in a straight line across a yard or only along a rectangular street grid. Decide what separation should mean before selecting a method.",
+  "discussion": "Euclidean distance measures the straight-line gap. Manhattan distance adds absolute coordinate changes. Neither accounts for a blocked road, bridge or travel time. A symmetric matrix lists all pair distances for a symmetric metric and has zeros down its diagonal. Check that features share compatible units. An entire matrix takes n squared cells for n records, so large fleets require care.",
+  "terms": "For horizontal change dx and vertical change dy, Euclidean distance is √(dx² + dy²). Manhattan distance is abs(dx) + abs(dy). A dissimilarity quantifies how far apart two observations are.",
+  "analogy": "A bird can fly across a block while a driver may need to turn a corner.",
+  "syntax": "Provide position columns in kilometers. With one input table each row is compared to every row. Use the same label order on both axes.",
+  "manual": "A is (0,0), B is (3,4) and C is (3,0). AB straight distance = √(9 + 16) = 5. AB grid distance = 3 + 4 = 7. AC is 3 and BC is 4 under either metric.",
+  "decision": "Can a five-kilometer straight-line radius guarantee a five-kilometer road trip?",
+  "summary": "No. A to B takes seven kilometers on the ideal grid. Obtain route times before promising pickup deadlines.",
+  "tip": "An unannounced metric change turns the five-kilometer diagonal into seven. Document the business meaning of distance.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "pairwise_distances",
+    "tolist",
+    "equals",
+    "idxmin",
+    "list",
+    "loc",
+    "abs",
+    "iloc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.loc[\"A\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load a distance calculator for every pair of rows.",
+        "Provide position columns in kilometers. With one input table each row is compared to every row. Use the same label order on both axes.",
+        "Read A to itself, B and C in that order."
+      ],
+      "output": "[0.0, 5.0, 3.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nprint(abs(before[\"east\"].iloc[1]-before[\"east\"].iloc[0])+abs(before[\"north\"].iloc[1]-before[\"north\"].iloc[0]))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Compare the road-grid estimate for the first two locations."
+      ],
+      "output": "7"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compare straight-line and grid distances and validate a pairwise matrix.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\n____\nprint(after.loc[\"A\"].tolist())",
+      "expected": "Check your result against [0.0, 5.0, 3.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "For horizontal change dx and vertical change dy, Euclidean distance is √(dx² + dy²). Manhattan distance is abs(dx) + abs(dy). A dissimilarity quantifies how far apart two observations are.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = ____\nprint(after.loc[\"A\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.loc[\"A\"].tolist())",
+      "result": "[0.0, 5.0, 3.0]",
+      "why": "Provide position columns in kilometers. With one input table each row is compared to every row. Use the same label order on both axes.",
+      "alternative": "Compare the road-grid estimate for the first two locations."
+    },
+    "first": {
+      "problem": "Find B to C in the matrix.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(____)",
+      "expected": "Check your result against 4.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Intersect row B and column C.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.____[\"B\",\"C\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.loc[\"B\",\"C\"])",
+      "result": "4.0",
+      "why": "Intersect row B and column C.",
+      "alternative": "A is (0,0), B is (3,4) and C is (3,0). AB straight distance = √(9 + 16) = 5. AB grid distance = 3 + 4 = 7. AC is 3 and BC is 4 under either metric."
+    },
+    "second": {
+      "problem": "Verify matrix symmetry.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare the matrix with its transpose.",
+        "Try equals(). a.equals(b) checks a table or Series against another including labels and value types.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.____(after.T))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.equals(after.T))",
+      "result": "True",
+      "why": "Compare the matrix with its transpose.",
+      "alternative": "A is (0,0), B is (3,4) and C is (3,0). AB straight distance = √(9 + 16) = 5. AB grid distance = 3 + 4 = 7. AC is 3 and BC is 4 under either metric."
+    },
+    "third": {
+      "problem": "Measure A to C.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(____)",
+      "expected": "Check your result against 3.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "These locations share a vertical coordinate.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.____[\"A\",\"C\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.loc[\"A\",\"C\"])",
+      "result": "3.0",
+      "why": "These locations share a vertical coordinate.",
+      "alternative": "A is (0,0), B is (3,4) and C is (3,0). AB straight distance = √(9 + 16) = 5. AB grid distance = 3 + 4 = 7. AC is 3 and BC is 4 under either metric."
+    },
+    "challenge": {
+      "problem": "Find A's closest other location.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(____)",
+      "expected": "Check your result against C. Explain what changed and what stayed the same.",
+      "hints": [
+        "Exclude the self-distance before minimizing.",
+        "Try idxmin(). series.idxmin() returns the first label at the minimum.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.____[\"A\",[\"B\",\"C\"]].idxmin())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.loc[\"A\",[\"B\",\"C\"]].idxmin())",
+      "result": "C",
+      "why": "Exclude the self-distance before minimizing.",
+      "alternative": "A is (0,0), B is (3,4) and C is (3,0). AB straight distance = √(9 + 16) = 5. AB grid distance = 3 + 4 = 7. AC is 3 and BC is 4 under either metric."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compare straight-line and grid distances and validate a pairwise matrix.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"manhattan\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.loc[\"A\"].tolist())",
+      "expected": "Observed [0.0, 7.0, 3.0]. Expected [0.0, 5.0, 3.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "For horizontal change dx and vertical change dy, Euclidean distance is √(dx² + dy²). Manhattan distance is abs(dx) + abs(dy). A dissimilarity quantifies how far apart two observations are.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\n____\nprint(after.loc[\"A\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.loc[\"A\"].tolist())",
+      "result": "[0.0, 5.0, 3.0]",
+      "why": "An unannounced metric change turns the five-kilometer diagonal into seven. Document the business meaning of distance.",
+      "alternative": "Provide position columns in kilometers. With one input table each row is compared to every row. Use the same label order on both axes."
+    },
+    "business": {
+      "problem": "Can a five-kilometer straight-line radius guarantee a five-kilometer road trip? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare the road-grid estimate for the first two locations.",
+        "Try abs(). Use abs(number) when only size matters.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nprint(abs(before[\"east\"].iloc[1]-before[\"east\"].iloc[0])+abs(before[\"north\"].iloc[1]-before[\"north\"].iloc[0]))",
+      "result": "7",
+      "why": "No. A to B takes seven kilometers on the ideal grid. Obtain route times before promising pickup deadlines.",
+      "alternative": "A is (0,0), B is (3,4) and C is (3,0). AB straight distance = √(9 + 16) = 5. AB grid distance = 3 + 4 = 7. AC is 3 and BC is 4 under either metric."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-distance-grid-1",
+      "lesson": "py-distance-grid",
+      "topic": "Construct and read distance matrices",
+      "prompt": "What distance models a straight line?",
+      "answer": "Euclidean",
+      "explanation": "It uses the square root of summed squares.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Euclidean",
+        "Manhattan"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-distance-grid-2",
+      "lesson": "py-distance-grid",
+      "topic": "Construct and read distance matrices",
+      "prompt": "What is the grid distance from A to B in kilometers?",
+      "answer": "7",
+      "explanation": "Add three east and four north.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-distance-grid-3",
+      "lesson": "py-distance-grid",
+      "topic": "Construct and read distance matrices",
+      "prompt": "Which entry must describe self-distance for A?",
+      "answer": "A to A",
+      "explanation": "A diagonal cell compares a point with itself.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "A to A",
+        "A to B"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-distance-grid-4",
+      "lesson": "py-distance-grid",
+      "topic": "Construct and read distance matrices",
+      "prompt": "Which checks suit this Euclidean matrix?",
+      "answer": "Symmetry · Zero diagonal",
+      "explanation": "Distances cannot be negative.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Symmetry",
+        "Zero diagonal",
+        "Negative route lengths"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Symmetry",
+        "Zero diagonal"
+      ]
+    },
+    {
+      "id": "py-distance-grid-5",
+      "lesson": "py-distance-grid",
+      "topic": "Construct and read distance matrices",
+      "prompt": "What does the smallest off-diagonal value identify?",
+      "answer": "Nearest pair",
+      "explanation": "A smaller distance means closer locations.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Nearest pair",
+        "Largest cluster"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-distance-grid-6",
+      "lesson": "py-distance-grid",
+      "topic": "Construct and read distance matrices",
+      "prompt": "Does a street grid fully represent traffic conditions?",
+      "answer": "No",
+      "explanation": "Congestion and one-way streets need extra information.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-distance-grid-7",
+      "lesson": "py-distance-grid",
+      "topic": "Construct and read distance matrices",
+      "prompt": "How many entries does a full three-location matrix contain?",
+      "answer": "9",
+      "explanation": "Three times three includes the diagonal.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-distance-grid-8",
+      "lesson": "py-distance-grid",
+      "topic": "Construct and read distance matrices",
+      "prompt": "Can two distinct accounts have zero behavioral distance?",
+      "answer": "Yes",
+      "explanation": "All measured features can coincide.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-distance-grid-trace-first",
+      "lesson": "py-distance-grid",
+      "topic": "Construct and read distance matrices",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.loc[\"B\",\"C\"])",
+      "answer": "4.0",
+      "explanation": "Intersect row B and column C.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.loc[\"B\",\"C\"])"
+    },
+    {
+      "id": "py-distance-grid-trace-third",
+      "lesson": "py-distance-grid",
+      "topic": "Construct and read distance matrices",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.loc[\"A\",\"C\"])",
+      "answer": "3.0",
+      "explanation": "These locations share a vertical coordinate.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"east\":[0,3,3],\"north\":[0,4,0]})\nafter = before.copy()\nfrom sklearn.metrics import pairwise_distances\nafter = pd.DataFrame(pairwise_distances(before,metric=\"euclidean\"),columns=list(\"ABC\"),index=list(\"ABC\"))\nprint(after.loc[\"A\",\"C\"])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "east",
+        "north"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "3",
+            "4"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "A",
+        "B",
+        "C"
+      ],
+      "types": [
+        "float64",
+        "float64",
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "A",
+          "cells": [
+            "0.0",
+            "5.0",
+            "3.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "B",
+          "cells": [
+            "5.0",
+            "0.0",
+            "4.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "C",
+          "cells": [
+            "3.0",
+            "4.0",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

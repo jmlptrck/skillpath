@@ -1,0 +1,258 @@
+{
+  "slug": "model-many",
+  "title": "Query one-to-many relationships",
+  "topic": "Query one-to-many relationships",
+  "language": "php",
+  "minutes": 45,
+  "requires": "model-casts",
+  "goal": "Separate a store’s sale collection from its relationship query.",
+  "intro": "A salesperson wants the count and value of sales for one store only.",
+  "discussion": "Store has many Sale records linked by store_id. Calling sales() gives a relationship query that accepts additional filters. Reading sales as a property loads the matching collection and can reuse it on later reads. Use a database aggregate when only a total is needed. A store without sales still exists. Its relationship collection is empty.",
+  "terms": "The parent owns a collection. The foreign key resides on the many side. Lazy loading fetches related data on first access.",
+  "analogy": "A folder labeled Port holds all slips whose store key points to Port.",
+  "syntax": "Fetch the parent once before querying its children.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho $port->sales()->count();",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Connect sales to stores through store_id.",
+        "Define the parent collection of sales. This small schema omits timestamps.",
+        "Define the inverse link to a single store.",
+        "Port has two sales, City has one and Hill has none.",
+        "Fetch the parent once before querying its children.",
+        "Count the two records with store_id one."
+      ],
+      "output": "2"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho $port->sales->sum(\"php\");",
+      "log": [
+        "80"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Connect sales to stores through store_id.",
+        "Define the parent collection of sales. This small schema omits timestamps.",
+        "Define the inverse link to a single store.",
+        "Port has two sales, City has one and Hill has none.",
+        "Fetch the parent once before querying its children.",
+        "Load the related collection and sum sixty and twenty."
+      ],
+      "output": "80"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Count the two records with store_id one.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho $port->sales()->count();",
+      "expected": "2",
+      "why": "Count the two records with store_id one.",
+      "hints": [
+        "The parent owns a collection. The foreign key resides on the many side. Lazy loading fetches related data on first access.",
+        "Count the two records with store_id one.",
+        "echo $port->sa…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Load the related collection and sum sixty and twenty."
+    },
+    "first": {
+      "problem": "Count the sales at Hill.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho Store::findOrFail(3)->sales()->count();",
+      "expected": "0",
+      "why": "No child references store three.",
+      "hints": [
+        "The parent owns a collection. The foreign key resides on the many side. Lazy loading fetches related data on first access.",
+        "No child references store three.",
+        "echo Store::findOrFail…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Load the related collection and sum sixty and twenty."
+    },
+    "second": {
+      "problem": "Count Port transactions above 30 pesos.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho $port->sales()->where(\"php\",\">\",30)->count();",
+      "expected": "1",
+      "why": "Apply the amount filter within the parent relationship.",
+      "hints": [
+        "The parent owns a collection. The foreign key resides on the many side. Lazy loading fetches related data on first access.",
+        "Apply the amount filter within the parent relationship.",
+        "echo $port->sales()->wher…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Load the related collection and sum sixty and twenty."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho Sale::sum(\"php\");",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho $port->sales()->sum(\"php\");",
+      "expected": "80",
+      "why": "A global query includes the City sale.",
+      "hints": [
+        "The parent owns a collection. The foreign key resides on the many side. Lazy loading fetches related data on first access.",
+        "A global query includes the City sale.",
+        "echo $port->sale…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Load the related collection and sum sixty and twenty."
+    },
+    "challenge": {
+      "problem": "Display the biggest Port payment without loading every sale.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho $port->sales()->max(\"php\");",
+      "expected": "60",
+      "why": "Compute the maximum on the filtered relationship.",
+      "hints": [
+        "The parent owns a collection. The foreign key resides on the many side. Lazy loading fetches related data on first access.",
+        "Compute the maximum on the filtered relationship.",
+        "echo $port->sale…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Load the related collection and sum sixty and twenty."
+    }
+  },
+  "tip": "A global query includes the City sale.",
+  "summary": "Store has many Sale records linked by store_id. Count the two records with store_id one.",
+  "questions": [
+    {
+      "prompt": "Which relation does a store use for many sales?",
+      "answer": "hasMany",
+      "lesson": "model-many",
+      "topic": "Query one-to-many relationships",
+      "difficulty": "Easy",
+      "explanation": "Store is the parent.",
+      "format": "choice",
+      "choices": [
+        "hasMany",
+        "belongsTo"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-many-1"
+    },
+    {
+      "prompt": "Where is store_id stored?",
+      "answer": "Sales table",
+      "lesson": "model-many",
+      "topic": "Query one-to-many relationships",
+      "difficulty": "Easy",
+      "explanation": "Each child points back to a parent.",
+      "format": "choice",
+      "choices": [
+        "Sales table",
+        "Stores name field"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-many-2"
+    },
+    {
+      "prompt": "Which expression builds a constrained relation query?",
+      "answer": "$port->sales()",
+      "lesson": "model-many",
+      "topic": "Query one-to-many relationships",
+      "difficulty": "Easy",
+      "explanation": "The property gives loaded data.",
+      "format": "choice",
+      "choices": [
+        "$port->sales()",
+        "$port->sales"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-many-3"
+    },
+    {
+      "prompt": "What does a parent with no matching hasMany rows return when accessed as a property?",
+      "answer": "Empty collection",
+      "lesson": "model-many",
+      "topic": "Query one-to-many relationships",
+      "difficulty": "Moderate",
+      "explanation": "No child matches the key.",
+      "format": "choice",
+      "choices": [
+        "Empty collection",
+        "The first unrelated row"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-many-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho Store::findOrFail(3)->sales()->count();",
+      "answer": "0",
+      "lesson": "model-many",
+      "topic": "Query one-to-many relationships",
+      "difficulty": "Moderate",
+      "explanation": "No child references store three.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho Store::findOrFail(3)->sales()->count();",
+      "id": "model-many-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho $port->sales()->where(\"php\",\">\",30)->count();",
+      "answer": "1",
+      "lesson": "model-many",
+      "topic": "Query one-to-many relationships",
+      "difficulty": "Moderate",
+      "explanation": "Apply the amount filter within the parent relationship.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho $port->sales()->where(\"php\",\">\",30)->count();",
+      "id": "model-many-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho $port->sales()->max(\"php\");",
+      "answer": "60",
+      "lesson": "model-many",
+      "topic": "Query one-to-many relationships",
+      "difficulty": "Moderate",
+      "explanation": "Compute the maximum on the filtered relationship.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho $port->sales()->max(\"php\");",
+      "id": "model-many-7"
+    },
+    {
+      "prompt": "Query one-to-many relationships · Which ending gives 80?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);",
+      "answer": "echo $port->sales()->sum(\"php\");",
+      "lesson": "model-many",
+      "topic": "Query one-to-many relationships",
+      "difficulty": "Hard",
+      "explanation": "A global query includes the City sale.",
+      "format": "choice",
+      "choices": [
+        "echo $port->sales()->sum(\"php\");",
+        "echo Sale::sum(\"php\");"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-many-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho $port->____()->count();",
+      "answer": "sales",
+      "lesson": "model-many",
+      "topic": "Query one-to-many relationships",
+      "difficulty": "Hard",
+      "explanation": "Count the two records with store_id one.",
+      "format": "text",
+      "id": "model-many-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 80. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$port=Store::findOrFail(1);\necho $port->sales->____(\"php\");",
+      "answer": "sum",
+      "lesson": "model-many",
+      "topic": "Query one-to-many relationships",
+      "difficulty": "Hard",
+      "explanation": "Load the related collection and sum sixty and twenty.",
+      "format": "text",
+      "id": "model-many-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "echo $port->sales()->count();",
+    "2"
+  ]
+}

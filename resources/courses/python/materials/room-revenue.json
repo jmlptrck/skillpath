@@ -1,0 +1,158 @@
+{
+  "name": "room-revenue",
+  "title": "Bohol room bookings",
+  "goal": "How much realized room revenue belongs in this week’s management summary?",
+  "fields": {
+    "stay": "Booking reference, including cancellations",
+    "state": "stayed or cancelled",
+    "nights": "Reserved nights",
+    "rate": "Pesos per night before fees"
+  },
+  "policy": "No cancellation fee was collected. Keep cancelled bookings in the source, with zero realized revenue. Taxes are outside this exercise.",
+  "output": "8600",
+  "question": "Which booking explains the gap between reserved and earned revenue? Is this a cash balance?",
+  "decision": "Report ₱8,600 in earned room revenue. Counting H02 would add ₱3,600 for unused nights. Check the payments ledger separately before making cash commitments.",
+  "challenge": "Estimate how a documented one-night cancellation fee would change the total.",
+  "explanation": "CSV fields arrive as strings. int converts nights and rate before multiplication. Only completed stays contribute earned pesos. The new column leaves the original booking intact.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"room-revenue.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nprepared = []\nfor row in raw:\n    reserved = int(row[\"nights\"]) * int(row[\"rate\"])\n    amount = reserved if row[\"state\"] == \"stayed\" else 0\n    prepared.append({**row, \"earned\": amount})\nprint(sum(r[\"earned\"] for r in prepared))",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "stay",
+        "state",
+        "nights",
+        "rate"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "H01",
+            "stayed",
+            "2",
+            "1800"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "H02",
+            "cancelled",
+            "3",
+            "1200"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "H03",
+            "stayed",
+            "1",
+            "2000"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "H04",
+            "stayed",
+            "2",
+            "1500"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "stay",
+        "state",
+        "nights",
+        "rate",
+        "earned"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int",
+        "int"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "H01",
+            "stayed",
+            "2",
+            "1800",
+            "3600"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "H02",
+            "cancelled",
+            "3",
+            "1200",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "H03",
+            "stayed",
+            "1",
+            "2000",
+            "2000"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "H04",
+            "stayed",
+            "2",
+            "1500",
+            "3000"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

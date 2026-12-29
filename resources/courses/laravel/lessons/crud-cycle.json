@@ -1,0 +1,260 @@
+{
+  "slug": "crud-cycle",
+  "title": "Reconcile an entire inventory lifecycle",
+  "topic": "Reconcile an entire inventory lifecycle",
+  "language": "php",
+  "minutes": 45,
+  "requires": "crud-events",
+  "goal": "Test create, read, update, archive and recovery together.",
+  "intro": "A release candidate must preserve both the product identifier and the authorized stock corrections.",
+  "discussion": "Use a fresh fixture and establish the expected starting state. Create a validated stock card. Read it back by key and authorized owner. Correct its quantity, reload the stored result, archive it and verify normal queries exclude it. Finally demonstrate recovery. These examples exercise the persistence workflow. In a browser project test each HTTP action for invalid input and denied access too.",
+  "terms": "A lifecycle test follows a single entity through several states. A control checks the expected state at a boundary.",
+  "analogy": "A rehearsal runs through receiving, correcting, retiring and recovering the same card.",
+  "syntax": "Apply the approved adjustment from three to five.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\necho $owned->fresh()->qty;",
+      "log": [
+        "5"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Validate a new item before persistence.",
+        "Save and remember its database identity.",
+        "Reload through the fixture owner scope.",
+        "Apply the approved adjustment from three to five.",
+        "Check the revised quantity on a new model."
+      ],
+      "output": "5"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\n$owned->delete(); echo Good::count();",
+      "log": [
+        "0"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Validate a new item before persistence.",
+        "Save and remember its database identity.",
+        "Reload through the fixture owner scope.",
+        "Apply the approved adjustment from three to five.",
+        "An archived card is absent from active reads."
+      ],
+      "output": "0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Check the revised quantity on a new model.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\necho ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\necho $owned->fresh()->qty;",
+      "expected": "5",
+      "why": "Check the revised quantity on a new model.",
+      "hints": [
+        "A lifecycle test follows a single entity through several states. A control checks the expected state at a boundary.",
+        "Check the revised quantity on a new model.",
+        "echo $owned->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. An archived card is absent from active reads."
+    },
+    "first": {
+      "problem": "Report the adjustment compared with original input.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\necho $owned->fresh()->qty-$new[\"qty\"];",
+      "expected": "2",
+      "why": "The verified stock increase is two units.",
+      "hints": [
+        "A lifecycle test follows a single entity through several states. A control checks the expected state at a boundary.",
+        "The verified stock increase is two units.",
+        "echo $owned->fresh(…"
+      ],
+      "alternative": "Use the second worked example as a comparison. An archived card is absent from active reads."
+    },
+    "second": {
+      "problem": "Archive and retrieve the stored product name from the archive.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\n$owned->delete(); echo Good::onlyTrashed()->findOrFail($key)->name;",
+      "expected": "Lamp",
+      "why": "Read through the archive-only scope.",
+      "hints": [
+        "A lifecycle test follows a single entity through several states. A control checks the expected state at a boundary.",
+        "Read through the archive-only scope.",
+        "$owned->delete(); echo Good::only…"
+      ],
+      "alternative": "Use the second worked example as a comparison. An archived card is absent from active reads."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\n$owned->delete(); echo Good::withTrashed()->count();",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\n$owned->delete(); echo Good::count();",
+      "expected": "0",
+      "why": "An active report must exclude retired products.",
+      "hints": [
+        "A lifecycle test follows a single entity through several states. A control checks the expected state at a boundary.",
+        "An active report must exclude retired products.",
+        "$owned->delete(); …"
+      ],
+      "alternative": "Use the second worked example as a comparison. An archived card is absent from active reads."
+    },
+    "challenge": {
+      "problem": "Archive, restore and verify both original identity and corrected quantity.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\n$owned->delete(); $owned->restore(); $saved=Good::findOrFail($key); echo $saved->is($card) && $saved->qty===5 ? \"reconciled\" : \"review\";",
+      "expected": "reconciled",
+      "why": "Recovery keeps the same key and the latest approved balance.",
+      "hints": [
+        "A lifecycle test follows a single entity through several states. A control checks the expected state at a boundary.",
+        "Recovery keeps the same key and the latest approved balance.",
+        "$owned->delete(); $owned->restore(); $saved=Good::findOrFail($key); …"
+      ],
+      "alternative": "Use the second worked example as a comparison. An archived card is absent from active reads."
+    }
+  },
+  "tip": "An active report must exclude retired products.",
+  "summary": "Use a fresh fixture and establish the expected starting state. Check the revised quantity on a new model.",
+  "questions": [
+    {
+      "prompt": "Which lifecycle operation creates the first stored identifier?",
+      "answer": "Insert",
+      "lesson": "crud-cycle",
+      "topic": "Reconcile an entire inventory lifecycle",
+      "difficulty": "Easy",
+      "explanation": "A new row receives a key.",
+      "format": "choice",
+      "choices": [
+        "Insert",
+        "Archive"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-cycle-1"
+    },
+    {
+      "prompt": "Which value links all stages of the Lamp exercise?",
+      "answer": "Product key",
+      "lesson": "crud-cycle",
+      "topic": "Reconcile an entire inventory lifecycle",
+      "difficulty": "Easy",
+      "explanation": "The quantity is deliberately changed.",
+      "format": "choice",
+      "choices": [
+        "Product key",
+        "Current quantity"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-cycle-2"
+    },
+    {
+      "prompt": "Which query checks archived records alone?",
+      "answer": "onlyTrashed",
+      "lesson": "crud-cycle",
+      "topic": "Reconcile an entire inventory lifecycle",
+      "difficulty": "Easy",
+      "explanation": "The normal scope hides them.",
+      "format": "choice",
+      "choices": [
+        "onlyTrashed",
+        "Ordinary count"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-cycle-3"
+    },
+    {
+      "prompt": "Does successful recovery require inserting another Lamp?",
+      "answer": "No",
+      "lesson": "crud-cycle",
+      "topic": "Reconcile an entire inventory lifecycle",
+      "difficulty": "Moderate",
+      "explanation": "Restore the same record.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-cycle-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\necho $owned->fresh()->qty-$new[\"qty\"];",
+      "answer": "2",
+      "lesson": "crud-cycle",
+      "topic": "Reconcile an entire inventory lifecycle",
+      "difficulty": "Moderate",
+      "explanation": "The verified stock increase is two units.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\necho $owned->fresh()->qty-$new[\"qty\"];",
+      "id": "crud-cycle-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\n$owned->delete(); echo Good::onlyTrashed()->findOrFail($key)->name;",
+      "answer": "Lamp",
+      "lesson": "crud-cycle",
+      "topic": "Reconcile an entire inventory lifecycle",
+      "difficulty": "Moderate",
+      "explanation": "Read through the archive-only scope.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\n$owned->delete(); echo Good::onlyTrashed()->findOrFail($key)->name;",
+      "id": "crud-cycle-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\n$owned->delete(); $owned->restore(); $saved=Good::findOrFail($key); echo $saved->is($card) && $saved->qty===5 ? \"reconciled\" : \"review\";",
+      "answer": "reconciled",
+      "lesson": "crud-cycle",
+      "topic": "Reconcile an entire inventory lifecycle",
+      "difficulty": "Moderate",
+      "explanation": "Recovery keeps the same key and the latest approved balance.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\n$owned->delete(); $owned->restore(); $saved=Good::findOrFail($key); echo $saved->is($card) && $saved->qty===5 ? \"reconciled\" : \"review\";",
+      "id": "crud-cycle-7"
+    },
+    {
+      "prompt": "Reconcile an entire inventory lifecycle · Which ending gives 0?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);",
+      "answer": "$owned->delete(); echo Good::count();",
+      "lesson": "crud-cycle",
+      "topic": "Reconcile an entire inventory lifecycle",
+      "difficulty": "Hard",
+      "explanation": "An active report must exclude retired products.",
+      "format": "choice",
+      "choices": [
+        "$owned->delete(); echo Good::count();",
+        "$owned->delete(); echo Good::withTrashed()->count();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-cycle-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 5. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\necho $owned->____()->qty;",
+      "answer": "fresh",
+      "lesson": "crud-cycle",
+      "topic": "Reconcile an entire inventory lifecycle",
+      "difficulty": "Hard",
+      "explanation": "Check the revised quantity on a new model.",
+      "format": "text",
+      "id": "crud-cycle-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 0. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$new=validator([\"name\"=>\"Lamp\",\"qty\"=>3],[\"name\"=>[\"required\",\"string\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]])->validated();\n$card=Good::create($new); $key=$card->getKey();\n$owned=Good::where(\"owner\",1)->findOrFail($key);\n$owned->update([\"qty\"=>5]);\n$owned->delete(); echo Good::____();",
+      "answer": "count",
+      "lesson": "crud-cycle",
+      "topic": "Reconcile an entire inventory lifecycle",
+      "difficulty": "Hard",
+      "explanation": "An archived card is absent from active reads.",
+      "format": "text",
+      "id": "crud-cycle-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "echo $owned->fresh()->qty;",
+    "5"
+  ]
+}

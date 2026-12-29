@@ -1,0 +1,270 @@
+{
+  "slug": "crud-transaction",
+  "title": "Save a movement and a balance together",
+  "topic": "Save a movement and a balance together",
+  "language": "php",
+  "minutes": 45,
+  "requires": "crud-archive",
+  "goal": "Use a transaction to keep two writes consistent.",
+  "intro": "Every stock receipt needs an audit row with the size of the change.",
+  "discussion": "A balance alone cannot explain why it changed. Write a movement and adjust the product in one transaction. Laravel commits when the closure completes and rolls back if an exception escapes it. Treat a missing required update as a failure explicitly. Avoid sending email or publishing external side effects before a successful commit. Test both accepted and rejected changes.",
+  "terms": "A transaction is a unit of work. A movement records a signed inventory change.",
+  "analogy": "A bank entry and its ledger note must agree before the teller closes the operation.",
+  "syntax": "Use the receiver with a positive integer.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(3); echo Good::findOrFail(1)->qty;",
+      "log": [
+        "8"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Make a small audit table for the fixture.",
+        "Use one operation for both writes.",
+        "Open an atomic block and capture the amount.",
+        "Stage the audit record inside the transaction.",
+        "Simulate a rejection after the first write to prove rollback.",
+        "Require one balance update.",
+        "The closure commits only on success.",
+        "Use the receiver with a positive integer.",
+        "Add the received units to five."
+      ],
+      "output": "8"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\ntry { $receive(0); } catch (DomainException $e) { echo DB::table(\"moves\")->count(); }",
+      "log": [
+        "0"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Make a small audit table for the fixture.",
+        "Use one operation for both writes.",
+        "Open an atomic block and capture the amount.",
+        "Stage the audit record inside the transaction.",
+        "Simulate a rejection after the first write to prove rollback.",
+        "Require one balance update.",
+        "The closure commits only on success.",
+        "Use the receiver with a positive integer.",
+        "The exception cancels the provisional audit entry."
+      ],
+      "output": "0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Add the received units to five.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(3); echo ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(3); echo Good::findOrFail(1)->qty;",
+      "expected": "8",
+      "why": "Add the received units to five.",
+      "hints": [
+        "A transaction is a unit of work. A movement records a signed inventory change.",
+        "Add the received units to five.",
+        "$receive(3); echo Goo…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The exception cancels the provisional audit entry."
+    },
+    "first": {
+      "problem": "Receive one and four units. Report the recorded movement sum.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(1); $receive(4); echo DB::table(\"moves\")->sum(\"delta\");",
+      "expected": "5",
+      "why": "Sum both accepted receipts.",
+      "hints": [
+        "A transaction is a unit of work. A movement records a signed inventory change.",
+        "Sum both accepted receipts.",
+        "$receive(1); $receive(4); echo D…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The exception cancels the provisional audit entry."
+    },
+    "second": {
+      "problem": "Receive two and print the number of movement records.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(2); echo DB::table(\"moves\")->count();",
+      "expected": "1",
+      "why": "One receipt generates one audit record.",
+      "hints": [
+        "A transaction is a unit of work. A movement records a signed inventory change.",
+        "One receipt generates one audit record.",
+        "$receive(2); echo DB::t…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The exception cancels the provisional audit entry."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(2); echo Good::sum(\"qty\");",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(2); echo Good::findOrFail(1)->qty;",
+      "expected": "7",
+      "why": "Verify the specific item rather than the entire inventory.",
+      "hints": [
+        "A transaction is a unit of work. A movement records a signed inventory change.",
+        "Verify the specific item rather than the entire inventory.",
+        "$receive(2); echo Goo…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The exception cancels the provisional audit entry."
+    },
+    "challenge": {
+      "problem": "Receive three, reject minus one and check that balance minus logged increases equals opening stock.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(3); try { $receive(-1); } catch (DomainException $e) { echo Good::findOrFail(1)->qty-DB::table(\"moves\")->sum(\"delta\"); }",
+      "expected": "5",
+      "why": "Only the committed amount contributes to both sides.",
+      "hints": [
+        "A transaction is a unit of work. A movement records a signed inventory change.",
+        "Only the committed amount contributes to both sides.",
+        "$receive(3); try { $receive(-1); } catch (DomainException $e) { …"
+      ],
+      "alternative": "Use the second worked example as a comparison. The exception cancels the provisional audit entry."
+    }
+  },
+  "tip": "Verify the specific item rather than the entire inventory.",
+  "summary": "A balance alone cannot explain why it changed. Add the received units to five.",
+  "questions": [
+    {
+      "prompt": "Which facade wraps the movement writes?",
+      "answer": "DB",
+      "lesson": "crud-transaction",
+      "topic": "Save a movement and a balance together",
+      "difficulty": "Easy",
+      "explanation": "Use database transactions for related changes.",
+      "format": "choice",
+      "choices": [
+        "DB",
+        "Blade"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-transaction-1"
+    },
+    {
+      "prompt": "What triggers automatic rollback in the demonstrated closure?",
+      "answer": "An escaping exception",
+      "lesson": "crud-transaction",
+      "topic": "Save a movement and a balance together",
+      "difficulty": "Easy",
+      "explanation": "Normal completion permits commit.",
+      "format": "choice",
+      "choices": [
+        "An escaping exception",
+        "A normal return"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-transaction-2"
+    },
+    {
+      "prompt": "What is the purpose of the moves table?",
+      "answer": "Explain quantity changes",
+      "lesson": "crud-transaction",
+      "topic": "Save a movement and a balance together",
+      "difficulty": "Easy",
+      "explanation": "Movement rows document changes.",
+      "format": "choice",
+      "choices": [
+        "Explain quantity changes",
+        "Replace item names"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-transaction-3"
+    },
+    {
+      "prompt": "Does a failed receipt leave its provisional audit entry?",
+      "answer": "No",
+      "lesson": "crud-transaction",
+      "topic": "Save a movement and a balance together",
+      "difficulty": "Moderate",
+      "explanation": "The transaction reverses both writes.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-transaction-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(1); $receive(4); echo DB::table(\"moves\")->sum(\"delta\");",
+      "answer": "5",
+      "lesson": "crud-transaction",
+      "topic": "Save a movement and a balance together",
+      "difficulty": "Moderate",
+      "explanation": "Sum both accepted receipts.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(1); $receive(4); echo DB::table(\"moves\")->sum(\"delta\");",
+      "id": "crud-transaction-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(2); echo DB::table(\"moves\")->count();",
+      "answer": "1",
+      "lesson": "crud-transaction",
+      "topic": "Save a movement and a balance together",
+      "difficulty": "Moderate",
+      "explanation": "One receipt generates one audit record.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(2); echo DB::table(\"moves\")->count();",
+      "id": "crud-transaction-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(3); try { $receive(-1); } catch (DomainException $e) { echo Good::findOrFail(1)->qty-DB::table(\"moves\")->sum(\"delta\"); }",
+      "answer": "5",
+      "lesson": "crud-transaction",
+      "topic": "Save a movement and a balance together",
+      "difficulty": "Moderate",
+      "explanation": "Only the committed amount contributes to both sides.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(3); try { $receive(-1); } catch (DomainException $e) { echo Good::findOrFail(1)->qty-DB::table(\"moves\")->sum(\"delta\"); }",
+      "id": "crud-transaction-7"
+    },
+    {
+      "prompt": "Save a movement and a balance together · Which ending gives 7?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};",
+      "answer": "$receive(2); echo Good::findOrFail(1)->qty;",
+      "lesson": "crud-transaction",
+      "topic": "Save a movement and a balance together",
+      "difficulty": "Hard",
+      "explanation": "Verify the specific item rather than the entire inventory.",
+      "format": "choice",
+      "choices": [
+        "$receive(2); echo Good::findOrFail(1)->qty;",
+        "$receive(2); echo Good::sum(\"qty\");"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-transaction-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 8. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\n$receive(3); echo Good::____(1)->qty;",
+      "answer": "findOrFail",
+      "lesson": "crud-transaction",
+      "topic": "Save a movement and a balance together",
+      "difficulty": "Hard",
+      "explanation": "Add the received units to five.",
+      "format": "text",
+      "id": "crud-transaction-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 0. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\nDB::statement(\"CREATE TABLE moves(good_id INTEGER, delta INTEGER)\");\n$receive=function(int $n) {\n    DB::transaction(function () use ($n) {\n        DB::table(\"moves\")->insert([\"good_id\"=>1,\"delta\"=>$n]);\n        if ($n<1) throw new DomainException(\"Invalid receipt\");\n        if (Good::whereKey(1)->increment(\"qty\",$n)!==1) throw new DomainException(\"Missing item\");\n    });\n};\ntry { $receive(0); } catch (DomainException $e) { echo DB::table(\"moves\")->____(); }",
+      "answer": "count",
+      "lesson": "crud-transaction",
+      "topic": "Save a movement and a balance together",
+      "difficulty": "Hard",
+      "explanation": "The exception cancels the provisional audit entry.",
+      "format": "text",
+      "id": "crud-transaction-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "$receive(3); echo Good::findOrFail(1)->qty;",
+    "8"
+  ]
+}

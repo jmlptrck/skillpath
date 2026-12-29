@@ -1,0 +1,398 @@
+{
+  "name": "service-queues",
+  "title": "Iloilo parcel counter queues",
+  "goal": "Show the branch supervisor which counter to observe first during the next lunch period. Draw a box plot and check how often waits exceeded ten minutes.",
+  "fields": {
+    "ticket": "One completed service visit on the same Monday between noon and 1 pm",
+    "desk": "Counter where service began",
+    "minutes": "Whole minutes from check-in to service"
+  },
+  "policy": "A ten-minute wait meets the service target. The East supervisor verified the 18-minute ticket involved a bulky parcel. Keep it. The export includes served customers only. People who left early have no measured wait.",
+  "output": "{'East': 10, 'West': 10}\n{'East': 5.0, 'West': 9.0}\n{'East': 1, 'West': 4}",
+  "question": "Which counter has the single longest wait? Does it also have the higher typical wait? Write a one-sentence title for the chart.",
+  "decision": "Observe West first. Four of ten served customers there exceeded the limit, compared with one of ten at East. West also had the higher median at nine minutes. Check parcel types and abandonment across more days.",
+  "challenge": "Add individual points using sns.stripplot with jitter=False. Count overlapping observations in the CSV. Explain what a manager would miss by looking only at the dots.",
+  "explanation": "Check the ticket keys and valid times before comparing desks. Flag only waits over ten. Compare the count, median and number over the limit in that order. In the plot, locate each median line and compare its height with the dashed limit. Use the raw counts for exact exceedances.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"service-queues.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\ndf = pd.read_csv(source)\nassert df.ticket.is_unique and df.minutes.ge(0).all()\ndf[\"late\"] = df.minutes > 10\nprepared = [{**r, \"late\": bool(v)} for r,v in zip(raw,df.late,strict=True)]\nby_desk = df.groupby(\"desk\")\nprint(by_desk.size().to_dict())\nprint(by_desk.minutes.median().to_dict())\nprint(by_desk.late.sum().to_dict())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "ticket",
+        "desk",
+        "minutes"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int"
+      ],
+      "count": 20,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "East01",
+            "East",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "East02",
+            "East",
+            "4"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "East03",
+            "East",
+            "4"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "East04",
+            "East",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "East05",
+            "East",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "East06",
+            "East",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "East07",
+            "East",
+            "6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "East08",
+            "East",
+            "6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 8,
+          "cells": [
+            "East09",
+            "East",
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 9,
+          "cells": [
+            "East10",
+            "East",
+            "18"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 10,
+          "cells": [
+            "West01",
+            "West",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 11,
+          "cells": [
+            "West02",
+            "West",
+            "6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 12,
+          "cells": [
+            "West03",
+            "West",
+            "7"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 13,
+          "cells": [
+            "West04",
+            "West",
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 14,
+          "cells": [
+            "West05",
+            "West",
+            "9"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "ticket",
+        "desk",
+        "minutes",
+        "late"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "bool"
+      ],
+      "count": 20,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "East01",
+            "East",
+            "2",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "East02",
+            "East",
+            "4",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "East03",
+            "East",
+            "4",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "East04",
+            "East",
+            "5",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "East05",
+            "East",
+            "5",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "East06",
+            "East",
+            "5",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "East07",
+            "East",
+            "6",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "East08",
+            "East",
+            "6",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 8,
+          "cells": [
+            "East09",
+            "East",
+            "8",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 9,
+          "cells": [
+            "East10",
+            "East",
+            "18",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 10,
+          "cells": [
+            "West01",
+            "West",
+            "5",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 11,
+          "cells": [
+            "West02",
+            "West",
+            "6",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 12,
+          "cells": [
+            "West03",
+            "West",
+            "7",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 13,
+          "cells": [
+            "West04",
+            "West",
+            "8",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 14,
+          "cells": [
+            "West05",
+            "West",
+            "9",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "slug": "py-broadcast",
+  "title": "Broadcast the right rate across a matrix",
+  "topic": "Broadcast the right rate across a matrix",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-vectorize",
+  "goal": "Apply product and branch adjustments along the intended axes.",
+  "intro": "Two outlets report units for three products. Both use one price list but each outlet has a different delivery surcharge per item.",
+  "discussion": "Broadcasting lets compatible shapes participate in arithmetic without manually repeating a smaller array. Compare axis lengths from the right. Each corresponding pair must match or one length must be one. Absent leading dimensions behave like one. A price vector of length three fits the product axis. To apply two outlet rates down rows, use a column of shape (2,1). Square matrices can accept the wrong orientation silently.",
+  "analogy": "A row of stickers across the top labels products. A column of stickers down the side labels outlets.",
+  "terms": "A singleton dimension has length one. A scalar has no axes and can apply everywhere.",
+  "syntax": "(2,3) times (3,) yields (2,3). (2,3) plus (2,1) yields (2,3). Reshape the adjustment to express its business direction.",
+  "manual": "Quantities [[2,1,0],[1,2,3]] times prices [10,20,30] give [[20,20,0],[10,40,90]]. Branch totals are 40 and 140. A surcharge per item of 1 and 2 adds 3 and 12 respectively.",
+  "functions": [
+    "print",
+    "np.array",
+    "tolist",
+    "reshape",
+    "np.sum"
+  ],
+  "decision": "How can you catch a rate applied to the wrong axis when the code runs?",
+  "examples": [
+    {
+      "code": "import numpy as np\nq = np.array([[2,1,0],[1,2,3]])\nprices = np.array([10,20,30])\nprint((q*prices).tolist())",
+      "output": "[[20, 20, 0], [10, 40, 90]]",
+      "lines": [
+        "Import the library.",
+        "Rows identify branches.",
+        "Columns align to this common price vector.",
+        "Apply one product price across both rows."
+      ]
+    },
+    {
+      "code": "import numpy as np\nq = np.array([[2,1,0],[1,2,3]])\nfees = np.array([1,2]).reshape(2,1)\nprint(np.sum(q*fees, axis=1).tolist())",
+      "output": "[3, 12]",
+      "lines": [
+        "Import NumPy.",
+        "Keep the unit matrix.",
+        "Turn two branch rates into a column.",
+        "Multiply by each row’s fee and add across products."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which direction starts a broadcast shape check?",
+      "id": "py-broadcast-1",
+      "answer": "Right",
+      "explanation": "Compare the trailing dimensions first.",
+      "topic": "Broadcast the right rate across a matrix",
+      "lesson": "py-broadcast",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Right",
+        "Left"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which length can expand to match another axis?",
+      "id": "py-broadcast-2",
+      "answer": "1",
+      "explanation": "A singleton length can repeat conceptually.",
+      "topic": "Broadcast the right rate across a matrix",
+      "lesson": "py-broadcast",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Successful broadcasting guarantees the intended business direction.",
+      "id": "py-broadcast-3",
+      "answer": "False",
+      "explanation": "Square arrays can hide mistakes.",
+      "topic": "Broadcast the right rate across a matrix",
+      "lesson": "py-broadcast",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which shapes can multiply a (2,3) array elementwise?",
+      "id": "py-broadcast-4",
+      "answer": "(3,) · (2,1)",
+      "explanation": "A length of two cannot align with trailing three.",
+      "topic": "Broadcast the right rate across a matrix",
+      "lesson": "py-broadcast",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "(3,)",
+        "(2,1)",
+        "(2,)"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "(3,)",
+        "(2,1)"
+      ]
+    },
+    {
+      "prompt": "What does a scalar fee affect?",
+      "id": "py-broadcast-5",
+      "answer": "Every entry",
+      "explanation": "A scalar broadcasts everywhere.",
+      "topic": "Broadcast the right rate across a matrix",
+      "lesson": "py-broadcast",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Every entry",
+        "Only the first row"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which axis holds products in this example?",
+      "id": "py-broadcast-6",
+      "answer": "1",
+      "explanation": "Rows are branches and columns are products.",
+      "topic": "Broadcast the right rate across a matrix",
+      "lesson": "py-broadcast",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What should a branch-specific vector become here?",
+      "id": "py-broadcast-7",
+      "answer": "Column",
+      "explanation": "The first dimension must vary.",
+      "topic": "Broadcast the right rate across a matrix",
+      "lesson": "py-broadcast",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Column",
+        "Single row"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-broadcast-trace-first",
+      "lesson": "py-broadcast",
+      "topic": "Broadcast the right rate across a matrix",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport numpy as np\nprint((np.array([3,7])*2).tolist())",
+      "source": "import numpy as np\nprint((np.array([3,7])*2).tolist())",
+      "answer": "[6, 14]",
+      "explanation": "A scalar works across the vector."
+    },
+    {
+      "id": "py-broadcast-trace-second",
+      "lesson": "py-broadcast",
+      "topic": "Broadcast the right rate across a matrix",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "prompt": "What is the shape of a length-five product price vector after adding a leading length-one dimension?",
+      "answer": "(1, 5)",
+      "explanation": "The product count stays on the trailing axis.",
+      "choices": [
+        "(1, 5)",
+        "(5, 1)"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    },
+    {
+      "id": "py-broadcast-trace-third",
+      "lesson": "py-broadcast",
+      "topic": "Broadcast the right rate across a matrix",
+      "difficulty": "Hard",
+      "format": "choice",
+      "prompt": "A shared branch fee is specified per invoice. A matrix contains five lines per invoice. What error follows adding the fee to every line?",
+      "answer": "The fee is charged five times",
+      "explanation": "The adjustment was applied at the wrong grain.",
+      "choices": [
+        "The fee is charged five times",
+        "The fee is never charged"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Apply product and branch adjustments along the intended axes.",
+      "starter": "import numpy as np\nq = np.array([[2,1,0],[1,2,3]])\nprices = np.array([10,20,30])\nprint(____)",
+      "solution": "import numpy as np\nq = np.array([[2,1,0],[1,2,3]])\nprices = np.array([10,20,30])\nprint((q*prices).tolist())",
+      "result": "[[20, 20, 0], [10, 40, 90]]",
+      "why": "Apply one product price across both rows.",
+      "expected": "Compare with [[20, 20, 0], [10, 40, 90]]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. (2,3) times (3,) yields (2,3). (2,3) plus (2,1) yields (2,3). Reshape the adjustment to express its business direction.",
+      "hints": [
+        "A singleton dimension has length one. A scalar has no axes and can apply everywhere.",
+        "Use np.array() and check the inputs against the formula.",
+        "import numpy as np\nq = np.array([[____,1,0],[1,2,3]])\nprices = np.array([10,20,30])\nprint((q*prices).tolist())"
+      ]
+    },
+    "first": {
+      "problem": "Apply a flat two-peso fee to each of quantities 3 and 7.",
+      "starter": "",
+      "solution": "import numpy as np\nprint((np.array([3,7])*2).tolist())",
+      "result": "[6, 14]",
+      "why": "A scalar works across the vector.",
+      "expected": "Compare with [6, 14]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. (2,3) times (3,) yields (2,3). (2,3) plus (2,1) yields (2,3). Reshape the adjustment to express its business direction.",
+      "hints": [
+        "A scalar works across the vector.",
+        "Use np.array() and check the inputs against the formula.",
+        "import numpy as np\nprint((np.array([____,7])*2).tolist())"
+      ]
+    },
+    "second": {
+      "problem": "Add product fees 1 and 3 to each row of [[10,20],[30,40]].",
+      "starter": "",
+      "solution": "import numpy as np\nprint((np.array([[10,20],[30,40]])+[1,3]).tolist())",
+      "result": "[[11, 23], [31, 43]]",
+      "why": "The last dimension matches product count.",
+      "expected": "Compare with [[11, 23], [31, 43]]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. (2,3) times (3,) yields (2,3). (2,3) plus (2,1) yields (2,3). Reshape the adjustment to express its business direction.",
+      "hints": [
+        "The last dimension matches product count.",
+        "Use np.array() and check the inputs against the formula.",
+        "import numpy as np\nprint((np.array([[____,20],[30,40]])+[1,3]).tolist())"
+      ]
+    },
+    "third": {
+      "problem": "Report the shape of three branch rates reshaped as a column.",
+      "starter": "",
+      "solution": "import numpy as np\nprint(np.array([1,2,3]).reshape(-1,1).shape)",
+      "result": "(3, 1)",
+      "why": "A column broadcasts across products.",
+      "expected": "Compare with (3, 1). Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. (2,3) times (3,) yields (2,3). (2,3) plus (2,1) yields (2,3). Reshape the adjustment to express its business direction.",
+      "hints": [
+        "A column broadcasts across products.",
+        "Use reshape() and check the inputs against the formula.",
+        "import numpy as np\nprint(np.array([____,2,3]).reshape(-1,1).shape)"
+      ]
+    },
+    "challenge": {
+      "problem": "Compute the total including the original product prices and branch fees in the example.",
+      "starter": "",
+      "solution": "import numpy as np\nq=np.array([[2,1,0],[1,2,3]])\nprint(np.sum(q*(np.array([10,20,30])+np.array([[1],[2]]))))",
+      "result": "195",
+      "why": "Add 15 in fees to the 180 base.",
+      "expected": "Compare with 195. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. (2,3) times (3,) yields (2,3). (2,3) plus (2,1) yields (2,3). Reshape the adjustment to express its business direction.",
+      "hints": [
+        "Add 15 in fees to the 180 base.",
+        "Use np.sum() and check the inputs against the formula.",
+        "import numpy as np\nq=np.array([[____,1,0],[1,2,3]])\nprint(np.sum(q*(np.array([10,20,30])+np.array([[1],[2]]))))"
+      ]
+    },
+    "debug": {
+      "problem": "Apply fee 1 to the first row and 3 to the second row of a square price table. Diagnose the faulty expression and repair it.",
+      "starter": "import numpy as np\nprint((np.array([[10,20],[30,40]])+[1,3]).tolist())",
+      "solution": "import numpy as np\nprint((np.array([[10,20],[30,40]])+np.array([[1],[3]])).tolist())",
+      "result": "[[11, 21], [33, 43]]",
+      "why": "The vector aligns with columns. Use a column to vary by row.",
+      "expected": "Observed [[11, 23], [31, 43]]. Expected [[11, 21], [33, 43]]. Explain the difference.",
+      "alternative": "Check by hand before rounding. (2,3) times (3,) yields (2,3). (2,3) plus (2,1) yields (2,3). Reshape the adjustment to express its business direction.",
+      "hints": [
+        "(2,3) times (3,) yields (2,3). (2,3) plus (2,1) yields (2,3). Reshape the adjustment to express its business direction.",
+        "Use np.array() and check the inputs against the formula.",
+        "import numpy as np\nprint((np.array([[____,20],[30,40]])+np.array([[1],[3]])).tolist())"
+      ]
+    },
+    "business": {
+      "problem": "How can you catch a rate applied to the wrong axis when the code runs? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import numpy as np\nq = np.array([[2,1,0],[1,2,3]])\nfees = np.array([1,2]).reshape(2,1)\nprint(np.sum(q*fees, axis=1).tolist())",
+      "result": "[3, 12]",
+      "why": "Check a known cell in each row and column. Document the axis names and compare branch totals with a manual invoice.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check by hand before rounding. (2,3) times (3,) yields (2,3). (2,3) plus (2,1) yields (2,3). Reshape the adjustment to express its business direction.",
+      "hints": [
+        "A singleton dimension has length one. A scalar has no axes and can apply everywhere.",
+        "Use reshape() and check the inputs against the formula.",
+        "import numpy as np\nq = np.array([[____,1,0],[1,2,3]])\nfees = np.array([1,2]).reshape(2,1)\nprint(np.sum(q*fees, axis=1).tolist())"
+      ]
+    }
+  },
+  "summary": "Check a known cell in each row and column. Document the axis names and compare branch totals with a manual invoice.",
+  "tip": "The vector aligns with columns. Use a column to vary by row."
+}

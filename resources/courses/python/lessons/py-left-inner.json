@@ -1,0 +1,388 @@
+{
+  "slug": "py-left-inner",
+  "title": "Choose between left and inner joins",
+  "topic": "Choose between left and inner joins",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-join-keys",
+  "goal": "Enrich orders with regions while accounting for unmatched revenue.",
+  "intro": "A sales lead wants all sales by region. An operations specialist wants only orders with verified customer profiles. The same pair of files can serve both requests.",
+  "discussion": "Start with orders on the left. A left join keeps their full population and leaves gaps where a profile is absent. An inner join returns matching pairs only. Both can multiply orders if the lookup contains duplicate customer keys. Validate many-to-one cardinality and measure omitted pesos before choosing what to report.",
+  "terms": "Cardinality describes how many records on one side can match a record on the other. A join adds related fields using a common key.",
+  "analogy": "Attaching address labels to every envelope differs from selecting only envelopes with confirmed addresses.",
+  "syntax": "The orders table calls merge. on selects matching labels, how preserves left records, validate enforces a unique right key and indicator adds a match-status column.",
+  "manual": "Customers A, B and C bought 100, 150 and 80 pesos. A and B match. All orders total 330, while the verified subset totals 250. Excluding C hides 80 pesos.",
+  "decision": "Which result belongs in the all-sales dashboard?",
+  "summary": "Use the left result with an unresolved region category and reconcile ₱330. Reserve the ₱250 inner result for an explicitly verified-profile report.",
+  "tip": "The inner result omits C even though its payment is real. Use the join matching the intended population.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "merge",
+    "print",
+    "sum",
+    "tolist",
+    "notna",
+    "loc",
+    "groupby"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"php\"].sum(),after[\"_merge\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Build the lookup with one verified region per customer.",
+        "The orders table calls merge. on selects matching labels, how preserves left records, validate enforces a unique right key and indicator adds a match-status column.",
+        "Confirm full revenue and distinguish matched rows from left-only records."
+      ],
+      "output": "330 ['both', 'both', 'left_only']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after.loc[after[\"_merge\"]==\"left_only\",\"php\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Build the lookup with one verified region per customer.",
+        "The orders table calls merge. on selects matching labels, how preserves left records, validate enforces a unique right key and indicator adds a match-status column.",
+        "Measure how much an inner join would omit."
+      ],
+      "output": "80"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Enrich orders with regions while accounting for unmatched revenue.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\n____\nprint(after[\"php\"].sum(),after[\"_merge\"].tolist())",
+      "expected": "Check your result against 330 ['both', 'both', 'left_only']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Cardinality describes how many records on one side can match a record on the other. A join adds related fields using a common key.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = ____\nprint(after[\"php\"].sum(),after[\"_merge\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"php\"].sum(),after[\"_merge\"].tolist())",
+      "result": "330 ['both', 'both', 'left_only']",
+      "why": "The orders table calls merge. on selects matching labels, how preserves left records, validate enforces a unique right key and indicator adds a match-status column.",
+      "alternative": "Measure how much an inner join would omit."
+    },
+    "first": {
+      "problem": "Calculate sales for verified profiles with an inner join.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nprint(____)",
+      "expected": "Check your result against 250. Explain what changed and what stayed the same.",
+      "hints": [
+        "A matched subset excludes C.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nprint(before.____(pd.DataFrame({\"customer\":[\"A\",\"B\"]}),on=\"customer\",how=\"inner\",validate=\"many_to_one\")[\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nprint(before.merge(pd.DataFrame({\"customer\":[\"A\",\"B\"]}),on=\"customer\",how=\"inner\",validate=\"many_to_one\")[\"php\"].sum())",
+      "result": "250",
+      "why": "A matched subset excludes C.",
+      "alternative": "Customers A, B and C bought 100, 150 and 80 pesos. A and B match. All orders total 330, while the verified subset totals 250. Excluding C hides 80 pesos."
+    },
+    "second": {
+      "problem": "Show the customer code needing review.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(____)",
+      "expected": "Check your result against ['C']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the match indicator independently of field blanks.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after.____[after[\"_merge\"]==\"left_only\",\"customer\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after.loc[after[\"_merge\"]==\"left_only\",\"customer\"].tolist())",
+      "result": "['C']",
+      "why": "Use the match indicator independently of field blanks.",
+      "alternative": "Customers A, B and C bought 100, 150 and 80 pesos. A and B match. All orders total 330, while the verified subset totals 250. Excluding C hides 80 pesos."
+    },
+    "third": {
+      "problem": "Count known region assignments.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "The unmatched sale lacks a region.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"region\"].____().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"region\"].notna().sum())",
+      "result": "2",
+      "why": "The unmatched sale lacks a region.",
+      "alternative": "Customers A, B and C bought 100, 150 and 80 pesos. A and B match. All orders total 330, while the verified subset totals 250. Excluding C hides 80 pesos."
+    },
+    "challenge": {
+      "problem": "Reconcile all sales grouped by region including the unresolved category.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(____)",
+      "expected": "Check your result against 330. Explain what changed and what stayed the same.",
+      "hints": [
+        "GroupBy skips missing keys unless instructed otherwise.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after.____(\"region\",dropna=False)[\"php\"].sum().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after.groupby(\"region\",dropna=False)[\"php\"].sum().sum())",
+      "result": "330",
+      "why": "GroupBy skips missing keys unless instructed otherwise.",
+      "alternative": "Customers A, B and C bought 100, 150 and 80 pesos. A and B match. All orders total 330, while the verified subset totals 250. Excluding C hides 80 pesos."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Enrich orders with regions while accounting for unmatched revenue.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"inner\",validate=\"many_to_one\",indicator=True)\nprint(after[\"php\"].sum(),after[\"_merge\"].tolist())",
+      "expected": "Observed 250 ['both', 'both']. Expected 330 ['both', 'both', 'left_only']. Identify the cause and explain the business risk.",
+      "hints": [
+        "Cardinality describes how many records on one side can match a record on the other. A join adds related fields using a common key.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\n____\nprint(after[\"php\"].sum(),after[\"_merge\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"php\"].sum(),after[\"_merge\"].tolist())",
+      "result": "330 ['both', 'both', 'left_only']",
+      "why": "The inner result omits C even though its payment is real. Use the join matching the intended population.",
+      "alternative": "The orders table calls merge. on selects matching labels, how preserves left records, validate enforces a unique right key and indicator adds a match-status column."
+    },
+    "business": {
+      "problem": "Which result belongs in the all-sales dashboard? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Measure how much an inner join would omit.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after.loc[after[\"_merge\"]==\"left_only\",\"php\"].sum())",
+      "result": "80",
+      "why": "Use the left result with an unresolved region category and reconcile ₱330. Reserve the ₱250 inner result for an explicitly verified-profile report.",
+      "alternative": "Customers A, B and C bought 100, 150 and 80 pesos. A and B match. All orders total 330, while the verified subset totals 250. Excluding C hides 80 pesos."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-left-inner-1",
+      "lesson": "py-left-inner",
+      "topic": "Choose between left and inner joins",
+      "prompt": "Which join retains the full left population?",
+      "answer": "Left",
+      "explanation": "Start with orders for all-sales reporting.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Left",
+        "Inner"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-left-inner-2",
+      "lesson": "py-left-inner",
+      "topic": "Choose between left and inner joins",
+      "prompt": "Which flag identifies unmatched orders in this layout?",
+      "answer": "left_only",
+      "explanation": "The order exists only on the left.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-left-inner-3",
+      "lesson": "py-left-inner",
+      "topic": "Choose between left and inner joins",
+      "prompt": "Does an inner join guarantee all revenue survives?",
+      "answer": "No",
+      "explanation": "Unmatched purchases are omitted.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-left-inner-4",
+      "lesson": "py-left-inner",
+      "topic": "Choose between left and inner joins",
+      "prompt": "Which customer codes appear in the matched subset?",
+      "answer": "A · B",
+      "explanation": "Only A and B have profiles.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "A",
+        "B",
+        "C"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "py-left-inner-5",
+      "lesson": "py-left-inner",
+      "topic": "Choose between left and inner joins",
+      "prompt": "How many pesos lack a region?",
+      "answer": "80",
+      "explanation": "C contributes 80 pesos.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-left-inner-6",
+      "lesson": "py-left-inner",
+      "topic": "Choose between left and inner joins",
+      "prompt": "Which argument enforces the relationship assumption?",
+      "answer": "validate",
+      "explanation": "It checks cardinality.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-left-inner-7",
+      "lesson": "py-left-inner",
+      "topic": "Choose between left and inner joins",
+      "prompt": "What is the supported profile-only subtotal?",
+      "answer": "250",
+      "explanation": "One hundred plus 150 equals 250.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-left-inner-8",
+      "lesson": "py-left-inner",
+      "topic": "Choose between left and inner joins",
+      "prompt": "A matched profile has a blank region. What distinguishes it from a missing customer?",
+      "answer": "The merge indicator",
+      "explanation": "A successful key match can still lack a value.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "The merge indicator",
+        "The region alone"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-left-inner-trace-first",
+      "lesson": "py-left-inner",
+      "topic": "Choose between left and inner joins",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nprint(before.merge(pd.DataFrame({\"customer\":[\"A\",\"B\"]}),on=\"customer\",how=\"inner\",validate=\"many_to_one\")[\"php\"].sum())",
+      "answer": "250",
+      "explanation": "A matched subset excludes C.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nprint(before.merge(pd.DataFrame({\"customer\":[\"A\",\"B\"]}),on=\"customer\",how=\"inner\",validate=\"many_to_one\")[\"php\"].sum())"
+    },
+    {
+      "id": "py-left-inner-trace-third",
+      "lesson": "py-left-inner",
+      "topic": "Choose between left and inner joins",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"region\"].notna().sum())",
+      "answer": "2",
+      "explanation": "The unmatched sale lacks a region.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"customer\":[\"A\",\"B\",\"C\"],\"php\":[100,150,80]})\nafter = before.copy()\ncustomers = pd.DataFrame({\"customer\":[\"A\",\"B\"],\"region\":[\"East\",\"West\"]})\nafter = before.merge(customers,on=\"customer\",how=\"left\",validate=\"many_to_one\",indicator=True)\nprint(after[\"region\"].notna().sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "customer",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "80"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "customer",
+        "php",
+        "region",
+        "_merge"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "object",
+        "category"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "100",
+            "East",
+            "both"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "150",
+            "West",
+            "both"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "80",
+            "",
+            "left_only"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

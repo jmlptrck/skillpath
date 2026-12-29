@@ -1,0 +1,381 @@
+{
+  "slug": "py-mean-fill",
+  "title": "Estimate a gap with a mean",
+  "topic": "Estimate a gap with a mean",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-drop-columns",
+  "goal": "Estimate a dispatch duration for planning and measure the effect on variation.",
+  "intro": "A courier logged minutes for four comparable morning runs. One stopwatch battery failed. The supervisor wants a provisional staffing scenario and a separate performance report.",
+  "discussion": "Check the incident log to see whether the failure depended on journey length. A mean fill is transparent when observations are comparable and roughly symmetric. It keeps the observed mean but understates dispersion and adds no measured information. Request a backup timestamp for compliance. If long runs tend to go missing, test high-duration scenarios instead. In predictive work estimate any fill on training rows only.",
+  "terms": "Imputation supplies a provisional replacement. Dispersion describes how spread out the observations are.",
+  "analogy": "Placing an extra weight at a scale’s balance point keeps its center fixed.",
+  "syntax": "The inner mean averages observed minutes. fillna inserts that scalar only in missing cells. Assignment replaces the working column and leaves the source available for comparison.",
+  "manual": "Known times 8, 10 and 12 average (8 + 10 + 12) ÷ 3 = 10 minutes. The provisional sum rises from 30 to 40. The sample variance falls from 8 ÷ 2 = 4 to 8 ÷ 3 ≈ 2.67 because the new deviation is zero.",
+  "decision": "Can dispatch claim the service became more consistent?",
+  "summary": "Use 40 minutes as a staffing scenario. Report three timed runs and one estimate. The smaller variance reflects the method, so it provides no evidence of improved operations.",
+  "tip": "Zero would claim instantaneous service and depress the mean. Confirm whether a recorded zero would be possible.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fillna",
+    "print",
+    "mean",
+    "tolist",
+    "sum",
+    "var",
+    "round",
+    "isna"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\nafter[\"minutes\"] = before[\"minutes\"].fillna(before[\"minutes\"].mean())\nprint(after[\"minutes\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "The inner mean averages observed minutes. fillna inserts that scalar only in missing cells. Assignment replaces the working column and leaves the source available for comparison.",
+        "Read the estimated second duration alongside the three observations."
+      ],
+      "output": "[8.0, 10.0, 10.0, 12.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\nafter[\"minutes\"] = before[\"minutes\"].fillna(before[\"minutes\"].mean())\nprint(before[\"minutes\"].var(),round(after[\"minutes\"].var(),2))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "The inner mean averages observed minutes. fillna inserts that scalar only in missing cells. Assignment replaces the working column and leaves the source available for comparison.",
+        "Compare sample variance in squared minutes using the default divisor of count minus one."
+      ],
+      "output": "4.0 2.67"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Estimate a dispatch duration for planning and measure the effect on variation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\n____\nprint(after[\"minutes\"].tolist())",
+      "expected": "Check your result against [8.0, 10.0, 10.0, 12.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Imputation supplies a provisional replacement. Dispersion describes how spread out the observations are.",
+        "Try fillna(). s.fillna(5) fills missing markers with 5 and returns the completed Series.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\nafter[\"minutes\"] = ____\nprint(after[\"minutes\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\nafter[\"minutes\"] = before[\"minutes\"].fillna(before[\"minutes\"].mean())\nprint(after[\"minutes\"].tolist())",
+      "result": "[8.0, 10.0, 10.0, 12.0]",
+      "why": "The inner mean averages observed minutes. fillna inserts that scalar only in missing cells. Assignment replaces the working column and leaves the source available for comparison.",
+      "alternative": "Compare sample variance in squared minutes using the default divisor of count minus one."
+    },
+    "first": {
+      "problem": "Compute the average using measured minutes only.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nprint(____)",
+      "expected": "Check your result against 10.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Missing values are skipped by the standard numeric mean.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nprint(before[\"minutes\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nprint(before[\"minutes\"].mean())",
+      "result": "10.0",
+      "why": "Missing values are skipped by the standard numeric mean.",
+      "alternative": "Known times 8, 10 and 12 average (8 + 10 + 12) ÷ 3 = 10 minutes. The provisional sum rises from 30 to 40. The sample variance falls from 8 ÷ 2 = 4 to 8 ÷ 3 ≈ 2.67 because the new deviation is zero."
+    },
+    "second": {
+      "problem": "Print the input labels that received an estimate.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nprint(____)",
+      "expected": "Check your result against [1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Keep the original gap mask for audit.",
+        "Try isna(). s.isna() returns a mask with True at missing values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nprint(before.____[before[\"minutes\"].isna()].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nprint(before.index[before[\"minutes\"].isna()].tolist())",
+      "result": "[1]",
+      "why": "Keep the original gap mask for audit.",
+      "alternative": "Known times 8, 10 and 12 average (8 + 10 + 12) ÷ 3 = 10 minutes. The provisional sum rises from 30 to 40. The sample variance falls from 8 ÷ 2 = 4 to 8 ÷ 3 ≈ 2.67 because the new deviation is zero."
+    },
+    "third": {
+      "problem": "Calculate the provisional staffing total.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\nafter[\"minutes\"] = before[\"minutes\"].fillna(before[\"minutes\"].mean())\nprint(____)",
+      "expected": "Check your result against 40.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Add all four working durations.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\nafter[\"minutes\"] = before[\"minutes\"].fillna(before[\"minutes\"].mean())\nprint(after[\"minutes\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\nafter[\"minutes\"] = before[\"minutes\"].fillna(before[\"minutes\"].mean())\nprint(after[\"minutes\"].sum())",
+      "result": "40.0",
+      "why": "Add all four working durations.",
+      "alternative": "Known times 8, 10 and 12 average (8 + 10 + 12) ÷ 3 = 10 minutes. The provisional sum rises from 30 to 40. The sample variance falls from 8 ÷ 2 = 4 to 8 ÷ 3 ≈ 2.67 because the new deviation is zero."
+    },
+    "challenge": {
+      "problem": "What total would a 20-minute delayed trip imply?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nprint(____)",
+      "expected": "Check your result against 50.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Change one assumption to stress-test staffing.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nprint(before[\"minutes\"].____(20).sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nprint(before[\"minutes\"].fillna(20).sum())",
+      "result": "50.0",
+      "why": "Change one assumption to stress-test staffing.",
+      "alternative": "Known times 8, 10 and 12 average (8 + 10 + 12) ÷ 3 = 10 minutes. The provisional sum rises from 30 to 40. The sample variance falls from 8 ÷ 2 = 4 to 8 ÷ 3 ≈ 2.67 because the new deviation is zero."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Estimate a dispatch duration for planning and measure the effect on variation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\nafter[\"minutes\"] = before[\"minutes\"].fillna(0)\nprint(after[\"minutes\"].tolist())",
+      "expected": "Observed [8.0, 0.0, 10.0, 12.0]. Expected [8.0, 10.0, 10.0, 12.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Imputation supplies a provisional replacement. Dispersion describes how spread out the observations are.",
+        "Try fillna(). s.fillna(5) fills missing markers with 5 and returns the completed Series.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\n____\nprint(after[\"minutes\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\nafter[\"minutes\"] = before[\"minutes\"].fillna(before[\"minutes\"].mean())\nprint(after[\"minutes\"].tolist())",
+      "result": "[8.0, 10.0, 10.0, 12.0]",
+      "why": "Zero would claim instantaneous service and depress the mean. Confirm whether a recorded zero would be possible.",
+      "alternative": "The inner mean averages observed minutes. fillna inserts that scalar only in missing cells. Assignment replaces the working column and leaves the source available for comparison."
+    },
+    "business": {
+      "problem": "Can dispatch claim the service became more consistent? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare sample variance in squared minutes using the default divisor of count minus one.",
+        "Try var(). s.var(ddof=1) returns sample variance.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\nafter[\"minutes\"] = before[\"minutes\"].fillna(before[\"minutes\"].mean())\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\nafter[\"minutes\"] = before[\"minutes\"].fillna(before[\"minutes\"].mean())\nprint(before[\"minutes\"].var(),round(after[\"minutes\"].var(),2))",
+      "result": "4.0 2.67",
+      "why": "Use 40 minutes as a staffing scenario. Report three timed runs and one estimate. The smaller variance reflects the method, so it provides no evidence of improved operations.",
+      "alternative": "Known times 8, 10 and 12 average (8 + 10 + 12) ÷ 3 = 10 minutes. The provisional sum rises from 30 to 40. The sample variance falls from 8 ÷ 2 = 4 to 8 ÷ 3 ≈ 2.67 because the new deviation is zero."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-mean-fill-1",
+      "lesson": "py-mean-fill",
+      "topic": "Estimate a gap with a mean",
+      "prompt": "What is a provisional replacement called?",
+      "answer": "imputation",
+      "explanation": "The new value is an estimate.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-mean-fill-2",
+      "lesson": "py-mean-fill",
+      "topic": "Estimate a gap with a mean",
+      "prompt": "How many trips were actually timed?",
+      "answer": "3",
+      "explanation": "A completed table still includes a guess.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-mean-fill-3",
+      "lesson": "py-mean-fill",
+      "topic": "Estimate a gap with a mean",
+      "prompt": "The completed mean must rise after filling with the observed mean.",
+      "answer": "False",
+      "explanation": "A value at the center preserves it.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-mean-fill-4",
+      "lesson": "py-mean-fill",
+      "topic": "Estimate a gap with a mean",
+      "prompt": "Which conditions favor this staffing estimate?",
+      "answer": "Comparable trips · Unrelated battery failure",
+      "explanation": "The known trips should represent the gap.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Comparable trips",
+        "Unrelated battery failure",
+        "Delays trigger missingness"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Comparable trips",
+        "Unrelated battery failure"
+      ]
+    },
+    {
+      "id": "py-mean-fill-5",
+      "lesson": "py-mean-fill",
+      "topic": "Estimate a gap with a mean",
+      "prompt": "What is the estimated duration in whole minutes?",
+      "answer": "10",
+      "explanation": "Thirty divided by three is ten.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-mean-fill-6",
+      "lesson": "py-mean-fill",
+      "topic": "Estimate a gap with a mean",
+      "prompt": "Which statistic shrinks artificially in this example?",
+      "answer": "Sample variance",
+      "explanation": "An extra zero deviation changes the divisor.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Sample variance",
+        "Measured trip count"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-mean-fill-7",
+      "lesson": "py-mean-fill",
+      "topic": "Estimate a gap with a mean",
+      "prompt": "What happens to a mean fill when every entry is missing?",
+      "answer": "No estimate is available",
+      "explanation": "There are no observations to average.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No estimate is available",
+        "It becomes zero"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-mean-fill-8",
+      "lesson": "py-mean-fill",
+      "topic": "Estimate a gap with a mean",
+      "prompt": "A new traffic restriction affects only the missing run. Which assumption fails?",
+      "answer": "Comparable durations",
+      "explanation": "The run comes from a changed process.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Comparable durations",
+        "Column availability"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-mean-fill-trace-first",
+      "lesson": "py-mean-fill",
+      "topic": "Estimate a gap with a mean",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nprint(before[\"minutes\"].mean())",
+      "answer": "10.0",
+      "explanation": "Missing values are skipped by the standard numeric mean.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nprint(before[\"minutes\"].mean())"
+    },
+    {
+      "id": "py-mean-fill-trace-third",
+      "lesson": "py-mean-fill",
+      "topic": "Estimate a gap with a mean",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\nafter[\"minutes\"] = before[\"minutes\"].fillna(before[\"minutes\"].mean())\nprint(after[\"minutes\"].sum())",
+      "answer": "40.0",
+      "explanation": "Add all four working durations.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[8,None,10,12]})\nafter = before.copy()\nafter[\"minutes\"] = before[\"minutes\"].fillna(before[\"minutes\"].mean())\nprint(after[\"minutes\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "minutes"
+      ],
+      "types": [
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "8.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "12.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "minutes"
+      ],
+      "types": [
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "8.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "10.0"
+          ],
+          "duplicate": true,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "10.0"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "12.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

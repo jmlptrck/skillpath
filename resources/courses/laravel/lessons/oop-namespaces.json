@@ -1,0 +1,252 @@
+{
+  "slug": "oop-namespaces",
+  "title": "Organize services with namespaces",
+  "topic": "Organize services with namespaces",
+  "language": "php",
+  "minutes": 45,
+  "requires": "oop-exceptions",
+  "goal": "Import a service under an alias and trace a class lookup.",
+  "intro": "Sales and support each use a Ticket class. A single application needs both meanings.",
+  "discussion": "Namespaces give classes qualified names. Put the namespace declaration before executable statements. This file uses two unbracketed namespaces to demonstrate lookup in one script. In a Laravel project, place each class in its own file. The default App namespace maps to app under Composer PSR-4. App\\Sales\\Ticket normally lives in app/Sales/Ticket.php. An import shortens a name without loading or copying the class.",
+  "terms": "A namespace qualifies a name. An alias is a local spelling. Autoloading locates class definitions on demand.",
+  "analogy": "Two towns can each have a Market Street. A full postal address identifies which one you mean.",
+  "syntax": "Import the sales type under a local alias so Ticket still denotes the support type.",
+  "examples": [
+    {
+      "code": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new Receipt())->label();",
+      "log": [
+        "sale"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Place the first type in Sales.",
+        "Give the sales ticket a label.",
+        "Switch the current namespace.",
+        "Declare the separate support type.",
+        "Import the sales type under a local alias so Ticket still denotes the support type.",
+        "Resolve the alias to Sales\\Ticket."
+      ],
+      "output": "sale"
+    },
+    {
+      "code": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new Ticket())->label();",
+      "log": [
+        "help"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Place the first type in Sales.",
+        "Give the sales ticket a label.",
+        "Switch the current namespace.",
+        "Declare the separate support type.",
+        "Import the sales type under a local alias so Ticket still denotes the support type.",
+        "The unqualified Ticket uses the current namespace."
+      ],
+      "output": "help"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Resolve the alias to Sales\\Ticket.",
+      "starter": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new ____",
+      "solution": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new Receipt())->label();",
+      "expected": "sale",
+      "why": "Resolve the alias to Sales\\Ticket.",
+      "hints": [
+        "A namespace qualifies a name. An alias is a local spelling. Autoloading locates class definitions on demand.",
+        "Resolve the alias to Sales\\Ticket.",
+        "echo (new Recei…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The unqualified Ticket uses the current namespace."
+    },
+    "first": {
+      "problem": "Print the qualified class name behind Receipt.",
+      "starter": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\n",
+      "solution": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho Receipt::class;",
+      "expected": "Sales\\Ticket",
+      "why": "The class constant reports the resolved name.",
+      "hints": [
+        "A namespace qualifies a name. An alias is a local spelling. Autoloading locates class definitions on demand.",
+        "The class constant reports the resolved name.",
+        "echo Recei…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The unqualified Ticket uses the current namespace."
+    },
+    "second": {
+      "problem": "Use a fully qualified name to read the support label.",
+      "starter": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\n",
+      "solution": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new \\Support\\Ticket())->label();",
+      "expected": "help",
+      "why": "A leading backslash starts lookup at the namespace root.",
+      "hints": [
+        "A namespace qualifies a name. An alias is a local spelling. Autoloading locates class definitions on demand.",
+        "A leading backslash starts lookup at the namespace root.",
+        "echo (new \\Support\\…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The unqualified Ticket uses the current namespace."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new Ticket())->label();",
+      "solution": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new Receipt())->label();",
+      "expected": "sale",
+      "why": "The unqualified Ticket belongs to Support in this section.",
+      "hints": [
+        "A namespace qualifies a name. An alias is a local spelling. Autoloading locates class definitions on demand.",
+        "The unqualified Ticket belongs to Support in this section.",
+        "echo (new Recei…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The unqualified Ticket uses the current namespace."
+    },
+    "challenge": {
+      "problem": "Print both labels separated by a slash using the alias first.",
+      "starter": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\n",
+      "solution": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new Receipt())->label() . \"/\" . (new Ticket())->label();",
+      "expected": "sale/help",
+      "why": "Each short name resolves to a different class.",
+      "hints": [
+        "A namespace qualifies a name. An alias is a local spelling. Autoloading locates class definitions on demand.",
+        "Each short name resolves to a different class.",
+        "echo (new Receipt())->label() .…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The unqualified Ticket uses the current namespace."
+    }
+  },
+  "tip": "The unqualified Ticket belongs to Support in this section.",
+  "summary": "Namespaces give classes qualified names. Resolve the alias to Sales\\Ticket.",
+  "questions": [
+    {
+      "prompt": "Which keyword declares a PHP namespace?",
+      "answer": "namespace",
+      "lesson": "oop-namespaces",
+      "topic": "Organize services with namespaces",
+      "difficulty": "Easy",
+      "explanation": "Use imports an existing name.",
+      "format": "choice",
+      "choices": [
+        "namespace",
+        "use"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-namespaces-1"
+    },
+    {
+      "prompt": "Which keyword supplies a local alias in the Ticket import?",
+      "answer": "as",
+      "lesson": "oop-namespaces",
+      "topic": "Organize services with namespaces",
+      "difficulty": "Easy",
+      "explanation": "The alias follows as.",
+      "format": "choice",
+      "choices": [
+        "as",
+        "new"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-namespaces-2"
+    },
+    {
+      "prompt": "Does importing a type create an instance?",
+      "answer": "No",
+      "lesson": "oop-namespaces",
+      "topic": "Organize services with namespaces",
+      "difficulty": "Easy",
+      "explanation": "Instantiation remains a separate step.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-namespaces-3"
+    },
+    {
+      "prompt": "What is the current namespace at the end of this sample?",
+      "answer": "Support",
+      "lesson": "oop-namespaces",
+      "topic": "Organize services with namespaces",
+      "difficulty": "Moderate",
+      "explanation": "The second declaration changes subsequent lookup.",
+      "format": "choice",
+      "choices": [
+        "Support",
+        "Sales"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-namespaces-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho Receipt::class;",
+      "answer": "Sales\\Ticket",
+      "lesson": "oop-namespaces",
+      "topic": "Organize services with namespaces",
+      "difficulty": "Moderate",
+      "explanation": "The class constant reports the resolved name.",
+      "format": "text",
+      "source": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho Receipt::class;",
+      "id": "oop-namespaces-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new \\Support\\Ticket())->label();",
+      "answer": "help",
+      "lesson": "oop-namespaces",
+      "topic": "Organize services with namespaces",
+      "difficulty": "Moderate",
+      "explanation": "A leading backslash starts lookup at the namespace root.",
+      "format": "text",
+      "source": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new \\Support\\Ticket())->label();",
+      "id": "oop-namespaces-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new Receipt())->label() . \"/\" . (new Ticket())->label();",
+      "answer": "sale/help",
+      "lesson": "oop-namespaces",
+      "topic": "Organize services with namespaces",
+      "difficulty": "Moderate",
+      "explanation": "Each short name resolves to a different class.",
+      "format": "text",
+      "source": "<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new Receipt())->label() . \"/\" . (new Ticket())->label();",
+      "id": "oop-namespaces-7"
+    },
+    {
+      "prompt": "Organize services with namespaces · Which ending gives sale?\n<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;",
+      "answer": "echo (new Receipt())->label();",
+      "lesson": "oop-namespaces",
+      "topic": "Organize services with namespaces",
+      "difficulty": "Hard",
+      "explanation": "The unqualified Ticket belongs to Support in this section.",
+      "format": "choice",
+      "choices": [
+        "echo (new Receipt())->label();",
+        "echo (new Ticket())->label();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-namespaces-8"
+    },
+    {
+      "prompt": "Supply the missing token for output sale. Keep the spelling used in the first worked example.\n<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new ____())->label();",
+      "answer": "Receipt",
+      "lesson": "oop-namespaces",
+      "topic": "Organize services with namespaces",
+      "difficulty": "Hard",
+      "explanation": "Resolve the alias to Sales\\Ticket.",
+      "format": "text",
+      "id": "oop-namespaces-9"
+    },
+    {
+      "prompt": "Supply the missing token for output help. Keep the spelling used in the second worked example.\n<?php\nnamespace Sales;\nclass Ticket { public function label(): string { return \"sale\"; } }\nnamespace Support;\nclass Ticket { public function label(): string { return \"help\"; } }\nuse Sales\\Ticket as Receipt;\necho (new ____())->label();",
+      "answer": "Ticket",
+      "lesson": "oop-namespaces",
+      "topic": "Organize services with namespaces",
+      "difficulty": "Hard",
+      "explanation": "The unqualified Ticket uses the current namespace.",
+      "format": "text",
+      "id": "oop-namespaces-10"
+    }
+  ],
+  "flow": [
+    "namespace Sales;",
+    "echo (new Receipt())->label();",
+    "sale"
+  ]
+}

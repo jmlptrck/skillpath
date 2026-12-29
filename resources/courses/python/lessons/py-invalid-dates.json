@@ -1,0 +1,405 @@
+{
+  "slug": "py-invalid-dates",
+  "title": "Detect impossible dates and distinguish absence",
+  "topic": "Detect impossible dates and distinguish absence",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-date-formats",
+  "goal": "Keep invalid dates in a correction queue without losing valid leap-day transactions.",
+  "intro": "A booking file contains February 29 in two adjacent years. Another customer has no confirmed arrival date. The hotel wants a reliable arrivals count.",
+  "discussion": "Check the calendar against an explicit format. Strict parsing stops at a malformed value and is useful for a guaranteed clean interface. A diagnostic parse keeps the batch available and returns NaT for unusable dates. Compare against the source to distinguish missing input. Do not silently move an invalid booking to the nearest date. Ask reservations to verify it.",
+  "terms": "NaT means a missing datetime. Calendar validity means the date actually exists.",
+  "analogy": "A calendar has room for February 29 only in leap years.",
+  "syntax": "A present text value followed by a missing parsed date signals a failed conversion. That flag differs from an originally empty booking field.",
+  "manual": "February 2024 has 29 days. February 2025 has 28. Of four records, two are valid, one is impossible and one has no supplied date. Counting both gaps as typing errors doubles the correction queue.",
+  "decision": "Can the hotel release a final daily arrival plan?",
+  "summary": "Schedule the two confirmed arrivals provisionally. Request correction of the impossible date and a separate confirmation for the blank. Keep all four bookings.",
+  "tip": "This flags a missing confirmation as a parsing error. Include a source presence check.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pd.to_datetime",
+    "print",
+    "notna",
+    "isna",
+    "tolist",
+    "sum",
+    "count",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(after[\"invalid\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Parse calendar values to datetimes and retain NaT for unparseable inputs.",
+        "A present text value followed by a missing parsed date signals a failed conversion. That flag differs from an originally empty booking field.",
+        "Identify the single supplied but impossible date."
+      ],
+      "output": "[False, True, False, False]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(after[\"date\"].count(),before[\"arrival\"].isna().sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Parse calendar values to datetimes and retain NaT for unparseable inputs.",
+        "A present text value followed by a missing parsed date signals a failed conversion. That flag differs from an originally empty booking field.",
+        "Check usable dates and original gaps separately."
+      ],
+      "output": "2 1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Keep invalid dates in a correction queue without losing valid leap-day transactions.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\n____\nprint(after[\"invalid\"].tolist())",
+      "expected": "Check your result against [False, True, False, False]. Explain what changed and what stayed the same.",
+      "hints": [
+        "NaT means a missing datetime. Calendar validity means the date actually exists.",
+        "Try pd.to_datetime(). pd.to_datetime(\"2026-05-04\",format=\"%Y-%m-%d\") returns a timestamp on May 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = ____\nprint(after[\"invalid\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(after[\"invalid\"].tolist())",
+      "result": "[False, True, False, False]",
+      "why": "A present text value followed by a missing parsed date signals a failed conversion. That flag differs from an originally empty booking field.",
+      "alternative": "Check usable dates and original gaps separately."
+    },
+    "first": {
+      "problem": "List the invalid text for reservations.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(____)",
+      "expected": "Check your result against ['2025-02-29']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Return the source token to its owner.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(after.____[after[\"invalid\"],\"arrival\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(after.loc[after[\"invalid\"],\"arrival\"].tolist())",
+      "result": "['2025-02-29']",
+      "why": "Return the source token to its owner.",
+      "alternative": "February 2024 has 29 days. February 2025 has 28. Of four records, two are valid, one is impossible and one has no supplied date. Counting both gaps as typing errors doubles the correction queue."
+    },
+    "second": {
+      "problem": "Count all unresolved dates.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Both unknown reasons may affect scheduling.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(after[\"date\"].____().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(after[\"date\"].isna().sum())",
+      "result": "2",
+      "why": "Both unknown reasons may affect scheduling.",
+      "alternative": "February 2024 has 29 days. February 2025 has 28. Of four records, two are valid, one is impossible and one has no supplied date. Counting both gaps as typing errors doubles the correction queue."
+    },
+    "third": {
+      "problem": "Count the March arrivals currently confirmed.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Only supported dates contribute.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint((after[\"date\"].dt.month==3).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint((after[\"date\"].dt.month==3).sum())",
+      "result": "1",
+      "why": "Only supported dates contribute.",
+      "alternative": "February 2024 has 29 days. February 2025 has 28. Of four records, two are valid, one is impossible and one has no supplied date. Counting both gaps as typing errors doubles the correction queue."
+    },
+    "challenge": {
+      "problem": "Test a leap-day string from 2028 using strict ISO formatting. Display its day.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nprint(____)",
+      "expected": "Check your result against 29. Explain what changed and what stayed the same.",
+      "hints": [
+        "A valid leap day should survive strict conversion.",
+        "Try pd.to_datetime(). pd.to_datetime(\"2026-05-04\",format=\"%Y-%m-%d\") returns a timestamp on May 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nprint(pd.____(\"2028-02-29\",format=\"%Y-%m-%d\").day)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nprint(pd.to_datetime(\"2028-02-29\",format=\"%Y-%m-%d\").day)",
+      "result": "29",
+      "why": "A valid leap day should survive strict conversion.",
+      "alternative": "February 2024 has 29 days. February 2025 has 28. Of four records, two are valid, one is impossible and one has no supplied date. Counting both gaps as typing errors doubles the correction queue."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Keep invalid dates in a correction queue without losing valid leap-day transactions.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = after[\"date\"].isna()\nprint(after[\"invalid\"].tolist())",
+      "expected": "Observed [False, True, True, False]. Expected [False, True, False, False]. Identify the cause and explain the business risk.",
+      "hints": [
+        "NaT means a missing datetime. Calendar validity means the date actually exists.",
+        "Try pd.to_datetime(). pd.to_datetime(\"2026-05-04\",format=\"%Y-%m-%d\") returns a timestamp on May 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\n____\nprint(after[\"invalid\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(after[\"invalid\"].tolist())",
+      "result": "[False, True, False, False]",
+      "why": "This flags a missing confirmation as a parsing error. Include a source presence check.",
+      "alternative": "A present text value followed by a missing parsed date signals a failed conversion. That flag differs from an originally empty booking field."
+    },
+    "business": {
+      "problem": "Can the hotel release a final daily arrival plan? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Check usable dates and original gaps separately.",
+        "Try count(). s.count() gives the number of observed values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(after[\"date\"].count(),before[\"arrival\"].isna().sum())",
+      "result": "2 1",
+      "why": "Schedule the two confirmed arrivals provisionally. Request correction of the impossible date and a separate confirmation for the blank. Keep all four bookings.",
+      "alternative": "February 2024 has 29 days. February 2025 has 28. Of four records, two are valid, one is impossible and one has no supplied date. Counting both gaps as typing errors doubles the correction queue."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-invalid-dates-1",
+      "lesson": "py-invalid-dates",
+      "topic": "Detect impossible dates and distinguish absence",
+      "prompt": "Which missing datetime marker appears after coercion?",
+      "answer": "NaT",
+      "explanation": "Pandas represents unavailable timestamps with NaT.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-invalid-dates-2",
+      "lesson": "py-invalid-dates",
+      "topic": "Detect impossible dates and distinguish absence",
+      "prompt": "Which supplied leap date is valid?",
+      "answer": "2024-02-29",
+      "explanation": "Only 2024 is a leap year.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "2024-02-29",
+        "2025-02-29"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-invalid-dates-3",
+      "lesson": "py-invalid-dates",
+      "topic": "Detect impossible dates and distinguish absence",
+      "prompt": "Should a missing confirmation be labeled an impossible date?",
+      "answer": "No",
+      "explanation": "No date was supplied to test.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-invalid-dates-4",
+      "lesson": "py-invalid-dates",
+      "topic": "Detect impossible dates and distinguish absence",
+      "prompt": "What conditions identify the invalid booking?",
+      "answer": "Original text present · Parsed date missing",
+      "explanation": "The parse failed on supplied text.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Original text present",
+        "Parsed date missing",
+        "Price zero"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Original text present",
+        "Parsed date missing"
+      ]
+    },
+    {
+      "id": "py-invalid-dates-5",
+      "lesson": "py-invalid-dates",
+      "topic": "Detect impossible dates and distinguish absence",
+      "prompt": "How many confirmed arrival dates survive?",
+      "answer": "2",
+      "explanation": "The leap day and March 1 are valid.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-invalid-dates-6",
+      "lesson": "py-invalid-dates",
+      "topic": "Detect impossible dates and distinguish absence",
+      "prompt": "Which errors policy stops on the impossible booking?",
+      "answer": "raise",
+      "explanation": "Strict parsing surfaces the error immediately.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "raise",
+        "coerce"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-invalid-dates-7",
+      "lesson": "py-invalid-dates",
+      "topic": "Detect impossible dates and distinguish absence",
+      "prompt": "What is wrong with substituting March 1 automatically?",
+      "answer": "It invents an arrival date",
+      "explanation": "Only reservations can confirm intent.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "It invents an arrival date",
+        "It preserves the source"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-invalid-dates-8",
+      "lesson": "py-invalid-dates",
+      "topic": "Detect impossible dates and distinguish absence",
+      "prompt": "How many source tokens require calendar correction?",
+      "answer": "1",
+      "explanation": "A blank requires separate follow-up.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-invalid-dates-trace-first",
+      "lesson": "py-invalid-dates",
+      "topic": "Detect impossible dates and distinguish absence",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(after.loc[after[\"invalid\"],\"arrival\"].tolist())",
+      "answer": "['2025-02-29']",
+      "explanation": "Return the source token to its owner.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint(after.loc[after[\"invalid\"],\"arrival\"].tolist())"
+    },
+    {
+      "id": "py-invalid-dates-trace-third",
+      "lesson": "py-invalid-dates",
+      "topic": "Detect impossible dates and distinguish absence",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint((after[\"date\"].dt.month==3).sum())",
+      "answer": "1",
+      "explanation": "Only supported dates contribute.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"arrival\":[\"2024-02-29\",\"2025-02-29\",None,\"2025-03-01\"]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"arrival\"],format=\"%Y-%m-%d\",errors=\"coerce\")\nafter[\"invalid\"] = before[\"arrival\"].notna() & after[\"date\"].isna()\nprint((after[\"date\"].dt.month==3).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "arrival"
+      ],
+      "types": [
+        "object"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "2024-02-29"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2025-02-29"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "2025-03-01"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "arrival",
+        "date",
+        "invalid"
+      ],
+      "types": [
+        "object",
+        "datetime64[ns]",
+        "bool"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "2024-02-29",
+            "2024-02-29 00:00:00",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2025-02-29",
+            "",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "",
+            "",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "2025-03-01",
+            "2025-03-01 00:00:00",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

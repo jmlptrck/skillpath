@@ -1,0 +1,387 @@
+{
+  "slug": "py-right-outer",
+  "title": "Use right and outer joins for reconciliation",
+  "topic": "Use right and outer joins for reconciliation",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-left-inner",
+  "goal": "Find unmatched orders and orphan payments in both directions.",
+  "intro": "A payment processor sends receipts for O2 and O3. The order register lists O1 and O2. Finance must explain both an unpaid order and an unexpected payment.",
+  "discussion": "Keep payments on the right. A right join retains every payment and its matching order. A full outer join keeps the union of both registers, making it useful for exception reporting. Check the expected one-to-one relationship for this batch. In a system allowing installments aggregate payments per order first. Missing amounts are unresolved until the cause is established.",
+  "terms": "An orphan payment has no matched order. A full outer join preserves unmatched records from either side.",
+  "analogy": "Compare two guest lists with three colored marks for shared, first-only and second-only names.",
+  "syntax": "Use the union of keys and require both sides to be unique. The indicator distinguishes left_only, right_only and both even with missing measures.",
+  "manual": "O1 is valued at ₱80 without a receipt. O2 agrees at ₱120. O3 contributes ₱60 with no order. Sales total 200 and receipts total 180. The net gap of 20 hides exceptions worth 140 combined.",
+  "decision": "Is a ₱20 adjustment enough to settle the register?",
+  "summary": "Investigate O1 and O3 separately. The missing ₱80 and unexplained ₱60 offset in the net but require different owners and evidence.",
+  "tip": "A payment-led right join retains O3 but loses O1. Use the outer union to investigate both registers.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "merge",
+    "print",
+    "sorted",
+    "sum",
+    "tolist",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(sorted(after[\"order\"].tolist()),after[\"due\"].sum()-after[\"paid\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Enter the independent payment register.",
+        "Use the union of keys and require both sides to be unique. The indicator distinguishes left_only, right_only and both even with missing measures.",
+        "Compare all references and the net register difference."
+      ],
+      "output": "['O1', 'O2', 'O3'] 20.0"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(after.loc[after[\"_merge\"]!=\"both\",\"order\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Enter the independent payment register.",
+        "Use the union of keys and require both sides to be unique. The indicator distinguishes left_only, right_only and both even with missing measures.",
+        "Isolate references needing either settlement or source investigation."
+      ],
+      "output": "['O1', 'O3']"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Find unmatched orders and orphan payments in both directions.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\n____\nprint(sorted(after[\"order\"].tolist()),after[\"due\"].sum()-after[\"paid\"].sum())",
+      "expected": "Check your result against ['O1', 'O2', 'O3'] 20.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "An orphan payment has no matched order. A full outer join preserves unmatched records from either side.",
+        "Try sorted(). Use sorted(items, key=None, reverse=False) for a new ordered list.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = ____\nprint(sorted(after[\"order\"].tolist()),after[\"due\"].sum()-after[\"paid\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(sorted(after[\"order\"].tolist()),after[\"due\"].sum()-after[\"paid\"].sum())",
+      "result": "['O1', 'O2', 'O3'] 20.0",
+      "why": "Use the union of keys and require both sides to be unique. The indicator distinguishes left_only, right_only and both even with missing measures.",
+      "alternative": "Isolate references needing either settlement or source investigation."
+    },
+    "first": {
+      "problem": "List keys retained by a payment-led right join.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nprint(____)",
+      "expected": "Check your result against ['O2', 'O3']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Right-only rows and shared references survive.",
+        "Try sorted(). Use sorted(items, key=None, reverse=False) for a new ordered list.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nprint(sorted(before.____(pd.DataFrame({\"order\":[\"O2\",\"O3\"]}),on=\"order\",how=\"right\")[\"order\"].tolist()))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nprint(sorted(before.merge(pd.DataFrame({\"order\":[\"O2\",\"O3\"]}),on=\"order\",how=\"right\")[\"order\"].tolist()))",
+      "result": "['O2', 'O3']",
+      "why": "Right-only rows and shared references survive.",
+      "alternative": "O1 is valued at ₱80 without a receipt. O2 agrees at ₱120. O3 contributes ₱60 with no order. Sales total 200 and receipts total 180. The net gap of 20 hides exceptions worth 140 combined."
+    },
+    "second": {
+      "problem": "Calculate receipt value without orders.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(____)",
+      "expected": "Check your result against 60.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Identify orphan payments by side.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(after.____[after[\"_merge\"]==\"right_only\",\"paid\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(after.loc[after[\"_merge\"]==\"right_only\",\"paid\"].sum())",
+      "result": "60.0",
+      "why": "Identify orphan payments by side.",
+      "alternative": "O1 is valued at ₱80 without a receipt. O2 agrees at ₱120. O3 contributes ₱60 with no order. Sales total 200 and receipts total 180. The net gap of 20 hides exceptions worth 140 combined."
+    },
+    "third": {
+      "problem": "Report the amount due on unmatched orders.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(____)",
+      "expected": "Check your result against 80.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Only O1 remains unmatched on the left.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(after.____[after[\"_merge\"]==\"left_only\",\"due\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(after.loc[after[\"_merge\"]==\"left_only\",\"due\"].sum())",
+      "result": "80.0",
+      "why": "Only O1 remains unmatched on the left.",
+      "alternative": "O1 is valued at ₱80 without a receipt. O2 agrees at ₱120. O3 contributes ₱60 with no order. Sales total 200 and receipts total 180. The net gap of 20 hides exceptions worth 140 combined."
+    },
+    "challenge": {
+      "problem": "Calculate combined absolute exposure of the unmatched sides.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(____)",
+      "expected": "Check your result against 140.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Add exception magnitudes before offsets.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(after.____[after[\"_merge\"]==\"left_only\",\"due\"].sum()+after.loc[after[\"_merge\"]==\"right_only\",\"paid\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(after.loc[after[\"_merge\"]==\"left_only\",\"due\"].sum()+after.loc[after[\"_merge\"]==\"right_only\",\"paid\"].sum())",
+      "result": "140.0",
+      "why": "Add exception magnitudes before offsets.",
+      "alternative": "O1 is valued at ₱80 without a receipt. O2 agrees at ₱120. O3 contributes ₱60 with no order. Sales total 200 and receipts total 180. The net gap of 20 hides exceptions worth 140 combined."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Find unmatched orders and orphan payments in both directions.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"right\",indicator=True,validate=\"one_to_one\")\nprint(sorted(after[\"order\"].tolist()),after[\"due\"].sum()-after[\"paid\"].sum())",
+      "expected": "Observed ['O2', 'O3'] -60.0. Expected ['O1', 'O2', 'O3'] 20.0. Identify the cause and explain the business risk.",
+      "hints": [
+        "An orphan payment has no matched order. A full outer join preserves unmatched records from either side.",
+        "Try sorted(). Use sorted(items, key=None, reverse=False) for a new ordered list.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\n____\nprint(sorted(after[\"order\"].tolist()),after[\"due\"].sum()-after[\"paid\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(sorted(after[\"order\"].tolist()),after[\"due\"].sum()-after[\"paid\"].sum())",
+      "result": "['O1', 'O2', 'O3'] 20.0",
+      "why": "A payment-led right join retains O3 but loses O1. Use the outer union to investigate both registers.",
+      "alternative": "Use the union of keys and require both sides to be unique. The indicator distinguishes left_only, right_only and both even with missing measures."
+    },
+    "business": {
+      "problem": "Is a ₱20 adjustment enough to settle the register? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Isolate references needing either settlement or source investigation.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(after.loc[after[\"_merge\"]!=\"both\",\"order\"].tolist())",
+      "result": "['O1', 'O3']",
+      "why": "Investigate O1 and O3 separately. The missing ₱80 and unexplained ₱60 offset in the net but require different owners and evidence.",
+      "alternative": "O1 is valued at ₱80 without a receipt. O2 agrees at ₱120. O3 contributes ₱60 with no order. Sales total 200 and receipts total 180. The net gap of 20 hides exceptions worth 140 combined."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-right-outer-1",
+      "lesson": "py-right-outer",
+      "topic": "Use right and outer joins for reconciliation",
+      "prompt": "Which merge retains the union of both registers?",
+      "answer": "Outer",
+      "explanation": "Each side may contain unique records.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Outer",
+        "Right"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-right-outer-2",
+      "lesson": "py-right-outer",
+      "topic": "Use right and outer joins for reconciliation",
+      "prompt": "What is the orphan payment reference?",
+      "answer": "O3",
+      "explanation": "It appears only with the processor.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-right-outer-3",
+      "lesson": "py-right-outer",
+      "topic": "Use right and outer joins for reconciliation",
+      "prompt": "Does a right join retain unpaid O1 in this layout?",
+      "answer": "No",
+      "explanation": "The payment register lacks O1.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-right-outer-4",
+      "lesson": "py-right-outer",
+      "topic": "Use right and outer joins for reconciliation",
+      "prompt": "Which entries need follow-up?",
+      "answer": "O1 · O3",
+      "explanation": "Only O2 appears on both sides.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "O1",
+        "O3",
+        "O2"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "O1",
+        "O3"
+      ]
+    },
+    {
+      "id": "py-right-outer-5",
+      "lesson": "py-right-outer",
+      "topic": "Use right and outer joins for reconciliation",
+      "prompt": "How many pesos separate the two raw totals?",
+      "answer": "20",
+      "explanation": "Two hundred minus 180 equals twenty.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-right-outer-6",
+      "lesson": "py-right-outer",
+      "topic": "Use right and outer joins for reconciliation",
+      "prompt": "Which flag identifies the reconciled key here?",
+      "answer": "both",
+      "explanation": "Both sources contain O2.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-right-outer-7",
+      "lesson": "py-right-outer",
+      "topic": "Use right and outer joins for reconciliation",
+      "prompt": "What cardinality applies before joining these two tiny registers?",
+      "answer": "One to one",
+      "explanation": "Neither source repeats a key.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "One to one",
+        "Many to many"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-right-outer-8",
+      "lesson": "py-right-outer",
+      "topic": "Use right and outer joins for reconciliation",
+      "prompt": "Why investigate gross exceptions as well as the net?",
+      "answer": "Opposing gaps can offset",
+      "explanation": "The net obscures two distinct cases.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Opposing gaps can offset",
+        "Every payment is negative"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-right-outer-trace-first",
+      "lesson": "py-right-outer",
+      "topic": "Use right and outer joins for reconciliation",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nprint(sorted(before.merge(pd.DataFrame({\"order\":[\"O2\",\"O3\"]}),on=\"order\",how=\"right\")[\"order\"].tolist()))",
+      "answer": "['O2', 'O3']",
+      "explanation": "Right-only rows and shared references survive.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nprint(sorted(before.merge(pd.DataFrame({\"order\":[\"O2\",\"O3\"]}),on=\"order\",how=\"right\")[\"order\"].tolist()))"
+    },
+    {
+      "id": "py-right-outer-trace-third",
+      "lesson": "py-right-outer",
+      "topic": "Use right and outer joins for reconciliation",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(after.loc[after[\"_merge\"]==\"left_only\",\"due\"].sum())",
+      "answer": "80.0",
+      "explanation": "Only O1 remains unmatched on the left.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\"],\"due\":[80,120]})\nafter = before.copy()\npaid = pd.DataFrame({\"order\":[\"O2\",\"O3\"],\"paid\":[120,60]})\nafter = before.merge(paid,on=\"order\",how=\"outer\",indicator=True,validate=\"one_to_one\")\nprint(after.loc[after[\"_merge\"]==\"left_only\",\"due\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "order",
+        "due"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "O1",
+            "80"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "O2",
+            "120"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "order",
+        "due",
+        "paid",
+        "_merge"
+      ],
+      "types": [
+        "object",
+        "float64",
+        "float64",
+        "category"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "O1",
+            "80.0",
+            "",
+            "left_only"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "O2",
+            "120.0",
+            "120.0",
+            "both"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "O3",
+            "",
+            "60.0",
+            "right_only"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

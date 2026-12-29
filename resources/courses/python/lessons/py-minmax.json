@@ -1,0 +1,382 @@
+{
+  "slug": "py-minmax",
+  "title": "Normalize with training bounds",
+  "topic": "Normalize with training bounds",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-ordinal-encoding",
+  "goal": "Transform order sizes to a chosen interval using training data only.",
+  "intro": "Three training baskets hold 10, 20 and 30 units. A later basket holds 40. A distance-based model must combine volume with a score between zero and one.",
+  "discussion": "Min-Max normalization uses training extremes to set a common range. This preserves relative spacing but one exceptional training maximum can squeeze typical values together. Split records before learning bounds and reuse them on later observations. Clipping may meet an interface constraint but hides the size of exceedances. Review constant features separately.",
+  "terms": "A fitted transformer stores parameters learned from training records. Normalization here means mapping the training range to a chosen interval.",
+  "analogy": "A ruler calibrated yesterday can still show that a new item extends beyond its last mark.",
+  "syntax": "Transform a two-dimensional table using the saved range and retain its first output column. Default feature_range=(0,1) describes training bounds.",
+  "manual": "For x, training minimum a and maximum b, scaled value = (x − a) ÷ (b − a). The range is 30 − 10 = 20. Training values yield 0, 0.5 and 1. A new 40 becomes 30 ÷ 20 = 1.5. Equal bounds require separate handling.",
+  "decision": "Is a transformed order size of 1.5 necessarily a coding error?",
+  "summary": "Check the genuine 40-unit order and report that it exceeds training support. Preserve the original scaler for evaluation. Refitting on this order would change the comparison.",
+  "tip": "Dividing by the maximum alone leaves the minimum above zero. Subtract the training minimum and divide by the range.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fit",
+    "print",
+    "transform",
+    "tolist",
+    "MinMaxScaler",
+    "max",
+    "min",
+    "inverse_transform",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(after[\"scaled\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load the range transformer.",
+        "Learn the low and high values from these training rows only.",
+        "Transform a two-dimensional table using the saved range and retain its first output column. Default feature_range=(0,1) describes training bounds.",
+        "Compare the midpoint with both training endpoints."
+      ],
+      "output": "[0.0, 0.5, 1.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(model.transform(pd.DataFrame({\"units\":[40]}))[0,0])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load the range transformer.",
+        "Learn the low and high values from these training rows only.",
+        "Transform a two-dimensional table using the saved range and retain its first output column. Default feature_range=(0,1) describes training bounds.",
+        "Use the trained ruler on a later order without learning any future statistics."
+      ],
+      "output": "1.5"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Transform order sizes to a chosen interval using training data only.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\n____\nprint(after[\"scaled\"].tolist())",
+      "expected": "Check your result against [0.0, 0.5, 1.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A fitted transformer stores parameters learned from training records. Normalization here means mapping the training range to a chosen interval.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = ____\nprint(after[\"scaled\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(after[\"scaled\"].tolist())",
+      "result": "[0.0, 0.5, 1.0]",
+      "why": "Transform a two-dimensional table using the saved range and retain its first output column. Default feature_range=(0,1) describes training bounds.",
+      "alternative": "Use the trained ruler on a later order without learning any future statistics."
+    },
+    "first": {
+      "problem": "Calculate the observed training range.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nprint(____)",
+      "expected": "Check your result against 20. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract the smaller bound.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nprint(before[\"units\"].____()-before[\"units\"].min())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nprint(before[\"units\"].max()-before[\"units\"].min())",
+      "result": "20",
+      "why": "Subtract the smaller bound.",
+      "alternative": "For x, training minimum a and maximum b, scaled value = (x − a) ÷ (b − a). The range is 30 − 10 = 20. Training values yield 0, 0.5 and 1. A new 40 becomes 30 ÷ 20 = 1.5. Equal bounds require separate handling."
+    },
+    "second": {
+      "problem": "Recover the original value for a normalized 0.25.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(____)",
+      "expected": "Check your result against 15.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Reverse the fitted linear mapping.",
+        "Try inverse_transform(). model.inverse_transform(values) uses the fitted dictionary or scale to reverse a transform.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(model.____([[0.25]])[0,0])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(model.inverse_transform([[0.25]])[0,0])",
+      "result": "15.0",
+      "why": "Reverse the fitted linear mapping.",
+      "alternative": "For x, training minimum a and maximum b, scaled value = (x − a) ÷ (b − a). The range is 30 − 10 = 20. Training values yield 0, 0.5 and 1. A new 40 becomes 30 ÷ 20 = 1.5. Equal bounds require separate handling."
+    },
+    "third": {
+      "problem": "Print the normalized midpoint from row one.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(____)",
+      "expected": "Check your result against 0.5. Explain what changed and what stayed the same.",
+      "hints": [
+        "The middle basket is halfway between the bounds.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(after.____[1,\"scaled\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(after.loc[1,\"scaled\"])",
+      "result": "0.5",
+      "why": "The middle basket is halfway between the bounds.",
+      "alternative": "For x, training minimum a and maximum b, scaled value = (x − a) ÷ (b − a). The range is 30 − 10 = 20. Training values yield 0, 0.5 and 1. A new 40 becomes 30 ÷ 20 = 1.5. Equal bounds require separate handling."
+    },
+    "challenge": {
+      "problem": "Transform an incoming order of five units.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(____)",
+      "expected": "Check your result against -0.25. Explain what changed and what stayed the same.",
+      "hints": [
+        "A smaller future value can map below zero.",
+        "Try transform(). model.transform(X) applies fitted rules to data in the training column order.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(model.____(pd.DataFrame({\"units\":[5]}))[0,0])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(model.transform(pd.DataFrame({\"units\":[5]}))[0,0])",
+      "result": "-0.25",
+      "why": "A smaller future value can map below zero.",
+      "alternative": "For x, training minimum a and maximum b, scaled value = (x − a) ÷ (b − a). The range is 30 − 10 = 20. Training values yield 0, 0.5 and 1. A new 40 becomes 30 ÷ 20 = 1.5. Equal bounds require separate handling."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Transform order sizes to a chosen interval using training data only.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = before[\"units\"]/before[\"units\"].max()\nprint(after[\"scaled\"].tolist())",
+      "expected": "Observed [0.3333333333333333, 0.6666666666666666, 1.0]. Expected [0.0, 0.5, 1.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A fitted transformer stores parameters learned from training records. Normalization here means mapping the training range to a chosen interval.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\n____\nprint(after[\"scaled\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(after[\"scaled\"].tolist())",
+      "result": "[0.0, 0.5, 1.0]",
+      "why": "Dividing by the maximum alone leaves the minimum above zero. Subtract the training minimum and divide by the range.",
+      "alternative": "Transform a two-dimensional table using the saved range and retain its first output column. Default feature_range=(0,1) describes training bounds."
+    },
+    "business": {
+      "problem": "Is a transformed order size of 1.5 necessarily a coding error? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Use the trained ruler on a later order without learning any future statistics.",
+        "Try transform(). model.transform(X) applies fitted rules to data in the training column order.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(model.transform(pd.DataFrame({\"units\":[40]}))[0,0])",
+      "result": "1.5",
+      "why": "Check the genuine 40-unit order and report that it exceeds training support. Preserve the original scaler for evaluation. Refitting on this order would change the comparison.",
+      "alternative": "For x, training minimum a and maximum b, scaled value = (x − a) ÷ (b − a). The range is 30 − 10 = 20. Training values yield 0, 0.5 and 1. A new 40 becomes 30 ÷ 20 = 1.5. Equal bounds require separate handling."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-minmax-1",
+      "lesson": "py-minmax",
+      "topic": "Normalize with training bounds",
+      "prompt": "What is the fitted maximum in units?",
+      "answer": "30",
+      "explanation": "The later basket is held out.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-minmax-2",
+      "lesson": "py-minmax",
+      "topic": "Normalize with training bounds",
+      "prompt": "What training range does the default scaler target?",
+      "answer": "Zero to one",
+      "explanation": "The default bounds are 0 and 1.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Zero to one",
+        "Minus one to one"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-minmax-3",
+      "lesson": "py-minmax",
+      "topic": "Normalize with training bounds",
+      "prompt": "Must a later value lie inside the fitted interval?",
+      "answer": "No",
+      "explanation": "Extrapolation is possible without clipping.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-minmax-4",
+      "lesson": "py-minmax",
+      "topic": "Normalize with training bounds",
+      "prompt": "Which quantities determine the basic Min-Max transformation?",
+      "answer": "Training minimum · Training maximum",
+      "explanation": "Only fitted bounds enter the formula.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Training minimum",
+        "Training maximum",
+        "Future average"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Training minimum",
+        "Training maximum"
+      ]
+    },
+    {
+      "id": "py-minmax-5",
+      "lesson": "py-minmax",
+      "topic": "Normalize with training bounds",
+      "prompt": "What normalized value corresponds to 20 here?",
+      "answer": "0.5",
+      "explanation": "Ten divided by twenty is one half.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-minmax-6",
+      "lesson": "py-minmax",
+      "topic": "Normalize with training bounds",
+      "prompt": "Which method applies stored bounds to new data?",
+      "answer": "transform",
+      "explanation": "It reuses the learned parameters.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-minmax-7",
+      "lesson": "py-minmax",
+      "topic": "Normalize with training bounds",
+      "prompt": "What is lost by clipping a 1.5 result to one?",
+      "answer": "Magnitude beyond the fitted maximum",
+      "explanation": "Several large inputs can share the same output.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Magnitude beyond the fitted maximum",
+        "All column labels"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-minmax-8",
+      "lesson": "py-minmax",
+      "topic": "Normalize with training bounds",
+      "prompt": "What happens if manual scaling divides by a constant feature range?",
+      "answer": "Division by zero",
+      "explanation": "The bounds coincide.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Division by zero",
+        "Guaranteed midpoint"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-minmax-trace-first",
+      "lesson": "py-minmax",
+      "topic": "Normalize with training bounds",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nprint(before[\"units\"].max()-before[\"units\"].min())",
+      "answer": "20",
+      "explanation": "Subtract the smaller bound.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nprint(before[\"units\"].max()-before[\"units\"].min())"
+    },
+    {
+      "id": "py-minmax-trace-third",
+      "lesson": "py-minmax",
+      "topic": "Normalize with training bounds",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(after.loc[1,\"scaled\"])",
+      "answer": "0.5",
+      "explanation": "The middle basket is halfway between the bounds.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[10,20,30]})\nafter = before.copy()\nfrom sklearn.preprocessing import MinMaxScaler\nmodel = MinMaxScaler().fit(before[[\"units\"]])\nafter[\"scaled\"] = model.transform(before[[\"units\"]])[:,0]\nprint(after.loc[1,\"scaled\"])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "units"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "30"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "units",
+        "scaled"
+      ],
+      "types": [
+        "int64",
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10.0",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "20.0",
+            "0.5"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "30.0",
+            "1.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

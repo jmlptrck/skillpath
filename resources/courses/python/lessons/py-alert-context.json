@@ -1,0 +1,414 @@
+{
+  "slug": "py-alert-context",
+  "title": "Detect contextual energy anomalies",
+  "topic": "Detect contextual energy anomalies",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-alert-scope",
+  "goal": "Compare each meter reading with a comparable shift baseline.",
+  "intro": "A small freezer warehouse uses more electricity during loading. The engineering team approved reference loads from comparable operating days of 100 kWh during loading and 20 overnight. A review begins above 150% of the matching reference.",
+  "discussion": "A reading can be ordinary globally and unusual for a specific shift. Select a comparable meter, duration, weather band and operating state. Use historical values fixed before reviewing the current batch. A ratio is unstable when the expected value approaches zero. Use an absolute difference or engineering rule then.",
+  "terms": "Load ratio r = actual energy divided by the positive expected energy for the current context. Excess is actual minus expected. A ratio of 1.5 means 50% above expected.",
+  "analogy": "A room full of voices is ordinary during lunch and surprising in a closed shop overnight.",
+  "syntax": "Divide by the matching baseline on each row. Confirm positive denominators and equal interval lengths. A global average would mix operating modes.",
+  "manual": "A 60 kWh reading is 60 ÷ 100 = 0.6 during loading and 60 ÷ 20 = 3 overnight. Only the second exceeds the rule. Overnight excess is 40 kWh.",
+  "decision": "Which shift needs follow-up if both show 60 kWh?",
+  "summary": "Review the overnight meter and the log of emergency deliveries. A large ratio can indicate a legitimate loading operation recorded under a routine shift code.",
+  "tip": "A pooled reference rates both sixties equally. Preserve context to distinguish operating modes.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "iloc",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint(after[\"ratio\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Divide by the matching baseline on each row. Confirm positive denominators and equal interval lengths. A global average would mix operating modes.",
+        "Interpret values around one as near the reference."
+      ],
+      "output": "[0.6, 3.0, 1.0, 1.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint(after.loc[after[\"ratio\"]>1.5,\"shift\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Divide by the matching baseline on each row. Confirm positive denominators and equal interval lengths. A global average would mix operating modes.",
+        "Identify the specific context where observed energy is high."
+      ],
+      "output": "['night']"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compare each meter reading with a comparable shift baseline.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\n____\nprint(after[\"ratio\"].tolist())",
+      "expected": "Check your result against [0.6, 3.0, 1.0, 1.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Load ratio r = actual energy divided by the positive expected energy for the current context. Excess is actual minus expected. A ratio of 1.5 means 50% above expected.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = ____\nprint(after[\"ratio\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint(after[\"ratio\"].tolist())",
+      "result": "[0.6, 3.0, 1.0, 1.0]",
+      "why": "Divide by the matching baseline on each row. Confirm positive denominators and equal interval lengths. A global average would mix operating modes.",
+      "alternative": "Identify the specific context where observed energy is high."
+    },
+    "first": {
+      "problem": "Calculate overnight excess for row one.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nprint(____)",
+      "expected": "Check your result against 40. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract the matching engineering baseline.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nprint(before[\"kwh\"].____[1]-before[\"expected\"].iloc[1])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nprint(before[\"kwh\"].iloc[1]-before[\"expected\"].iloc[1])",
+      "result": "40",
+      "why": "Subtract the matching engineering baseline.",
+      "alternative": "A 60 kWh reading is 60 ÷ 100 = 0.6 during loading and 60 ÷ 20 = 3 overnight. Only the second exceeds the rule. Overnight excess is 40 kWh."
+    },
+    "second": {
+      "problem": "Print the flagged source indexes.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint(____)",
+      "expected": "Check your result against [1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Keep indexes for tracing a meter event.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint(after.____[after[\"ratio\"]>1.5].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint(after.index[after[\"ratio\"]>1.5].tolist())",
+      "result": "[1]",
+      "why": "Keep indexes for tracing a meter event.",
+      "alternative": "A 60 kWh reading is 60 ÷ 100 = 0.6 during loading and 60 ÷ 20 = 3 overnight. Only the second exceeds the rule. Overnight excess is 40 kWh."
+    },
+    "third": {
+      "problem": "Count readings equal to their reference.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "A ratio of one denotes equality.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint((after[\"ratio\"]==1).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint((after[\"ratio\"]==1).sum())",
+      "result": "2",
+      "why": "A ratio of one denotes equality.",
+      "alternative": "A 60 kWh reading is 60 ÷ 100 = 0.6 during loading and 60 ÷ 20 = 3 overnight. Only the second exceeds the rule. Overnight excess is 40 kWh."
+    },
+    "challenge": {
+      "problem": "Calculate the flagged percentage above expected.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint(____)",
+      "expected": "Check your result against [200.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract the baseline share first.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint(((after.____[after[\"ratio\"]>1.5,\"ratio\"]-1)*100).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint(((after.loc[after[\"ratio\"]>1.5,\"ratio\"]-1)*100).tolist())",
+      "result": "[200.0]",
+      "why": "Subtract the baseline share first.",
+      "alternative": "A 60 kWh reading is 60 ÷ 100 = 0.6 during loading and 60 ÷ 20 = 3 overnight. Only the second exceeds the rule. Overnight excess is 40 kWh."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compare each meter reading with a comparable shift baseline.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"].mean()\nprint(after[\"ratio\"].tolist())",
+      "expected": "Observed [1.0, 1.0, 1.6666666666666667, 0.3333333333333333]. Expected [0.6, 3.0, 1.0, 1.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Load ratio r = actual energy divided by the positive expected energy for the current context. Excess is actual minus expected. A ratio of 1.5 means 50% above expected.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\n____\nprint(after[\"ratio\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint(after[\"ratio\"].tolist())",
+      "result": "[0.6, 3.0, 1.0, 1.0]",
+      "why": "A pooled reference rates both sixties equally. Preserve context to distinguish operating modes.",
+      "alternative": "Divide by the matching baseline on each row. Confirm positive denominators and equal interval lengths. A global average would mix operating modes."
+    },
+    "business": {
+      "problem": "Which shift needs follow-up if both show 60 kWh? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Identify the specific context where observed energy is high.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint(after.loc[after[\"ratio\"]>1.5,\"shift\"].tolist())",
+      "result": "['night']",
+      "why": "Review the overnight meter and the log of emergency deliveries. A large ratio can indicate a legitimate loading operation recorded under a routine shift code.",
+      "alternative": "A 60 kWh reading is 60 ÷ 100 = 0.6 during loading and 60 ÷ 20 = 3 overnight. Only the second exceeds the rule. Overnight excess is 40 kWh."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-alert-context-1",
+      "lesson": "py-alert-context",
+      "topic": "Detect contextual energy anomalies",
+      "prompt": "What makes the 60 kWh night reading unusual?",
+      "answer": "Shift context",
+      "explanation": "Expected load is lower overnight.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Shift context",
+        "Its row index"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-context-2",
+      "lesson": "py-alert-context",
+      "topic": "Detect contextual energy anomalies",
+      "prompt": "Which ratio indicates exact agreement?",
+      "answer": "1",
+      "explanation": "Observed and expected match.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-context-3",
+      "lesson": "py-alert-context",
+      "topic": "Detect contextual energy anomalies",
+      "prompt": "What baseline belongs to overnight shifts here?",
+      "answer": "20",
+      "explanation": "Twenty kWh is the approved reference.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-context-4",
+      "lesson": "py-alert-context",
+      "topic": "Detect contextual energy anomalies",
+      "prompt": "Which comparisons require alignment?",
+      "answer": "Meter interval · Operating state",
+      "explanation": "Both alter expected consumption.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Meter interval",
+        "Operating state",
+        "Spreadsheet color"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Meter interval",
+        "Operating state"
+      ]
+    },
+    {
+      "id": "py-alert-context-5",
+      "lesson": "py-alert-context",
+      "topic": "Detect contextual energy anomalies",
+      "prompt": "Can the ratio be interpreted when expected use is zero?",
+      "answer": "No",
+      "explanation": "Division by zero has no finite business meaning.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-context-6",
+      "lesson": "py-alert-context",
+      "topic": "Detect contextual energy anomalies",
+      "prompt": "Which reading is three times its baseline?",
+      "answer": "Night 60",
+      "explanation": "Divide 60 by 20.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Night 60",
+        "Loading 60"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-context-7",
+      "lesson": "py-alert-context",
+      "topic": "Detect contextual energy anomalies",
+      "prompt": "Would a fixed 120 kWh rule catch this overnight exception?",
+      "answer": "No",
+      "explanation": "Sixty is below that threshold.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-context-8",
+      "lesson": "py-alert-context",
+      "topic": "Detect contextual energy anomalies",
+      "prompt": "How much above baseline is a ratio of 1.5 as a percentage?",
+      "answer": "50",
+      "explanation": "Subtract one then multiply by 100.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-context-trace-first",
+      "lesson": "py-alert-context",
+      "topic": "Detect contextual energy anomalies",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nprint(before[\"kwh\"].iloc[1]-before[\"expected\"].iloc[1])",
+      "answer": "40",
+      "explanation": "Subtract the matching engineering baseline.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nprint(before[\"kwh\"].iloc[1]-before[\"expected\"].iloc[1])"
+    },
+    {
+      "id": "py-alert-context-trace-third",
+      "lesson": "py-alert-context",
+      "topic": "Detect contextual energy anomalies",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint((after[\"ratio\"]==1).sum())",
+      "answer": "2",
+      "explanation": "A ratio of one denotes equality.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"shift\":[\"loading\",\"night\",\"loading\",\"night\"],\"kwh\":[60,60,100,20],\"expected\":[100,20,100,20]})\nafter = before.copy()\nafter[\"ratio\"] = before[\"kwh\"]/before[\"expected\"]\nprint((after[\"ratio\"]==1).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "shift",
+        "kwh",
+        "expected"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "loading",
+            "60",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "night",
+            "60",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "loading",
+            "100",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "night",
+            "20",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "shift",
+        "kwh",
+        "expected",
+        "ratio"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "loading",
+            "60",
+            "100",
+            "0.6"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "night",
+            "60",
+            "20",
+            "3.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "loading",
+            "100",
+            "100",
+            "1.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "night",
+            "20",
+            "20",
+            "1.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,433 @@
+{
+  "slug": "py-eda-mix",
+  "title": "Explain a reversal across business segments",
+  "topic": "Explain a reversal across business segments",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-eda-pairs",
+  "goal": "Compare delivery providers overall and within route difficulty.",
+  "intro": "An operations lead wants to switch from A to B because B has a higher overall on-time rate. A handles most of the difficult routes.",
+  "discussion": "Use multivariate analysis to examine provider, route class and result together. Compute ratios from counts within each class, then compare overall weighted performance. A reversal can occur when the providers serve different mixes. Standardize to the same target mix to compare like with like. Unmeasured factors such as weather still limit causal interpretation.",
+  "terms": "A mix effect is a change caused by different proportions of subgroups. Simpson’s paradox describes an association that reverses after grouping.",
+  "analogy": "Two teachers may both improve results within each grade while a school with more difficult classes has a lower overall score.",
+  "syntax": "For each provider and route type divide on-time jobs by the corresponding positive job count. Multiply by 100 for percentages.",
+  "manual": "A completes 9 of 10 easy and 48 of 80 hard jobs on time. B achieves 64 of 80 and 5 of 10. A leads 90% to 80% and 60% to 50%, but overall A has 57 of 90 and B has 69 of 90.",
+  "decision": "Which provider deserves a controlled pilot on an equal route mix?",
+  "summary": "A leads within both classes. At equal shares A averages 75% and B 65%. Test providers on comparable routes before changing the entire contract.",
+  "tip": "A full-provider denominator makes each row a contribution to the total instead of a within-route success rate.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "to_dict",
+    "loc",
+    "mean",
+    "sum",
+    "groupby"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(after[\"pct\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "For each provider and route type divide on-time jobs by the corresponding positive job count. Multiply by 100 for percentages.",
+        "Compare rates for easy routes separately from hard routes."
+      ],
+      "output": "[90.0, 60.0, 80.0, 50.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(after.groupby(\"provider\")[\"on_time\"].sum().to_dict(),after.groupby(\"provider\")[\"jobs\"].sum().to_dict())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "For each provider and route type divide on-time jobs by the corresponding positive job count. Multiply by 100 for percentages.",
+        "Reconstruct the overall numerator and denominator for each provider before dividing."
+      ],
+      "output": "{'A': 57, 'B': 69} {'A': 90, 'B': 90}"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compare delivery providers overall and within route difficulty.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\n____\nprint(after[\"pct\"].tolist())",
+      "expected": "Check your result against [90.0, 60.0, 80.0, 50.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A mix effect is a change caused by different proportions of subgroups. Simpson’s paradox describes an association that reverses after grouping.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = ____\nprint(after[\"pct\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(after[\"pct\"].tolist())",
+      "result": "[90.0, 60.0, 80.0, 50.0]",
+      "why": "For each provider and route type divide on-time jobs by the corresponding positive job count. Multiply by 100 for percentages.",
+      "alternative": "Reconstruct the overall numerator and denominator for each provider before dividing."
+    },
+    "first": {
+      "problem": "Count the hard jobs assigned to A.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nprint(____)",
+      "expected": "Check your result against 80. Explain what changed and what stayed the same.",
+      "hints": [
+        "Row one is A’s hard-route group.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nprint(before.____[1,\"jobs\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nprint(before.loc[1,\"jobs\"])",
+      "result": "80",
+      "why": "Row one is A’s hard-route group.",
+      "alternative": "A completes 9 of 10 easy and 48 of 80 hard jobs on time. B achieves 64 of 80 and 5 of 10. A leads 90% to 80% and 60% to 50%, but overall A has 57 of 90 and B has 69 of 90."
+    },
+    "second": {
+      "problem": "Compute equal-mix rates by averaging the two class rates for each provider.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(____)",
+      "expected": "Check your result against {'A': 75.0, 'B': 65.0}. Explain what changed and what stayed the same.",
+      "hints": [
+        "An equal share gives each route type half the weight.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(after.____(\"provider\")[\"pct\"].mean().to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(after.groupby(\"provider\")[\"pct\"].mean().to_dict())",
+      "result": "{'A': 75.0, 'B': 65.0}",
+      "why": "An equal share gives each route type half the weight.",
+      "alternative": "A completes 9 of 10 easy and 48 of 80 hard jobs on time. B achieves 64 of 80 and 5 of 10. A leads 90% to 80% and 60% to 50%, but overall A has 57 of 90 and B has 69 of 90."
+    },
+    "third": {
+      "problem": "Print both hard-route percentages.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(____)",
+      "expected": "Check your result against [60.0, 50.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare within the same difficulty.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(after.____[after[\"route\"]==\"hard\",\"pct\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(after.loc[after[\"route\"]==\"hard\",\"pct\"].tolist())",
+      "result": "[60.0, 50.0]",
+      "why": "Compare within the same difficulty.",
+      "alternative": "A completes 9 of 10 easy and 48 of 80 hard jobs on time. B achieves 64 of 80 and 5 of 10. A leads 90% to 80% and 60% to 50%, but overall A has 57 of 90 and B has 69 of 90."
+    },
+    "challenge": {
+      "problem": "Estimate A’s rate if 70% of jobs were hard.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(____)",
+      "expected": "Check your result against 69.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the intended deployment mix.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(0.3*after.____[0,\"pct\"]+0.7*after.loc[1,\"pct\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(0.3*after.loc[0,\"pct\"]+0.7*after.loc[1,\"pct\"])",
+      "result": "69.0",
+      "why": "Use the intended deployment mix.",
+      "alternative": "A completes 9 of 10 easy and 48 of 80 hard jobs on time. B achieves 64 of 80 and 5 of 10. A leads 90% to 80% and 60% to 50%, but overall A has 57 of 90 and B has 69 of 90."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compare delivery providers overall and within route difficulty.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/90\nprint(after[\"pct\"].tolist())",
+      "expected": "Observed [10.0, 53.333333333333336, 71.11111111111111, 5.555555555555555]. Expected [90.0, 60.0, 80.0, 50.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A mix effect is a change caused by different proportions of subgroups. Simpson’s paradox describes an association that reverses after grouping.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\n____\nprint(after[\"pct\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(after[\"pct\"].tolist())",
+      "result": "[90.0, 60.0, 80.0, 50.0]",
+      "why": "A full-provider denominator makes each row a contribution to the total instead of a within-route success rate.",
+      "alternative": "For each provider and route type divide on-time jobs by the corresponding positive job count. Multiply by 100 for percentages."
+    },
+    "business": {
+      "problem": "Which provider deserves a controlled pilot on an equal route mix? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Reconstruct the overall numerator and denominator for each provider before dividing.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(after.groupby(\"provider\")[\"on_time\"].sum().to_dict(),after.groupby(\"provider\")[\"jobs\"].sum().to_dict())",
+      "result": "{'A': 57, 'B': 69} {'A': 90, 'B': 90}",
+      "why": "A leads within both classes. At equal shares A averages 75% and B 65%. Test providers on comparable routes before changing the entire contract.",
+      "alternative": "A completes 9 of 10 easy and 48 of 80 hard jobs on time. B achieves 64 of 80 and 5 of 10. A leads 90% to 80% and 60% to 50%, but overall A has 57 of 90 and B has 69 of 90."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-eda-mix-1",
+      "lesson": "py-eda-mix",
+      "topic": "Explain a reversal across business segments",
+      "prompt": "Which provider has more hard jobs?",
+      "answer": "A",
+      "explanation": "A handles eighty.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "A",
+        "B"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-mix-2",
+      "lesson": "py-eda-mix",
+      "topic": "Explain a reversal across business segments",
+      "prompt": "Which provider leads overall by recorded counts out of ninety?",
+      "answer": "B",
+      "explanation": "B has sixty-nine on time.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "B",
+        "A"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-mix-3",
+      "lesson": "py-eda-mix",
+      "topic": "Explain a reversal across business segments",
+      "prompt": "Does B lead in either individual route class?",
+      "answer": "No",
+      "explanation": "A leads both comparisons.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-mix-4",
+      "lesson": "py-eda-mix",
+      "topic": "Explain a reversal across business segments",
+      "prompt": "Which factors must be retained to observe this reversal?",
+      "answer": "Provider · Route class",
+      "explanation": "The stratification matters.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Provider",
+        "Route class",
+        "Invoice font"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Provider",
+        "Route class"
+      ]
+    },
+    {
+      "id": "py-eda-mix-5",
+      "lesson": "py-eda-mix",
+      "topic": "Explain a reversal across business segments",
+      "prompt": "What is A’s hard-route percentage?",
+      "answer": "60",
+      "explanation": "Forty-eight out of eighty.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-mix-6",
+      "lesson": "py-eda-mix",
+      "topic": "Explain a reversal across business segments",
+      "prompt": "How many more on-time jobs did B record overall?",
+      "answer": "12",
+      "explanation": "Sixty-nine minus fifty-seven.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-mix-7",
+      "lesson": "py-eda-mix",
+      "topic": "Explain a reversal across business segments",
+      "prompt": "What gives A a lower observed overall rate?",
+      "answer": "More difficult route mix",
+      "explanation": "Both handled ninety jobs.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "More difficult route mix",
+        "Fewer total jobs"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-mix-8",
+      "lesson": "py-eda-mix",
+      "topic": "Explain a reversal across business segments",
+      "prompt": "Which design tests provider performance most fairly?",
+      "answer": "Comparable route assignments",
+      "explanation": "Balance the type of work.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Comparable route assignments",
+        "All easy jobs to B"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-mix-trace-first",
+      "lesson": "py-eda-mix",
+      "topic": "Explain a reversal across business segments",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nprint(before.loc[1,\"jobs\"])",
+      "answer": "80",
+      "explanation": "Row one is A’s hard-route group.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nprint(before.loc[1,\"jobs\"])"
+    },
+    {
+      "id": "py-eda-mix-trace-third",
+      "lesson": "py-eda-mix",
+      "topic": "Explain a reversal across business segments",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(after.loc[after[\"route\"]==\"hard\",\"pct\"].tolist())",
+      "answer": "[60.0, 50.0]",
+      "explanation": "Compare within the same difficulty.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"provider\":[\"A\",\"A\",\"B\",\"B\"],\"route\":[\"easy\",\"hard\",\"easy\",\"hard\"],\"on_time\":[9,48,64,5],\"jobs\":[10,80,80,10]})\nafter = before.copy()\nafter[\"pct\"] = 100*before[\"on_time\"]/before[\"jobs\"]\nprint(after.loc[after[\"route\"]==\"hard\",\"pct\"].tolist())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "provider",
+        "route",
+        "on_time",
+        "jobs"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "easy",
+            "9",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "A",
+            "hard",
+            "48",
+            "80"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "B",
+            "easy",
+            "64",
+            "80"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "B",
+            "hard",
+            "5",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "provider",
+        "route",
+        "on_time",
+        "jobs",
+        "pct"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "easy",
+            "9",
+            "10",
+            "90.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "A",
+            "hard",
+            "48",
+            "80",
+            "60.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "B",
+            "easy",
+            "64",
+            "80",
+            "80.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "B",
+            "hard",
+            "5",
+            "10",
+            "50.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

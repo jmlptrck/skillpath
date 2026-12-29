@@ -1,0 +1,426 @@
+{
+  "slug": "py-eda-repeat",
+  "title": "Explore customer repeat behavior",
+  "topic": "Explore customer repeat behavior",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-eda-trends",
+  "goal": "Measure repeat buying among comparable customers instead of counting repeat rows.",
+  "intro": "A cafe wants to know whether new buyers return within thirty days. The register summarizes paid orders for customers observed for different lengths of time.",
+  "discussion": "Specify the cohort and define the follow-up window before measuring repeat behavior. Count distinct settled orders in each customer’s first thirty days. Customers with less follow-up have not had the same chance to return. Report them as pending for a mature-cohort analysis. Describe the observation window so the result is reproducible.",
+  "terms": "A cohort shares a starting event. Right censoring means the period ends before the entire outcome window is observed.",
+  "analogy": "Compare runners after equal race time instead of judging the last starter halfway through.",
+  "syntax": "At least two paid orders indicate a return. Nullable Boolean storage supports an explicit missing result for incomplete follow-up.",
+  "manual": "A, B and C have full follow-up with 2, 1 and 3 orders. A and C returned. The mature repeat share is 2 ÷ 3 ≈ 66.7%. D has one order and only five observed days. Counting D as a nonreturn would reduce the figure to 50%.",
+  "decision": "Can the cafe label D a lost customer?",
+  "summary": "Keep D pending. Report two repeat buyers among three eligible customers and update the cohort when D reaches thirty observed days.",
+  "tip": "This calls an immature customer a nonreturner. Mark the outcome pending until follow-up completes.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "where",
+    "print",
+    "tolist",
+    "nunique",
+    "round",
+    "count",
+    "astype",
+    "mean",
+    "loc",
+    "isna"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(after[\"repeat\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Require a full follow-up window for the primary comparison.",
+        "At least two paid orders indicate a return. Nullable Boolean storage supports an explicit missing result for incomplete follow-up.",
+        "Look for two positive outcomes, one negative and one pending."
+      ],
+      "output": "[True, False, True, <NA>]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(round(100*after[\"repeat\"].mean(),1),after[\"repeat\"].count())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Require a full follow-up window for the primary comparison.",
+        "At least two paid orders indicate a return. Nullable Boolean storage supports an explicit missing result for incomplete follow-up.",
+        "Average only observed outcomes and disclose the eligible count."
+      ],
+      "output": "66.7 3"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Measure repeat buying among comparable customers instead of counting repeat rows.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\n____\nprint(after[\"repeat\"].tolist())",
+      "expected": "Check your result against [True, False, True, <NA>]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A cohort shares a starting event. Right censoring means the period ends before the entire outcome window is observed.",
+        "Try where(). s.where(condition, other) keeps entries where True and substitutes other elsewhere.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = ____\nprint(after[\"repeat\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(after[\"repeat\"].tolist())",
+      "result": "[True, False, True, <NA>]",
+      "why": "At least two paid orders indicate a return. Nullable Boolean storage supports an explicit missing result for incomplete follow-up.",
+      "alternative": "Average only observed outcomes and disclose the eligible count."
+    },
+    "first": {
+      "problem": "List customer codes still under observation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(____)",
+      "expected": "Check your result against ['D']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Missing repeat status is an explicit pending state.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(after.____[after[\"repeat\"].isna(),\"buyer\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(after.loc[after[\"repeat\"].isna(),\"buyer\"].tolist())",
+      "result": "['D']",
+      "why": "Missing repeat status is an explicit pending state.",
+      "alternative": "A, B and C have full follow-up with 2, 1 and 3 orders. A and C returned. The mature repeat share is 2 ÷ 3 ≈ 66.7%. D has one order and only five observed days. Counting D as a nonreturn would reduce the figure to 50%."
+    },
+    "second": {
+      "problem": "Report the distinct number of known repeat buyers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "One frequent customer still counts once.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(after.____[after[\"repeat\"]==True,\"buyer\"].nunique())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(after.loc[after[\"repeat\"]==True,\"buyer\"].nunique())",
+      "result": "2",
+      "why": "One frequent customer still counts once.",
+      "alternative": "A, B and C have full follow-up with 2, 1 and 3 orders. A and C returned. The mature repeat share is 2 ÷ 3 ≈ 66.7%. D has one order and only five observed days. Counting D as a nonreturn would reduce the figure to 50%."
+    },
+    "third": {
+      "problem": "Calculate the naive repeat percentage over everyone.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nprint(____)",
+      "expected": "Check your result against 50.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "This mixes customers with unequal opportunity.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nprint(100*(before[\"orders\"]>=2).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nprint(100*(before[\"orders\"]>=2).mean())",
+      "result": "50.0",
+      "why": "This mixes customers with unequal opportunity.",
+      "alternative": "A, B and C have full follow-up with 2, 1 and 3 orders. A and C returned. The mature repeat share is 2 ÷ 3 ≈ 66.7%. D has one order and only five observed days. Counting D as a nonreturn would reduce the figure to 50%."
+    },
+    "challenge": {
+      "problem": "Recalculate mature repeat share if D later returns at day 12 and completes follow-up.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nprint(____)",
+      "expected": "Check your result against 75.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Once the window matures include all four.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nprint(100____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nprint(100*3/4)",
+      "result": "75.0",
+      "why": "Once the window matures include all four.",
+      "alternative": "A, B and C have full follow-up with 2, 1 and 3 orders. A and C returned. The mature repeat share is 2 ÷ 3 ≈ 66.7%. D has one order and only five observed days. Counting D as a nonreturn would reduce the figure to 50%."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Measure repeat buying among comparable customers instead of counting repeat rows.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = before[\"orders\"]>=2\nprint(after[\"repeat\"].tolist())",
+      "expected": "Observed [True, False, True, False]. Expected [True, False, True, <NA>]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A cohort shares a starting event. Right censoring means the period ends before the entire outcome window is observed.",
+        "Try where(). s.where(condition, other) keeps entries where True and substitutes other elsewhere.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\n____\nprint(after[\"repeat\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(after[\"repeat\"].tolist())",
+      "result": "[True, False, True, <NA>]",
+      "why": "This calls an immature customer a nonreturner. Mark the outcome pending until follow-up completes.",
+      "alternative": "At least two paid orders indicate a return. Nullable Boolean storage supports an explicit missing result for incomplete follow-up."
+    },
+    "business": {
+      "problem": "Can the cafe label D a lost customer? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Average only observed outcomes and disclose the eligible count.",
+        "Try count(). s.count() gives the number of observed values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(round(100*after[\"repeat\"].mean(),1),after[\"repeat\"].count())",
+      "result": "66.7 3",
+      "why": "Keep D pending. Report two repeat buyers among three eligible customers and update the cohort when D reaches thirty observed days.",
+      "alternative": "A, B and C have full follow-up with 2, 1 and 3 orders. A and C returned. The mature repeat share is 2 ÷ 3 ≈ 66.7%. D has one order and only five observed days. Counting D as a nonreturn would reduce the figure to 50%."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-eda-repeat-1",
+      "lesson": "py-eda-repeat",
+      "topic": "Explore customer repeat behavior",
+      "prompt": "Which starting event defines this cohort?",
+      "answer": "First purchase",
+      "explanation": "The window starts at a purchase.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "First purchase",
+        "Latest website visit"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-repeat-2",
+      "lesson": "py-eda-repeat",
+      "topic": "Explore customer repeat behavior",
+      "prompt": "How many observed days has D accumulated?",
+      "answer": "5",
+      "explanation": "D is a recent customer.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-repeat-3",
+      "lesson": "py-eda-repeat",
+      "topic": "Explore customer repeat behavior",
+      "prompt": "Are three orders from C equal to three repeat customers?",
+      "answer": "No",
+      "explanation": "The analysis unit is one person.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-repeat-4",
+      "lesson": "py-eda-repeat",
+      "topic": "Explore customer repeat behavior",
+      "prompt": "Which buyers have confirmed repeat activity?",
+      "answer": "A · C",
+      "explanation": "Each placed more than one order.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "A",
+        "C",
+        "B"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "py-eda-repeat-5",
+      "lesson": "py-eda-repeat",
+      "topic": "Explore customer repeat behavior",
+      "prompt": "How many mature buyers form the denominator?",
+      "answer": "3",
+      "explanation": "Only A through C completed follow-up.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-repeat-6",
+      "lesson": "py-eda-repeat",
+      "topic": "Explore customer repeat behavior",
+      "prompt": "Which term describes incomplete follow-up at the observation end?",
+      "answer": "Right censoring",
+      "explanation": "Later outcomes remain unknown.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Right censoring",
+        "Price inflation"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-repeat-7",
+      "lesson": "py-eda-repeat",
+      "topic": "Explore customer repeat behavior",
+      "prompt": "What happens to the estimated rate when D is counted as a nonreturner?",
+      "answer": "It falls",
+      "explanation": "The denominator grows without a known positive.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "It falls",
+        "It rises"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-repeat-8",
+      "lesson": "py-eda-repeat",
+      "topic": "Explore customer repeat behavior",
+      "prompt": "Which order identifiers should define return behavior?",
+      "answer": "Distinct settled orders",
+      "explanation": "Multiple items can belong to one order.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Distinct settled orders",
+        "Item rows"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-repeat-trace-first",
+      "lesson": "py-eda-repeat",
+      "topic": "Explore customer repeat behavior",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(after.loc[after[\"repeat\"].isna(),\"buyer\"].tolist())",
+      "answer": "['D']",
+      "explanation": "Missing repeat status is an explicit pending state.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nafter = before.copy()\neligible = before[\"observed\"]>=30\nafter[\"repeat\"] = (before[\"orders\"]>=2).astype(\"boolean\").where(eligible)\nprint(after.loc[after[\"repeat\"].isna(),\"buyer\"].tolist())"
+    },
+    {
+      "id": "py-eda-repeat-trace-third",
+      "lesson": "py-eda-repeat",
+      "topic": "Explore customer repeat behavior",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nprint(100*(before[\"orders\"]>=2).mean())",
+      "answer": "50.0",
+      "explanation": "This mixes customers with unequal opportunity.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"buyer\":[\"A\",\"B\",\"C\",\"D\"],\"observed\":[30,30,30,5],\"orders\":[2,1,3,1]})\nprint(100*(before[\"orders\"]>=2).mean())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "buyer",
+        "observed",
+        "orders"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "30",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "30",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "30",
+            "3"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "5",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "buyer",
+        "observed",
+        "orders",
+        "repeat"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "boolean"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "30",
+            "2",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "30",
+            "1",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "30",
+            "3",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "5",
+            "1",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

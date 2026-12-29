@@ -1,0 +1,460 @@
+{
+  "slug": "py-alert-fences",
+  "title": "Screen skewed sales with IQR fences",
+  "topic": "Screen skewed sales with IQR fences",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-alert-sequence",
+  "goal": "Calculate review limits without letting one bulk order define normal trade.",
+  "intro": "A kiosk has seven sales in pesos. A group booking appears much larger than routine walk-in receipts. Use an interquartile range screen as a first pass when the distribution is skewed and an extreme value could shift the mean.",
+  "discussion": "Estimate the middle half of sales using the same quantile convention throughout. Subtract and add a multiple of its width to form fences. Flag values outside, retain original amounts and investigate order type. If most values are identical the IQR can be zero. Consider a business limit or a wider time window. A negative lower fence cannot replace a separate rule for refunds.",
+  "terms": "Q1 and Q3 are the 25th and 75th percentiles. IQR = Q3 − Q1. Lower fence = Q1 − 1.5 × IQR. Upper fence = Q3 + 1.5 × IQR. The 1.5 multiplier is a convention.",
+  "analogy": "Set review rails around the middle of a queue while leaving unusual tickets available for inspection.",
+  "syntax": "between includes the limits by default. The tilde reverses membership so True means outside. Investigate missing amounts separately before using this rule on incomplete data.",
+  "manual": "Ordered values are 10, 11, 13, 14, 15, 17 and 90. Linear interpolation halfway between 11 and 13 yields 12. Halfway between 15 and 17 gives 16. IQR = 4. Fences are 6 and 22. Only 90 crosses them.",
+  "decision": "Should sales be capped at the upper fence?",
+  "summary": "Verify the ₱90 invoice. Capping an approved sale at ₱22 would understate revenue by ₱68. Use the flag for a review queue.",
+  "tip": "Without negating the mask the normal interior is selected. Check an obvious interior value before deploying.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "quantile",
+    "print",
+    "between",
+    "tolist",
+    "sum",
+    "clip",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(after[\"review\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Read amounts in pesos.",
+        "Take the two linearly interpolated quartiles in order.",
+        "Measure the spread of the middle half.",
+        "between includes the limits by default. The tilde reverses membership so True means outside. Investigate missing amounts separately before using this rule on incomplete data.",
+        "Check both tails and keep all sales."
+      ],
+      "output": "[False, False, False, False, False, False, True]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(after.loc[after[\"review\"],\"sale\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Read amounts in pesos.",
+        "Take the two linearly interpolated quartiles in order.",
+        "Measure the spread of the middle half.",
+        "between includes the limits by default. The tilde reverses membership so True means outside. Investigate missing amounts separately before using this rule on incomplete data.",
+        "Report amounts awaiting external confirmation."
+      ],
+      "output": "[90]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Calculate review limits without letting one bulk order define normal trade.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\n____\nprint(after[\"review\"].tolist())",
+      "expected": "Check your result against [False, False, False, False, False, False, True]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Q1 and Q3 are the 25th and 75th percentiles. IQR = Q3 − Q1. Lower fence = Q1 − 1.5 × IQR. Upper fence = Q3 + 1.5 × IQR. The 1.5 multiplier is a convention.",
+        "Try quantile(). s.quantile(0.25) finds the lower quartile.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ____\nprint(after[\"review\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(after[\"review\"].tolist())",
+      "result": "[False, False, False, False, False, False, True]",
+      "why": "between includes the limits by default. The tilde reverses membership so True means outside. Investigate missing amounts separately before using this rule on incomplete data.",
+      "alternative": "Report amounts awaiting external confirmation."
+    },
+    "first": {
+      "problem": "Compute the lower quartile.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nprint(____)",
+      "expected": "Check your result against 12.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The first quartile lies between two observed sales.",
+        "Try quantile(). s.quantile(0.25) finds the lower quartile.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nprint(before[\"sale\"].____(.25))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nprint(before[\"sale\"].quantile(.25))",
+      "result": "12.0",
+      "why": "The first quartile lies between two observed sales.",
+      "alternative": "Ordered values are 10, 11, 13, 14, 15, 17 and 90. Linear interpolation halfway between 11 and 13 yields 12. Halfway between 15 and 17 gives 16. IQR = 4. Fences are 6 and 22. Only 90 crosses them."
+    },
+    "second": {
+      "problem": "Print the upper review limit from the example's working values.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(____)",
+      "expected": "Check your result against 22.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Add one and a half middle-half widths.",
+        "Try quantile(). s.quantile(0.25) finds the lower quartile.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(after[\"sale\"].____(.75)+1.5*width)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(after[\"sale\"].quantile(.75)+1.5*width)",
+      "result": "22.0",
+      "why": "Add one and a half middle-half widths.",
+      "alternative": "Ordered values are 10, 11, 13, 14, 15, 17 and 90. Linear interpolation halfway between 11 and 13 yields 12. Halfway between 15 and 17 gives 16. IQR = 4. Fences are 6 and 22. Only 90 crosses them."
+    },
+    "third": {
+      "problem": "Count sales flagged for review.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Each True counts one receipt.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(after[\"review\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(after[\"review\"].sum())",
+      "result": "1",
+      "why": "Each True counts one receipt.",
+      "alternative": "Ordered values are 10, 11, 13, 14, 15, 17 and 90. Linear interpolation halfway between 11 and 13 yields 12. Halfway between 15 and 17 gives 16. IQR = 4. Fences are 6 and 22. Only 90 crosses them."
+    },
+    "challenge": {
+      "problem": "Calculate the revenue difference if the largest receipt were capped at 22.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nprint(____)",
+      "expected": "Check your result against 68. Explain what changed and what stayed the same.",
+      "hints": [
+        "Make a hypothetical capped copy only to quantify distortion.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nprint(before[\"sale\"].____()-before[\"sale\"].clip(upper=22).sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nprint(before[\"sale\"].sum()-before[\"sale\"].clip(upper=22).sum())",
+      "result": "68",
+      "why": "Make a hypothetical capped copy only to quantify distortion.",
+      "alternative": "Ordered values are 10, 11, 13, 14, 15, 17 and 90. Linear interpolation halfway between 11 and 13 yields 12. Halfway between 15 and 17 gives 16. IQR = 4. Fences are 6 and 22. Only 90 crosses them."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Calculate review limits without letting one bulk order define normal trade.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = s.between(q1-1.5*width,q3+1.5*width)\nprint(after[\"review\"].tolist())",
+      "expected": "Observed [True, True, True, True, True, True, False]. Expected [False, False, False, False, False, False, True]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Q1 and Q3 are the 25th and 75th percentiles. IQR = Q3 − Q1. Lower fence = Q1 − 1.5 × IQR. Upper fence = Q3 + 1.5 × IQR. The 1.5 multiplier is a convention.",
+        "Try quantile(). s.quantile(0.25) finds the lower quartile.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\n____\nprint(after[\"review\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(after[\"review\"].tolist())",
+      "result": "[False, False, False, False, False, False, True]",
+      "why": "Without negating the mask the normal interior is selected. Check an obvious interior value before deploying.",
+      "alternative": "between includes the limits by default. The tilde reverses membership so True means outside. Investigate missing amounts separately before using this rule on incomplete data."
+    },
+    "business": {
+      "problem": "Should sales be capped at the upper fence? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Report amounts awaiting external confirmation.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(after.loc[after[\"review\"],\"sale\"].tolist())",
+      "result": "[90]",
+      "why": "Verify the ₱90 invoice. Capping an approved sale at ₱22 would understate revenue by ₱68. Use the flag for a review queue.",
+      "alternative": "Ordered values are 10, 11, 13, 14, 15, 17 and 90. Linear interpolation halfway between 11 and 13 yields 12. Halfway between 15 and 17 gives 16. IQR = 4. Fences are 6 and 22. Only 90 crosses them."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-alert-fences-1",
+      "lesson": "py-alert-fences",
+      "topic": "Screen skewed sales with IQR fences",
+      "prompt": "Which percentiles define the IQR?",
+      "answer": "25th and 75th",
+      "explanation": "These bound the middle half.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "25th and 75th",
+        "5th and 95th"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-fences-2",
+      "lesson": "py-alert-fences",
+      "topic": "Screen skewed sales with IQR fences",
+      "prompt": "What is the example IQR in pesos?",
+      "answer": "4",
+      "explanation": "Subtract twelve from sixteen.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-fences-3",
+      "lesson": "py-alert-fences",
+      "topic": "Screen skewed sales with IQR fences",
+      "prompt": "Is a sale exactly at 22 flagged under this convention?",
+      "answer": "No",
+      "explanation": "The upper fence is included in the interior.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-fences-4",
+      "lesson": "py-alert-fences",
+      "topic": "Screen skewed sales with IQR fences",
+      "prompt": "Which problems can undermine a pooled IQR screen?",
+      "answer": "Mixed sales channels · Many repeated identical values",
+      "explanation": "Mixtures and zero width need care.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Mixed sales channels",
+        "Many repeated identical values",
+        "A documented unit"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Mixed sales channels",
+        "Many repeated identical values"
+      ]
+    },
+    {
+      "id": "py-alert-fences-5",
+      "lesson": "py-alert-fences",
+      "topic": "Screen skewed sales with IQR fences",
+      "prompt": "What does tilde do to a Boolean Series here?",
+      "answer": "Reverse the mask",
+      "explanation": "True becomes False and vice versa.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Reverse the mask",
+        "Sort amounts"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-fences-6",
+      "lesson": "py-alert-fences",
+      "topic": "Screen skewed sales with IQR fences",
+      "prompt": "Which sale exceeds the upper fence?",
+      "answer": "90",
+      "explanation": "All others lie between six and twenty-two.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-fences-7",
+      "lesson": "py-alert-fences",
+      "topic": "Screen skewed sales with IQR fences",
+      "prompt": "Does a higher multiplier make the interval narrower for positive IQR?",
+      "answer": "No",
+      "explanation": "The permitted range grows.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-fences-8",
+      "lesson": "py-alert-fences",
+      "topic": "Screen skewed sales with IQR fences",
+      "prompt": "What does Q3 represent?",
+      "answer": "Upper quartile",
+      "explanation": "Three quarters of the distribution lie at or below that quantile in the underlying distribution.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Upper quartile",
+        "Maximum"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-fences-trace-first",
+      "lesson": "py-alert-fences",
+      "topic": "Screen skewed sales with IQR fences",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nprint(before[\"sale\"].quantile(.25))",
+      "answer": "12.0",
+      "explanation": "The first quartile lies between two observed sales.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nprint(before[\"sale\"].quantile(.25))"
+    },
+    {
+      "id": "py-alert-fences-trace-third",
+      "lesson": "py-alert-fences",
+      "topic": "Screen skewed sales with IQR fences",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(after[\"review\"].sum())",
+      "answer": "1",
+      "explanation": "Each True counts one receipt.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"sale\":[10,11,13,14,15,17,90]})\nafter = before.copy()\ns = before[\"sale\"]\nq1,q3 = s.quantile([.25,.75])\nwidth = q3-q1\nafter[\"review\"] = ~s.between(q1-1.5*width,q3+1.5*width)\nprint(after[\"review\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "sale"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 7,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "11"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "13"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "14"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "15"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "17"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "sale",
+        "review"
+      ],
+      "types": [
+        "int64",
+        "bool"
+      ],
+      "count": 7,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "11",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "13",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "14",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "15",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "17",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "6",
+          "cells": [
+            "90",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "slug": "auth-team",
+  "title": "Require team membership and the right role",
+  "topic": "Require team membership and the right role",
+  "language": "php",
+  "minutes": 45,
+  "requires": "auth-policy",
+  "goal": "Enforce two independent conditions on a workspace action.",
+  "intro": "A clerk manages receipts for one team and is only a viewer in another.",
+  "discussion": "A signed-in identity can belong to several workspaces. Determine the target from the resolved team route and look up the actor’s membership on that team. Evaluate the permission attached to that membership. Never reuse an unrelated team’s role. The exercise uses an in-memory membership map keyed by team and user. Scope the record query to the same workspace as the permission decision.",
+  "terms": "A team boundary limits data scope. Membership establishes participation. A role limits permitted actions.",
+  "analogy": "One key card can open the front desk in one office and only the lobby in another.",
+  "syntax": "Require editor status for the specific requested team. A missing assignment fails.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho $gate->allows(\"edit-team\",[2]) ? \"edit\" : \"deny\";",
+      "log": [
+        "edit"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use an in-memory test identity. No real account is created.",
+        "Load the installed framework in the isolated practice process.",
+        "Start with a fictional clerk in team two.",
+        "Give the isolated gate a trusted test identity resolver.",
+        "Use a trusted mapping of team, member and assigned role.",
+        "Require editor status for the specific requested team. A missing assignment fails.",
+        "The actor edits in team two."
+      ],
+      "output": "edit"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho $gate->allows(\"edit-team\",[3]) ? \"edit\" : \"deny\";",
+      "log": [
+        "deny"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use an in-memory test identity. No real account is created.",
+        "Load the installed framework in the isolated practice process.",
+        "Start with a fictional clerk in team two.",
+        "Give the isolated gate a trusted test identity resolver.",
+        "Use a trusted mapping of team, member and assigned role.",
+        "Require editor status for the specific requested team. A missing assignment fails.",
+        "Viewer membership grants no edit."
+      ],
+      "output": "deny"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. The actor edits in team two.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho $gate->allows(\"edit-team\",[2]) ? \"edit\" : ____",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho $gate->allows(\"edit-team\",[2]) ? \"edit\" : \"deny\";",
+      "expected": "edit",
+      "why": "The actor edits in team two.",
+      "hints": [
+        "A team boundary limits data scope. Membership establishes participation. A role limits permitted actions.",
+        "The actor edits in team two.",
+        "echo $gate->allows(\"edit-te…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Viewer membership grants no edit."
+    },
+    "first": {
+      "problem": "Inspect team nine where the actor has no assignment.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho $gate->denies(\"edit-team\",[9]) ? \"blocked\" : \"ok\";",
+      "expected": "blocked",
+      "why": "No matching entry means no edit rights.",
+      "hints": [
+        "A team boundary limits data scope. Membership establishes participation. A role limits permitted actions.",
+        "No matching entry means no edit rights.",
+        "echo $gate->denies(\"edit-te…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Viewer membership grants no edit."
+    },
+    "second": {
+      "problem": "Count team memberships in the supplied map for staff seven.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho count(array_filter($members,fn ($team)=>isset($team[7])));",
+      "expected": "2",
+      "why": "Membership alone does not determine edit permission.",
+      "hints": [
+        "A team boundary limits data scope. Membership establishes participation. A role limits permitted actions.",
+        "Membership alone does not determine edit permission.",
+        "echo count(array_filter($member…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Viewer membership grants no edit."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho isset($members[3][7]) ? \"edit\" : \"deny\";",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho $gate->allows(\"edit-team\",[3]) ? \"edit\" : \"deny\";",
+      "expected": "deny",
+      "why": "Membership does not imply editor status.",
+      "hints": [
+        "A team boundary limits data scope. Membership establishes participation. A role limits permitted actions.",
+        "Membership does not imply editor status.",
+        "echo $gate->allows(\"edit-te…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Viewer membership grants no edit."
+    },
+    "challenge": {
+      "problem": "Count teams in which the actor may edit among two, three and four.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho count(array_filter([2,3,4],fn ($id)=>$gate->allows(\"edit-team\",[$id])));",
+      "expected": "1",
+      "why": "Only one checked membership grants the requested ability.",
+      "hints": [
+        "A team boundary limits data scope. Membership establishes participation. A role limits permitted actions.",
+        "Only one checked membership grants the requested ability.",
+        "echo count(array_filter([2,3,4],fn ($i…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Viewer membership grants no edit."
+    }
+  },
+  "tip": "Membership does not imply editor status.",
+  "summary": "A signed-in identity can belong to several workspaces. The actor edits in team two.",
+  "questions": [
+    {
+      "prompt": "Which condition is required besides team membership for editing?",
+      "answer": "Editor role",
+      "lesson": "auth-team",
+      "topic": "Require team membership and the right role",
+      "difficulty": "Easy",
+      "explanation": "Viewers cannot make changes.",
+      "format": "choice",
+      "choices": [
+        "Editor role",
+        "Matching display name"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-team-1"
+    },
+    {
+      "prompt": "Where should an application resolve a workspace role?",
+      "answer": "Membership for the requested team",
+      "lesson": "auth-team",
+      "topic": "Require team membership and the right role",
+      "difficulty": "Easy",
+      "explanation": "Role assignments can differ.",
+      "format": "choice",
+      "choices": [
+        "Membership for the requested team",
+        "Any earlier team"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-team-2"
+    },
+    {
+      "prompt": "What happens to a missing membership in the sample?",
+      "answer": "Denied",
+      "lesson": "auth-team",
+      "topic": "Require team membership and the right role",
+      "difficulty": "Easy",
+      "explanation": "There is no positive matching assignment.",
+      "format": "choice",
+      "choices": [
+        "Denied",
+        "Default editor"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-team-3"
+    },
+    {
+      "prompt": "Can a viewer belong to a workspace?",
+      "answer": "Yes",
+      "lesson": "auth-team",
+      "topic": "Require team membership and the right role",
+      "difficulty": "Moderate",
+      "explanation": "Participation does not imply editing.",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-team-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho $gate->denies(\"edit-team\",[9]) ? \"blocked\" : \"ok\";",
+      "answer": "blocked",
+      "lesson": "auth-team",
+      "topic": "Require team membership and the right role",
+      "difficulty": "Moderate",
+      "explanation": "No matching entry means no edit rights.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho $gate->denies(\"edit-team\",[9]) ? \"blocked\" : \"ok\";",
+      "id": "auth-team-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho count(array_filter($members,fn ($team)=>isset($team[7])));",
+      "answer": "2",
+      "lesson": "auth-team",
+      "topic": "Require team membership and the right role",
+      "difficulty": "Moderate",
+      "explanation": "Membership alone does not determine edit permission.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho count(array_filter($members,fn ($team)=>isset($team[7])));",
+      "id": "auth-team-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho count(array_filter([2,3,4],fn ($id)=>$gate->allows(\"edit-team\",[$id])));",
+      "answer": "1",
+      "lesson": "auth-team",
+      "topic": "Require team membership and the right role",
+      "difficulty": "Moderate",
+      "explanation": "Only one checked membership grants the requested ability.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho count(array_filter([2,3,4],fn ($id)=>$gate->allows(\"edit-team\",[$id])));",
+      "id": "auth-team-7"
+    },
+    {
+      "prompt": "Require team membership and the right role · Which ending gives deny?\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");",
+      "answer": "echo $gate->allows(\"edit-team\",[3]) ? \"edit\" : \"deny\";",
+      "lesson": "auth-team",
+      "topic": "Require team membership and the right role",
+      "difficulty": "Hard",
+      "explanation": "Membership does not imply editor status.",
+      "format": "choice",
+      "choices": [
+        "echo $gate->allows(\"edit-team\",[3]) ? \"edit\" : \"deny\";",
+        "echo isset($members[3][7]) ? \"edit\" : \"deny\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-team-8"
+    },
+    {
+      "prompt": "Supply the missing token for output edit. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho $gate->____(\"edit-team\",[2]) ? \"edit\" : \"deny\";",
+      "answer": "allows",
+      "lesson": "auth-team",
+      "topic": "Require team membership and the right role",
+      "difficulty": "Hard",
+      "explanation": "The actor edits in team two.",
+      "format": "text",
+      "id": "auth-team-9"
+    },
+    {
+      "prompt": "Supply the missing token for output deny. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$members=[2=>[7=>\"editor\"],3=>[7=>\"viewer\"]];\n$gate->define(\"edit-team\",fn ($u,$team)=>($members[$team][$u->getAuthIdentifier()] ?? null)===\"editor\");\necho $gate->____(\"edit-team\",[3]) ? \"edit\" : \"deny\";",
+      "answer": "allows",
+      "lesson": "auth-team",
+      "topic": "Require team membership and the right role",
+      "difficulty": "Hard",
+      "explanation": "Viewer membership grants no edit.",
+      "format": "text",
+      "id": "auth-team-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $gate->allows(\"edit-team\",[2]) ? \"edit\" : \"deny\";",
+    "edit"
+  ]
+}

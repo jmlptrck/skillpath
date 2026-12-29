@@ -23,6 +23,9 @@
                     @endif
                 </div>
                 <x-path-progress :path="$path" />
+                @if ($path->slug === 'python' && $path->lessons->contains('slug', 'py-decisions'))
+                    <a class="text-link mt-4" href="{{ route('python.toolkit') }}" wire:navigate>Which Method Should I Use? · Debugging lab and reference library</a>
+                @endif
                 @foreach ($path->lessons->groupBy('module_id') as $group)
                     @php($module = $group->first()->module)
                     <details class="mt-5 border-t pt-4 dark:border-white/10" @if (!$module?->number || ($next && $group->contains($next))) open @endif>
@@ -58,9 +61,9 @@
                         </li>
                     @endforeach
                         </ol>
-                        @foreach ($group->last()->exams as $exam)
+                        @foreach ($group->flatMap(fn ($lesson) => $lesson->exams) as $exam)
                             <a class="action mt-3 w-full" href="{{ route('activities.show', ['assessment' => $exam->slug]) }}" wire:navigate>
-                                <flux:icon.clipboard-document-check class="size-5 shrink-0" /> {{ $exam->scope === 'module' ? 'Module exam' : 'Level exam' }} · {{ $exam->title }}
+                                <flux:icon.clipboard-document-check class="size-5 shrink-0" /> @if ($exam->scope !== 'lab') {{ $exam->scope === 'module' ? 'Module exam' : 'Level exam' }} · @endif {{ $exam->title }}
                             </a>
                         @endforeach
                     </details>

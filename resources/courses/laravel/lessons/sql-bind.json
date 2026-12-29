@@ -1,0 +1,248 @@
+{
+  "slug": "sql-bind",
+  "title": "Bind input to a prepared statement",
+  "topic": "Bind input to a prepared statement",
+  "language": "php",
+  "minutes": 45,
+  "requires": "sql-links",
+  "goal": "Separate the SQL template from a value supplied later.",
+  "intro": "The same inventory lookup needs to work for any product label.",
+  "discussion": "A prepared statement fixes the structure of a query first. A question mark reserves a value slot. execute takes an array in placeholder order. Never add quotation marks around the marker or splice user text into the SQL. Parameters stand for complete values. For selectable column names map a small set of choices to fixed identifiers. Use fetchColumn for a one-field answer and distinguish false for no row from a measured zero.",
+  "terms": "Binding supplies a value separately. A placeholder marks its position.",
+  "analogy": "A printed form fixes the questions. The clerk fills the blanks without rewriting the form.",
+  "syntax": "Prepare one positional parameter for a complete label.",
+  "examples": [
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->execute([\"Ink\"]); echo $find->fetchColumn();",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "Prepare one positional parameter for a complete label.",
+        "Bind Ink and retrieve its item key."
+      ],
+      "output": "2"
+    },
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->execute([\"Missing\"]); echo $find->fetchColumn() === false ? \"absent\" : \"found\";",
+      "log": [
+        "absent"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "Prepare one positional parameter for a complete label.",
+        "Check explicitly for the absence of a result."
+      ],
+      "output": "absent"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Bind Ink and retrieve its item key.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->execute([\"Ink\"]); echo ____",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->execute([\"Ink\"]); echo $find->fetchColumn();",
+      "expected": "2",
+      "why": "Bind Ink and retrieve its item key.",
+      "hints": [
+        "Binding supplies a value separately. A placeholder marks its position.",
+        "Bind Ink and retrieve its item key.",
+        "$find->execute([\"Ink\"]); …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check explicitly for the absence of a result."
+    },
+    "first": {
+      "problem": "Look up Bag with the prepared statement.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->execute([\"Bag\"]); echo $find->fetchColumn();",
+      "expected": "3",
+      "why": "Bind the exact label in an array.",
+      "hints": [
+        "Binding supplies a value separately. A placeholder marks its position.",
+        "Bind the exact label in an array.",
+        "$find->execute([\"Bag\"]); …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check explicitly for the absence of a result."
+    },
+    "second": {
+      "problem": "Return Pad’s ID despite the missing quantity.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->execute([\"Pad\"]); echo $find->fetchColumn();",
+      "expected": "4",
+      "why": "The selected identifier is available independently of quantity.",
+      "hints": [
+        "Binding supplies a value separately. A placeholder marks its position.",
+        "The selected identifier is available independently of quantity.",
+        "$find->execute([\"Pad\"]); …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check explicitly for the absence of a result."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->execute([\"Ink\"]); echo $find->fetchColumn();",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->execute([\"Pen\"]); echo $find->fetchColumn();",
+      "expected": "1",
+      "why": "Bind the intended item label to the existing query.",
+      "hints": [
+        "Binding supplies a value separately. A placeholder marks its position.",
+        "Bind the intended item label to the existing query.",
+        "$find->execute([\"Pen\"]); …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check explicitly for the absence of a result."
+    },
+    "challenge": {
+      "problem": "Prepare a reverse lookup by ID and print the label for item two.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$q = $db->prepare(\"SELECT label FROM items WHERE id=?\"); $q->execute([2]); echo $q->fetchColumn();",
+      "expected": "Ink",
+      "why": "Switch the projected field and matching column.",
+      "hints": [
+        "Binding supplies a value separately. A placeholder marks its position.",
+        "Switch the projected field and matching column.",
+        "$q = $db->prepare(\"SELECT label FROM items WHERE …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check explicitly for the absence of a result."
+    }
+  },
+  "tip": "Bind the intended item label to the existing query.",
+  "summary": "A prepared statement fixes the structure of a query first. Bind Ink and retrieve its item key.",
+  "questions": [
+    {
+      "prompt": "Which PDO method creates a reusable statement?",
+      "answer": "prepare",
+      "lesson": "sql-bind",
+      "topic": "Bind input to a prepared statement",
+      "difficulty": "Easy",
+      "explanation": "Prepare fixes the SQL before values arrive.",
+      "format": "choice",
+      "choices": [
+        "prepare",
+        "fetchColumn"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-bind-1"
+    },
+    {
+      "prompt": "Should a positional marker be inside SQL quotes?",
+      "answer": "No",
+      "lesson": "sql-bind",
+      "topic": "Bind input to a prepared statement",
+      "difficulty": "Easy",
+      "explanation": "Quoting turns the marker into literal text.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-bind-2"
+    },
+    {
+      "prompt": "What supplies positional values to execute?",
+      "answer": "An ordered array",
+      "lesson": "sql-bind",
+      "topic": "Bind input to a prepared statement",
+      "difficulty": "Easy",
+      "explanation": "Array order follows placeholder order.",
+      "format": "choice",
+      "choices": [
+        "An ordered array",
+        "An SQL table name"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-bind-3"
+    },
+    {
+      "prompt": "Can a value marker replace a column identifier?",
+      "answer": "No",
+      "lesson": "sql-bind",
+      "topic": "Bind input to a prepared statement",
+      "difficulty": "Moderate",
+      "explanation": "Identifiers belong to the query structure.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-bind-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->execute([\"Bag\"]); echo $find->fetchColumn();",
+      "answer": "3",
+      "lesson": "sql-bind",
+      "topic": "Bind input to a prepared statement",
+      "difficulty": "Moderate",
+      "explanation": "Bind the exact label in an array.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->execute([\"Bag\"]); echo $find->fetchColumn();",
+      "id": "sql-bind-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->execute([\"Pad\"]); echo $find->fetchColumn();",
+      "answer": "4",
+      "lesson": "sql-bind",
+      "topic": "Bind input to a prepared statement",
+      "difficulty": "Moderate",
+      "explanation": "The selected identifier is available independently of quantity.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->execute([\"Pad\"]); echo $find->fetchColumn();",
+      "id": "sql-bind-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$q = $db->prepare(\"SELECT label FROM items WHERE id=?\"); $q->execute([2]); echo $q->fetchColumn();",
+      "answer": "Ink",
+      "lesson": "sql-bind",
+      "topic": "Bind input to a prepared statement",
+      "difficulty": "Moderate",
+      "explanation": "Switch the projected field and matching column.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$q = $db->prepare(\"SELECT label FROM items WHERE id=?\"); $q->execute([2]); echo $q->fetchColumn();",
+      "id": "sql-bind-7"
+    },
+    {
+      "prompt": "Bind input to a prepared statement · Which ending gives 1?\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");",
+      "answer": "$find->execute([\"Pen\"]); echo $find->fetchColumn();",
+      "lesson": "sql-bind",
+      "topic": "Bind input to a prepared statement",
+      "difficulty": "Hard",
+      "explanation": "Bind the intended item label to the existing query.",
+      "format": "choice",
+      "choices": [
+        "$find->execute([\"Pen\"]); echo $find->fetchColumn();",
+        "$find->execute([\"Ink\"]); echo $find->fetchColumn();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-bind-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the first worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->____([\"Ink\"]); echo $find->fetchColumn();",
+      "answer": "execute",
+      "lesson": "sql-bind",
+      "topic": "Bind input to a prepared statement",
+      "difficulty": "Hard",
+      "explanation": "Bind Ink and retrieve its item key.",
+      "format": "text",
+      "id": "sql-bind-9"
+    },
+    {
+      "prompt": "Supply the missing token for output absent. Keep the spelling used in the second worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$find = $db->prepare(\"SELECT id FROM items WHERE label = ?\");\n$find->execute([\"Missing\"]); echo $find->____() === false ? \"absent\" : \"found\";",
+      "answer": "fetchColumn",
+      "lesson": "sql-bind",
+      "topic": "Bind input to a prepared statement",
+      "difficulty": "Hard",
+      "explanation": "Check explicitly for the absence of a result.",
+      "format": "text",
+      "id": "sql-bind-10"
+    }
+  ],
+  "flow": [
+    "Temporary SQLite database",
+    "$find->execute([\"Ink\"]); echo $find->fetchColumn();",
+    "2"
+  ]
+}

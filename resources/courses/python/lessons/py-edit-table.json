@@ -1,0 +1,386 @@
+{
+  "slug": "py-edit-table",
+  "title": "Rename, calculate, correct and remove columns",
+  "topic": "Rename, calculate, correct and remove columns",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-ordering",
+  "goal": "Make an approved correction on a copy and rebuild dependent values.",
+  "intro": "A restaurant confirms that order B contains three meals instead of one. An export field called amt is the price of a single meal. An extra internal column is unnecessary in the manager’s report.",
+  "discussion": "Start with an untouched table. Check the source contract before renaming an ambiguous field. Identify exactly one record by the order key, then assign through one loc selection. A chained selection can update a temporary object. Derived columns store results and do not automatically refresh after edits. Remove unneeded fields only from the report and compare the new total to the expected change.",
+  "analogy": "A correction slip records the order number, original count and approved replacement before a new invoice is issued.",
+  "terms": "A mask identifies the affected record. A dependency is a result that must be recomputed when an input changes. A projection limits visible fields.",
+  "syntax": "df.rename(columns=mapping) returns a relabeled table. df.loc[mask, \"qty\"] = 3 writes to selected rows. df.drop(columns=[\"internal\"]) returns the remaining columns. Use errors=\"raise\" on rename to catch missing names.",
+  "dataframe": true,
+  "manual": "Original total = 2 × 50 + 1 × 80 = 180. Approved change adds two units at 80, so corrected total must be 340. Verify that order A is unchanged and the old source still shows one for B.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "rename",
+    "sum",
+    "drop",
+    "tolist",
+    "pd.Series",
+    "loc",
+    "iloc"
+  ],
+  "decision": "What should happen if two rows match order B unexpectedly?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"A\",\"B\"],\"qty\":[2,1],\"amt\":[50,80],\"internal\":[7,8]})\nafter = before.copy().rename(columns={\"amt\":\"unit_php\"},errors=\"raise\")\nmatch = after[\"order\"]==\"B\"\nassert match.sum()==1\nafter.loc[match,\"qty\"] = 3\nafter[\"gross\"] = after[\"qty\"]*after[\"unit_php\"]\nafter = after.drop(columns=[\"internal\"])\nprint(after[\"gross\"].sum(), before.loc[1,\"qty\"])",
+      "output": "340 1",
+      "lines": [
+        "Load Pandas.",
+        "Construct the original two orders with internal references.",
+        "Copy and give the price field a documented name.",
+        "Locate the approved order.",
+        "Check that exactly one row matches in this exercise.",
+        "Apply the approved quantity using a single selection.",
+        "Recompute revenue after changing quantity.",
+        "Remove an unneeded field from the report copy.",
+        "Compare the revised total and original quantity."
+      ]
+    },
+    {
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"qty\":[2],\"unit\":[50]})\ndf[\"gross\"] = df[\"qty\"]*df[\"unit\"]\ndf.loc[0,\"qty\"] = 4\nprint(df.loc[0,\"gross\"], df.loc[0,\"qty\"]*df.loc[0,\"unit\"])",
+      "output": "100 200",
+      "lines": [
+        "Import Pandas.",
+        "Start with two pieces at fifty.",
+        "Store the current amount.",
+        "Change quantity without recalculating the saved gross.",
+        "Expose the stale field by comparing with a fresh calculation."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which keyword directs rename to field labels?",
+      "id": "py-edit-table-1",
+      "answer": "columns",
+      "explanation": "The mapping acts on column names.",
+      "topic": "Rename, calculate, correct and remove columns",
+      "lesson": "py-edit-table",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Which accessor can update selected rows and one named column together?",
+      "id": "py-edit-table-2",
+      "answer": "loc",
+      "explanation": "A single label selection addresses the destination.",
+      "topic": "Rename, calculate, correct and remove columns",
+      "lesson": "py-edit-table",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "loc",
+        "shape"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Changing qty automatically refreshes a stored gross column.",
+      "id": "py-edit-table-3",
+      "answer": "False",
+      "explanation": "The expression must run again.",
+      "topic": "Rename, calculate, correct and remove columns",
+      "lesson": "py-edit-table",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which evidence supports an approved correction?",
+      "id": "py-edit-table-4",
+      "answer": "Source order ID · Authorized replacement quantity",
+      "explanation": "Identity and value must be known.",
+      "topic": "Rename, calculate, correct and remove columns",
+      "lesson": "py-edit-table",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Source order ID",
+        "Authorized replacement quantity",
+        "Display color"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Source order ID",
+        "Authorized replacement quantity"
+      ]
+    },
+    {
+      "prompt": "What should a direct update target on import?",
+      "id": "py-edit-table-5",
+      "answer": "Working copy",
+      "explanation": "Preserve the original values.",
+      "topic": "Rename, calculate, correct and remove columns",
+      "lesson": "py-edit-table",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Working copy",
+        "Only raw export"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What operation creates a derived field?",
+      "id": "py-edit-table-6",
+      "answer": "Assignment under a new column name",
+      "explanation": "The new expression is stored under a label.",
+      "topic": "Rename, calculate, correct and remove columns",
+      "lesson": "py-edit-table",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Assignment under a new column name",
+        "Reading columns alone"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which method removes an unwanted column?",
+      "id": "py-edit-table-7",
+      "answer": "drop",
+      "explanation": "Select the column axis explicitly.",
+      "topic": "Rename, calculate, correct and remove columns",
+      "lesson": "py-edit-table",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What does errors=\"raise\" help catch during rename?",
+      "id": "py-edit-table-8",
+      "answer": "A missing source label",
+      "explanation": "A typo should stop a schema-dependent step.",
+      "topic": "Rename, calculate, correct and remove columns",
+      "lesson": "py-edit-table",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "A missing source label",
+        "A duplicate business transaction automatically"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A quantity correction adds two units at ₱60. What peso increase is expected?",
+      "id": "py-edit-table-9",
+      "answer": "120",
+      "explanation": "The difference in units times unit price gives the control.",
+      "topic": "Rename, calculate, correct and remove columns",
+      "lesson": "py-edit-table",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-edit-table-trace-first",
+      "lesson": "py-edit-table",
+      "topic": "Rename, calculate, correct and remove columns",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(pd.DataFrame({\"amt\":[5]}).rename(columns={\"amt\":\"php\"}).columns.tolist())",
+      "source": "import pandas as pd\nprint(pd.DataFrame({\"amt\":[5]}).rename(columns={\"amt\":\"php\"}).columns.tolist())",
+      "answer": "['php']",
+      "explanation": "Map old names to new names."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Make an approved correction on a copy and rebuild dependent values.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"A\",\"B\"],\"qty\":[2,1],\"amt\":[50,80],\"internal\":[7,8]})\nafter = before.copy().rename(columns={\"amt\":\"unit_php\"},errors=\"raise\")\nmatch = after[\"order\"]==\"B\"\nassert match.sum()==1\nafter.loc[match,\"qty\"] = 3\nafter[\"gross\"] = after[\"qty\"]*after[\"unit_php\"]\nafter = after.drop(columns=[\"internal\"])\nprint(____)",
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"A\",\"B\"],\"qty\":[2,1],\"amt\":[50,80],\"internal\":[7,8]})\nafter = before.copy().rename(columns={\"amt\":\"unit_php\"},errors=\"raise\")\nmatch = after[\"order\"]==\"B\"\nassert match.sum()==1\nafter.loc[match,\"qty\"] = 3\nafter[\"gross\"] = after[\"qty\"]*after[\"unit_php\"]\nafter = after.drop(columns=[\"internal\"])\nprint(after[\"gross\"].sum(), before.loc[1,\"qty\"])",
+      "result": "340 1",
+      "why": "Compare the revised total and original quantity.",
+      "expected": "Compare with 340 1. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.rename(columns=mapping) returns a relabeled table. df.loc[mask, \"qty\"] = 3 writes to selected rows. df.drop(columns=[\"internal\"]) returns the remaining columns. Use errors=\"raise\" on rename to catch missing names.",
+      "hints": [
+        "A mask identifies the affected record. A dependency is a result that must be recomputed when an input changes. A projection limits visible fields.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"A\",\"B\"],\"qty\":[2,1],\"amt\":[50,80],\"internal\":[7,8]})\nafter = before.____().rename(columns={\"amt\":\"unit_php\"},errors=\"raise\")\nmatch = after[\"order\"]==\"B\"\nassert match.sum()==1\nafter.loc[match,\"qty\"] = 3\nafter[\"gross\"] = after[\"qty\"]*after[\"unit_php\"]\nafter = after.drop(columns=[\"internal\"])\nprint(after[\"gross\"].sum(), before.loc[1,\"qty\"])"
+      ]
+    },
+    "first": {
+      "problem": "Rename the column amt to php and print the column list.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.DataFrame({\"amt\":[5]}).rename(columns={\"amt\":\"php\"}).columns.tolist())",
+      "result": "['php']",
+      "why": "Map old names to new names.",
+      "expected": "Compare with ['php']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.rename(columns=mapping) returns a relabeled table. df.loc[mask, \"qty\"] = 3 writes to selected rows. df.drop(columns=[\"internal\"]) returns the remaining columns. Use errors=\"raise\" on rename to catch missing names.",
+      "hints": [
+        "Map old names to new names.",
+        "Use rename() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.DataFrame({\"amt\":[5]}).____(columns={\"amt\":\"php\"}).columns.tolist())"
+      ]
+    },
+    "second": {
+      "problem": "Remove the temporary column tmp from a report containing id and tmp.",
+      "starter": "",
+      "solution": "import pandas as pd\ndf=pd.DataFrame({\"id\":[\"A\"],\"tmp\":[4]})\nprint(df.drop(columns=[\"tmp\"]).columns.tolist())",
+      "result": "['id']",
+      "why": "Specify columns to avoid addressing rows.",
+      "expected": "Compare with ['id']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.rename(columns=mapping) returns a relabeled table. df.loc[mask, \"qty\"] = 3 writes to selected rows. df.drop(columns=[\"internal\"]) returns the remaining columns. Use errors=\"raise\" on rename to catch missing names.",
+      "hints": [
+        "Specify columns to avoid addressing rows.",
+        "Use drop() and check the inputs against the formula.",
+        "import pandas as pd\ndf=pd.DataFrame({\"id\":[\"A\"],\"tmp\":[4]})\nprint(df.____(columns=[\"tmp\"]).columns.tolist())"
+      ]
+    },
+    "third": {
+      "problem": "Correct a quantity of 2 to 4 when order equals A, then display the column.",
+      "starter": "",
+      "solution": "import pandas as pd\ndf=pd.DataFrame({\"order\":[\"A\",\"B\"],\"qty\":[2,5]})\ndf.loc[df[\"order\"]==\"A\",\"qty\"]=4\nprint(df[\"qty\"].tolist())",
+      "result": "[4, 5]",
+      "why": "The second order must stay unchanged.",
+      "expected": "Compare with [4, 5]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.rename(columns=mapping) returns a relabeled table. df.loc[mask, \"qty\"] = 3 writes to selected rows. df.drop(columns=[\"internal\"]) returns the remaining columns. Use errors=\"raise\" on rename to catch missing names.",
+      "hints": [
+        "The second order must stay unchanged.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\ndf=____({\"order\":[\"A\",\"B\"],\"qty\":[2,5]})\ndf.loc[df[\"order\"]==\"A\",\"qty\"]=4\nprint(df[\"qty\"].tolist())"
+      ]
+    },
+    "challenge": {
+      "problem": "Verify that exactly one row matches before changing a record. Show whether the control passes for A, A, B when targeting A.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint((pd.Series([\"A\",\"A\",\"B\"])==\"A\").sum()==1)",
+      "result": "False",
+      "why": "A broad mask could apply the same correction twice.",
+      "expected": "Compare with False. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.rename(columns=mapping) returns a relabeled table. df.loc[mask, \"qty\"] = 3 writes to selected rows. df.drop(columns=[\"internal\"]) returns the remaining columns. Use errors=\"raise\" on rename to catch missing names.",
+      "hints": [
+        "A broad mask could apply the same correction twice.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\nprint((____([\"A\",\"A\",\"B\"])==\"A\").sum()==1)"
+      ]
+    },
+    "debug": {
+      "problem": "Remove a column called cost but keep the row. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\ndf=pd.DataFrame({\"price\":[50],\"cost\":[20]})\nprint(df.drop(\"cost\").shape)",
+      "solution": "import pandas as pd\ndf=pd.DataFrame({\"price\":[50],\"cost\":[20]})\nprint(df.drop(columns=[\"cost\"]).shape)",
+      "result": "(1, 1)",
+      "why": "drop targets index labels by default. A column name is not a row label here.",
+      "expected": "Observed KeyError: \"['cost'] not found in axis\". Expected (1, 1). Explain the difference.",
+      "alternative": "Check one source row by hand. df.rename(columns=mapping) returns a relabeled table. df.loc[mask, \"qty\"] = 3 writes to selected rows. df.drop(columns=[\"internal\"]) returns the remaining columns. Use errors=\"raise\" on rename to catch missing names.",
+      "hints": [
+        "df.rename(columns=mapping) returns a relabeled table. df.loc[mask, \"qty\"] = 3 writes to selected rows. df.drop(columns=[\"internal\"]) returns the remaining columns. Use errors=\"raise\" on rename to catch missing names.",
+        "Use drop() and check the inputs against the formula.",
+        "import pandas as pd\ndf=pd.DataFrame({\"price\":[50],\"cost\":[20]})\nprint(df.____(columns=[\"cost\"]).shape)"
+      ]
+    },
+    "business": {
+      "problem": "What should happen if two rows match order B unexpectedly? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\ndf = pd.DataFrame({\"qty\":[2],\"unit\":[50]})\ndf[\"gross\"] = df[\"qty\"]*df[\"unit\"]\ndf.loc[0,\"qty\"] = 4\nprint(df.loc[0,\"gross\"], df.loc[0,\"qty\"]*df.loc[0,\"unit\"])",
+      "result": "100 200",
+      "why": "Stop and verify whether the source contains lines or replays. An order-level correction could otherwise change multiple rows.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. df.rename(columns=mapping) returns a relabeled table. df.loc[mask, \"qty\"] = 3 writes to selected rows. df.drop(columns=[\"internal\"]) returns the remaining columns. Use errors=\"raise\" on rename to catch missing names.",
+      "hints": [
+        "A mask identifies the affected record. A dependency is a result that must be recomputed when an input changes. A projection limits visible fields.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\ndf = ____({\"qty\":[2],\"unit\":[50]})\ndf[\"gross\"] = df[\"qty\"]*df[\"unit\"]\ndf.loc[0,\"qty\"] = 4\nprint(df.loc[0,\"gross\"], df.loc[0,\"qty\"]*df.loc[0,\"unit\"])"
+      ]
+    }
+  },
+  "summary": "Stop and verify whether the source contains lines or replays. An order-level correction could otherwise change multiple rows.",
+  "tip": "drop targets index labels by default. A column name is not a row label here.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "order",
+        "qty",
+        "amt",
+        "internal"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "2",
+            "50",
+            "7"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "1",
+            "80",
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "order",
+        "qty",
+        "unit_php",
+        "gross"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "2",
+            "50",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "3",
+            "80",
+            "240"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

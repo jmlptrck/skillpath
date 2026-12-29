@@ -1,0 +1,485 @@
+{
+  "slug": "py-hist-view",
+  "title": "Read wait times in a histogram",
+  "topic": "Read wait times in a histogram",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-pie-view",
+  "goal": "Choose explicit bins and reconcile the heights with the number of visits.",
+  "intro": "A clinic samples eight visits during one shift. A supervisor wants to know whether most people wait under ten minutes and whether a longer wait deserves attention.",
+  "discussion": "Seaborn accepts column names and a table. The horizontal axis represents time intervals and the vertical axis counts visits in each interval. A value on an internal edge enters the bin to its right. The final bin includes the last edge. Equal widths allow direct height comparisons. Change the width as a sensitivity check before claiming there are separate peaks.",
+  "terms": "A bin is an interval. Frequency counts observations. The tail is the less populated end of a distribution.",
+  "analogy": "Sort receipts into envelopes labeled by price band, then stand each stack on its edge.",
+  "syntax": "Floor division counts complete five-minute blocks. Multiply by five for the left edge. This shortcut assumes nonnegative values below 25. Use explicit edges to include a final endpoint.",
+  "manual": "Waits of 5, 6, 7, 8 and 9 form one stack. Counts from left to right are 1 + 5 + 1 + 0 + 1 = 8. Six of eight visits took under ten minutes.",
+  "decision": "Should the clinic investigate long waits despite the tallest bar?",
+  "summary": "Yes. Six of eight waited under ten minutes, yet a 21-minute visit warrants a timeline review. Collect several shifts before estimating normal delays.",
+  "tip": "Ordinary division produces fractional blocks and multiplication recovers the raw values. Use floor division to form groups.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "max",
+    "sum",
+    "subplots",
+    "histplot",
+    "ax.set",
+    "show"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\nafter[\"bin_start\"] = (before[\"wait\"]//5)*5\nprint(after[\"bin_start\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Floor division counts complete five-minute blocks. Multiply by five for the left edge. This shortcut assumes nonnegative values below 25. Use explicit edges to include a final endpoint.",
+        "Check how a wait exactly on five is classified."
+      ],
+      "output": "[0, 5, 5, 5, 5, 5, 10, 20]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nprint((before[\"wait\"]<10).sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Add the visits in both bars to the left of ten."
+      ],
+      "output": "6"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Choose explicit bins and reconcile the heights with the number of visits.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\n____\nprint(after[\"bin_start\"].tolist())",
+      "expected": "Check your result against [0, 5, 5, 5, 5, 5, 10, 20]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A bin is an interval. Frequency counts observations. The tail is the less populated end of a distribution.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\nafter[\"bin_start\"] = ____\nprint(after[\"bin_start\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\nafter[\"bin_start\"] = (before[\"wait\"]//5)*5\nprint(after[\"bin_start\"].tolist())",
+      "result": "[0, 5, 5, 5, 5, 5, 10, 20]",
+      "why": "Floor division counts complete five-minute blocks. Multiply by five for the left edge. This shortcut assumes nonnegative values below 25. Use explicit edges to include a final endpoint.",
+      "alternative": "Add the visits in both bars to the left of ten."
+    },
+    "first": {
+      "problem": "Find the longest wait in minutes.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nprint(____)",
+      "expected": "Check your result against 21. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the rightmost observation rather than its bin edge.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nprint(before[\"wait\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nprint(before[\"wait\"].max())",
+      "result": "21",
+      "why": "Use the rightmost observation rather than its bin edge.",
+      "alternative": "Waits of 5, 6, 7, 8 and 9 form one stack. Counts from left to right are 1 + 5 + 1 + 0 + 1 = 8. Six of eight visits took under ten minutes."
+    },
+    "second": {
+      "problem": "Count the visits in the tallest bin.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\nafter[\"bin_start\"] = (before[\"wait\"]//5)*5\nprint(____)",
+      "expected": "Check your result against 5. Explain what changed and what stayed the same.",
+      "hints": [
+        "Match left edges equal to five.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\nafter[\"bin_start\"] = (before[\"wait\"]//5)*5\nprint((after[\"bin_start\"]==5).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\nafter[\"bin_start\"] = (before[\"wait\"]//5)*5\nprint((after[\"bin_start\"]==5).sum())",
+      "result": "5",
+      "why": "Match left edges equal to five.",
+      "alternative": "Waits of 5, 6, 7, 8 and 9 form one stack. Counts from left to right are 1 + 5 + 1 + 0 + 1 = 8. Six of eight visits took under ten minutes."
+    },
+    "third": {
+      "problem": "Calculate the height of the 15 to under 20 bar.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\nafter[\"bin_start\"] = (before[\"wait\"]//5)*5\nprint(____)",
+      "expected": "Check your result against 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "An empty interval has no matching records.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\nafter[\"bin_start\"] = (before[\"wait\"]//5)*5\nprint((after[\"bin_start\"]==15).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\nafter[\"bin_start\"] = (before[\"wait\"]//5)*5\nprint((after[\"bin_start\"]==15).sum())",
+      "result": "0",
+      "why": "An empty interval has no matching records.",
+      "alternative": "Waits of 5, 6, 7, 8 and 9 form one stack. Counts from left to right are 1 + 5 + 1 + 0 + 1 = 8. Six of eight visits took under ten minutes."
+    },
+    "challenge": {
+      "problem": "Combine pairs of five-minute bins into ten-minute bins. Print their starting edges.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nprint(____)",
+      "expected": "Check your result against [0, 0, 0, 0, 0, 0, 10, 20]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Wider intervals merge detail. Compare the new groups with the original plot.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nprint(((before[\"wait\"]//10)*10).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nprint(((before[\"wait\"]//10)*10).tolist())",
+      "result": "[0, 0, 0, 0, 0, 0, 10, 20]",
+      "why": "Wider intervals merge detail. Compare the new groups with the original plot.",
+      "alternative": "Waits of 5, 6, 7, 8 and 9 form one stack. Counts from left to right are 1 + 5 + 1 + 0 + 1 = 8. Six of eight visits took under ten minutes."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Choose explicit bins and reconcile the heights with the number of visits.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\nafter[\"bin_start\"] = (before[\"wait\"]/5)*5\nprint(after[\"bin_start\"].tolist())",
+      "expected": "Observed [2.0, 5.0, 6.0, 7.0, 8.0, 9.0, 13.0, 21.0]. Expected [0, 5, 5, 5, 5, 5, 10, 20]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A bin is an interval. Frequency counts observations. The tail is the less populated end of a distribution.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\n____\nprint(after[\"bin_start\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\nafter[\"bin_start\"] = (before[\"wait\"]//5)*5\nprint(after[\"bin_start\"].tolist())",
+      "result": "[0, 5, 5, 5, 5, 5, 10, 20]",
+      "why": "Ordinary division produces fractional blocks and multiplication recovers the raw values. Use floor division to form groups.",
+      "alternative": "Floor division counts complete five-minute blocks. Multiply by five for the left edge. This shortcut assumes nonnegative values below 25. Use explicit edges to include a final endpoint."
+    },
+    "business": {
+      "problem": "Should the clinic investigate long waits despite the tallest bar? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Add the visits in both bars to the left of ten.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nprint((before[\"wait\"]<10).sum())",
+      "result": "6",
+      "why": "Yes. Six of eight waited under ten minutes, yet a 21-minute visit warrants a timeline review. Collect several shifts before estimating normal delays.",
+      "alternative": "Waits of 5, 6, 7, 8 and 9 form one stack. Counts from left to right are 1 + 5 + 1 + 0 + 1 = 8. Six of eight visits took under ten minutes."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-hist-view-1",
+      "lesson": "py-hist-view",
+      "topic": "Read wait times in a histogram",
+      "prompt": "What does height represent with stat set to count?",
+      "answer": "Visits",
+      "explanation": "Minutes run along the horizontal axis.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Visits",
+        "Minutes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-hist-view-2",
+      "lesson": "py-hist-view",
+      "topic": "Read wait times in a histogram",
+      "prompt": "Which argument supplies the interval boundaries?",
+      "answer": "bins",
+      "explanation": "A sequence specifies exact edges.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-hist-view-3",
+      "lesson": "py-hist-view",
+      "topic": "Read wait times in a histogram",
+      "prompt": "Where does an internal boundary value of 10 enter?",
+      "answer": "10 to under 15",
+      "explanation": "The intervals include their left edge.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "10 to under 15",
+        "5 to under 10"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-hist-view-4",
+      "lesson": "py-hist-view",
+      "topic": "Read wait times in a histogram",
+      "prompt": "What must be consistent to compare two raw count histograms directly?",
+      "answer": "Bin edges · Observation coverage",
+      "explanation": "Differences in window or grouping can alter height.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Bin edges",
+        "Observation coverage",
+        "Tallest bar"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Bin edges",
+        "Observation coverage"
+      ]
+    },
+    {
+      "id": "py-hist-view-5",
+      "lesson": "py-hist-view",
+      "topic": "Read wait times in a histogram",
+      "prompt": "Can a histogram recover the arrival order of visitors?",
+      "answer": "No",
+      "explanation": "Grouping omits chronology.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-hist-view-6",
+      "lesson": "py-hist-view",
+      "topic": "Read wait times in a histogram",
+      "prompt": "Which interval contains no visits?",
+      "answer": "15 to under 20",
+      "explanation": "There is a gap between 13 and 21.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "15 to under 20",
+        "0 to under 5"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-hist-view-7",
+      "lesson": "py-hist-view",
+      "topic": "Read wait times in a histogram",
+      "prompt": "How many visits waited at least ten minutes?",
+      "answer": "2",
+      "explanation": "The two waits are 13 and 21.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-hist-view-8",
+      "lesson": "py-hist-view",
+      "topic": "Read wait times in a histogram",
+      "prompt": "What conclusion deserves a larger sample?",
+      "answer": "A stable second peak at 21",
+      "explanation": "One observation gives little evidence about long-run shape.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "A stable second peak at 21",
+        "One wait exceeded 20"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-hist-view-trace-first",
+      "lesson": "py-hist-view",
+      "topic": "Read wait times in a histogram",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nprint(before[\"wait\"].max())",
+      "answer": "21",
+      "explanation": "Use the rightmost observation rather than its bin edge.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nprint(before[\"wait\"].max())"
+    },
+    {
+      "id": "py-hist-view-trace-third",
+      "lesson": "py-hist-view",
+      "topic": "Read wait times in a histogram",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\nafter[\"bin_start\"] = (before[\"wait\"]//5)*5\nprint((after[\"bin_start\"]==15).sum())",
+      "answer": "0",
+      "explanation": "An empty interval has no matching records.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"wait\":[2,5,6,7,8,9,13,21]})\nafter = before.copy()\nafter[\"bin_start\"] = (before[\"wait\"]//5)*5\nprint((after[\"bin_start\"]==15).sum())"
+    }
+  ],
+  "chart": {
+    "type": "static",
+    "caption": "Most visits fall in the five to under ten minute bin. One customer waited over twenty minutes. Height counts visits.",
+    "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nfig, ax = plt.subplots(figsize=(7, 4), layout=\"constrained\")\nsns.histplot(data=before,x=\"wait\",bins=[0,5,10,15,20,25],stat=\"count\",color=\"#175db7\",ax=ax)\nax.set(title=\"Waits during the sample shift\",xlabel=\"Wait (minutes)\",ylabel=\"Visits\",xticks=[0,5,10,15,20,25])\nplt.show()",
+    "lines": [
+      "Load Matplotlib’s plotting interface as plt.",
+      "Load Seaborn for a statistical chart driven by table fields.",
+      "Create a seven-by-four inch figure and one drawing area. Increase figsize for more space. Constrained layout reserves room for labels.",
+      "Specify the field and bin edges. stat counts observations per bin. Other widths can merge apparent peaks. Reuse these edges for comparisons.",
+      "Place labels at the bin boundaries and distinguish time from frequency.",
+      "Display the current figure in Jupyter. Use fig.savefig with a fresh file path before show to export a static copy."
+    ]
+  },
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "wait"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "2"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "5"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "7"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "9"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "13"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "7",
+          "cells": [
+            "21"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "wait",
+        "bin_start"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "2",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "5",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "6",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "7",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "8",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "9",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "6",
+          "cells": [
+            "13",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "7",
+          "cells": [
+            "21",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

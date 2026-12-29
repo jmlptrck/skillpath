@@ -1,0 +1,398 @@
+{
+  "slug": "py-cluster-features",
+  "title": "Define the unit and scale for segmentation",
+  "topic": "Define the unit and scale for segmentation",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-model-policy",
+  "goal": "Build a comparable customer table without letting identifiers dominate similarity.",
+  "intro": "A Cebu marketplace wants to test refill reminders for customers with similar purchase habits. Use one row per active customer over the same 90 days. An order-level file would give frequent shoppers many votes. Confirm account merges and observation coverage before aggregating.",
+  "discussion": "Clustering is unsupervised grouping. Similarity reflects the measurements the analyst chose. Use recent order frequency and spend to separate engagement from value. Exclude account numbers, later churn and campaign response from this design. Compare features for redundancy and investigate unusual amounts. Standardize unequal units when equal influence is justified. Refit only on the intended development cohort when evaluating future customers.",
+  "terms": "A segment groups similar observations. Standard score z = (x − μ) ÷ σ compares value x to the cohort mean μ in population standard deviations σ.",
+  "analogy": "Arrange similar shopping baskets together without looking at the receipt serial numbers.",
+  "syntax": "Transform each selected field and restore row labels for reconciliation. Round only this display table. Cluster the unrounded matrix in real work.",
+  "manual": "Orders 1, 3, 5 average 3. Population spread = √((4 + 0 + 4) ÷ 3) ≈ 1.633. One order becomes (1 − 3) ÷ 1.633 ≈ −1.225. The ID difference never enters the formula.",
+  "decision": "Should the team target the largest account numbers?",
+  "summary": "No. A high account number can reflect registration order. Profile actual purchases and check whether segments respond differently in a controlled pilot.",
+  "tip": "The full source contains an arbitrary ID and amounts in raw pesos. Supply just the scaled behavioral columns.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fit",
+    "round",
+    "print",
+    "tolist",
+    "mean",
+    "StandardScaler",
+    "transform",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(after.columns.tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a transformer that learns a separate mean and spread per column.",
+        "Choose behaviors available before any outreach.",
+        "Fit on the three example development accounts only.",
+        "Transform each selected field and restore row labels for reconciliation. Round only this display table. Cluster the unrounded matrix in real work.",
+        "Confirm that identifiers cannot contribute to distances."
+      ],
+      "output": "['orders', 'php']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(after[\"orders\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a transformer that learns a separate mean and spread per column.",
+        "Choose behaviors available before any outreach.",
+        "Fit on the three example development accounts only.",
+        "Transform each selected field and restore row labels for reconciliation. Round only this display table. Cluster the unrounded matrix in real work.",
+        "Locate below-average, average and above-average ordering behavior."
+      ],
+      "output": "[-1.225, 0.0, 1.225]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Build a comparable customer table without letting identifiers dominate similarity.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\n____\nprint(after.columns.tolist())",
+      "expected": "Check your result against ['orders', 'php']. Explain what changed and what stayed the same.",
+      "hints": [
+        "A segment groups similar observations. Standard score z = (x − μ) ÷ σ compares value x to the cohort mean μ in population standard deviations σ.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = ____\nprint(after.columns.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(after.columns.tolist())",
+      "result": "['orders', 'php']",
+      "why": "Transform each selected field and restore row labels for reconciliation. Round only this display table. Cluster the unrounded matrix in real work.",
+      "alternative": "Locate below-average, average and above-average ordering behavior."
+    },
+    "first": {
+      "problem": "Find the mean order count.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nprint(____)",
+      "expected": "Check your result against 3.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Count each shopper once.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nprint(before[\"orders\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nprint(before[\"orders\"].mean())",
+      "result": "3.0",
+      "why": "Count each shopper once.",
+      "alternative": "Orders 1, 3, 5 average 3. Population spread = √((4 + 0 + 4) ÷ 3) ≈ 1.633. One order becomes (1 − 3) ÷ 1.633 ≈ −1.225. The ID difference never enters the formula."
+    },
+    "second": {
+      "problem": "Print the scaled spend values.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(____)",
+      "expected": "Check your result against [1.225, -1.225, 0.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare each amount with average spending.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(after[\"php\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(after[\"php\"].tolist())",
+      "result": "[1.225, -1.225, 0.0]",
+      "why": "Compare each amount with average spending.",
+      "alternative": "Orders 1, 3, 5 average 3. Population spread = √((4 + 0 + 4) ÷ 3) ≈ 1.633. One order becomes (1 − 3) ÷ 1.633 ≈ −1.225. The ID difference never enters the formula."
+    },
+    "third": {
+      "problem": "Recover the account with above-average orders.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(____)",
+      "expected": "Check your result against [913]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Map the profile back by row index after scaling.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(before.____[after[\"orders\"]>0,\"account\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(before.loc[after[\"orders\"]>0,\"account\"].tolist())",
+      "result": "[913]",
+      "why": "Map the profile back by row index after scaling.",
+      "alternative": "Orders 1, 3, 5 average 3. Population spread = √((4 + 0 + 4) ÷ 3) ≈ 1.633. One order becomes (1 − 3) ÷ 1.633 ≈ −1.225. The ID difference never enters the formula."
+    },
+    "challenge": {
+      "problem": "Check the learned feature means in original units.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(____)",
+      "expected": "Check your result against [3.0, 500.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Read the centers in the selected field order.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(model.mean_.____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(model.mean_.tolist())",
+      "result": "[3.0, 500.0]",
+      "why": "Read the centers in the selected field order.",
+      "alternative": "Orders 1, 3, 5 average 3. Population spread = √((4 + 0 + 4) ÷ 3) ≈ 1.633. One order becomes (1 − 3) ÷ 1.633 ≈ −1.225. The ID difference never enters the formula."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Build a comparable customer table without letting identifiers dominate similarity.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = before.copy()\nprint(after.columns.tolist())",
+      "expected": "Observed ['account', 'orders', 'php']. Expected ['orders', 'php']. Identify the cause and explain the business risk.",
+      "hints": [
+        "A segment groups similar observations. Standard score z = (x − μ) ÷ σ compares value x to the cohort mean μ in population standard deviations σ.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\n____\nprint(after.columns.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(after.columns.tolist())",
+      "result": "['orders', 'php']",
+      "why": "The full source contains an arbitrary ID and amounts in raw pesos. Supply just the scaled behavioral columns.",
+      "alternative": "Transform each selected field and restore row labels for reconciliation. Round only this display table. Cluster the unrounded matrix in real work."
+    },
+    "business": {
+      "problem": "Should the team target the largest account numbers? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Locate below-average, average and above-average ordering behavior.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(after[\"orders\"].tolist())",
+      "result": "[-1.225, 0.0, 1.225]",
+      "why": "No. A high account number can reflect registration order. Profile actual purchases and check whether segments respond differently in a controlled pilot.",
+      "alternative": "Orders 1, 3, 5 average 3. Population spread = √((4 + 0 + 4) ÷ 3) ≈ 1.633. One order becomes (1 − 3) ÷ 1.633 ≈ −1.225. The ID difference never enters the formula."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-cluster-features-1",
+      "lesson": "py-cluster-features",
+      "topic": "Define the unit and scale for segmentation",
+      "prompt": "What is one observation in this study?",
+      "answer": "Customer",
+      "explanation": "The campaign acts on individual accounts.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Customer",
+        "Receipt line"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-features-2",
+      "lesson": "py-cluster-features",
+      "topic": "Define the unit and scale for segmentation",
+      "prompt": "Is a known target label required for clustering?",
+      "answer": "No",
+      "explanation": "Groups are based on feature similarity.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-features-3",
+      "lesson": "py-cluster-features",
+      "topic": "Define the unit and scale for segmentation",
+      "prompt": "What field would inject arbitrary numeric distance?",
+      "answer": "account",
+      "explanation": "Account codes are identifiers.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-cluster-features-4",
+      "lesson": "py-cluster-features",
+      "topic": "Define the unit and scale for segmentation",
+      "prompt": "Choose the behavioral inputs.",
+      "answer": "Orders · Spending",
+      "explanation": "Use the agreed observation period.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Orders",
+        "Spending",
+        "Next year's response"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Orders",
+        "Spending"
+      ]
+    },
+    {
+      "id": "py-cluster-features-5",
+      "lesson": "py-cluster-features",
+      "topic": "Define the unit and scale for segmentation",
+      "prompt": "Which variable uses pesos?",
+      "answer": "php",
+      "explanation": "Spend has currency units.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-cluster-features-6",
+      "lesson": "py-cluster-features",
+      "topic": "Define the unit and scale for segmentation",
+      "prompt": "Does scaling automatically remove unusual values?",
+      "answer": "No",
+      "explanation": "It changes units and can be influenced by extremes.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-features-7",
+      "lesson": "py-cluster-features",
+      "topic": "Define the unit and scale for segmentation",
+      "prompt": "What does a standardized zero represent?",
+      "answer": "Feature mean",
+      "explanation": "Centering maps the mean to zero.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Feature mean",
+        "No purchases necessarily"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-features-8",
+      "lesson": "py-cluster-features",
+      "topic": "Define the unit and scale for segmentation",
+      "prompt": "Why align observation windows?",
+      "answer": "Longer histories can inflate order counts",
+      "explanation": "Exposure changes the meaning of totals.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Longer histories can inflate order counts",
+        "Customers must have identical orders"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-features-trace-first",
+      "lesson": "py-cluster-features",
+      "topic": "Define the unit and scale for segmentation",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nprint(before[\"orders\"].mean())",
+      "answer": "3.0",
+      "explanation": "Count each shopper once.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nprint(before[\"orders\"].mean())"
+    },
+    {
+      "id": "py-cluster-features-trace-third",
+      "lesson": "py-cluster-features",
+      "topic": "Define the unit and scale for segmentation",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(before.loc[after[\"orders\"]>0,\"account\"].tolist())",
+      "answer": "[913]",
+      "explanation": "Map the profile back by row index after scaling.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"account\":[12,500,913],\"orders\":[1,3,5],\"php\":[800,200,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import StandardScaler\nfields = [\"orders\",\"php\"]\nmodel = StandardScaler().fit(before[fields])\nafter = pd.DataFrame(model.transform(before[fields]),columns=fields,index=before.index).round(3)\nprint(before.loc[after[\"orders\"]>0,\"account\"].tolist())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "account",
+        "orders",
+        "php"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "12",
+            "1",
+            "800"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "500",
+            "3",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "913",
+            "5",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "orders",
+        "php"
+      ],
+      "types": [
+        "float64",
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "-1.225",
+            "1.225"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "0.0",
+            "-1.225"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "1.225",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

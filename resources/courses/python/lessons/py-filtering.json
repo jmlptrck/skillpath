@@ -1,0 +1,375 @@
+{
+  "slug": "py-filtering",
+  "title": "Filter with business conditions and a reconciliation",
+  "topic": "Filter with business conditions and a reconciliation",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-labels",
+  "goal": "Build a labeled Boolean filter that handles thresholds and preserves excluded records.",
+  "intro": "An auditor needs sent orders worth at least ₱500. An expensive void must stay out of the selection. A sent order at exactly ₱500 must stay in.",
+  "discussion": "Translate each phrase into its own predicate, then combine the aligned Boolean Series. Use & for both conditions. Put each comparison inside parentheses. Python and tries to reduce a Series to one truth value. A mask belongs to the table whose index produced it. Check exclusions separately, including any unknown status. This selection is a view of eligibility and should not overwrite the source.",
+  "analogy": "Two checkpoints must both approve the same traveler.",
+  "terms": "A Boolean mask marks eligible rows. A boundary case is the exact threshold. A reconciliation checks whether partitions add back to the source.",
+  "syntax": "mask = (df[\"state\"] == \"sent\") & (df[\"php\"] >= 500). df.loc[mask, [\"php\"]] reads matching values. Use .isin([...]) for membership in a list of allowed categories.",
+  "dataframe": true,
+  "manual": "Values are 500 sent, 800 void, 350 sent and 600 sent. Selection keeps 500 and 600 = 1100. The remaining face values are 800 + 350 = 1150. The combined 2250 is a source control, not earned revenue.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "tolist",
+    "sum",
+    "pd.Series",
+    "isin",
+    "len",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Should the 350-peso sent order disappear from monthly sales?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"state\":[\"sent\",\"void\",\"sent\",\"sent\"],\"php\":[500,800,350,600]})\nmask = (before[\"state\"]==\"sent\") & (before[\"php\"]>=500)\nafter = before.loc[mask].copy()\nprint(after.index.tolist(), after[\"php\"].sum())",
+      "output": "[0, 3] 1100",
+      "lines": [
+        "Load Pandas.",
+        "Create the four source events.",
+        "Combine both comparisons on the same rows.",
+        "Copy the selected records for review.",
+        "Show retained trace indexes and pesos."
+      ]
+    },
+    {
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"state\":[\"sent\",\"void\",\"held\"]})\nprint(df.loc[df[\"state\"].isin([\"held\",\"void\"]),\"state\"].tolist())",
+      "output": "['void', 'held']",
+      "lines": [
+        "Import Pandas.",
+        "Build three status examples.",
+        "Mark either exception category and list them in source order."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What method tests membership against several allowed strings?",
+      "id": "py-filtering-1",
+      "answer": "isin",
+      "explanation": "Each entry is compared to the supplied list.",
+      "topic": "Filter with business conditions and a reconciliation",
+      "lesson": "py-filtering",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Why parenthesize Series comparisons?",
+      "id": "py-filtering-2",
+      "answer": "Control operator precedence",
+      "explanation": "The comparisons must be evaluated before combining flags.",
+      "topic": "Filter with business conditions and a reconciliation",
+      "lesson": "py-filtering",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Control operator precedence",
+        "Convert numbers to words"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A void above the audit threshold meets the sent-only rule.",
+      "id": "py-filtering-3",
+      "answer": "False",
+      "explanation": "Both criteria are required.",
+      "topic": "Filter with business conditions and a reconciliation",
+      "lesson": "py-filtering",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which sent values qualify at a 500 minimum?",
+      "id": "py-filtering-4",
+      "answer": "500 · 600",
+      "explanation": "The threshold includes equality.",
+      "topic": "Filter with business conditions and a reconciliation",
+      "lesson": "py-filtering",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "500",
+        "600",
+        "350"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "500",
+        "600"
+      ]
+    },
+    {
+      "prompt": "What does a True mask entry mean in loc selection?",
+      "id": "py-filtering-5",
+      "answer": "Keep that row",
+      "explanation": "True marks eligibility.",
+      "topic": "Filter with business conditions and a reconciliation",
+      "lesson": "py-filtering",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Keep that row",
+        "Discard that row"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which input tests an exact inclusive limit of 900?",
+      "id": "py-filtering-6",
+      "answer": "900",
+      "explanation": "Boundary equality distinguishes inclusive logic.",
+      "topic": "Filter with business conditions and a reconciliation",
+      "lesson": "py-filtering",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What should happen to rows outside an audit slice?",
+      "id": "py-filtering-7",
+      "answer": "Remain in the full source",
+      "explanation": "The source may answer other questions.",
+      "topic": "Filter with business conditions and a reconciliation",
+      "lesson": "py-filtering",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Remain in the full source",
+        "Always be erased"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which error occurs using and directly between multi-entry Boolean Series?",
+      "id": "py-filtering-8",
+      "answer": "ValueError",
+      "explanation": "The truth value is ambiguous.",
+      "topic": "Filter with business conditions and a reconciliation",
+      "lesson": "py-filtering",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "prompt": "A mask was calculated before changing index labels. What should be checked?",
+      "id": "py-filtering-9",
+      "answer": "Alignment of mask and source",
+      "explanation": "Series selection follows labels.",
+      "topic": "Filter with business conditions and a reconciliation",
+      "lesson": "py-filtering",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Alignment of mask and source",
+        "Font size"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-filtering-trace-first",
+      "lesson": "py-filtering",
+      "topic": "Filter with business conditions and a reconciliation",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint((pd.Series([8,10,15])>=10).sum())",
+      "source": "import pandas as pd\nprint((pd.Series([8,10,15])>=10).sum())",
+      "answer": "2",
+      "explanation": "Include the boundary."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Build a labeled Boolean filter that handles thresholds and preserves excluded records.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"state\":[\"sent\",\"void\",\"sent\",\"sent\"],\"php\":[500,800,350,600]})\nmask = (before[\"state\"]==\"sent\") & (before[\"php\"]>=500)\nafter = before.loc[mask].copy()\nprint(____)",
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"state\":[\"sent\",\"void\",\"sent\",\"sent\"],\"php\":[500,800,350,600]})\nmask = (before[\"state\"]==\"sent\") & (before[\"php\"]>=500)\nafter = before.loc[mask].copy()\nprint(after.index.tolist(), after[\"php\"].sum())",
+      "result": "[0, 3] 1100",
+      "why": "Show retained trace indexes and pesos.",
+      "expected": "Compare with [0, 3] 1100. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. mask = (df[\"state\"] == \"sent\") & (df[\"php\"] >= 500). df.loc[mask, [\"php\"]] reads matching values. Use .isin([...]) for membership in a list of allowed categories.",
+      "hints": [
+        "A Boolean mask marks eligible rows. A boundary case is the exact threshold. A reconciliation checks whether partitions add back to the source.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"state\":[\"sent\",\"void\",\"sent\",\"sent\"],\"php\":[500,800,350,600]})\nmask = (before[\"state\"]==\"sent\") & (before[\"php\"]>=500)\nafter = before.loc[mask].____()\nprint(after.index.tolist(), after[\"php\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "Count values of at least 10 in 8, 10 and 15.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint((pd.Series([8,10,15])>=10).sum())",
+      "result": "2",
+      "why": "Include the boundary.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. mask = (df[\"state\"] == \"sent\") & (df[\"php\"] >= 500). df.loc[mask, [\"php\"]] reads matching values. Use .isin([...]) for membership in a list of allowed categories.",
+      "hints": [
+        "Include the boundary.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\nprint((____([8,10,15])>=10).sum())"
+      ]
+    },
+    "second": {
+      "problem": "Select statuses paid or held from paid, void and held.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([\"paid\",\"void\",\"held\"])\nprint(s[s.isin([\"paid\",\"held\"])].tolist())",
+      "result": "['paid', 'held']",
+      "why": "Membership avoids a chain of comparisons.",
+      "expected": "Compare with ['paid', 'held']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. mask = (df[\"state\"] == \"sent\") & (df[\"php\"] >= 500). df.loc[mask, [\"php\"]] reads matching values. Use .isin([...]) for membership in a list of allowed categories.",
+      "hints": [
+        "Membership avoids a chain of comparisons.",
+        "Use isin() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([\"paid\",\"void\",\"held\"])\nprint(s[s.____([\"paid\",\"held\"])].tolist())"
+      ]
+    },
+    "third": {
+      "problem": "Filter sales strictly above zero and below 100 in 0, 50 and 100.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([0,50,100])\nprint(s[(s>0) & (s<100)].tolist())",
+      "result": "[50]",
+      "why": "Both bounds are strict.",
+      "expected": "Compare with [50]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. mask = (df[\"state\"] == \"sent\") & (df[\"php\"] >= 500). df.loc[mask, [\"php\"]] reads matching values. Use .isin([...]) for membership in a list of allowed categories.",
+      "hints": [
+        "Both bounds are strict.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\ns=____([0,50,100])\nprint(s[(s>0) & (s<100)].tolist())"
+      ]
+    },
+    "challenge": {
+      "problem": "Report the unmatched status count in paid, pending and void if only paid and void are documented.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([\"paid\",\"pending\",\"void\"])\nprint(len(s)-s.isin([\"paid\",\"void\"]).sum())",
+      "result": "1",
+      "why": "Investigate undocumented codes before broad exclusions.",
+      "expected": "Compare with 1. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. mask = (df[\"state\"] == \"sent\") & (df[\"php\"] >= 500). df.loc[mask, [\"php\"]] reads matching values. Use .isin([...]) for membership in a list of allowed categories.",
+      "hints": [
+        "Investigate undocumented codes before broad exclusions.",
+        "Use isin() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([\"paid\",\"pending\",\"void\"])\nprint(len(s)-s.____([\"paid\",\"void\"]).sum())"
+      ]
+    },
+    "debug": {
+      "problem": "Use two conditions to select positive values no higher than five. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\ns=pd.Series([0,5,9])\nprint(s[(s>0) and (s<=5)])",
+      "solution": "import pandas as pd\ns=pd.Series([0,5,9])\nprint(s[(s>0) & (s<=5)].tolist())",
+      "result": "[5]",
+      "why": "Python and cannot decide the truth of a multi-row Series. Combine elementwise flags.",
+      "expected": "Observed ValueError: The truth value of a Series is ambiguous. Use a.empty, a.bool(), a.item(), a.any() or a.all().. Expected [5]. Explain the difference.",
+      "alternative": "Check one source row by hand. mask = (df[\"state\"] == \"sent\") & (df[\"php\"] >= 500). df.loc[mask, [\"php\"]] reads matching values. Use .isin([...]) for membership in a list of allowed categories.",
+      "hints": [
+        "mask = (df[\"state\"] == \"sent\") & (df[\"php\"] >= 500). df.loc[mask, [\"php\"]] reads matching values. Use .isin([...]) for membership in a list of allowed categories.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\ns=____([0,5,9])\nprint(s[(s>0) & (s<=5)].tolist())"
+      ]
+    },
+    "business": {
+      "problem": "Should the 350-peso sent order disappear from monthly sales? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\ndf = pd.DataFrame({\"state\":[\"sent\",\"void\",\"held\"]})\nprint(df.loc[df[\"state\"].isin([\"held\",\"void\"]),\"state\"].tolist())",
+      "result": "['void', 'held']",
+      "why": "Keep it in eligible total sales. This threshold defines an audit sample, not revenue recognition.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. mask = (df[\"state\"] == \"sent\") & (df[\"php\"] >= 500). df.loc[mask, [\"php\"]] reads matching values. Use .isin([...]) for membership in a list of allowed categories.",
+      "hints": [
+        "A Boolean mask marks eligible rows. A boundary case is the exact threshold. A reconciliation checks whether partitions add back to the source.",
+        "Use isin() and check the inputs against the formula.",
+        "import pandas as pd\ndf = pd.DataFrame({\"state\":[\"sent\",\"void\",\"held\"]})\nprint(df.loc[df[\"state\"].____([\"held\",\"void\"]),\"state\"].tolist())"
+      ]
+    }
+  },
+  "summary": "Keep it in eligible total sales. This threshold defines an audit sample, not revenue recognition.",
+  "tip": "Python and cannot decide the truth of a multi-row Series. Combine elementwise flags.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "state",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "sent",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "void",
+            "800"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "sent",
+            "350"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "sent",
+            "600"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "state",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "sent",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "sent",
+            "600"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

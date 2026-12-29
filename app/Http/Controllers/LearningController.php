@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class LearningController extends Controller
 {
@@ -71,7 +72,7 @@ class LearningController extends Controller
         $lessons = $path->lessons->where('course', $lesson->course);
 
         return view('lesson', [
-            'guide' => $lesson->course ? app(CourseCatalog::class)->lesson($lesson->slug) : null,
+            'guide' => $lesson->course ? (new CourseCatalog($path->slug))->lesson($lesson->slug) : null,
             'mastered' => $lesson->masteredBy($learner),
             'submissions' => $learner->submissions()->whereBelongsTo($lesson)->get()->keyBy('task'),
             'position' => $learner->progress()->whereBelongsTo($lesson)->value('position') ?? 0,
@@ -80,6 +81,32 @@ class LearningController extends Controller
             'next' => $lessons->firstWhere('position', '>', $lesson->position),
             'previous' => $lessons->where('position', '<', $lesson->position)->last(),
         ]);
+    }
+
+    public function chart(Request $request, string $currentTeam, Lesson $lesson): BinaryFileResponse
+    {
+        abort_unless($lesson->course && $lesson->learningPath->slug === 'python', 404);
+        abort_if($lesson->prerequisite($request->user()) !== null, 403);
+        $catalog = new CourseCatalog('python');
+        $file = $catalog->chartPath($lesson->module->number, $lesson->slug);
+        abort_unless($file && is_file($file), 404);
+
+        return response()->file($file, [
+            'Content-Type' => str_ends_with($file, '.html') ? 'text/html; charset=UTF-8' : 'image/png',
+            'Content-Security-Policy' => "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; frame-ancestors 'self'",
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    public function material(Request $request, string $currentTeam, Lesson $lesson, string $file): BinaryFileResponse
+    {
+        abort_unless($lesson->course && $lesson->learningPath->slug === 'python', 404);
+        abort_if($lesson->prerequisite($request->user()) !== null, 403);
+        $files = (new CourseCatalog('python'))->downloads($lesson->module->number);
+        abort_unless(isset($files[$file]), 404);
+
+        return response()->download($files[$file]);
     }
 
     public function progress(Request $request, string $currentTeam, Lesson $lesson): RedirectResponse
@@ -106,9 +133,10 @@ class LearningController extends Controller
             ->with('status', $progress->completed_at ? 'Lesson complete! Your progress is saved.' : 'Lesson reopened.');
     }
 
-    public function submitExercise(Request $request, string $currentTeam, Lesson $lesson, string $task, CourseCatalog $catalog): RedirectResponse
+    public function submitExercise(Request $request, string $currentTeam, Lesson $lesson, string $task): RedirectResponse
     {
         $user = $request->user();
+        $catalog = new CourseCatalog($lesson->learningPath->slug);
         abort_unless($lesson->course && isset($catalog->lesson($lesson->slug)['tasks'][$task]), 404);
         abort_if($lesson->prerequisite($user) !== null, 403);
         $request->validate(['source' => ['required', 'string', 'max:12000'], 'verified' => ['sometimes', 'boolean']]);

@@ -1,0 +1,412 @@
+{
+  "slug": "py-median-fill",
+  "title": "Choose a median for skewed receipts",
+  "topic": "Choose a median for skewed receipts",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-mean-fill",
+  "goal": "Estimate a typical missing receipt and compare it with a mean scenario.",
+  "intro": "A canteen recorded four ordinary lunches and a verified catering order. A damaged slip hides one additional amount. The planner asks about typical lunch size while accounting needs exact cash.",
+  "discussion": "Order the observed values and inspect the high end. A median resists a few unusually large orders because it depends on the center positions. It can conceal legitimate revenue in the tail and cannot reconstruct a missing cash payment. If the sale type is known, prefer similar transactions. Show a sensitivity range and request the original settlement.",
+  "terms": "The median is the middle sorted value, or the average of the middle pair for an even count. Skew describes an asymmetric tail.",
+  "analogy": "The person halfway along a queue stays halfway even if the last customer carries a huge basket.",
+  "syntax": "median sorts conceptually and skips gaps. Passing the scalar result to fillna affects the missing amount only. The field remains numeric.",
+  "manual": "Sorted known amounts are 80, 90, 100, 110 and 920 pesos. The center is 100 while the mean is 1,300 ÷ 5 = 260. The scenarios total 1,400 and 1,560 respectively, a difference of 160.",
+  "decision": "Which amount belongs in the official ledger?",
+  "summary": "Neither estimate is a confirmed receipt. Use ₱100 only as a typical-order scenario, keep the catering transaction and request the till copy before balancing cash.",
+  "tip": "A maximum assumes another catering order despite lacking evidence. Inspect the transaction class first.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fillna",
+    "print",
+    "median",
+    "tolist",
+    "sum",
+    "loc",
+    "mean"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nafter = before.copy()\nafter[\"php\"] = before[\"php\"].fillna(before[\"php\"].median())\nprint(after[\"php\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "median sorts conceptually and skips gaps. Passing the scalar result to fillna affects the missing amount only. The field remains numeric.",
+        "Compare the recovered position with the untouched catering amount."
+      ],
+      "output": "[80.0, 920.0, 90.0, 100.0, 100.0, 110.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nafter = before.copy()\nafter[\"php\"] = before[\"php\"].fillna(before[\"php\"].median())\nprint(after[\"php\"].sum(),before[\"php\"].fillna(before[\"php\"].mean()).sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "median sorts conceptually and skips gaps. Passing the scalar result to fillna affects the missing amount only. The field remains numeric.",
+        "Hold the known sales fixed and compare the two hypothetical revenue totals."
+      ],
+      "output": "1400.0 1560.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Estimate a typical missing receipt and compare it with a mean scenario.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nafter = before.copy()\n____\nprint(after[\"php\"].tolist())",
+      "expected": "Check your result against [80.0, 920.0, 90.0, 100.0, 100.0, 110.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "The median is the middle sorted value, or the average of the middle pair for an even count. Skew describes an asymmetric tail.",
+        "Try fillna(). s.fillna(5) fills missing markers with 5 and returns the completed Series.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nafter = before.copy()\nafter[\"php\"] = ____\nprint(after[\"php\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nafter = before.copy()\nafter[\"php\"] = before[\"php\"].fillna(before[\"php\"].median())\nprint(after[\"php\"].tolist())",
+      "result": "[80.0, 920.0, 90.0, 100.0, 100.0, 110.0]",
+      "why": "median sorts conceptually and skips gaps. Passing the scalar result to fillna affects the missing amount only. The field remains numeric.",
+      "alternative": "Hold the known sales fixed and compare the two hypothetical revenue totals."
+    },
+    "first": {
+      "problem": "Find the typical observed receipt by rank.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(____)",
+      "expected": "Check your result against 100.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the central observation even with a large upper tail.",
+        "Try median(). s.median(skipna=True) gives the middle of observed numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(before[\"php\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(before[\"php\"].median())",
+      "result": "100.0",
+      "why": "Use the central observation even with a large upper tail.",
+      "alternative": "Sorted known amounts are 80, 90, 100, 110 and 920 pesos. The center is 100 while the mean is 1,300 ÷ 5 = 260. The scenarios total 1,400 and 1,560 respectively, a difference of 160."
+    },
+    "second": {
+      "problem": "Show all observed amounts over ₱500.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(____)",
+      "expected": "Check your result against [920.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "An unusually large purchase deserves investigation.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(before.____[before[\"php\"]>500,\"php\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(before.loc[before[\"php\"]>500,\"php\"].tolist())",
+      "result": "[920.0]",
+      "why": "An unusually large purchase deserves investigation.",
+      "alternative": "Sorted known amounts are 80, 90, 100, 110 and 920 pesos. The center is 100 while the mean is 1,300 ÷ 5 = 260. The scenarios total 1,400 and 1,560 respectively, a difference of 160."
+    },
+    "third": {
+      "problem": "Calculate the observed-only subtotal.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(____)",
+      "expected": "Check your result against 1300.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The subtotal excludes the one unknown payment.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(before[\"php\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(before[\"php\"].sum())",
+      "result": "1300.0",
+      "why": "The subtotal excludes the one unknown payment.",
+      "alternative": "Sorted known amounts are 80, 90, 100, 110 and 920 pesos. The center is 100 while the mean is 1,300 ÷ 5 = 260. The scenarios total 1,400 and 1,560 respectively, a difference of 160."
+    },
+    "challenge": {
+      "problem": "Find the median of the four confirmed ordinary amounts under ₱500.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(____)",
+      "expected": "Check your result against 95.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The middle two ordinary prices are 90 and 100.",
+        "Try median(). s.median(skipna=True) gives the middle of observed numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(before.____[before[\"php\"]<500,\"php\"].median())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(before.loc[before[\"php\"]<500,\"php\"].median())",
+      "result": "95.0",
+      "why": "The middle two ordinary prices are 90 and 100.",
+      "alternative": "Sorted known amounts are 80, 90, 100, 110 and 920 pesos. The center is 100 while the mean is 1,300 ÷ 5 = 260. The scenarios total 1,400 and 1,560 respectively, a difference of 160."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Estimate a typical missing receipt and compare it with a mean scenario.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nafter = before.copy()\nafter[\"php\"] = before[\"php\"].fillna(before[\"php\"].max())\nprint(after[\"php\"].tolist())",
+      "expected": "Observed [80.0, 920.0, 90.0, 920.0, 100.0, 110.0]. Expected [80.0, 920.0, 90.0, 100.0, 100.0, 110.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "The median is the middle sorted value, or the average of the middle pair for an even count. Skew describes an asymmetric tail.",
+        "Try fillna(). s.fillna(5) fills missing markers with 5 and returns the completed Series.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nafter = before.copy()\n____\nprint(after[\"php\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nafter = before.copy()\nafter[\"php\"] = before[\"php\"].fillna(before[\"php\"].median())\nprint(after[\"php\"].tolist())",
+      "result": "[80.0, 920.0, 90.0, 100.0, 100.0, 110.0]",
+      "why": "A maximum assumes another catering order despite lacking evidence. Inspect the transaction class first.",
+      "alternative": "median sorts conceptually and skips gaps. Passing the scalar result to fillna affects the missing amount only. The field remains numeric."
+    },
+    "business": {
+      "problem": "Which amount belongs in the official ledger? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Hold the known sales fixed and compare the two hypothetical revenue totals.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nafter = before.copy()\nafter[\"php\"] = before[\"php\"].fillna(before[\"php\"].median())\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nafter = before.copy()\nafter[\"php\"] = before[\"php\"].fillna(before[\"php\"].median())\nprint(after[\"php\"].sum(),before[\"php\"].fillna(before[\"php\"].mean()).sum())",
+      "result": "1400.0 1560.0",
+      "why": "Neither estimate is a confirmed receipt. Use ₱100 only as a typical-order scenario, keep the catering transaction and request the till copy before balancing cash.",
+      "alternative": "Sorted known amounts are 80, 90, 100, 110 and 920 pesos. The center is 100 while the mean is 1,300 ÷ 5 = 260. The scenarios total 1,400 and 1,560 respectively, a difference of 160."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-median-fill-1",
+      "lesson": "py-median-fill",
+      "topic": "Choose a median for skewed receipts",
+      "prompt": "Which order creates the long right tail?",
+      "answer": "Catering",
+      "explanation": "The verified 920 exceeds other amounts substantially.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Catering",
+        "A missing slip"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-median-fill-2",
+      "lesson": "py-median-fill",
+      "topic": "Choose a median for skewed receipts",
+      "prompt": "Does a median require original file order to be sorted?",
+      "answer": "No",
+      "explanation": "The method determines rank internally.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-median-fill-3",
+      "lesson": "py-median-fill",
+      "topic": "Choose a median for skewed receipts",
+      "prompt": "What is the middle rank among five observations?",
+      "answer": "3",
+      "explanation": "Two values lie on either side.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-median-fill-4",
+      "lesson": "py-median-fill",
+      "topic": "Choose a median for skewed receipts",
+      "prompt": "Which are measured payments here?",
+      "answer": "80 · 920",
+      "explanation": "The mean is a computed statistic.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "80",
+        "920",
+        "260"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "80",
+        "920"
+      ]
+    },
+    {
+      "id": "py-median-fill-5",
+      "lesson": "py-median-fill",
+      "topic": "Choose a median for skewed receipts",
+      "prompt": "Why might the overall median miss catering revenue?",
+      "answer": "It represents a central rank",
+      "explanation": "The center does not estimate tail contribution.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "It represents a central rank",
+        "It multiplies extreme orders"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-median-fill-6",
+      "lesson": "py-median-fill",
+      "topic": "Choose a median for skewed receipts",
+      "prompt": "What is the difference between the two scenario totals in pesos?",
+      "answer": "160",
+      "explanation": "The scenarios differ by one replacement.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-median-fill-7",
+      "lesson": "py-median-fill",
+      "topic": "Choose a median for skewed receipts",
+      "prompt": "An even sample has middle values 50 and 70. What is its median?",
+      "answer": "60",
+      "explanation": "Average the central pair.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-median-fill-8",
+      "lesson": "py-median-fill",
+      "topic": "Choose a median for skewed receipts",
+      "prompt": "A missing ticket is confirmed as catering. Which source is more comparable?",
+      "answer": "Other catering orders",
+      "explanation": "Order class changes the distribution.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Other catering orders",
+        "Routine lunches"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-median-fill-trace-first",
+      "lesson": "py-median-fill",
+      "topic": "Choose a median for skewed receipts",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(before[\"php\"].median())",
+      "answer": "100.0",
+      "explanation": "Use the central observation even with a large upper tail.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(before[\"php\"].median())"
+    },
+    {
+      "id": "py-median-fill-trace-third",
+      "lesson": "py-median-fill",
+      "topic": "Choose a median for skewed receipts",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(before[\"php\"].sum())",
+      "answer": "1300.0",
+      "explanation": "The subtotal excludes the one unknown payment.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,920,90,None,100,110]})\nprint(before[\"php\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "php"
+      ],
+      "types": [
+        "float64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "80.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "920.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "90.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "100.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "110.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "php"
+      ],
+      "types": [
+        "float64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "80.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "920.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "90.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "100.0"
+          ],
+          "duplicate": true,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "100.0"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "110.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

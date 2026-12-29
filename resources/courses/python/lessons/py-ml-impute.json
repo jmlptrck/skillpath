@@ -1,0 +1,423 @@
+{
+  "slug": "py-ml-impute",
+  "title": "Learn a missing-value rule from training rows",
+  "topic": "Learn a missing-value rule from training rows",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-ml-split",
+  "goal": "Fit a median imputer without borrowing validation values.",
+  "intro": "A dispatch model uses parcel weight in kilograms. Three historical records form the training sample. The last two simulate later bookings. A scanner outage explains the blanks. Operations wants estimates available at booking while keeping a trail of observed weights.",
+  "discussion": "Split first. Fit means learn any rules from the training subset, here one number. Transform means apply the saved rule, including to new records. Review whether missingness itself indicates a type of shipment. If the field is essential for safety or billing, seek a real measurement before using it operationally. These estimates are for a practice forecast.",
+  "terms": "An imputer supplies estimates for absent features. A fitted statistic is a value learned from training data. A validation row simulates a new case.",
+  "analogy": "Set a parcel scale using calibration weights before the day's deliveries. Keep that setting throughout the comparison.",
+  "syntax": "Apply the frozen median to both partitions. The colon selects every output row and zero selects the first column of the returned array. Keep the original missing mask for audit.",
+  "manual": "Known training weights are 2 and 6. The midpoint is (2 + 6) ÷ 2 = 4. Including the later 100 would move the median of 2, 6, 100 to 6.",
+  "decision": "Does including the large validation parcel help estimate a typical missing training weight?",
+  "summary": "Keep the training median of 4 kg. A later parcel would change the rule using information absent at training. Investigate whether heavy parcels are more likely to miss scans.",
+  "tip": "Fitting again on every row leaks validation data. Apply transform alone to later observations.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "SimpleImputer",
+    "fit",
+    "print",
+    "transform",
+    "tolist",
+    "sum",
+    "median",
+    "all",
+    "iloc",
+    "isna",
+    "loc",
+    "notna"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint(after[\"kg\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a transformer for columnwise estimates.",
+        "Request the middle observed value in each training column.",
+        "Learn the median from just the first three rows. Double brackets keep a rectangular input.",
+        "Apply the frozen median to both partitions. The colon selects every output row and zero selects the first column of the returned array. Keep the original missing mask for audit.",
+        "Confirm that measured weights survive unchanged and both gaps use the same learned value."
+      ],
+      "output": "[2.0, 4.0, 6.0, 100.0, 4.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint(model.statistics_.tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a transformer for columnwise estimates.",
+        "Request the middle observed value in each training column.",
+        "Learn the median from just the first three rows. Double brackets keep a rectangular input.",
+        "Apply the frozen median to both partitions. The colon selects every output row and zero selects the first column of the returned array. Keep the original missing mask for audit.",
+        "Read the learned median directly from the fitted imputer."
+      ],
+      "output": "[4.0]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Fit a median imputer without borrowing validation values.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\n____\nprint(after[\"kg\"].tolist())",
+      "expected": "Check your result against [2.0, 4.0, 6.0, 100.0, 4.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "An imputer supplies estimates for absent features. A fitted statistic is a value learned from training data. A validation row simulates a new case.",
+        "Try SimpleImputer(). SimpleImputer(strategy=\"median\") prepares a transformer to estimate missing numeric features.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = ____\nprint(after[\"kg\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint(after[\"kg\"].tolist())",
+      "result": "[2.0, 4.0, 6.0, 100.0, 4.0]",
+      "why": "Apply the frozen median to both partitions. The colon selects every output row and zero selects the first column of the returned array. Keep the original missing mask for audit.",
+      "alternative": "Read the learned median directly from the fitted imputer."
+    },
+    "first": {
+      "problem": "Count the missing raw observations.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Count the True flags before transforming.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nprint(before[\"kg\"].____().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nprint(before[\"kg\"].isna().sum())",
+      "result": "2",
+      "why": "Count the True flags before transforming.",
+      "alternative": "Known training weights are 2 and 6. The midpoint is (2 + 6) ÷ 2 = 4. Including the later 100 would move the median of 2, 6, 100 to 6."
+    },
+    "second": {
+      "problem": "Check the contaminated median for comparison only.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nprint(____)",
+      "expected": "Check your result against 6.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "All three recorded weights contribute if you ignore the boundary.",
+        "Try median(). s.median(skipna=True) gives the middle of observed numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nprint(before[\"kg\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nprint(before[\"kg\"].median())",
+      "result": "6.0",
+      "why": "All three recorded weights contribute if you ignore the boundary.",
+      "alternative": "Known training weights are 2 and 6. The midpoint is (2 + 6) ÷ 2 = 4. Including the later 100 would move the median of 2, 6, 100 to 6."
+    },
+    "third": {
+      "problem": "Recover the validation replacement at position four.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint(____)",
+      "expected": "Check your result against 4.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The frozen training rule handles a new gap.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint(after.____[4][\"kg\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint(after.iloc[4][\"kg\"])",
+      "result": "4.0",
+      "why": "The frozen training rule handles a new gap.",
+      "alternative": "Known training weights are 2 and 6. The midpoint is (2 + 6) ÷ 2 = 4. Including the later 100 would move the median of 2, 6, 100 to 6."
+    },
+    "challenge": {
+      "problem": "Verify that all recorded weights were preserved.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "For each record require either an original gap or an unchanged observation.",
+        "Try all(). mask.all(axis=None) tests whether every entry is true.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint((before.____[before[\"kg\"].notna(),\"kg\"]==after.loc[before[\"kg\"].notna(),\"kg\"]).all())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint((before.loc[before[\"kg\"].notna(),\"kg\"]==after.loc[before[\"kg\"].notna(),\"kg\"]).all())",
+      "result": "True",
+      "why": "For each record require either an original gap or an unchanged observation.",
+      "alternative": "Known training weights are 2 and 6. The midpoint is (2 + 6) ÷ 2 = 4. Including the later 100 would move the median of 2, 6, 100 to 6."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Fit a median imputer without borrowing validation values.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.fit_transform(before[[\"kg\"]])[:,0]\nprint(after[\"kg\"].tolist())",
+      "expected": "Observed [2.0, 6.0, 6.0, 100.0, 6.0]. Expected [2.0, 4.0, 6.0, 100.0, 4.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "An imputer supplies estimates for absent features. A fitted statistic is a value learned from training data. A validation row simulates a new case.",
+        "Try SimpleImputer(). SimpleImputer(strategy=\"median\") prepares a transformer to estimate missing numeric features.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\n____\nprint(after[\"kg\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint(after[\"kg\"].tolist())",
+      "result": "[2.0, 4.0, 6.0, 100.0, 4.0]",
+      "why": "Fitting again on every row leaks validation data. Apply transform alone to later observations.",
+      "alternative": "Apply the frozen median to both partitions. The colon selects every output row and zero selects the first column of the returned array. Keep the original missing mask for audit."
+    },
+    "business": {
+      "problem": "Does including the large validation parcel help estimate a typical missing training weight? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Read the learned median directly from the fitted imputer.",
+        "Try SimpleImputer(). SimpleImputer(strategy=\"median\") prepares a transformer to estimate missing numeric features.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint(model.statistics_.tolist())",
+      "result": "[4.0]",
+      "why": "Keep the training median of 4 kg. A later parcel would change the rule using information absent at training. Investigate whether heavy parcels are more likely to miss scans.",
+      "alternative": "Known training weights are 2 and 6. The midpoint is (2 + 6) ÷ 2 = 4. Including the later 100 would move the median of 2, 6, 100 to 6."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-ml-impute-1",
+      "lesson": "py-ml-impute",
+      "topic": "Learn a missing-value rule from training rows",
+      "prompt": "Which partition learns the median?",
+      "answer": "Training",
+      "explanation": "Use observations available for fitting.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Training",
+        "Validation"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-impute-2",
+      "lesson": "py-ml-impute",
+      "topic": "Learn a missing-value rule from training rows",
+      "prompt": "Which method applies an existing imputation rule?",
+      "answer": "transform",
+      "explanation": "This keeps the learned median fixed.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-impute-3",
+      "lesson": "py-ml-impute",
+      "topic": "Learn a missing-value rule from training rows",
+      "prompt": "What is the fitted weight in kilograms for a blank here?",
+      "answer": "4",
+      "explanation": "Average the two middle training observations.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-impute-4",
+      "lesson": "py-ml-impute",
+      "topic": "Learn a missing-value rule from training rows",
+      "prompt": "Which records influence the median in this example?",
+      "answer": "First weight · Third weight",
+      "explanation": "Only observed training values count.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "First weight",
+        "Third weight",
+        "Fourth weight"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "First weight",
+        "Third weight"
+      ]
+    },
+    {
+      "id": "py-ml-impute-5",
+      "lesson": "py-ml-impute",
+      "topic": "Learn a missing-value rule from training rows",
+      "prompt": "Does the imputer recover a parcel's actual weight?",
+      "answer": "No",
+      "explanation": "An estimate remains uncertain.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-impute-6",
+      "lesson": "py-ml-impute",
+      "topic": "Learn a missing-value rule from training rows",
+      "prompt": "Which field stores the learned imputation values?",
+      "answer": "statistics_",
+      "explanation": "The trailing underscore indicates fitted state.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-impute-7",
+      "lesson": "py-ml-impute",
+      "topic": "Learn a missing-value rule from training rows",
+      "prompt": "Why avoid a zero weight replacement by default?",
+      "answer": "It may imply a weightless parcel",
+      "explanation": "A zero has a physical interpretation.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "It may imply a weightless parcel",
+        "Zero always increases weight"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-impute-8",
+      "lesson": "py-ml-impute",
+      "topic": "Learn a missing-value rule from training rows",
+      "prompt": "What happens to the observed 100 kg value after transform?",
+      "answer": "It remains 100",
+      "explanation": "Only missing values are replaced.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "It remains 100",
+        "It becomes 4"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-impute-trace-first",
+      "lesson": "py-ml-impute",
+      "topic": "Learn a missing-value rule from training rows",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nprint(before[\"kg\"].isna().sum())",
+      "answer": "2",
+      "explanation": "Count the True flags before transforming.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nprint(before[\"kg\"].isna().sum())"
+    },
+    {
+      "id": "py-ml-impute-trace-third",
+      "lesson": "py-ml-impute",
+      "topic": "Learn a missing-value rule from training rows",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint(after.iloc[4][\"kg\"])",
+      "answer": "4.0",
+      "explanation": "The frozen training rule handles a new gap.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"batch\":[\"train\"]*3+[\"validation\"]*2,\"kg\":[2,None,6,100,None]})\nafter = before.copy()\nfrom sklearn.impute import SimpleImputer\nmodel = SimpleImputer(strategy=\"median\")\nmodel.fit(before.iloc[:3][[\"kg\"]])\nafter[\"kg\"] = model.transform(before[[\"kg\"]])[:,0]\nprint(after.iloc[4][\"kg\"])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "batch",
+        "kg"
+      ],
+      "types": [
+        "object",
+        "float64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "train",
+            "2.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "train",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "train",
+            "6.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "validation",
+            "100.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "validation",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "batch",
+        "kg"
+      ],
+      "types": [
+        "object",
+        "float64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "train",
+            "2.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "train",
+            "4.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "train",
+            "6.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "validation",
+            "100.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "validation",
+            "4.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

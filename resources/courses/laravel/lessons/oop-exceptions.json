@@ -1,0 +1,255 @@
+{
+  "slug": "oop-exceptions",
+  "title": "Reject invalid orders with exceptions",
+  "topic": "Reject invalid orders with exceptions",
+  "language": "php",
+  "minutes": 45,
+  "requires": "oop-contracts",
+  "goal": "Handle a business rule failure without losing the previous balance.",
+  "intro": "An order gateway must explain why a request failed while preserving account credit.",
+  "discussion": "Throw stops the current operation. PHP looks for a matching catch around the call. Check constraints before assigning a new balance because throwing does not undo earlier mutations. Catch the expected domain failure and let unexpected faults reach the application error handler. Our messages are fixed business labels suitable for this exercise.",
+  "terms": "An exception signals an interrupted operation. A guard checks a rule before continuing.",
+  "analogy": "A ticket inspector returns an invalid pass with a reason before admitting the passenger.",
+  "syntax": "Place a risky pay call in try and handle DomainException with catch.",
+  "examples": [
+    {
+      "code": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\necho $wallet->pay(30);",
+      "log": [
+        "70"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Group the balance and spending policy.",
+        "Start with one hundred pesos.",
+        "Return the balance on success.",
+        "Reject nonpositive requests first.",
+        "Check available credit before the debit.",
+        "Store and return the updated amount.",
+        "End the method.",
+        "End the account.",
+        "Place a risky pay call in try and handle DomainException with catch.",
+        "Return the remaining amount on success."
+      ],
+      "output": "70"
+    },
+    {
+      "code": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\ntry { $wallet->pay(150); } catch (DomainException $e) { echo $e->getMessage(); }",
+      "log": [
+        "insufficient"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Group the balance and spending policy.",
+        "Start with one hundred pesos.",
+        "Return the balance on success.",
+        "Reject nonpositive requests first.",
+        "Check available credit before the debit.",
+        "Store and return the updated amount.",
+        "End the method.",
+        "End the account.",
+        "Place a risky pay call in try and handle DomainException with catch.",
+        "The handler receives the exception and prints its reason."
+      ],
+      "output": "insufficient"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Return the remaining amount on success.",
+      "starter": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\necho ____",
+      "solution": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\necho $wallet->pay(30);",
+      "expected": "70",
+      "why": "Return the remaining amount on success.",
+      "hints": [
+        "An exception signals an interrupted operation. A guard checks a rule before continuing.",
+        "Return the remaining amount on success.",
+        "echo $walle…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The handler receives the exception and prints its reason."
+    },
+    "first": {
+      "problem": "Catch a zero payment and print its reason.",
+      "starter": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\n",
+      "solution": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\ntry { $wallet->pay(0); } catch (DomainException $e) { echo $e->getMessage(); }",
+      "expected": "invalid",
+      "why": "The first guard rejects zero.",
+      "hints": [
+        "An exception signals an interrupted operation. A guard checks a rule before continuing.",
+        "The first guard rejects zero.",
+        "try { $wallet->pay(0); } catch (DomainE…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The handler receives the exception and prints its reason."
+    },
+    "second": {
+      "problem": "Spend 60 followed by 25 and show the final balance.",
+      "starter": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\n",
+      "solution": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\n$wallet->pay(60); echo $wallet->pay(25);",
+      "expected": "15",
+      "why": "The second call uses the balance left by the first.",
+      "hints": [
+        "An exception signals an interrupted operation. A guard checks a rule before continuing.",
+        "The second call uses the balance left by the first.",
+        "$wallet->pay(60); ec…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The handler receives the exception and prints its reason."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\ntry { $wallet->pay(120); } catch (DomainException $e) { echo \"paid\"; }",
+      "solution": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\ntry { $wallet->pay(120); } catch (DomainException $e) { echo \"declined\"; }",
+      "expected": "declined",
+      "why": "A caught rejection must never announce a successful payment.",
+      "hints": [
+        "An exception signals an interrupted operation. A guard checks a rule before continuing.",
+        "A caught rejection must never announce a successful payment.",
+        "try { $wallet->pay(120); } catch (Dom…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The handler receives the exception and prints its reason."
+    },
+    "challenge": {
+      "problem": "After a rejected request for 101, spend 20 and report the balance.",
+      "starter": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\n",
+      "solution": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\ntry { $wallet->pay(101); } catch (DomainException $e) { echo $wallet->pay(20); }",
+      "expected": "80",
+      "why": "The failed request ran no mutation.",
+      "hints": [
+        "An exception signals an interrupted operation. A guard checks a rule before continuing.",
+        "The failed request ran no mutation.",
+        "try { $wallet->pay(101); } catch (Domain…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The handler receives the exception and prints its reason."
+    }
+  },
+  "tip": "A caught rejection must never announce a successful payment.",
+  "summary": "Throw stops the current operation. Return the remaining amount on success.",
+  "questions": [
+    {
+      "prompt": "Which keyword signals an exception?",
+      "answer": "throw",
+      "lesson": "oop-exceptions",
+      "topic": "Reject invalid orders with exceptions",
+      "difficulty": "Easy",
+      "explanation": "Throw transfers control to a matching handler.",
+      "format": "choice",
+      "choices": [
+        "throw",
+        "return"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-exceptions-1"
+    },
+    {
+      "prompt": "Which block receives a DomainException?",
+      "answer": "catch",
+      "lesson": "oop-exceptions",
+      "topic": "Reject invalid orders with exceptions",
+      "difficulty": "Easy",
+      "explanation": "The try block surrounds the risky call.",
+      "format": "choice",
+      "choices": [
+        "catch",
+        "try"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-exceptions-2"
+    },
+    {
+      "prompt": "Does throwing undo prior property assignments?",
+      "answer": "No",
+      "lesson": "oop-exceptions",
+      "topic": "Reject invalid orders with exceptions",
+      "difficulty": "Easy",
+      "explanation": "Check first or provide explicit recovery.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-exceptions-3"
+    },
+    {
+      "prompt": "Which method retrieves the fixed rejection reason?",
+      "answer": "getMessage",
+      "lesson": "oop-exceptions",
+      "topic": "Reject invalid orders with exceptions",
+      "difficulty": "Moderate",
+      "explanation": "The exception stores its message.",
+      "format": "text",
+      "id": "oop-exceptions-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\ntry { $wallet->pay(0); } catch (DomainException $e) { echo $e->getMessage(); }",
+      "answer": "invalid",
+      "lesson": "oop-exceptions",
+      "topic": "Reject invalid orders with exceptions",
+      "difficulty": "Moderate",
+      "explanation": "The first guard rejects zero.",
+      "format": "text",
+      "source": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\ntry { $wallet->pay(0); } catch (DomainException $e) { echo $e->getMessage(); }",
+      "id": "oop-exceptions-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\n$wallet->pay(60); echo $wallet->pay(25);",
+      "answer": "15",
+      "lesson": "oop-exceptions",
+      "topic": "Reject invalid orders with exceptions",
+      "difficulty": "Moderate",
+      "explanation": "The second call uses the balance left by the first.",
+      "format": "text",
+      "source": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\n$wallet->pay(60); echo $wallet->pay(25);",
+      "id": "oop-exceptions-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\ntry { $wallet->pay(101); } catch (DomainException $e) { echo $wallet->pay(20); }",
+      "answer": "80",
+      "lesson": "oop-exceptions",
+      "topic": "Reject invalid orders with exceptions",
+      "difficulty": "Moderate",
+      "explanation": "The failed request ran no mutation.",
+      "format": "text",
+      "source": "<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\ntry { $wallet->pay(101); } catch (DomainException $e) { echo $wallet->pay(20); }",
+      "id": "oop-exceptions-7"
+    },
+    {
+      "prompt": "Reject invalid orders with exceptions · Which ending gives declined?\n<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();",
+      "answer": "try { $wallet->pay(120); } catch (DomainException $e) { echo \"declined\"; }",
+      "lesson": "oop-exceptions",
+      "topic": "Reject invalid orders with exceptions",
+      "difficulty": "Hard",
+      "explanation": "A caught rejection must never announce a successful payment.",
+      "format": "choice",
+      "choices": [
+        "try { $wallet->pay(120); } catch (DomainException $e) { echo \"declined\"; }",
+        "try { $wallet->pay(120); } catch (DomainException $e) { echo \"paid\"; }"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-exceptions-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 70. Keep the spelling used in the first worked example.\n<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\necho $wallet->____(30);",
+      "answer": "pay",
+      "lesson": "oop-exceptions",
+      "topic": "Reject invalid orders with exceptions",
+      "difficulty": "Hard",
+      "explanation": "Return the remaining amount on success.",
+      "format": "text",
+      "id": "oop-exceptions-9"
+    },
+    {
+      "prompt": "Supply the missing token for output insufficient. Keep the spelling used in the second worked example.\n<?php\nclass Credit {\n    private int $balance = 100;\n    public function pay(int $amount): int {\n        if ($amount <= 0) throw new DomainException(\"invalid\");\n        if ($amount > $this->balance) throw new DomainException(\"insufficient\");\n        return $this->balance -= $amount;\n    }\n}\n$wallet = new Credit();\ntry { $wallet->pay(150); } catch (DomainException $e) { echo $e->____(); }",
+      "answer": "getMessage",
+      "lesson": "oop-exceptions",
+      "topic": "Reject invalid orders with exceptions",
+      "difficulty": "Hard",
+      "explanation": "The handler receives the exception and prints its reason.",
+      "format": "text",
+      "id": "oop-exceptions-10"
+    }
+  ],
+  "flow": [
+    "class Credit",
+    "echo $wallet->pay(30);",
+    "70"
+  ]
+}

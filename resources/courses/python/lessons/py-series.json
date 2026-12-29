@@ -1,0 +1,359 @@
+{
+  "slug": "py-series",
+  "title": "Give a Series meaningful row labels",
+  "topic": "Give a Series meaningful row labels",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-nan",
+  "goal": "Build a labeled Pandas Series and preserve the difference between zero and missing.",
+  "intro": "A technician hands you three solar readings. S1 registered six kWh. The logger failed during S2. S3 recorded a genuine zero. A report copied into a spreadsheet lost the slot labels.",
+  "discussion": "Pandas builds on arrays and adds labels. A Series holds one sequence with an index and an optional name. Use a stable slot identifier as the index when it uniquely identifies an observation. A nullable Float64 column can hold numbers and an explicit missing marker. Select by label so a changed sort order cannot swap intervals. An observed-only view answers a narrower question. Always report the coverage.",
+  "analogy": "A Series is a single column in a register with a permanent ticket beside each value.",
+  "terms": "An index names rows. dtype identifies how values are represented. pd.NA is an explicit unavailable value. A numeric zero is an observed amount.",
+  "syntax": "pd.Series(data, index=labels, name=\"kwh\", dtype=\"Float64\") pairs entries in order. before.notna() gives one True or False per label. Brackets retain the True entries in a separate Series.",
+  "dataframe": true,
+  "manual": "Before filtering there are three expected intervals. Only S1 and S3 have measurements. Their subtotal is 6 + 0 = 6 and coverage is 2/3. No arithmetic can recover the disconnected reading from these two values alone.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "pd.Series",
+    "notna",
+    "tolist",
+    "sum",
+    "loc",
+    "iloc"
+  ],
+  "decision": "May the team label six kWh as total production across all three slots?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.Series([6,pd.NA,0], index=[\"S1\",\"S2\",\"S3\"], name=\"kwh\", dtype=\"Float64\")\nafter = before[before.notna()]\nprint(after.index.tolist(), after.sum())",
+      "output": "['S1', 'S3'] 6.0",
+      "lines": [
+        "Import Pandas under the conventional alias pd.",
+        "Pair the three slots with nullable numeric readings and name the field.",
+        "Keep an observed-only view without overwriting the source.",
+        "Check which labels survived and display measured production."
+      ]
+    },
+    {
+      "code": "import pandas as pd\ns = pd.Series([6,0], index=[\"S1\",\"S3\"])\nprint(s.loc[\"S3\"], s.dtype)",
+      "output": "0 int64",
+      "lines": [
+        "Import Pandas in this cell.",
+        "Record both known values with their labels.",
+        "Use loc to read S3 by label and inspect numeric storage."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which Pandas object represents one labeled sequence?",
+      "id": "py-series-1",
+      "answer": "Series",
+      "explanation": "A Series has a single value axis.",
+      "topic": "Give a Series meaningful row labels",
+      "lesson": "py-series",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Series",
+        "DataFrame only"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What property lists Series row labels?",
+      "id": "py-series-2",
+      "answer": "index",
+      "explanation": "The index identifies entries.",
+      "topic": "Give a Series meaningful row labels",
+      "lesson": "py-series",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "A measured zero passes notna.",
+      "id": "py-series-3",
+      "answer": "True",
+      "explanation": "Zero is a known number.",
+      "topic": "Give a Series meaningful row labels",
+      "lesson": "py-series",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which entries are observed in [6, missing, 0]?",
+      "id": "py-series-4",
+      "answer": "6 · 0",
+      "explanation": "Absence and zero have distinct meanings.",
+      "topic": "Give a Series meaningful row labels",
+      "lesson": "py-series",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "6",
+        "0",
+        "Missing"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "6",
+        "0"
+      ]
+    },
+    {
+      "prompt": "How many dimensions does a Series have?",
+      "id": "py-series-5",
+      "answer": "1",
+      "explanation": "It holds one labeled axis.",
+      "topic": "Give a Series meaningful row labels",
+      "lesson": "py-series",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Which marker can a nullable Float64 Series retain?",
+      "id": "py-series-6",
+      "answer": "pd.NA",
+      "explanation": "The nullable representation separates unavailable entries.",
+      "topic": "Give a Series meaningful row labels",
+      "lesson": "py-series",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "pd.NA",
+        "The text required"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Why name the Series kwh?",
+      "id": "py-series-7",
+      "answer": "Document the measured unit",
+      "explanation": "The name provides context.",
+      "topic": "Give a Series meaningful row labels",
+      "lesson": "py-series",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Document the measured unit",
+        "Convert readings automatically"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What is lost by replacing S2 with an invented zero?",
+      "id": "py-series-8",
+      "answer": "Evidence of logger failure",
+      "explanation": "The apparent coverage would increase incorrectly.",
+      "topic": "Give a Series meaningful row labels",
+      "lesson": "py-series",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Evidence of logger failure",
+        "A verified reading"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "One Series indexes A and B and a second only A. Which sum can be missing after ordinary alignment?",
+      "id": "py-series-9",
+      "answer": "B",
+      "explanation": "There is no matching second B value.",
+      "topic": "Give a Series meaningful row labels",
+      "lesson": "py-series",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "B",
+        "A"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-series-trace-first",
+      "lesson": "py-series",
+      "topic": "Give a Series meaningful row labels",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\ns=pd.Series([4,9],index=[\"A\",\"B\"])\nprint(s.loc[\"B\"])",
+      "source": "import pandas as pd\ns=pd.Series([4,9],index=[\"A\",\"B\"])\nprint(s.loc[\"B\"])",
+      "answer": "9",
+      "explanation": "Use the identifier inside loc brackets."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Build a labeled Pandas Series and preserve the difference between zero and missing.",
+      "starter": "import pandas as pd\nbefore = pd.Series([6,pd.NA,0], index=[\"S1\",\"S2\",\"S3\"], name=\"kwh\", dtype=\"Float64\")\nafter = before[before.notna()]\nprint(____)",
+      "solution": "import pandas as pd\nbefore = pd.Series([6,pd.NA,0], index=[\"S1\",\"S2\",\"S3\"], name=\"kwh\", dtype=\"Float64\")\nafter = before[before.notna()]\nprint(after.index.tolist(), after.sum())",
+      "result": "['S1', 'S3'] 6.0",
+      "why": "Check which labels survived and display measured production.",
+      "expected": "Compare with ['S1', 'S3'] 6.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.Series(data, index=labels, name=\"kwh\", dtype=\"Float64\") pairs entries in order. before.notna() gives one True or False per label. Brackets retain the True entries in a separate Series.",
+      "hints": [
+        "An index names rows. dtype identifies how values are represented. pd.NA is an explicit unavailable value. A numeric zero is an observed amount.",
+        "Use notna() and check the inputs against the formula.",
+        "import pandas as pd\nbefore = pd.Series([6,pd.NA,0], index=[\"S1\",\"S2\",\"S3\"], name=\"kwh\", dtype=\"Float64\")\nafter = before[before.____()]\nprint(after.index.tolist(), after.sum())"
+      ]
+    },
+    "first": {
+      "problem": "Print the value labeled B in a Series with A equal to 4 and B equal to 9.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([4,9],index=[\"A\",\"B\"])\nprint(s.loc[\"B\"])",
+      "result": "9",
+      "why": "Use the identifier inside loc brackets.",
+      "expected": "Compare with 9. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.Series(data, index=labels, name=\"kwh\", dtype=\"Float64\") pairs entries in order. before.notna() gives one True or False per label. Brackets retain the True entries in a separate Series.",
+      "hints": [
+        "Use the identifier inside loc brackets.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\ns=____([4,9],index=[\"A\",\"B\"])\nprint(s.loc[\"B\"])"
+      ]
+    },
+    "second": {
+      "problem": "Count available entries in 0, missing and 12.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([0,None,12])\nprint(s.notna().sum())",
+      "result": "2",
+      "why": "The zero passes the availability test.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.Series(data, index=labels, name=\"kwh\", dtype=\"Float64\") pairs entries in order. before.notna() gives one True or False per label. Brackets retain the True entries in a separate Series.",
+      "hints": [
+        "The zero passes the availability test.",
+        "Use notna() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([0,None,12])\nprint(s.____().sum())"
+      ]
+    },
+    "third": {
+      "problem": "Display the label list when no index is supplied for 8 and 9.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([8,9]).index.tolist())",
+      "result": "[0, 1]",
+      "why": "The default positions begin at zero.",
+      "expected": "Compare with [0, 1]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.Series(data, index=labels, name=\"kwh\", dtype=\"Float64\") pairs entries in order. before.notna() gives one True or False per label. Brackets retain the True entries in a separate Series.",
+      "hints": [
+        "The default positions begin at zero.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\nprint(____([8,9]).index.tolist())"
+      ]
+    },
+    "challenge": {
+      "problem": "Add two Series whose labels arrive in different orders. Use A=1 and B=4, then B=2 and A=5. Print the total for A.",
+      "starter": "",
+      "solution": "import pandas as pd\nx=pd.Series([1,4],index=[\"A\",\"B\"])\ny=pd.Series([2,5],index=[\"B\",\"A\"])\nprint((x+y).loc[\"A\"])",
+      "result": "6",
+      "why": "Pandas aligns by label rather than pairing the first two positions.",
+      "expected": "Compare with 6. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.Series(data, index=labels, name=\"kwh\", dtype=\"Float64\") pairs entries in order. before.notna() gives one True or False per label. Brackets retain the True entries in a separate Series.",
+      "hints": [
+        "Pandas aligns by label rather than pairing the first two positions.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\nx=____([1,4],index=[\"A\",\"B\"])\ny=pd.Series([2,5],index=[\"B\",\"A\"])\nprint((x+y).loc[\"A\"])"
+      ]
+    },
+    "debug": {
+      "problem": "Read the value for slot S3 without assuming any numeric label. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\ns=pd.Series([6,0],index=[\"S1\",\"S3\"])\nprint(s.loc[1])",
+      "solution": "import pandas as pd\ns=pd.Series([6,0],index=[\"S1\",\"S3\"])\nprint(s.loc[\"S3\"])",
+      "result": "0",
+      "why": "KeyError occurs because 1 is a position here and no index label equals 1.",
+      "expected": "Observed KeyError: 1. Expected 0. Explain the difference.",
+      "alternative": "Check one source row by hand. pd.Series(data, index=labels, name=\"kwh\", dtype=\"Float64\") pairs entries in order. before.notna() gives one True or False per label. Brackets retain the True entries in a separate Series.",
+      "hints": [
+        "pd.Series(data, index=labels, name=\"kwh\", dtype=\"Float64\") pairs entries in order. before.notna() gives one True or False per label. Brackets retain the True entries in a separate Series.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\ns=____([6,0],index=[\"S1\",\"S3\"])\nprint(s.loc[\"S3\"])"
+      ]
+    },
+    "business": {
+      "problem": "May the team label six kWh as total production across all three slots? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\ns = pd.Series([6,0], index=[\"S1\",\"S3\"])\nprint(s.loc[\"S3\"], s.dtype)",
+      "result": "0 int64",
+      "why": "Call it the observed subtotal. Keep S2 in the raw record, disclose incomplete coverage and request a replacement reading.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. pd.Series(data, index=labels, name=\"kwh\", dtype=\"Float64\") pairs entries in order. before.notna() gives one True or False per label. Brackets retain the True entries in a separate Series.",
+      "hints": [
+        "An index names rows. dtype identifies how values are represented. pd.NA is an explicit unavailable value. A numeric zero is an observed amount.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\ns = ____([6,0], index=[\"S1\",\"S3\"])\nprint(s.loc[\"S3\"], s.dtype)"
+      ]
+    }
+  },
+  "summary": "Call it the observed subtotal. Keep S2 in the raw record, disclose incomplete coverage and request a replacement reading.",
+  "tip": "KeyError occurs because 1 is a position here and no index label equals 1.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "kwh"
+      ],
+      "types": [
+        "Float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "S1",
+          "cells": [
+            "6.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "S2",
+          "cells": [
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "S3",
+          "cells": [
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "kwh"
+      ],
+      "types": [
+        "Float64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "S1",
+          "cells": [
+            "6.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "S3",
+          "cells": [
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "name": "weekly-brief",
+  "title": "Baguio weekend stall performance",
+  "goal": "Draw a two-panel weekly brief showing total sales and revenue per open hour. Decide whether to extend trading hours.",
+  "fields": {
+    "week": "Consecutive weekend number in a six-week pilot",
+    "hours": "Total open hours across both days",
+    "php": "Net sales in pesos for the weekend after refunds"
+  },
+  "policy": "Each weekend is complete. Trading hours changed twice. All shifts are confirmed. Keep refunds in net sales and record costs separately. Check for gaps, repeated weeks and zero hours before calculating rates.",
+  "output": "56700 76\n[800.0, 850.0, 800.0, 750.0, 700.0, 650.0]\n5 2",
+  "question": "Which weekend leads by pesos and which by sales per hour? Design a comparison with separate units and shared week labels before reading the reference.",
+  "decision": "Sales peak in week five at ₱11,200. Hourly yield peaked in week two at ₱850 and fell to ₱650 by week six. Measure contribution during the extra hours and compare similar weekends before extending the pilot.",
+  "challenge": "Calculate the six-week hourly yield from totals. Compare it with the unweighted mean of the six rates and explain which weeks have greater influence.",
+  "explanation": "Validate chronological order and hours. Divide each weekend's net sales by its own open hours. Use idxmax to find the first row label at each maximum. Read the bar and the point for that same weekend on their own labeled scales.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"weekly-brief.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\ndf = pd.read_csv(source)\nassert df.week.tolist() == list(range(1,7)) and df.hours.gt(0).all()\ndf[\"per_hour\"] = df.php / df.hours\nprepared = [{**r, \"php_per_hour\": float(v)} for r,v in zip(raw,df.per_hour,strict=True)]\nprint(df.php.sum(), df.hours.sum())\nprint(df.per_hour.tolist())\nprint(int(df.loc[df.php.idxmax(),\"week\"]), int(df.loc[df.per_hour.idxmax(),\"week\"]))",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "week",
+        "hours",
+        "php"
+      ],
+      "types": [
+        "int",
+        "int",
+        "int"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "1",
+            "10",
+            "8000"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "2",
+            "10",
+            "8500"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "3",
+            "12",
+            "9600"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "4",
+            "12",
+            "9000"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "5",
+            "16",
+            "11200"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "6",
+            "16",
+            "10400"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "week",
+        "hours",
+        "php",
+        "php_per_hour"
+      ],
+      "types": [
+        "int",
+        "int",
+        "int",
+        "float"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "1",
+            "10",
+            "8000",
+            "800.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "2",
+            "10",
+            "8500",
+            "850.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "3",
+            "12",
+            "9600",
+            "800.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "4",
+            "12",
+            "9000",
+            "750.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "5",
+            "16",
+            "11200",
+            "700.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "6",
+            "16",
+            "10400",
+            "650.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

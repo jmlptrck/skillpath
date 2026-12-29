@@ -1,0 +1,228 @@
+{
+  "name": "market-stalls",
+  "title": "Makati weekend market ticket economics",
+  "goal": "Reconcile weekend proceeds and identify a loss-making ticket before repeating a promotion.",
+  "fields": {
+    "ticket": "Unique sale at one stall",
+    "stall": "Product family",
+    "qty": "Whole pieces on ticket",
+    "php": "Price per piece before discount",
+    "off": "Discount in percentage points",
+    "cost": "Production cost per piece",
+    "pack": "Packaging cost per ticket in pesos"
+  },
+  "policy": "The till confirms one line per ticket. All five tickets settled and the discounts apply to every piece. Packaging is paid once per ticket. These figures exclude rent, salaries and tax. A negative contribution may reveal promotion design.",
+  "output": "940 860 640 220\n25.58\n['M2']",
+  "question": "What is M2’s break-even selling price per ticket? Does a positive overall contribution justify giving the same discount to every tea buyer?",
+  "decision": "M2 nets ₱120 against ₱125 in listed costs. Review the promotion before repeating it. All five tickets contribute ₱220 on ₱860 of net sales, before overhead. Keep M2 in the results.",
+  "challenge": "Recalculate M2 with a 15% discount. Explain what else you would need to know before forecasting how many customers would purchase.",
+  "explanation": "Build the list-price total and check each discount is an exact whole peso before using integer division. Subtract per-piece costs and one packaging fee. Compare total contribution to total net sales, then isolate negative tickets for review. Actual fractional discounts require a separate rounding policy.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"market-stalls.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\ndf = pd.read_csv(source)\nassert df[\"ticket\"].is_unique and df[\"off\"].between(0,100).all()\ngross = df[\"qty\"] * df[\"php\"]\ndiscount = gross * df[\"off\"]\nassert (discount % 100 == 0).all()\nnet = gross - discount // 100\nexpenses = df[\"qty\"] * df[\"cost\"] + df[\"pack\"]\nprofit = net - expenses\nprepared = [{**r, \"contribution_php\": int(v)} for r, v in zip(raw, profit, strict=True)]\nprint(gross.sum(), net.sum(), expenses.sum(), profit.sum())\nprint(round(100 * profit.sum() / net.sum(), 2))\nprint(df.loc[profit < 0, \"ticket\"].tolist())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "ticket",
+        "stall",
+        "qty",
+        "php",
+        "off",
+        "cost",
+        "pack"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int",
+        "int",
+        "int",
+        "int"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "M1",
+            "bread",
+            "3",
+            "60",
+            "0",
+            "30",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "M2",
+            "tea",
+            "2",
+            "80",
+            "25",
+            "55",
+            "15"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "M3",
+            "rice",
+            "4",
+            "100",
+            "10",
+            "65",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "M4",
+            "bread",
+            "2",
+            "60",
+            "0",
+            "30",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "M5",
+            "tea",
+            "1",
+            "80",
+            "0",
+            "55",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "ticket",
+        "stall",
+        "qty",
+        "php",
+        "off",
+        "cost",
+        "pack",
+        "contribution_php"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int",
+        "int",
+        "int",
+        "int",
+        "int"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "M1",
+            "bread",
+            "3",
+            "60",
+            "0",
+            "30",
+            "10",
+            "80"
+          ],
+          "duplicate": false,
+          "changed": [
+            7
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "M2",
+            "tea",
+            "2",
+            "80",
+            "25",
+            "55",
+            "15",
+            "-5"
+          ],
+          "duplicate": false,
+          "changed": [
+            7
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "M3",
+            "rice",
+            "4",
+            "100",
+            "10",
+            "65",
+            "20",
+            "80"
+          ],
+          "duplicate": false,
+          "changed": [
+            7
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "M4",
+            "bread",
+            "2",
+            "60",
+            "0",
+            "30",
+            "10",
+            "50"
+          ],
+          "duplicate": false,
+          "changed": [
+            7
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "M5",
+            "tea",
+            "1",
+            "80",
+            "0",
+            "55",
+            "10",
+            "15"
+          ],
+          "duplicate": false,
+          "changed": [
+            7
+          ]
+        }
+      ]
+    }
+  ]
+}

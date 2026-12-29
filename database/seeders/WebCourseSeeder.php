@@ -12,10 +12,16 @@ class WebCourseSeeder extends Seeder
 {
     public function run(CourseCatalog $course): void
     {
+        $this->publish($course);
+        $this->publish(new CourseCatalog('python'));
+    }
+
+    private function publish(CourseCatalog $course): void
+    {
         $units = $course->validated();
-        $path = LearningPath::whereSlug('laravel')->firstOrFail();
+        $path = LearningPath::whereSlug($course->path)->firstOrFail();
         DB::transaction(function () use ($course, $units, $path) {
-            $path->update(['summary' => 'Build web pages from scratch, add JavaScript interactions and process form data with PHP.']);
+            $path->update(['summary' => $course->manifest()['summary'] ?? 'Build web pages from scratch, add JavaScript interactions and process form data with PHP.']);
             foreach ($course->manifest()['modules'] as $entry) {
                 $module = $path->modules()->updateOrCreate(['slug' => $entry['slug']], [
                     'title' => $entry['title'],
@@ -50,7 +56,7 @@ class WebCourseSeeder extends Seeder
                     'scope' => $exam['scope'],
                     'title' => $exam['title'],
                     'type' => 'quiz',
-                    'instructions' => 'Exam mode · '.count($exam['questions']).' questions. Score at least 80%. Complete every item before submitting. Explanations appear after grading. Retakes are unlimited.',
+                    'instructions' => $exam['instructions'] ?? 'Exam mode · '.count($exam['questions']).' questions. Score at least 80%. Complete every item before submitting. Explanations appear after grading. Retakes are unlimited.',
                     'questions' => $exam['questions'],
                 ]);
             }

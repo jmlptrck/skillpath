@@ -1,0 +1,306 @@
+{
+  "name": "churn-snapshot",
+  "title": "Laguna broadband retention study",
+  "goal": "Assess whether the June 1 customer snapshot can support a study of departures through June 30. Report how many outcomes can be trusted before modeling.",
+  "fields": {
+    "row": "Export record in received order",
+    "account": "Service account expected once on June 1",
+    "may_tickets": "Support tickets posted by May 31",
+    "left_june": "1 for departure by June 30, 0 for retained, blank for unresolved",
+    "closure": "Exit reason entered after cancellation, otherwise blank"
+  },
+  "policy": "Eight accounts were eligible. The billing owner requires one definitive June outcome per account. Hold all conflicting versions for reconciliation. A missing exit reason for a retained account is expected. Keep account and closure for audit only.",
+  "output": "9 2 8\n6 3\n['L3', 'L4', 'L6']",
+  "question": "How many accounts have reliable outcomes? What percentage of that subset departed? Which available columns could give away the outcome on June 1?",
+  "decision": "Three of six resolved accounts departed. Do not extend 50% to all eight. Billing must reconcile L3 with L6 and resolve L4. Only May tickets qualify as a candidate predictor. Exclude later closure information and the outcome itself. This sample is too small for dependable modeling.",
+  "challenge": "Bound the departure rate if the two unresolved accounts either both stayed or both departed. Explain why keeping the last duplicate would make an unsupported assumption.",
+  "explanation": "Compare unique account coverage to the billing register. Flag both versions of a repeated key. Require one of the two allowed labels. Mark usable records without deleting anything. Count observed exits only for this subset and return the unresolved source references.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"churn-snapshot.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\ndf = pd.read_csv(source, dtype={\"account\":\"string\"})\nassert df[\"account\"].nunique() == 8\nrepeat = df.duplicated([\"account\"], keep=False)\nknown = df[\"left_june\"].isin([0,1])\nusable = (repeat == False) & known\nprepared = [{**r, \"usable\": bool(v)} for r, v in zip(raw, usable, strict=True)]\nprint(len(df), repeat.sum(), known.sum())\nprint(usable.sum(), int(df.loc[usable, \"left_june\"].sum()))\nprint(df.loc[usable == False, \"row\"].tolist())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "row",
+        "account",
+        "may_tickets",
+        "left_june",
+        "closure"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int",
+        "text"
+      ],
+      "count": 9,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "L1",
+            "071",
+            "1",
+            "0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "L2",
+            "072",
+            "4",
+            "1",
+            "move"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "L3",
+            "073",
+            "2",
+            "0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "L4",
+            "074",
+            "0",
+            "",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "L5",
+            "075",
+            "3",
+            "1",
+            "price"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "L6",
+            "073",
+            "2",
+            "1",
+            "move"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "L7",
+            "076",
+            "0",
+            "0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "L8",
+            "077",
+            "2",
+            "0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 8,
+          "cells": [
+            "L9",
+            "078",
+            "1",
+            "1",
+            "service"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "row",
+        "account",
+        "may_tickets",
+        "left_june",
+        "closure",
+        "usable"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int",
+        "text",
+        "bool"
+      ],
+      "count": 9,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "L1",
+            "071",
+            "1",
+            "0",
+            "",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "L2",
+            "072",
+            "4",
+            "1",
+            "move",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "L3",
+            "073",
+            "2",
+            "0",
+            "",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "L4",
+            "074",
+            "0",
+            "",
+            "",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "L5",
+            "075",
+            "3",
+            "1",
+            "price",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "L6",
+            "073",
+            "2",
+            "1",
+            "move",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "L7",
+            "076",
+            "0",
+            "0",
+            "",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "L8",
+            "077",
+            "2",
+            "0",
+            "",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 8,
+          "cells": [
+            "L9",
+            "078",
+            "1",
+            "1",
+            "service",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

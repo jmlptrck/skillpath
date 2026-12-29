@@ -1,0 +1,428 @@
+{
+  "slug": "py-churn-logit",
+  "title": "Estimate churn probabilities",
+  "topic": "Estimate churn probabilities",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-r-squared",
+  "goal": "Fit logistic regression and turn validation probabilities into a review list.",
+  "intro": "A subscription company defines churn as no renewal within 30 days. The only input here is prior days inactive. The first six members are training histories and the last two are validation examples. A flag sends a record to a human reviewer.",
+  "discussion": "Logistic regression forms a weighted score and maps it to a probability between zero and one. Larger values favor class one when its coefficient is positive. The model learns from both classes and uses regularization to limit extreme weights. A policy threshold translates probabilities into actions. Compare calibration and contact costs on larger validation data before relying on the numbers.",
+  "terms": "For score z = a + bx, x is days inactive, b is its learned weight and a is a constant. p = 1 ÷ (1 + exp(−z)) is the probability of class one. exp raises the natural base e to a power.",
+  "analogy": "A fuel gauge gives a continuous reading while a warning lamp switches on at a chosen level.",
+  "syntax": "Class labels are ordered 0 then 1. Select every row of column one for churn. Preserve full precision for threshold decisions and round for display only.",
+  "manual": "For an illustrative score z = 0, exp(0) = 1 so p = 1 ÷ 2 = 0.5. At z = ln(3), exp(−z) = 1 ÷ 3, so p = 0.75. These examples explain the curve independently of the fitted weights.",
+  "decision": "Should the company automatically cancel high-risk accounts?",
+  "summary": "Use a 0.60 threshold only to prioritize voluntary assistance. Check classification mistakes, customer consent and probability calibration before a trial. A high model score never confirms a future event.",
+  "tip": "The first probability refers to class zero, renewal. Verify classes_ before interpreting a column.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fit",
+    "print",
+    "predict_proba",
+    "tolist",
+    "sum",
+    "LogisticRegression",
+    "iloc",
+    "round",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(after[\"risk\"].round(3).tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a classifier for a binary outcome.",
+        "Fit only historical labels. Check class order before selecting a probability column.",
+        "Create an independent view of the two reserved records.",
+        "Class labels are ordered 0 then 1. Select every row of column one for churn. Preserve full precision for threshold decisions and round for display only.",
+        "Compare the probability of churn for the two validation members."
+      ],
+      "output": "[0.275, 0.725]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint((after[\"risk\"]>=.60).sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a classifier for a binary outcome.",
+        "Fit only historical labels. Check class order before selecting a probability column.",
+        "Create an independent view of the two reserved records.",
+        "Class labels are ordered 0 then 1. Select every row of column one for churn. Preserve full precision for threshold decisions and round for display only.",
+        "Count records meeting or exceeding the review threshold."
+      ],
+      "output": "1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Fit logistic regression and turn validation probabilities into a review list.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\n____\nprint(after[\"risk\"].round(3).tolist())",
+      "expected": "Check your result against [0.275, 0.725]. Explain what changed and what stayed the same.",
+      "hints": [
+        "For score z = a + bx, x is days inactive, b is its learned weight and a is a constant. p = 1 ÷ (1 + exp(−z)) is the probability of class one. exp raises the natural base e to a power.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = ____\nprint(after[\"risk\"].round(3).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(after[\"risk\"].round(3).tolist())",
+      "result": "[0.275, 0.725]",
+      "why": "Class labels are ordered 0 then 1. Select every row of column one for churn. Preserve full precision for threshold decisions and round for display only.",
+      "alternative": "Count records meeting or exceeding the review threshold."
+    },
+    "first": {
+      "problem": "Print the learned class order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(____)",
+      "expected": "Check your result against [0, 1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Inspect fitted labels in probability order.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(model.classes_.____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(model.classes_.tolist())",
+      "result": "[0, 1]",
+      "why": "Inspect fitted labels in probability order.",
+      "alternative": "For an illustrative score z = 0, exp(0) = 1 so p = 1 ÷ 2 = 0.5. At z = ln(3), exp(−z) = 1 ÷ 3, so p = 0.75. These examples explain the curve independently of the fitted weights."
+    },
+    "second": {
+      "problem": "Find inactivity lengths selected at a 60 percent threshold.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(____)",
+      "expected": "Check your result against [5]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Filter with full-precision scores.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(after.____[after[\"risk\"]>=.60,\"inactive\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(after.loc[after[\"risk\"]>=.60,\"inactive\"].tolist())",
+      "result": "[5]",
+      "why": "Filter with full-precision scores.",
+      "alternative": "For an illustrative score z = 0, exp(0) = 1 so p = 1 ÷ 2 = 0.5. At z = ln(3), exp(−z) = 1 ÷ 3, so p = 0.75. These examples explain the curve independently of the fitted weights."
+    },
+    "third": {
+      "problem": "Count actual churn events in validation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "One marks nonrenewal.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(after[\"churn\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(after[\"churn\"].sum())",
+      "result": "1",
+      "why": "One marks nonrenewal.",
+      "alternative": "For an illustrative score z = 0, exp(0) = 1 so p = 1 ÷ 2 = 0.5. At z = ln(3), exp(−z) = 1 ÷ 3, so p = 0.75. These examples explain the curve independently of the fitted weights."
+    },
+    "challenge": {
+      "problem": "Compare the number selected at a very high cutoff of 0.99.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(____)",
+      "expected": "Check your result against 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "A stricter cutoff can reduce outreach and miss more events.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint((after[\"risk\"]>=.99).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint((after[\"risk\"]>=.99).sum())",
+      "result": "0",
+      "why": "A stricter cutoff can reduce outreach and miss more events.",
+      "alternative": "For an illustrative score z = 0, exp(0) = 1 so p = 1 ÷ 2 = 0.5. At z = ln(3), exp(−z) = 1 ÷ 3, so p = 0.75. These examples explain the curve independently of the fitted weights."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Fit logistic regression and turn validation probabilities into a review list.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,0]\nprint(after[\"risk\"].round(3).tolist())",
+      "expected": "Observed [0.725, 0.275]. Expected [0.275, 0.725]. Identify the cause and explain the business risk.",
+      "hints": [
+        "For score z = a + bx, x is days inactive, b is its learned weight and a is a constant. p = 1 ÷ (1 + exp(−z)) is the probability of class one. exp raises the natural base e to a power.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\n____\nprint(after[\"risk\"].round(3).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(after[\"risk\"].round(3).tolist())",
+      "result": "[0.275, 0.725]",
+      "why": "The first probability refers to class zero, renewal. Verify classes_ before interpreting a column.",
+      "alternative": "Class labels are ordered 0 then 1. Select every row of column one for churn. Preserve full precision for threshold decisions and round for display only."
+    },
+    "business": {
+      "problem": "Should the company automatically cancel high-risk accounts? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Count records meeting or exceeding the review threshold.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint((after[\"risk\"]>=.60).sum())",
+      "result": "1",
+      "why": "Use a 0.60 threshold only to prioritize voluntary assistance. Check classification mistakes, customer consent and probability calibration before a trial. A high model score never confirms a future event.",
+      "alternative": "For an illustrative score z = 0, exp(0) = 1 so p = 1 ÷ 2 = 0.5. At z = ln(3), exp(−z) = 1 ÷ 3, so p = 0.75. These examples explain the curve independently of the fitted weights."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-churn-logit-1",
+      "lesson": "py-churn-logit",
+      "topic": "Estimate churn probabilities",
+      "prompt": "Which class marks churn?",
+      "answer": "1",
+      "explanation": "One means the member did not renew.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-churn-logit-2",
+      "lesson": "py-churn-logit",
+      "topic": "Estimate churn probabilities",
+      "prompt": "Which method estimates probability by class?",
+      "answer": "predict_proba",
+      "explanation": "It returns one column for each fitted label.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-churn-logit-3",
+      "lesson": "py-churn-logit",
+      "topic": "Estimate churn probabilities",
+      "prompt": "At score zero what probability does the logistic curve give?",
+      "answer": "0.5",
+      "explanation": "The denominator is two.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-churn-logit-4",
+      "lesson": "py-churn-logit",
+      "topic": "Estimate churn probabilities",
+      "prompt": "What should inform an outreach threshold?",
+      "answer": "Review capacity · Cost of missed churn",
+      "explanation": "Choose actions based on costs and constraints.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Review capacity",
+        "Cost of missed churn",
+        "Customer ID order"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Review capacity",
+        "Cost of missed churn"
+      ]
+    },
+    {
+      "id": "py-churn-logit-5",
+      "lesson": "py-churn-logit",
+      "topic": "Estimate churn probabilities",
+      "prompt": "Is logistic regression used for classification here?",
+      "answer": "Yes",
+      "explanation": "The target consists of two classes.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-churn-logit-6",
+      "lesson": "py-churn-logit",
+      "topic": "Estimate churn probabilities",
+      "prompt": "What does column zero represent for labels ordered zero and one?",
+      "answer": "Renewal",
+      "explanation": "It refers to the first class.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Renewal",
+        "Churn"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-churn-logit-7",
+      "lesson": "py-churn-logit",
+      "topic": "Estimate churn probabilities",
+      "prompt": "What happens to the number flagged when the threshold increases?",
+      "answer": "It cannot increase",
+      "explanation": "Only cases passing the higher bar remain.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "It cannot increase",
+        "It must double"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-churn-logit-8",
+      "lesson": "py-churn-logit",
+      "topic": "Estimate churn probabilities",
+      "prompt": "Why retain full probability precision for selection?",
+      "answer": "Rounding can move a record across the cutoff",
+      "explanation": "Display rounding can change borderline actions.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Rounding can move a record across the cutoff",
+        "Labels cease to be binary"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-churn-logit-trace-first",
+      "lesson": "py-churn-logit",
+      "topic": "Estimate churn probabilities",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(model.classes_.tolist())",
+      "answer": "[0, 1]",
+      "explanation": "Inspect fitted labels in probability order.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(model.classes_.tolist())"
+    },
+    {
+      "id": "py-churn-logit-trace-third",
+      "lesson": "py-churn-logit",
+      "topic": "Estimate churn probabilities",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(after[\"churn\"].sum())",
+      "answer": "1",
+      "explanation": "One marks nonrenewal.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"inactive\":[0,1,2,6,7,8,3,5],\"churn\":[0,0,0,1,1,1,0,1]})\nafter = before.copy()\nfrom sklearn.linear_model import LogisticRegression\nmodel = LogisticRegression().fit(before.iloc[:6][[\"inactive\"]],before[\"churn\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"risk\"] = model.predict_proba(after[[\"inactive\"]])[:,1]\nprint(after[\"churn\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "inactive",
+        "churn"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "2",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "6",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "7",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "8",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "3",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "7",
+          "cells": [
+            "5",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "inactive",
+        "churn",
+        "risk"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "6",
+          "cells": [
+            "3.0",
+            "0.0",
+            "0.2745932316984893"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "7",
+          "cells": [
+            "5.0",
+            "1.0",
+            "0.7253678695643464"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

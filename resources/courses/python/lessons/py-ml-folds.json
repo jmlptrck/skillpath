@@ -1,0 +1,416 @@
+{
+  "slug": "py-ml-folds",
+  "title": "Use cross-validation to compare rules",
+  "topic": "Use cross-validation to compare rules",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-ml-complexity",
+  "goal": "Trace three validation folds and convert negative loss scores back to order units.",
+  "intro": "Six independently sampled food stalls report daily order counts. To rehearse validation, rotate the held-out pair and learn a new constant mean on the other four stalls each time. The final test sample stays outside this exercise.",
+  "discussion": "Cross-validation estimates how a training procedure performs on unseen examples. Each fold takes a turn as validation. The fitted objects are separate. Put any learned preparation inside a pipeline before scoring so it is relearned each time. Ordered pairs here are for hand checking. Shuffle independent rows with a documented seed in a real study. Keep related stalls together or use forward splits for dates.",
+  "terms": "A fold is a subset used for validation in one round. A scorer follows a larger-is-better convention, so a loss like MAE is returned with its sign reversed.",
+  "analogy": "Take turns covering one section of a price list while guessing its prices from the other sections.",
+  "syntax": "Negate the numeric array to restore nonnegative losses. Each result row summarizes a validation fold. An explicit KFold object would give control over shuffling.",
+  "manual": "Hold out 2 and 4. The mean of 6, 8, 10, 12 is 9 and MAE is (7 + 5) ÷ 2 = 6. Holding out 6 and 8 gives mean 7 and MAE 1. Holding out 10 and 12 gives mean 5 and MAE 6.",
+  "decision": "Would reporting just the second fold be fair?",
+  "summary": "Report all three errors and their mean of 4.33 orders. The second fold happens to sit near the training mean. Check more varied stalls before relying on a constant.",
+  "tip": "Raw negative loss scores are useful for ranking but would report impossible negative absolute errors. Convert signs once.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "DummyRegressor",
+    "cross_val_score",
+    "print",
+    "tolist",
+    "mean",
+    "sum",
+    "round",
+    "loc",
+    "max",
+    "min",
+    "idxmin",
+    "iloc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(after[\"mae\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a baseline estimator that ignores the inputs.",
+        "Import the helper for repeated training and validation.",
+        "Use a new training mean for every fold. The stall code only supplies row positions to this input-ignoring estimator.",
+        "Use three consecutive folds for this regression trace. Obtain one negative MAE per fold.",
+        "Negate the numeric array to restore nonnegative losses. Each result row summarizes a validation fold. An explicit KFold object would give control over shuffling.",
+        "Verify each positive error against the manual calculation."
+      ],
+      "output": "[6.0, 1.0, 6.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(round(after[\"mae\"].mean(),2))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a baseline estimator that ignores the inputs.",
+        "Import the helper for repeated training and validation.",
+        "Use a new training mean for every fold. The stall code only supplies row positions to this input-ignoring estimator.",
+        "Use three consecutive folds for this regression trace. Obtain one negative MAE per fold.",
+        "Negate the numeric array to restore nonnegative losses. Each result row summarizes a validation fold. An explicit KFold object would give control over shuffling.",
+        "Summarize the three equal-sized validation folds."
+      ],
+      "output": "4.33"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Trace three validation folds and convert negative loss scores back to order units.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\n____\nprint(after[\"mae\"].tolist())",
+      "expected": "Check your result against [6.0, 1.0, 6.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A fold is a subset used for validation in one round. A scorer follows a larger-is-better convention, so a loss like MAE is returned with its sign reversed.",
+        "Try DummyRegressor(). DummyRegressor(strategy=\"mean\") predicts the training mean for every record.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = ____\nprint(after[\"mae\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(after[\"mae\"].tolist())",
+      "result": "[6.0, 1.0, 6.0]",
+      "why": "Negate the numeric array to restore nonnegative losses. Each result row summarizes a validation fold. An explicit KFold object would give control over shuffling.",
+      "alternative": "Summarize the three equal-sized validation folds."
+    },
+    "first": {
+      "problem": "Compute the training mean when holding out the first pair.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nprint(____)",
+      "expected": "Check your result against 9.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Exclude the validation pair.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nprint(before[\"orders\"].____[2:].mean())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nprint(before[\"orders\"].iloc[2:].mean())",
+      "result": "9.0",
+      "why": "Exclude the validation pair.",
+      "alternative": "Hold out 2 and 4. The mean of 6, 8, 10, 12 is 9 and MAE is (7 + 5) ÷ 2 = 6. Holding out 6 and 8 gives mean 7 and MAE 1. Holding out 10 and 12 gives mean 5 and MAE 6."
+    },
+    "second": {
+      "problem": "Print the best fold number.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Find the row with smallest restored loss.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(after.____[after[\"mae\"].idxmin(),\"fold\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(after.loc[after[\"mae\"].idxmin(),\"fold\"])",
+      "result": "2",
+      "why": "Find the row with smallest restored loss.",
+      "alternative": "Hold out 2 and 4. The mean of 6, 8, 10, 12 is 9 and MAE is (7 + 5) ÷ 2 = 6. Holding out 6 and 8 gives mean 7 and MAE 1. Holding out 10 and 12 gives mean 5 and MAE 6."
+    },
+    "third": {
+      "problem": "Calculate the spread between worst and best fold MAE.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(____)",
+      "expected": "Check your result against 5.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "A wide range warns about sensitivity to composition.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(after[\"mae\"].____()-after[\"mae\"].min())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(after[\"mae\"].max()-after[\"mae\"].min())",
+      "result": "5.0",
+      "why": "A wide range warns about sensitivity to composition.",
+      "alternative": "Hold out 2 and 4. The mean of 6, 8, 10, 12 is 9 and MAE is (7 + 5) ÷ 2 = 6. Holding out 6 and 8 gives mean 7 and MAE 1. Holding out 10 and 12 gives mean 5 and MAE 6."
+    },
+    "challenge": {
+      "problem": "Reconstruct total absolute error across all validation predictions.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(____)",
+      "expected": "Check your result against 26.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Each fold describes two held-out predictions.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint((after[\"mae\"]*2).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint((after[\"mae\"]*2).sum())",
+      "result": "26.0",
+      "why": "Each fold describes two held-out predictions.",
+      "alternative": "Hold out 2 and 4. The mean of 6, 8, 10, 12 is 9 and MAE is (7 + 5) ÷ 2 = 6. Holding out 6 and 8 gives mean 7 and MAE 1. Holding out 10 and 12 gives mean 5 and MAE 6."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Trace three validation folds and convert negative loss scores back to order units.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":scores})\nprint(after[\"mae\"].tolist())",
+      "expected": "Observed [-6.0, -1.0, -6.0]. Expected [6.0, 1.0, 6.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A fold is a subset used for validation in one round. A scorer follows a larger-is-better convention, so a loss like MAE is returned with its sign reversed.",
+        "Try DummyRegressor(). DummyRegressor(strategy=\"mean\") predicts the training mean for every record.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\n____\nprint(after[\"mae\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(after[\"mae\"].tolist())",
+      "result": "[6.0, 1.0, 6.0]",
+      "why": "Raw negative loss scores are useful for ranking but would report impossible negative absolute errors. Convert signs once.",
+      "alternative": "Negate the numeric array to restore nonnegative losses. Each result row summarizes a validation fold. An explicit KFold object would give control over shuffling."
+    },
+    "business": {
+      "problem": "Would reporting just the second fold be fair? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Summarize the three equal-sized validation folds.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(round(after[\"mae\"].mean(),2))",
+      "result": "4.33",
+      "why": "Report all three errors and their mean of 4.33 orders. The second fold happens to sit near the training mean. Check more varied stalls before relying on a constant.",
+      "alternative": "Hold out 2 and 4. The mean of 6, 8, 10, 12 is 9 and MAE is (7 + 5) ÷ 2 = 6. Holding out 6 and 8 gives mean 7 and MAE 1. Holding out 10 and 12 gives mean 5 and MAE 6."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-ml-folds-1",
+      "lesson": "py-ml-folds",
+      "topic": "Use cross-validation to compare rules",
+      "prompt": "How many stalls fit the mean in each round?",
+      "answer": "4",
+      "explanation": "Two of six are reserved at a time.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-folds-2",
+      "lesson": "py-ml-folds",
+      "topic": "Use cross-validation to compare rules",
+      "prompt": "Which function runs the repeated scoring procedure?",
+      "answer": "cross_val_score",
+      "explanation": "It returns one score for each split.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-folds-3",
+      "lesson": "py-ml-folds",
+      "topic": "Use cross-validation to compare rules",
+      "prompt": "What does a returned score of minus six mean here?",
+      "answer": "MAE of six orders",
+      "explanation": "Scikit-learn negates losses for ranking.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "MAE of six orders",
+        "A negative order count"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-folds-4",
+      "lesson": "py-ml-folds",
+      "topic": "Use cross-validation to compare rules",
+      "prompt": "Which steps happen in every fold?",
+      "answer": "Fit on that fold's training part · Measure held-out errors",
+      "explanation": "The test set remains independent.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Fit on that fold's training part",
+        "Measure held-out errors",
+        "Refit on the final test set"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Fit on that fold's training part",
+        "Measure held-out errors"
+      ]
+    },
+    {
+      "id": "py-ml-folds-5",
+      "lesson": "py-ml-folds",
+      "topic": "Use cross-validation to compare rules",
+      "prompt": "Which fold has the smallest miss?",
+      "answer": "2",
+      "explanation": "The middle pair mirrors its training average.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-folds-6",
+      "lesson": "py-ml-folds",
+      "topic": "Use cross-validation to compare rules",
+      "prompt": "Should preprocessing be fitted before splitting all folds?",
+      "answer": "No",
+      "explanation": "Validation information would enter each fitted transformation.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-folds-7",
+      "lesson": "py-ml-folds",
+      "topic": "Use cross-validation to compare rules",
+      "prompt": "Which strategy ignores features and predicts the training average?",
+      "answer": "mean",
+      "explanation": "DummyRegressor can use the arithmetic mean.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-folds-8",
+      "lesson": "py-ml-folds",
+      "topic": "Use cross-validation to compare rules",
+      "prompt": "Which split design better fits future demand?",
+      "answer": "Forward time splits",
+      "explanation": "Training should precede forecast dates.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Forward time splits",
+        "Arbitrary random future-past mixing"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-folds-trace-first",
+      "lesson": "py-ml-folds",
+      "topic": "Use cross-validation to compare rules",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nprint(before[\"orders\"].iloc[2:].mean())",
+      "answer": "9.0",
+      "explanation": "Exclude the validation pair.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nprint(before[\"orders\"].iloc[2:].mean())"
+    },
+    {
+      "id": "py-ml-folds-trace-third",
+      "lesson": "py-ml-folds",
+      "topic": "Use cross-validation to compare rules",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(after[\"mae\"].max()-after[\"mae\"].min())",
+      "answer": "5.0",
+      "explanation": "A wide range warns about sensitivity to composition.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":[1,2,3,4,5,6],\"orders\":[2,4,6,8,10,12]})\nafter = before.copy()\nfrom sklearn.dummy import DummyRegressor\nfrom sklearn.model_selection import cross_val_score\nmodel = DummyRegressor(strategy=\"mean\")\nscores = cross_val_score(model,before[[\"stall\"]],before[\"orders\"],cv=3,scoring=\"neg_mean_absolute_error\")\nafter = pd.DataFrame({\"fold\":[1,2,3],\"mae\":-scores})\nprint(after[\"mae\"].max()-after[\"mae\"].min())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "stall",
+        "orders"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2",
+            "4"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3",
+            "6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "4",
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "5",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "6",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "fold",
+        "mae"
+      ],
+      "types": [
+        "int64",
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1.0",
+            "6.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2.0",
+            "1.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3.0",
+            "6.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

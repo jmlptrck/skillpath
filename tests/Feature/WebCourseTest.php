@@ -15,12 +15,24 @@ beforeEach(function () {
     $this->first = Lesson::whereSlug('first-page')->firstOrFail();
 });
 
+test('code choices keep literal namespace separators and reject unlisted or repeated answers', function () {
+    $question = ['choices' => ['\\', '/', 'echo "x,y";']];
+    $accepts = fn ($value, $format) => validator(['item' => $value], [
+        'item' => Assessment::answerRules($question + ['format' => $format]),
+    ])->passes();
+    expect($accepts('\\', 'choice'))->toBeTrue()
+        ->and($accepts(['\\', 'echo "x,y";'], 'multi'))->toBeTrue()
+        ->and($accepts('x', 'choice'))->toBeFalse()
+        ->and($accepts(['/', '/'], 'multi'))->toBeFalse()
+        ->and($accepts([['/']], 'multi'))->toBeFalse();
+});
+
 test('all published lessons have a matching reader and gradeable practice bank', function () {
     $this->learner->free_study = true;
     $this->learner->save();
     $units = app(CourseCatalog::class)->validated();
     expect(count($units))->toBeGreaterThanOrEqual(30);
-    expect(Lesson::where('course', true)->count())->toBe(count($units));
+    expect(Lesson::where('course', true)->whereRelation('learningPath', 'slug', 'laravel')->count())->toBe(count($units));
     $this->artisan('course:check')->assertSuccessful();
     foreach ($units as $slug => $unit) {
         $response = $this->get(route('lessons.show', ['lesson' => $slug]))
@@ -106,7 +118,7 @@ test('new lessons appear in filtered search and the personal library', function 
 });
 
 test('catalog refuses defective content before it can be published', function (string $path, mixed $value) {
-    $catalog = Mockery::mock(CourseCatalog::class)->makePartial();
+    $catalog = Mockery::mock(CourseCatalog::class, ['laravel'])->makePartial();
     $lesson = app(CourseCatalog::class)->lesson('first-page');
     data_set($lesson, $path, $value);
     $catalog->shouldReceive('lesson')->with('first-page')->andReturn($lesson);
@@ -118,9 +130,9 @@ test('catalog refuses defective content before it can be published', function (s
 ]);
 
 test('course exams require completion in guided mode and never replace lesson mastery', function () {
-    $exams = Assessment::where('scope', '!=', 'lesson')->get();
+    $exams = Assessment::where('scope', '!=', 'lesson')->whereRelation('lesson.learningPath', 'slug', 'laravel')->get();
     expect($exams->where('scope', 'module'))->toHaveCount(count(app(CourseCatalog::class)->manifest()['modules']))
-        ->and($exams->where('scope', 'level'))->toHaveCount(2);
+        ->and($exams->where('scope', 'level'))->toHaveCount(count(app(CourseCatalog::class)->manifest()['completed_levels']));
     foreach ($exams as $exam) {
         $url = route('activities.show', ['assessment' => $exam->slug]);
         $this->get($url)->assertSee('This lesson has a prerequisite');
@@ -143,7 +155,7 @@ test('course exams require completion in guided mode and never replace lesson ma
             ->assertSee($exam->questions[0]['explanation']);
     }
     expect($this->learner->rewards()->sum('points'))->toBe($exams->count() * 30)
-        ->and(app(Performance::class)->topics($this->learner))->toHaveCount(Lesson::where('course', true)->distinct()->count('topic'));
+        ->and(app(Performance::class)->topics($this->learner))->toHaveCount(Lesson::where('course', true)->whereRelation('learningPath', 'slug', 'laravel')->distinct()->count('topic'));
     $this->actingAs(User::factory()->create())->get(route('attempts.show', ['attempt' => $attempt->id]))->assertNotFound();
 });
 
@@ -170,7 +182,7 @@ test('multiple selection requires the complete valid set and supports private re
 });
 
 test('project entries cannot omit functional requirements', function () {
-    $catalog = Mockery::mock(CourseCatalog::class)->makePartial();
+    $catalog = Mockery::mock(CourseCatalog::class, ['laravel'])->makePartial();
     $catalog->shouldReceive('manifest')->andReturn(app(CourseCatalog::class)->manifest() + [
         'projects' => [['title' => 'Test', 'overview' => 'Case', 'scenario' => 'School', 'objectives' => ['Plan']]],
     ]);

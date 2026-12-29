@@ -1,0 +1,393 @@
+{
+  "slug": "py-join-keys",
+  "title": "Check primary and foreign keys before matching",
+  "topic": "Check primary and foreign keys before matching",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-stack-batches",
+  "goal": "Verify customer key coverage without confusing multiple orders with duplicate customers.",
+  "intro": "A customer master lists C1 and C2. The orders file has three tickets, two from C1 and one from C3. Operations asks how many orders can receive a verified region.",
+  "discussion": "A primary key identifies one master record and must be complete and unique. A foreign key refers to that master and can repeat across transactions. Confirm that both sides use the same code format and that missing keys are reviewed separately. Pandas can match null keys to each other, so reject unknown master keys before matching. Use membership when only coverage is needed.",
+  "terms": "Referential integrity means each required reference points to an approved master record.",
+  "analogy": "Several library loans can legitimately point to one reader card.",
+  "syntax": "isin compares each order’s customer with the approved list. It returns one Boolean per order without adding rows.",
+  "manual": "Three orders include two C1 references and one C3. C1 is present, C3 is absent. Two orders match while only one distinct customer matches. C2 has no order in this batch.",
+  "decision": "Should the missing C3 order be deleted from sales?",
+  "summary": "Keep all three orders. Flag C3 for the master owner and mark the region unresolved. A missing lookup cannot prove the underlying sale is invalid.",
+  "tip": "An order-level uniqueness test penalizes repeat customers and approves an unmatched identifier.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pd.Series",
+    "isin",
+    "print",
+    "tolist",
+    "nunique",
+    "sorted",
+    "sum",
+    "unique",
+    "set",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = before[\"customer\"].isin(master)\nprint(after[\"known\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use a verified complete master list for this small example.",
+        "isin compares each order’s customer with the approved list. It returns one Boolean per order without adding rows.",
+        "Observe that both orders from C1 are supported."
+      ],
+      "output": "[True, True, False]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = before[\"customer\"].isin(master)\nprint(after[\"known\"].sum(),after.loc[after[\"known\"],\"customer\"].nunique())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use a verified complete master list for this small example.",
+        "isin compares each order’s customer with the approved list. It returns one Boolean per order without adding rows.",
+        "Report matched orders and matched distinct customers separately."
+      ],
+      "output": "2 1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Verify customer key coverage without confusing multiple orders with duplicate customers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\n____\nprint(after[\"known\"].tolist())",
+      "expected": "Check your result against [True, True, False]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Referential integrity means each required reference points to an approved master record.",
+        "Try pd.Series(). pd.Series([6, 0], index=['a','b'], name='kwh') creates a labeled column.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = ____\nprint(after[\"known\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = before[\"customer\"].isin(master)\nprint(after[\"known\"].tolist())",
+      "result": "[True, True, False]",
+      "why": "isin compares each order’s customer with the approved list. It returns one Boolean per order without adding rows.",
+      "alternative": "Report matched orders and matched distinct customers separately."
+    },
+    "first": {
+      "problem": "Count unique order numbers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nprint(____)",
+      "expected": "Check your result against 3. Explain what changed and what stayed the same.",
+      "hints": [
+        "Each ticket should occur once here.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nprint(before[\"order\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nprint(before[\"order\"].nunique())",
+      "result": "3",
+      "why": "Each ticket should occur once here.",
+      "alternative": "Three orders include two C1 references and one C3. C1 is present, C3 is absent. Two orders match while only one distinct customer matches. C2 has no order in this batch."
+    },
+    "second": {
+      "problem": "List the customers missing from the master.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = before[\"customer\"].isin(master)\nprint(____)",
+      "expected": "Check your result against ['C3']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the failed membership mask.",
+        "Try unique(). s.unique() returns distinct values in encounter order, so B,A,B gives B,A.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = before[\"customer\"].isin(master)\nprint(after.____[after[\"known\"]==False,\"customer\"].unique().tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = before[\"customer\"].isin(master)\nprint(after.loc[after[\"known\"]==False,\"customer\"].unique().tolist())",
+      "result": "['C3']",
+      "why": "Use the failed membership mask.",
+      "alternative": "Three orders include two C1 references and one C3. C1 is present, C3 is absent. Two orders match while only one distinct customer matches. C2 has no order in this batch."
+    },
+    "third": {
+      "problem": "Count distinct foreign key values.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Repeat business reduces customer count relative to orders.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nprint(before[\"customer\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nprint(before[\"customer\"].nunique())",
+      "result": "2",
+      "why": "Repeat business reduces customer count relative to orders.",
+      "alternative": "Three orders include two C1 references and one C3. C1 is present, C3 is absent. Two orders match while only one distinct customer matches. C2 has no order in this batch."
+    },
+    "challenge": {
+      "problem": "Find master customers without orders.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = before[\"customer\"].isin(master)\nprint(____)",
+      "expected": "Check your result against ['C2']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Reverse the direction of the coverage check.",
+        "Try sorted(). Use sorted(items, key=None, reverse=False) for a new ordered list.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = before[\"customer\"].isin(master)\nprint(sorted(set(master)-se____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = before[\"customer\"].isin(master)\nprint(sorted(set(master)-set(after[\"customer\"])))",
+      "result": "['C2']",
+      "why": "Reverse the direction of the coverage check.",
+      "alternative": "Three orders include two C1 references and one C3. C1 is present, C3 is absent. Two orders match while only one distinct customer matches. C2 has no order in this batch."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Verify customer key coverage without confusing multiple orders with duplicate customers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = before[\"customer\"].duplicated(keep=False)==False\nprint(after[\"known\"].tolist())",
+      "expected": "Observed [False, False, True]. Expected [True, True, False]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Referential integrity means each required reference points to an approved master record.",
+        "Try pd.Series(). pd.Series([6, 0], index=['a','b'], name='kwh') creates a labeled column.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\n____\nprint(after[\"known\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = before[\"customer\"].isin(master)\nprint(after[\"known\"].tolist())",
+      "result": "[True, True, False]",
+      "why": "An order-level uniqueness test penalizes repeat customers and approves an unmatched identifier.",
+      "alternative": "isin compares each order’s customer with the approved list. It returns one Boolean per order without adding rows."
+    },
+    "business": {
+      "problem": "Should the missing C3 order be deleted from sales? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Report matched orders and matched distinct customers separately.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = before[\"customer\"].isin(master)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nafter = before.copy()\nmaster = pd.Series([\"C1\",\"C2\"])\nafter[\"known\"] = before[\"customer\"].isin(master)\nprint(after[\"known\"].sum(),after.loc[after[\"known\"],\"customer\"].nunique())",
+      "result": "2 1",
+      "why": "Keep all three orders. Flag C3 for the master owner and mark the region unresolved. A missing lookup cannot prove the underlying sale is invalid.",
+      "alternative": "Three orders include two C1 references and one C3. C1 is present, C3 is absent. Two orders match while only one distinct customer matches. C2 has no order in this batch."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-join-keys-1",
+      "lesson": "py-join-keys",
+      "topic": "Check primary and foreign keys before matching",
+      "prompt": "What key identifies one customer master record?",
+      "answer": "Primary key",
+      "explanation": "It identifies the parent record.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Primary key",
+        "Order line quantity"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-join-keys-2",
+      "lesson": "py-join-keys",
+      "topic": "Check primary and foreign keys before matching",
+      "prompt": "What role does customer play on orders?",
+      "answer": "Foreign key",
+      "explanation": "It references the customer master.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Foreign key",
+        "Order total"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-join-keys-3",
+      "lesson": "py-join-keys",
+      "topic": "Check primary and foreign keys before matching",
+      "prompt": "Must each foreign key appear only once across purchases?",
+      "answer": "No",
+      "explanation": "One buyer may place several orders.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-join-keys-4",
+      "lesson": "py-join-keys",
+      "topic": "Check primary and foreign keys before matching",
+      "prompt": "Which requirements apply to the master primary key?",
+      "answer": "Unique · Present",
+      "explanation": "Every customer needs an unambiguous key.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Unique",
+        "Present",
+        "High spending"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Unique",
+        "Present"
+      ]
+    },
+    {
+      "id": "py-join-keys-5",
+      "lesson": "py-join-keys",
+      "topic": "Check primary and foreign keys before matching",
+      "prompt": "Which customer lacks an approved master entry?",
+      "answer": "C3",
+      "explanation": "Only C1 and C2 appear there.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-join-keys-6",
+      "lesson": "py-join-keys",
+      "topic": "Check primary and foreign keys before matching",
+      "prompt": "Which master customer has no orders?",
+      "answer": "C2",
+      "explanation": "No order references C2.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-join-keys-7",
+      "lesson": "py-join-keys",
+      "topic": "Check primary and foreign keys before matching",
+      "prompt": "What does isin contribute without a merge?",
+      "answer": "A membership mask",
+      "explanation": "It tests presence only.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "A membership mask",
+        "A region column"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-join-keys-8",
+      "lesson": "py-join-keys",
+      "topic": "Check primary and foreign keys before matching",
+      "prompt": "Why review null keys before a Pandas join?",
+      "answer": "Nulls can match each other",
+      "explanation": "Such matches may be invented links.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Nulls can match each other",
+        "Missing keys always cause SyntaxError"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-join-keys-trace-first",
+      "lesson": "py-join-keys",
+      "topic": "Check primary and foreign keys before matching",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nprint(before[\"order\"].nunique())",
+      "answer": "3",
+      "explanation": "Each ticket should occur once here.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nprint(before[\"order\"].nunique())"
+    },
+    {
+      "id": "py-join-keys-trace-third",
+      "lesson": "py-join-keys",
+      "topic": "Check primary and foreign keys before matching",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nprint(before[\"customer\"].nunique())",
+      "answer": "2",
+      "explanation": "Repeat business reduces customer count relative to orders.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O2\",\"O3\"],\"customer\":[\"C1\",\"C1\",\"C3\"]})\nprint(before[\"customer\"].nunique())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "order",
+        "customer"
+      ],
+      "types": [
+        "object",
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "O1",
+            "C1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "O2",
+            "C1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "O3",
+            "C3"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "order",
+        "customer",
+        "known"
+      ],
+      "types": [
+        "object",
+        "object",
+        "bool"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "O1",
+            "C1",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "O2",
+            "C1",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "O3",
+            "C3",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

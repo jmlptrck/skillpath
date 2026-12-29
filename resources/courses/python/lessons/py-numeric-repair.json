@@ -1,0 +1,420 @@
+{
+  "slug": "py-numeric-repair",
+  "title": "Convert counts without losing bad tokens",
+  "topic": "Convert counts without losing bad tokens",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-duplicate-proof",
+  "goal": "Build a nullable integer field and separate parsing errors from missing records.",
+  "intro": "A parts supplier sends counts as text. A zero is valid, a blank means no count and the clerk has typed two as a word. The dashboard must sum only confirmed numbers.",
+  "discussion": "Profile the original strings first. Use strict conversion for a contracted clean feed and stop at the first error. For investigation, coerce on a separate column and compare against original gaps. After confirming all parsed quantities are whole numbers use nullable Int64. Do not round fractional stock or convert item codes. Keep failed tokens for the supplier.",
+  "terms": "Coercion marks unparseable values as missing. Nullable integers preserve whole numbers alongside missing markers.",
+  "analogy": "Use a sorting tray with a compartment for unreadable labels instead of throwing them away.",
+  "syntax": "The capital I in Int64 selects a nullable integer type. The cast rejects nonintegral numbers and preserves missing markers.",
+  "manual": "Counts 4 and 0 contribute 4 pieces. One source blank plus one rejected token leaves two unresolved. Treating the word as zero would imply an unsupported stockout.",
+  "decision": "Is four a reliable inventory total?",
+  "summary": "Call it the known subtotal. Ask for the original count sheet for the blank and the word. Hold automatic purchasing until both are resolved.",
+  "tip": "Strict casting fails on the word. Diagnose failed tokens before relying on integer storage.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pd.to_numeric",
+    "astype",
+    "print",
+    "notna",
+    "isna",
+    "sum",
+    "tolist",
+    "count",
+    "all",
+    "loc",
+    "dropna"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(after[\"pieces\"].sum(),after[\"failed\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Try to convert the supplied strings without rewriting them.",
+        "Require a supplied token and a missing parsed result.",
+        "The capital I in Int64 selects a nullable integer type. The cast rejects nonintegral numbers and preserves missing markers.",
+        "Pair the observed subtotal with the number of failed tokens."
+      ],
+      "output": "4 1"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(before[\"qty\"].isna().sum(),after[\"pieces\"].isna().sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Try to convert the supplied strings without rewriting them.",
+        "Require a supplied token and a missing parsed result.",
+        "The capital I in Int64 selects a nullable integer type. The cast rejects nonintegral numbers and preserves missing markers.",
+        "A new gap warrants a parse review."
+      ],
+      "output": "1 2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Build a nullable integer field and separate parsing errors from missing records.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\n____\nprint(after[\"pieces\"].sum(),after[\"failed\"].sum())",
+      "expected": "Check your result against 4 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Coercion marks unparseable values as missing. Nullable integers preserve whole numbers alongside missing markers.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = ____\nprint(after[\"pieces\"].sum(),after[\"failed\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(after[\"pieces\"].sum(),after[\"failed\"].sum())",
+      "result": "4 1",
+      "why": "The capital I in Int64 selects a nullable integer type. The cast rejects nonintegral numbers and preserves missing markers.",
+      "alternative": "A new gap warrants a parse review."
+    },
+    "first": {
+      "problem": "List the original tokens that failed.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(____)",
+      "expected": "Check your result against ['two']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Return evidence in the original format.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(after.____[after[\"failed\"],\"qty\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(after.loc[after[\"failed\"],\"qty\"].tolist())",
+      "result": "['two']",
+      "why": "Return evidence in the original format.",
+      "alternative": "Counts 4 and 0 contribute 4 pieces. One source blank plus one rejected token leaves two unresolved. Treating the word as zero would imply an unsupported stockout."
+    },
+    "second": {
+      "problem": "Print the repaired quantity dtype.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(____)",
+      "expected": "Check your result against Int64. Explain what changed and what stayed the same.",
+      "hints": [
+        "Verify nullable storage after conversion.",
+        "Try pd.to_numeric(). pd.to_numeric(s, errors='coerce') converts text amounts to numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(after[\"pie____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(after[\"pieces\"].dtype)",
+      "result": "Int64",
+      "why": "Verify nullable storage after conversion.",
+      "alternative": "Counts 4 and 0 contribute 4 pieces. One source blank plus one rejected token leaves two unresolved. Treating the word as zero would imply an unsupported stockout."
+    },
+    "third": {
+      "problem": "Count successfully converted cells including zero.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Zero counts as observed.",
+        "Try count(). s.count() gives the number of observed values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(after[\"pieces\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(after[\"pieces\"].count())",
+      "result": "2",
+      "why": "Zero counts as observed.",
+      "alternative": "Counts 4 and 0 contribute 4 pieces. One source blank plus one rejected token leaves two unresolved. Treating the word as zero would imply an unsupported stockout."
+    },
+    "challenge": {
+      "problem": "Test whether every converted nonmissing number is integral using remainder one.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "A remainder signals fractional units. Check the parsed values before casting a new delivery.",
+        "Try all(). mask.all(axis=None) tests whether every entry is true.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(((after[\"pieces\"].____()%1)==0).all())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(((after[\"pieces\"].dropna()%1)==0).all())",
+      "result": "True",
+      "why": "A remainder signals fractional units. Check the parsed values before casting a new delivery.",
+      "alternative": "Counts 4 and 0 contribute 4 pieces. One source blank plus one rejected token leaves two unresolved. Treating the word as zero would imply an unsupported stockout."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Build a nullable integer field and separate parsing errors from missing records.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = before[\"qty\"].astype(int)\nprint(after[\"pieces\"].sum(),after[\"failed\"].sum())",
+      "expected": "Observed ValueError: invalid literal for int() with base 10: 'two'. Expected 4 1. Identify the cause and explain the business risk.",
+      "hints": [
+        "Coercion marks unparseable values as missing. Nullable integers preserve whole numbers alongside missing markers.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\n____\nprint(after[\"pieces\"].sum(),after[\"failed\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(after[\"pieces\"].sum(),after[\"failed\"].sum())",
+      "result": "4 1",
+      "why": "Strict casting fails on the word. Diagnose failed tokens before relying on integer storage.",
+      "alternative": "The capital I in Int64 selects a nullable integer type. The cast rejects nonintegral numbers and preserves missing markers."
+    },
+    "business": {
+      "problem": "Is four a reliable inventory total? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "A new gap warrants a parse review.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(before[\"qty\"].isna().sum(),after[\"pieces\"].isna().sum())",
+      "result": "1 2",
+      "why": "Call it the known subtotal. Ask for the original count sheet for the blank and the word. Hold automatic purchasing until both are resolved.",
+      "alternative": "Counts 4 and 0 contribute 4 pieces. One source blank plus one rejected token leaves two unresolved. Treating the word as zero would imply an unsupported stockout."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-numeric-repair-1",
+      "lesson": "py-numeric-repair",
+      "topic": "Convert counts without losing bad tokens",
+      "prompt": "Which dtype supports integer gaps in this repair?",
+      "answer": "Int64",
+      "explanation": "Capital I selects nullable integers.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Int64",
+        "int64"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-numeric-repair-2",
+      "lesson": "py-numeric-repair",
+      "topic": "Convert counts without losing bad tokens",
+      "prompt": "How many original cells contain no quantity at all?",
+      "answer": "1",
+      "explanation": "Only the explicit blank qualifies.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-numeric-repair-3",
+      "lesson": "py-numeric-repair",
+      "topic": "Convert counts without losing bad tokens",
+      "prompt": "Is zero a failed conversion here?",
+      "answer": "No",
+      "explanation": "Zero is parseable.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-numeric-repair-4",
+      "lesson": "py-numeric-repair",
+      "topic": "Convert counts without losing bad tokens",
+      "prompt": "Which entries remain unresolved?",
+      "answer": "two · Source blank",
+      "explanation": "A word and an absence need review.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "two",
+        "Source blank",
+        "4"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "two",
+        "Source blank"
+      ]
+    },
+    {
+      "id": "py-numeric-repair-5",
+      "lesson": "py-numeric-repair",
+      "topic": "Convert counts without losing bad tokens",
+      "prompt": "Which strict conversion problem should two produce?",
+      "answer": "ValueError",
+      "explanation": "The content cannot be read as an integer.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "ValueError",
+        "KeyError"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-numeric-repair-6",
+      "lesson": "py-numeric-repair",
+      "topic": "Convert counts without losing bad tokens",
+      "prompt": "What risk follows rounding a count of 1.5?",
+      "answer": "Concealing a unit mismatch",
+      "explanation": "It may represent kilograms.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Concealing a unit mismatch",
+        "Adding a column"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-numeric-repair-7",
+      "lesson": "py-numeric-repair",
+      "topic": "Convert counts without losing bad tokens",
+      "prompt": "What proves a new gap came from parsing?",
+      "answer": "A present source token",
+      "explanation": "The input existed before conversion.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "A present source token",
+        "A low subtotal"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-numeric-repair-8",
+      "lesson": "py-numeric-repair",
+      "topic": "Convert counts without losing bad tokens",
+      "prompt": "Why retain qty beside pieces?",
+      "answer": "Trace the rejected token",
+      "explanation": "The original supports correction.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Trace the rejected token",
+        "Double stock counts"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-numeric-repair-trace-first",
+      "lesson": "py-numeric-repair",
+      "topic": "Convert counts without losing bad tokens",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(after.loc[after[\"failed\"],\"qty\"].tolist())",
+      "answer": "['two']",
+      "explanation": "Return evidence in the original format.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(after.loc[after[\"failed\"],\"qty\"].tolist())"
+    },
+    {
+      "id": "py-numeric-repair-trace-third",
+      "lesson": "py-numeric-repair",
+      "topic": "Convert counts without losing bad tokens",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(after[\"pieces\"].count())",
+      "answer": "2",
+      "explanation": "Zero counts as observed.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[\"4\",\"two\",None,\"0\"]})\nafter = before.copy()\nparsed = pd.to_numeric(before[\"qty\"],errors=\"coerce\")\nafter[\"failed\"] = before[\"qty\"].notna() & parsed.isna()\nafter[\"pieces\"] = parsed.astype(\"Int64\")\nprint(after[\"pieces\"].count())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "qty"
+      ],
+      "types": [
+        "object"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "4"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "two"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "qty",
+        "failed",
+        "pieces"
+      ],
+      "types": [
+        "object",
+        "bool",
+        "Int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "4",
+            "False",
+            "4"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "two",
+            "True",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "",
+            "False",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "0",
+            "False",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

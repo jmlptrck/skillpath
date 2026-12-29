@@ -1,0 +1,208 @@
+{
+  "name": "solar-output",
+  "title": "Batangas rooftop solar monitoring",
+  "goal": "Can the facilities team certify that two buildings each generated at least 20 kWh across three one-hour slots?",
+  "fields": {
+    "record": "Unique meter slot",
+    "building": "Roof identifier",
+    "hour": "Local starting hour in 24-hour time",
+    "kwh": "Energy in the next hour, blank when the logger disconnected"
+  },
+  "policy": "The technician confirmed that S4 is a real zero during maintenance and S2 is unobserved. Do not estimate S2 for certification. The data is ordered by building and then hour.",
+  "output": "West 2 15.0\nEast 3 22.0",
+  "question": "How many additional kWh would the missing interval have to contain for West to reach the target? How would replacing that blank with zero change your conclusion?",
+  "decision": "East meets the target with 22 kWh and complete coverage. West has 15 known kWh and needs at least 5 more. Recover the disconnected reading before assessing compliance.",
+  "challenge": "Estimate West’s total under 0, 4 and 8 kWh scenarios for the missing slot. Keep these scenarios separate from observed readings.",
+  "explanation": "Check all six labels before reshaping. The mask keeps the confirmed zero. Flatten it in source order to attach an observation flag per row. Strict pairing raises an error if lengths differ. Count and add only the observed cells within each building.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"solar-output.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport numpy as np\nassert [(r[\"building\"], r[\"hour\"]) for r in raw] == [\n    (b, h) for b in [\"West\", \"East\"] for h in [\"9\", \"10\", \"11\"]\n]\ngrid = np.array([float(r[\"kwh\"]) if r[\"kwh\"] else np.nan for r in raw]).reshape(2, 3)\nknown = np.logical_not(np.isnan(grid))\nprepared = [{**r, \"observed\": bool(flag)} for r, flag in zip(raw, known.flatten(), strict=True)]\nfor i, name in enumerate([\"West\", \"East\"]):\n    values = grid[i, known[i]]\n    print(name, values.size, values.sum() if values.size else \"Unknown\")",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "record",
+        "building",
+        "hour",
+        "kwh"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "S1",
+            "West",
+            "9",
+            "6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "S2",
+            "West",
+            "10",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "S3",
+            "West",
+            "11",
+            "9"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "S4",
+            "East",
+            "9",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "S5",
+            "East",
+            "10",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "S6",
+            "East",
+            "11",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "record",
+        "building",
+        "hour",
+        "kwh",
+        "observed"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int",
+        "bool"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "S1",
+            "West",
+            "9",
+            "6",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "S2",
+            "West",
+            "10",
+            "",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "S3",
+            "West",
+            "11",
+            "9",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "S4",
+            "East",
+            "9",
+            "0",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "S5",
+            "East",
+            "10",
+            "10",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "S6",
+            "East",
+            "11",
+            "12",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

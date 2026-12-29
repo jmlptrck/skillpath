@@ -1,0 +1,390 @@
+{
+  "slug": "py-unit-repair",
+  "title": "Standardize weight before aggregation",
+  "topic": "Standardize weight before aggregation",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-percent-text",
+  "goal": "Convert grams and kilograms to one unit while separating unsupported packages.",
+  "intro": "A delivery van has a 4 kg allocation. Its manifest mixes bags labeled in grams and kilograms with a box whose weight is unspecified.",
+  "discussion": "Check the physical dimension and packaging definition. Multiply by a verified factor per source unit and record the target unit in the heading. A dictionary avoids repeated conditional statements and surfaces unsupported labels as missing, but the conversion table must be maintained. A package count cannot become mass without a measured weight per package.",
+  "terms": "A conversion factor expresses target units per source unit. A dimension describes what is being measured.",
+  "analogy": "A scale weighs the contents of a box. Counting boxes alone cannot tell you their weight.",
+  "syntax": "Multiply matching rows. A missing factor propagates to the result, so report coverage beside the sum.",
+  "manual": "750 g × 0.001 = 0.75 kg. Adding 2.5 kg gives 3.25 kg measured. Only 0.75 kg remains for the unweighed box.",
+  "decision": "Can dispatch approve the load now?",
+  "summary": "Weigh the remaining box. Accept it only if it fits the 0.75 kg allowance and the manifest agrees. Counting the box as zero would understate load.",
+  "tip": "A single divisor also shrinks existing kilograms and guesses a box weight. Check each source unit.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "map",
+    "print",
+    "tolist",
+    "sum",
+    "unique",
+    "isna",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(after[\"kg\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Look up kilograms per input unit. No universal box conversion is assumed.",
+        "Multiply matching rows. A missing factor propagates to the result, so report coverage beside the sum.",
+        "Observe the unresolved package weight."
+      ],
+      "output": "[0.75, 2.5, nan]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(after[\"kg\"].sum(min_count=1),after[\"kg\"].isna().sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Look up kilograms per input unit. No universal box conversion is assumed.",
+        "Multiply matching rows. A missing factor propagates to the result, so report coverage beside the sum.",
+        "Require at least one measured item and count missing masses."
+      ],
+      "output": "3.25 1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Convert grams and kilograms to one unit while separating unsupported packages.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\n____\nprint(after[\"kg\"].tolist())",
+      "expected": "Check your result against [0.75, 2.5, nan]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A conversion factor expresses target units per source unit. A dimension describes what is being measured.",
+        "Try map(). s.map({\"A\":\"Air\"}) returns Air for A and a missing marker for unmatched B.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = ____\nprint(after[\"kg\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(after[\"kg\"].tolist())",
+      "result": "[0.75, 2.5, nan]",
+      "why": "Multiply matching rows. A missing factor propagates to the result, so report coverage beside the sum.",
+      "alternative": "Require at least one measured item and count missing masses."
+    },
+    "first": {
+      "problem": "Calculate remaining measured capacity.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(____)",
+      "expected": "Check your result against 0.75. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract known mass from capacity.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(4-after[\"kg\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(4-after[\"kg\"].sum())",
+      "result": "0.75",
+      "why": "Subtract known mass from capacity.",
+      "alternative": "750 g × 0.001 = 0.75 kg. Adding 2.5 kg gives 3.25 kg measured. Only 0.75 kg remains for the unweighed box."
+    },
+    "second": {
+      "problem": "Find unsupported unit names.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(____)",
+      "expected": "Check your result against ['box']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Review each unknown unit with logistics.",
+        "Try unique(). s.unique() returns distinct values in encounter order, so B,A,B gives B,A.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(after.____[after[\"kg\"].isna(),\"unit\"].unique().tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(after.loc[after[\"kg\"].isna(),\"unit\"].unique().tolist())",
+      "result": "['box']",
+      "why": "Review each unknown unit with logistics.",
+      "alternative": "750 g × 0.001 = 0.75 kg. Adding 2.5 kg gives 3.25 kg measured. Only 0.75 kg remains for the unweighed box."
+    },
+    "third": {
+      "problem": "Convert the known subtotal back to grams.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(____)",
+      "expected": "Check your result against 3250.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "One kilogram contains a thousand grams.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(after[\"kg\"].____()*1000)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(after[\"kg\"].sum()*1000)",
+      "result": "3250.0",
+      "why": "One kilogram contains a thousand grams.",
+      "alternative": "750 g × 0.001 = 0.75 kg. Adding 2.5 kg gives 3.25 kg measured. Only 0.75 kg remains for the unweighed box."
+    },
+    "challenge": {
+      "problem": "Would a measured 900 g box fit the remaining allowance?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(____)",
+      "expected": "Check your result against False. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare all weights in kilograms.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(after[\"kg\"].____()+900/1000<=4)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(after[\"kg\"].sum()+900/1000<=4)",
+      "result": "False",
+      "why": "Compare all weights in kilograms.",
+      "alternative": "750 g × 0.001 = 0.75 kg. Adding 2.5 kg gives 3.25 kg measured. Only 0.75 kg remains for the unweighed box."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Convert grams and kilograms to one unit while separating unsupported packages.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]/1000\nprint(after[\"kg\"].tolist())",
+      "expected": "Observed [0.75, 0.0025, 0.001]. Expected [0.75, 2.5, nan]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A conversion factor expresses target units per source unit. A dimension describes what is being measured.",
+        "Try map(). s.map({\"A\":\"Air\"}) returns Air for A and a missing marker for unmatched B.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\n____\nprint(after[\"kg\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(after[\"kg\"].tolist())",
+      "result": "[0.75, 2.5, nan]",
+      "why": "A single divisor also shrinks existing kilograms and guesses a box weight. Check each source unit.",
+      "alternative": "Multiply matching rows. A missing factor propagates to the result, so report coverage beside the sum."
+    },
+    "business": {
+      "problem": "Can dispatch approve the load now? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Require at least one measured item and count missing masses.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(after[\"kg\"].sum(min_count=1),after[\"kg\"].isna().sum())",
+      "result": "3.25 1",
+      "why": "Weigh the remaining box. Accept it only if it fits the 0.75 kg allowance and the manifest agrees. Counting the box as zero would understate load.",
+      "alternative": "750 g × 0.001 = 0.75 kg. Adding 2.5 kg gives 3.25 kg measured. Only 0.75 kg remains for the unweighed box."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-unit-repair-1",
+      "lesson": "py-unit-repair",
+      "topic": "Standardize weight before aggregation",
+      "prompt": "Which physical dimension is being standardized?",
+      "answer": "Mass",
+      "explanation": "Grams and kilograms measure mass.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Mass",
+        "Count"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-unit-repair-2",
+      "lesson": "py-unit-repair",
+      "topic": "Standardize weight before aggregation",
+      "prompt": "What factor converts grams into kilograms?",
+      "answer": "0.001",
+      "explanation": "One gram is a thousandth of a kilogram.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-unit-repair-3",
+      "lesson": "py-unit-repair",
+      "topic": "Standardize weight before aggregation",
+      "prompt": "Is one box always equivalent to one kilogram?",
+      "answer": "No",
+      "explanation": "Contents and packaging vary.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-unit-repair-4",
+      "lesson": "py-unit-repair",
+      "topic": "Standardize weight before aggregation",
+      "prompt": "Which unit codes have verified factors?",
+      "answer": "g · kg",
+      "explanation": "They refer directly to mass.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "g",
+        "kg",
+        "box"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "g",
+        "kg"
+      ]
+    },
+    {
+      "id": "py-unit-repair-5",
+      "lesson": "py-unit-repair",
+      "topic": "Standardize weight before aggregation",
+      "prompt": "What subtotal is known in kilograms?",
+      "answer": "3.25",
+      "explanation": "Add 0.75 and 2.5.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-unit-repair-6",
+      "lesson": "py-unit-repair",
+      "topic": "Standardize weight before aggregation",
+      "prompt": "Which label makes the normalized column unambiguous?",
+      "answer": "kg",
+      "explanation": "It states the target unit.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "kg",
+        "amount"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-unit-repair-7",
+      "lesson": "py-unit-repair",
+      "topic": "Standardize weight before aggregation",
+      "prompt": "Why require min_count on a weight subtotal?",
+      "answer": "Avoid reporting zero for all unknowns",
+      "explanation": "Missing weights cannot certify an empty load.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Avoid reporting zero for all unknowns",
+        "Round to kilograms"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-unit-repair-8",
+      "lesson": "py-unit-repair",
+      "topic": "Standardize weight before aggregation",
+      "prompt": "What is needed to convert boxes safely?",
+      "answer": "Measured weight per package",
+      "explanation": "A package-specific factor is required.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Measured weight per package",
+        "Number of different units"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-unit-repair-trace-first",
+      "lesson": "py-unit-repair",
+      "topic": "Standardize weight before aggregation",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(4-after[\"kg\"].sum())",
+      "answer": "0.75",
+      "explanation": "Subtract known mass from capacity.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(4-after[\"kg\"].sum())"
+    },
+    {
+      "id": "py-unit-repair-trace-third",
+      "lesson": "py-unit-repair",
+      "topic": "Standardize weight before aggregation",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(after[\"kg\"].sum()*1000)",
+      "answer": "3250.0",
+      "explanation": "One kilogram contains a thousand grams.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"amount\":[750,2.5,1],\"unit\":[\"g\",\"kg\",\"box\"]})\nafter = before.copy()\nfactor = before[\"unit\"].map({\"g\":0.001,\"kg\":1})\nafter[\"kg\"] = before[\"amount\"]*factor\nprint(after[\"kg\"].sum()*1000)"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "amount",
+        "unit"
+      ],
+      "types": [
+        "float64",
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "750.0",
+            "g"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2.5",
+            "kg"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "1.0",
+            "box"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "amount",
+        "unit",
+        "kg"
+      ],
+      "types": [
+        "float64",
+        "object",
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "750.0",
+            "g",
+            "0.75"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2.5",
+            "kg",
+            "2.5"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "1.0",
+            "box",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

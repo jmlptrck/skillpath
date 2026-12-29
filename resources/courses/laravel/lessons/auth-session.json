@@ -1,0 +1,250 @@
+{
+  "slug": "auth-session",
+  "title": "Manage session state and sign-out",
+  "topic": "Manage session state and sign-out",
+  "language": "php",
+  "minutes": 45,
+  "requires": "auth-hash",
+  "goal": "Rotate a session identifier and clear guest-sensitive state.",
+  "intro": "A shared workstation must never show the previous cashier’s saved selections after logout.",
+  "discussion": "In a real Laravel session flow, after a successful Auth::attempt regenerate the session. On logout call Auth::logout, invalidate the session and regenerate the CSRF token. Preserve the project’s existing handlers. The practice session has no browser, cookies or user provider. It demonstrates how regeneration differs from invalidation. Use flash for temporary confirmation messages and keep sensitive data out of session diagnostics.",
+  "terms": "Session data persists across requests with a session driver. Invalidation clears the data and changes the identifier.",
+  "analogy": "A renewed claim ticket can point to the same parcel. Cancelling a claim clears the stored association.",
+  "syntax": "Store a harmless preference and remember the original ID for comparison only.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->regenerate(); echo $session->get(\"desk\");",
+      "log": [
+        "North"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Create a temporary array-backed session with a thirty-minute lifetime.",
+        "Start the session without sending a browser cookie.",
+        "Store a harmless preference and remember the original ID for comparison only.",
+        "Rotate the identifier while retaining the preference."
+      ],
+      "output": "North"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->invalidate(); echo $session->get(\"desk\",\"empty\");",
+      "log": [
+        "empty"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Create a temporary array-backed session with a thirty-minute lifetime.",
+        "Start the session without sending a browser cookie.",
+        "Store a harmless preference and remember the original ID for comparison only.",
+        "Clear the data before the next user arrives."
+      ],
+      "output": "empty"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Rotate the identifier while retaining the preference.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->regenerate(); echo ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->regenerate(); echo $session->get(\"desk\");",
+      "expected": "North",
+      "why": "Rotate the identifier while retaining the preference.",
+      "hints": [
+        "Session data persists across requests with a session driver. Invalidation clears the data and changes the identifier.",
+        "Rotate the identifier while retaining the preference.",
+        "$session->regenerate(); e…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Clear the data before the next user arrives."
+    },
+    "first": {
+      "problem": "Verify that regeneration changes the ID without displaying it.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->regenerate(); echo $old !== $session->getId() ? \"changed\" : \"same\";",
+      "expected": "changed",
+      "why": "Compare old and new IDs internally.",
+      "hints": [
+        "Session data persists across requests with a session driver. Invalidation clears the data and changes the identifier.",
+        "Compare old and new IDs internally.",
+        "$session->regenerate(); echo $old !== …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Clear the data before the next user arrives."
+    },
+    "second": {
+      "problem": "Remove only the desk preference and check whether it exists.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->forget(\"desk\"); echo $session->has(\"desk\") ? \"present\" : \"gone\";",
+      "expected": "gone",
+      "why": "Forget removes one key.",
+      "hints": [
+        "Session data persists across requests with a session driver. Invalidation clears the data and changes the identifier.",
+        "Forget removes one key.",
+        "$session->forget(\"desk\"); echo $sessi…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Clear the data before the next user arrives."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->regenerate(); echo $session->get(\"desk\",\"empty\");",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->invalidate(); echo $session->get(\"desk\",\"empty\");",
+      "expected": "empty",
+      "why": "Regeneration alone preserves data the next user should not see.",
+      "hints": [
+        "Session data persists across requests with a session driver. Invalidation clears the data and changes the identifier.",
+        "Regeneration alone preserves data the next user should not see.",
+        "$session->invalidate(); echo …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Clear the data before the next user arrives."
+    },
+    "challenge": {
+      "problem": "Invalidate and regenerate the token. Check the desk is absent and a token exists.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->invalidate(); $session->regenerateToken(); echo !$session->has(\"desk\") && $session->has(\"_token\") ? \"ready\" : \"review\";",
+      "expected": "ready",
+      "why": "Test the state without exposing the token.",
+      "hints": [
+        "Session data persists across requests with a session driver. Invalidation clears the data and changes the identifier.",
+        "Test the state without exposing the token.",
+        "$session->invalidate(); $session->regenerateToken(); echo !$sess…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Clear the data before the next user arrives."
+    }
+  },
+  "tip": "Regeneration alone preserves data the next user should not see.",
+  "summary": "In a real Laravel session flow, after a successful Auth::attempt regenerate the session. Rotate the identifier while retaining the preference.",
+  "questions": [
+    {
+      "prompt": "Which operation clears all session data while changing its identifier?",
+      "answer": "invalidate",
+      "lesson": "auth-session",
+      "topic": "Manage session state and sign-out",
+      "difficulty": "Easy",
+      "explanation": "Invalidation clears and migrates the session.",
+      "format": "choice",
+      "choices": [
+        "invalidate",
+        "get"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-session-1"
+    },
+    {
+      "prompt": "What should follow a successful session login?",
+      "answer": "Regenerate the session ID",
+      "lesson": "auth-session",
+      "topic": "Manage session state and sign-out",
+      "difficulty": "Easy",
+      "explanation": "Renew the identifier after authentication.",
+      "format": "choice",
+      "choices": [
+        "Regenerate the session ID",
+        "Keep the previous ID unchanged"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-session-2"
+    },
+    {
+      "prompt": "Which method removes one session key?",
+      "answer": "forget",
+      "lesson": "auth-session",
+      "topic": "Manage session state and sign-out",
+      "difficulty": "Easy",
+      "explanation": "Forget targets a specific key.",
+      "format": "choice",
+      "choices": [
+        "forget",
+        "put"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-session-3"
+    },
+    {
+      "prompt": "Does the array-backed example issue a browser cookie?",
+      "answer": "No",
+      "lesson": "auth-session",
+      "topic": "Manage session state and sign-out",
+      "difficulty": "Moderate",
+      "explanation": "There is no HTTP response lifecycle in this script.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-session-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->regenerate(); echo $old !== $session->getId() ? \"changed\" : \"same\";",
+      "answer": "changed",
+      "lesson": "auth-session",
+      "topic": "Manage session state and sign-out",
+      "difficulty": "Moderate",
+      "explanation": "Compare old and new IDs internally.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->regenerate(); echo $old !== $session->getId() ? \"changed\" : \"same\";",
+      "id": "auth-session-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->forget(\"desk\"); echo $session->has(\"desk\") ? \"present\" : \"gone\";",
+      "answer": "gone",
+      "lesson": "auth-session",
+      "topic": "Manage session state and sign-out",
+      "difficulty": "Moderate",
+      "explanation": "Forget removes one key.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->forget(\"desk\"); echo $session->has(\"desk\") ? \"present\" : \"gone\";",
+      "id": "auth-session-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->invalidate(); $session->regenerateToken(); echo !$session->has(\"desk\") && $session->has(\"_token\") ? \"ready\" : \"review\";",
+      "answer": "ready",
+      "lesson": "auth-session",
+      "topic": "Manage session state and sign-out",
+      "difficulty": "Moderate",
+      "explanation": "Test the state without exposing the token.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->invalidate(); $session->regenerateToken(); echo !$session->has(\"desk\") && $session->has(\"_token\") ? \"ready\" : \"review\";",
+      "id": "auth-session-7"
+    },
+    {
+      "prompt": "Manage session state and sign-out · Which ending gives empty?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();",
+      "answer": "$session->invalidate(); echo $session->get(\"desk\",\"empty\");",
+      "lesson": "auth-session",
+      "topic": "Manage session state and sign-out",
+      "difficulty": "Hard",
+      "explanation": "Regeneration alone preserves data the next user should not see.",
+      "format": "choice",
+      "choices": [
+        "$session->invalidate(); echo $session->get(\"desk\",\"empty\");",
+        "$session->regenerate(); echo $session->get(\"desk\",\"empty\");"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-session-8"
+    },
+    {
+      "prompt": "Supply the missing token for output North. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->____(); echo $session->get(\"desk\");",
+      "answer": "regenerate",
+      "lesson": "auth-session",
+      "topic": "Manage session state and sign-out",
+      "difficulty": "Hard",
+      "explanation": "Rotate the identifier while retaining the preference.",
+      "format": "text",
+      "id": "auth-session-9"
+    },
+    {
+      "prompt": "Supply the missing token for output empty. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$session->put(\"desk\",\"North\"); $old=$session->getId();\n$session->invalidate(); echo $session->____(\"desk\",\"empty\");",
+      "answer": "get",
+      "lesson": "auth-session",
+      "topic": "Manage session state and sign-out",
+      "difficulty": "Hard",
+      "explanation": "Clear the data before the next user arrives.",
+      "format": "text",
+      "id": "auth-session-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "$session->regenerate(); echo $session->get(\"desk\");",
+    "North"
+  ]
+}

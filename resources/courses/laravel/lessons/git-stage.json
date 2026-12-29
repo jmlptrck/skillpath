@@ -1,0 +1,248 @@
+{
+  "slug": "git-stage",
+  "title": "Review the proposed snapshot",
+  "topic": "Review the proposed snapshot",
+  "language": "powershell",
+  "minutes": 45,
+  "requires": "git-status",
+  "goal": "Stage one change while leaving a later edit on disk.",
+  "intro": "The cashier approved Coffee but has not approved the evening menu.",
+  "discussion": "Git add takes a snapshot of the file as it is now. A later save changes only the working copy. Use git diff --cached to inspect the staged changes and git diff to inspect what remains. git show :path reads from the index. A colon after HEAD reads from the latest commit.",
+  "terms": "Staging selects content for a commit. Cached diff compares selected content against HEAD.",
+  "analogy": "A photocopy in the approval folder stays unchanged when the author revises the original.",
+  "syntax": "Leave a second change unstaged.",
+  "examples": [
+    {
+      "code": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\ngit show :menu.txt | Select-Object -Last 1",
+      "log": [
+        "Coffee"
+      ],
+      "lines": [
+        "Start a separate kiosk repository with menu.txt committed on main.",
+        "Create the approved edit.",
+        "Stage only this path. The double dash ends option parsing.",
+        "Leave a second change unstaged.",
+        "Read the last line of the staged snapshot."
+      ],
+      "output": "Coffee"
+    },
+    {
+      "code": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\nGet-Content menu.txt -Tail 1",
+      "log": [
+        "Juice"
+      ],
+      "lines": [
+        "Start a separate kiosk repository with menu.txt committed on main.",
+        "Create the approved edit.",
+        "Stage only this path. The double dash ends option parsing.",
+        "Leave a second change unstaged.",
+        "Read the last line on disk."
+      ],
+      "output": "Juice"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Read the last line of the staged snapshot.",
+      "starter": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\ngit show :menu.txt | Select-Object -Last ____",
+      "solution": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\ngit show :menu.txt | Select-Object -Last 1",
+      "expected": "Coffee",
+      "why": "Read the last line of the staged snapshot.",
+      "hints": [
+        "Staging selects content for a commit. Cached diff compares selected content against HEAD.",
+        "Read the last line of the staged snapshot.",
+        "git show :menu.txt | …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the last line on disk."
+    },
+    "first": {
+      "problem": "Inspect the menu at HEAD.",
+      "starter": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\n",
+      "solution": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\ngit show HEAD:menu.txt",
+      "expected": "Tea",
+      "why": "The original commit predates both edits.",
+      "hints": [
+        "Staging selects content for a commit. Cached diff compares selected content against HEAD.",
+        "The original commit predates both edits.",
+        "git show HE…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the last line on disk."
+    },
+    "second": {
+      "problem": "Count the lines staged for the menu.",
+      "starter": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\n",
+      "solution": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\n@(git show :menu.txt).Count",
+      "expected": "2",
+      "why": "The index contains Tea and Coffee.",
+      "hints": [
+        "Staging selects content for a commit. Cached diff compares selected content against HEAD.",
+        "The index contains Tea and Coffee.",
+        "@(git show :m…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the last line on disk."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\n@(git show HEAD:menu.txt).Count",
+      "solution": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\n@(Get-Content menu.txt).Count",
+      "expected": "3",
+      "why": "The disk file includes both additions.",
+      "hints": [
+        "Staging selects content for a commit. Cached diff compares selected content against HEAD.",
+        "The disk file includes both additions.",
+        "@(Get-Content …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the last line on disk."
+    },
+    "challenge": {
+      "problem": "Approve Juice too. Stage again and count unstaged files.",
+      "starter": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\n",
+      "solution": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\ngit add -- menu.txt; @(git diff --name-only).Count",
+      "expected": "0",
+      "why": "A second add captures the later edit.",
+      "hints": [
+        "Staging selects content for a commit. Cached diff compares selected content against HEAD.",
+        "A second add captures the later edit.",
+        "git add -- menu.txt; @(gi…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the last line on disk."
+    }
+  },
+  "tip": "The disk file includes both additions.",
+  "summary": "Git add takes a snapshot of the file as it is now. Read the last line of the staged snapshot.",
+  "questions": [
+    {
+      "prompt": "Which command stages the current menu?",
+      "answer": "git add menu.txt",
+      "lesson": "git-stage",
+      "topic": "Review the proposed snapshot",
+      "difficulty": "Easy",
+      "explanation": "Add records the working contents.",
+      "format": "choice",
+      "choices": [
+        "git add menu.txt",
+        "git show menu.txt"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-stage-1"
+    },
+    {
+      "prompt": "What does the leading colon select in git show :menu.txt?",
+      "answer": "Index",
+      "lesson": "git-stage",
+      "topic": "Review the proposed snapshot",
+      "difficulty": "Easy",
+      "explanation": "The index stores the staged version.",
+      "format": "choice",
+      "choices": [
+        "Index",
+        "Remote"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-stage-2"
+    },
+    {
+      "prompt": "Does a later save automatically refresh staged content?",
+      "answer": "No",
+      "lesson": "git-stage",
+      "topic": "Review the proposed snapshot",
+      "difficulty": "Easy",
+      "explanation": "Stage again deliberately.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-stage-3"
+    },
+    {
+      "prompt": "Which option previews staged edits in git diff?",
+      "answer": "--cached",
+      "lesson": "git-stage",
+      "topic": "Review the proposed snapshot",
+      "difficulty": "Moderate",
+      "explanation": "Cached selects the index comparison.",
+      "format": "choice",
+      "choices": [
+        "--cached",
+        "--stat"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-stage-4"
+    },
+    {
+      "prompt": "Predict the exact output.\nNew-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\ngit show HEAD:menu.txt",
+      "answer": "Tea",
+      "lesson": "git-stage",
+      "topic": "Review the proposed snapshot",
+      "difficulty": "Moderate",
+      "explanation": "The original commit predates both edits.",
+      "format": "text",
+      "source": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\ngit show HEAD:menu.txt",
+      "id": "git-stage-5"
+    },
+    {
+      "prompt": "Predict the exact output.\nNew-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\n@(git show :menu.txt).Count",
+      "answer": "2",
+      "lesson": "git-stage",
+      "topic": "Review the proposed snapshot",
+      "difficulty": "Moderate",
+      "explanation": "The index contains Tea and Coffee.",
+      "format": "text",
+      "source": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\n@(git show :menu.txt).Count",
+      "id": "git-stage-6"
+    },
+    {
+      "prompt": "Predict the exact output.\nNew-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\ngit add -- menu.txt; @(git diff --name-only).Count",
+      "answer": "0",
+      "lesson": "git-stage",
+      "topic": "Review the proposed snapshot",
+      "difficulty": "Moderate",
+      "explanation": "A second add captures the later edit.",
+      "format": "text",
+      "source": "New-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\ngit add -- menu.txt; @(git diff --name-only).Count",
+      "id": "git-stage-7"
+    },
+    {
+      "prompt": "Review the proposed snapshot · Which ending gives 3?\nNew-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice",
+      "answer": "@(Get-Content menu.txt).Count",
+      "lesson": "git-stage",
+      "topic": "Review the proposed snapshot",
+      "difficulty": "Hard",
+      "explanation": "The disk file includes both additions.",
+      "format": "choice",
+      "choices": [
+        "@(Get-Content menu.txt).Count",
+        "@(git show HEAD:menu.txt).Count"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-stage-8"
+    },
+    {
+      "prompt": "Supply the missing token for output Coffee. Keep the spelling used in the first worked example.\nNew-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\ngit show ____ | Select-Object -Last 1",
+      "answer": ":menu.txt",
+      "lesson": "git-stage",
+      "topic": "Review the proposed snapshot",
+      "difficulty": "Hard",
+      "explanation": "Read the last line of the staged snapshot.",
+      "format": "text",
+      "id": "git-stage-9"
+    },
+    {
+      "prompt": "Supply the missing token for output Juice. Keep the spelling used in the second worked example.\nNew-SkillPathPractice\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt\nAdd-Content -Encoding ascii menu.txt Juice\nGet-Content menu.txt -____ 1",
+      "answer": "Tail",
+      "lesson": "git-stage",
+      "topic": "Review the proposed snapshot",
+      "difficulty": "Hard",
+      "explanation": "Read the last line on disk.",
+      "format": "text",
+      "id": "git-stage-10"
+    }
+  ],
+  "flow": [
+    "New-SkillPathPractice",
+    "git show :menu.txt | Select-Object -Last 1",
+    "Coffee"
+  ]
+}

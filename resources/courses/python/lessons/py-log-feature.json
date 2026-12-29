@@ -1,0 +1,373 @@
+{
+  "slug": "py-log-feature",
+  "title": "Transform skewed amounts with log1p",
+  "topic": "Transform skewed amounts with log1p",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-robust-scale",
+  "goal": "Compress a nonnegative spending tail and recover the original amounts.",
+  "intro": "A prepaid account report has many small balances, a true zero and a few high balances. The analyst wants to compare proportional differences without losing the zero accounts.",
+  "discussion": "A natural logarithm changes the spacing of values. Adding one permits zero on the original nonnegative scale. It compresses high values while keeping their order. Use it when relative changes are meaningful, then compare held-out performance and residuals. Mixed refunds and sales require a separate signed-value policy. Reporting the inverse of an average log can underestimate the arithmetic average.",
+  "terms": "A logarithm is the exponent needed to recover a positive number from a base. The natural log uses e, approximately 2.71828.",
+  "analogy": "Equal steps on a zoom lens can multiply the view instead of adding a fixed distance.",
+  "syntax": "Apply ln(1+x) to each nonnegative balance. Store the new feature independently and preserve raw pesos.",
+  "manual": "For a balance x, y = ln(1 + x). Zero maps to ln(1) = 0. Nine maps to ln(10) ≈ 2.303. Ninety-nine maps to ln(100) ≈ 4.605. Reverse with x = exp(y) − 1 where exp raises e to y.",
+  "decision": "Can finance add the transformed balances to report cash?",
+  "summary": "Use original amounts for the ₱108 total. The log feature is for modeling proportional patterns. Check any conversion back to pesos against the original records.",
+  "tip": "Adding one twice makes the zero balance positive. log1p already includes the shift.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "np.log1p",
+    "print",
+    "tolist",
+    "sum",
+    "mean",
+    "round",
+    "np.expm1"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint(after[\"log_balance\"].round(3).tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load NumPy for a vectorized natural logarithm.",
+        "Apply ln(1+x) to each nonnegative balance. Store the new feature independently and preserve raw pesos.",
+        "Observe the zero and the compressed spacing between the two larger balances."
+      ],
+      "output": "[0.0, 2.303, 4.605]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint(np.expm1(after[\"log_balance\"]).round(2).tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load NumPy for a vectorized natural logarithm.",
+        "Apply ln(1+x) to each nonnegative balance. Store the new feature independently and preserve raw pesos.",
+        "Exponentiate and subtract one before rounding back to currency precision."
+      ],
+      "output": "[0.0, 9.0, 99.0]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compress a nonnegative spending tail and recover the original amounts.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\n____\nprint(after[\"log_balance\"].round(3).tolist())",
+      "expected": "Check your result against [0.0, 2.303, 4.605]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A logarithm is the exponent needed to recover a positive number from a base. The natural log uses e, approximately 2.71828.",
+        "Try np.log1p(). np.log1p(9) gives approximately 2.303.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = ____\nprint(after[\"log_balance\"].round(3).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint(after[\"log_balance\"].round(3).tolist())",
+      "result": "[0.0, 2.303, 4.605]",
+      "why": "Apply ln(1+x) to each nonnegative balance. Store the new feature independently and preserve raw pesos.",
+      "alternative": "Exponentiate and subtract one before rounding back to currency precision."
+    },
+    "first": {
+      "problem": "Find the actual peso total.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nprint(____)",
+      "expected": "Check your result against 108. Explain what changed and what stayed the same.",
+      "hints": [
+        "Only raw balances add in pesos.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nprint(before[\"php\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nprint(before[\"php\"].sum())",
+      "result": "108",
+      "why": "Only raw balances add in pesos.",
+      "alternative": "For a balance x, y = ln(1 + x). Zero maps to ln(1) = 0. Nine maps to ln(10) ≈ 2.303. Ninety-nine maps to ln(100) ≈ 4.605. Reverse with x = exp(y) − 1 where exp raises e to y."
+    },
+    "second": {
+      "problem": "Check that the transformed values retain the increasing order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "The logarithm is increasing on its domain.",
+        "Try np.log1p(). np.log1p(9) gives approximately 2.303.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint(after[\"log_balance\"].i____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint(after[\"log_balance\"].is_monotonic_increasing)",
+      "result": "True",
+      "why": "The logarithm is increasing on its domain.",
+      "alternative": "For a balance x, y = ln(1 + x). Zero maps to ln(1) = 0. Nine maps to ln(10) ≈ 2.303. Ninety-nine maps to ln(100) ≈ 4.605. Reverse with x = exp(y) − 1 where exp raises e to y."
+    },
+    "third": {
+      "problem": "Count the balances unchanged at zero.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "The internal shift protects zero.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint((after[\"log_balance\"]==0).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint((after[\"log_balance\"]==0).sum())",
+      "result": "1",
+      "why": "The internal shift protects zero.",
+      "alternative": "For a balance x, y = ln(1 + x). Zero maps to ln(1) = 0. Nine maps to ln(10) ≈ 2.303. Ninety-nine maps to ln(100) ≈ 4.605. Reverse with x = exp(y) − 1 where exp raises e to y."
+    },
+    "challenge": {
+      "problem": "Compare mean raw pesos with the inverse transformed mean to two decimals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint(____)",
+      "expected": "Check your result against 36.0 9.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "A nonlinear inverse and averaging need not commute.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint(before[\"php\"].____(),round(np.expm1(after[\"log_balance\"].mean()),2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint(before[\"php\"].mean(),round(np.expm1(after[\"log_balance\"].mean()),2))",
+      "result": "36.0 9.0",
+      "why": "A nonlinear inverse and averaging need not commute.",
+      "alternative": "For a balance x, y = ln(1 + x). Zero maps to ln(1) = 0. Nine maps to ln(10) ≈ 2.303. Ninety-nine maps to ln(100) ≈ 4.605. Reverse with x = exp(y) − 1 where exp raises e to y."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compress a nonnegative spending tail and recover the original amounts.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"]+1)\nprint(after[\"log_balance\"].round(3).tolist())",
+      "expected": "Observed [0.693, 2.398, 4.615]. Expected [0.0, 2.303, 4.605]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A logarithm is the exponent needed to recover a positive number from a base. The natural log uses e, approximately 2.71828.",
+        "Try np.log1p(). np.log1p(9) gives approximately 2.303.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\n____\nprint(after[\"log_balance\"].round(3).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint(after[\"log_balance\"].round(3).tolist())",
+      "result": "[0.0, 2.303, 4.605]",
+      "why": "Adding one twice makes the zero balance positive. log1p already includes the shift.",
+      "alternative": "Apply ln(1+x) to each nonnegative balance. Store the new feature independently and preserve raw pesos."
+    },
+    "business": {
+      "problem": "Can finance add the transformed balances to report cash? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Exponentiate and subtract one before rounding back to currency precision.",
+        "Try np.expm1(). np.expm1(0) returns 0.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint(np.expm1(after[\"log_balance\"]).round(2).tolist())",
+      "result": "[0.0, 9.0, 99.0]",
+      "why": "Use original amounts for the ₱108 total. The log feature is for modeling proportional patterns. Check any conversion back to pesos against the original records.",
+      "alternative": "For a balance x, y = ln(1 + x). Zero maps to ln(1) = 0. Nine maps to ln(10) ≈ 2.303. Ninety-nine maps to ln(100) ≈ 4.605. Reverse with x = exp(y) − 1 where exp raises e to y."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-log-feature-1",
+      "lesson": "py-log-feature",
+      "topic": "Transform skewed amounts with log1p",
+      "prompt": "Which NumPy function calculates ln of one plus x?",
+      "answer": "log1p",
+      "explanation": "The shift is included.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-log-feature-2",
+      "lesson": "py-log-feature",
+      "topic": "Transform skewed amounts with log1p",
+      "prompt": "What is the transformed balance for zero?",
+      "answer": "0",
+      "explanation": "The natural log of one is zero.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-log-feature-3",
+      "lesson": "py-log-feature",
+      "topic": "Transform skewed amounts with log1p",
+      "prompt": "Does a log transformation reverse the ranking of positive balances?",
+      "answer": "No",
+      "explanation": "It preserves order.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-log-feature-4",
+      "lesson": "py-log-feature",
+      "topic": "Transform skewed amounts with log1p",
+      "prompt": "What should remain available for finance?",
+      "answer": "Original pesos · Record identity",
+      "explanation": "Both support reconciliation.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Original pesos",
+        "Record identity",
+        "Only the sum of logs"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Original pesos",
+        "Record identity"
+      ]
+    },
+    {
+      "id": "py-log-feature-5",
+      "lesson": "py-log-feature",
+      "topic": "Transform skewed amounts with log1p",
+      "prompt": "Which operation reverses log1p?",
+      "answer": "expm1",
+      "explanation": "It subtracts one after exponentiation.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-log-feature-6",
+      "lesson": "py-log-feature",
+      "topic": "Transform skewed amounts with log1p",
+      "prompt": "What is ln of 100 to three decimals?",
+      "answer": "4.605",
+      "explanation": "The input balance was 99.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-log-feature-7",
+      "lesson": "py-log-feature",
+      "topic": "Transform skewed amounts with log1p",
+      "prompt": "Why examine refunds before applying this feature?",
+      "answer": "Some values lie outside the log domain",
+      "explanation": "Values of minus one or less are invalid for finite log1p.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Some values lie outside the log domain",
+        "All refunds are missing"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-log-feature-8",
+      "lesson": "py-log-feature",
+      "topic": "Transform skewed amounts with log1p",
+      "prompt": "Which separation is most compressed?",
+      "answer": "Large absolute differences at high values",
+      "explanation": "A log responds to relative movement.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Large absolute differences at high values",
+        "Identical balances"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-log-feature-trace-first",
+      "lesson": "py-log-feature",
+      "topic": "Transform skewed amounts with log1p",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nprint(before[\"php\"].sum())",
+      "answer": "108",
+      "explanation": "Only raw balances add in pesos.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nprint(before[\"php\"].sum())"
+    },
+    {
+      "id": "py-log-feature-trace-third",
+      "lesson": "py-log-feature",
+      "topic": "Transform skewed amounts with log1p",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint((after[\"log_balance\"]==0).sum())",
+      "answer": "1",
+      "explanation": "The internal shift protects zero.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[0,9,99]})\nafter = before.copy()\nimport numpy as np\nafter[\"log_balance\"] = np.log1p(before[\"php\"])\nprint((after[\"log_balance\"]==0).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "php"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "9"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "99"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "php",
+        "log_balance"
+      ],
+      "types": [
+        "int64",
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "0.0",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "9.0",
+            "2.302585092994046"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "99.0",
+            "4.605170185988092"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "slug": "crud-archive",
+  "title": "Archive and restore records",
+  "topic": "Archive and restore records",
+  "language": "php",
+  "minutes": 45,
+  "requires": "crud-update",
+  "goal": "Use soft deletion for reversible catalog changes.",
+  "intro": "A discontinued product must leave the active list while its historical record stays available.",
+  "discussion": "The SoftDeletes trait marks deleted_at and adds a default query scope. A deleted record disappears from ordinary reads but remains in storage. withTrashed includes both populations. onlyTrashed selects archived records. Authorize both deletion and restoration and check for conflicting unique values. Keep permanent deletion outside the normal archive workflow.",
+  "terms": "An archive preserves a record. A global scope adds a query condition automatically.",
+  "analogy": "A retired inventory card moves to an archive drawer instead of being shredded.",
+  "syntax": "Simulate a confirmed archive of Rice in the isolated exercise.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho Good::count();",
+      "log": [
+        "1"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Simulate a confirmed archive of Rice in the isolated exercise.",
+        "The active list omits the archived product."
+      ],
+      "output": "1"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho Good::withTrashed()->count();",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Simulate a confirmed archive of Rice in the isolated exercise.",
+        "Count all records including the archive."
+      ],
+      "output": "2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. The active list omits the archived product.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho Good::count();",
+      "expected": "1",
+      "why": "The active list omits the archived product.",
+      "hints": [
+        "An archive preserves a record. A global scope adds a query condition automatically.",
+        "The active list omits the archived product.",
+        "echo Good…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count all records including the archive."
+    },
+    "first": {
+      "problem": "Report the name of the archived product.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho Good::onlyTrashed()->firstOrFail()->name;",
+      "expected": "Rice",
+      "why": "Restrict the query to the archive.",
+      "hints": [
+        "An archive preserves a record. A global scope adds a query condition automatically.",
+        "Restrict the query to the archive.",
+        "echo Good::onlyTrashed(…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count all records including the archive."
+    },
+    "second": {
+      "problem": "Restore Rice and count active items.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\n$item->restore(); echo Good::count();",
+      "expected": "2",
+      "why": "Restoring clears the deletion marker.",
+      "hints": [
+        "An archive preserves a record. A global scope adds a query condition automatically.",
+        "Restoring clears the deletion marker.",
+        "$item->restore(); …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count all records including the archive."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho Good::find(2) ? \"present\" : \"absent\";",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho Good::withTrashed()->find(2) ? \"present\" : \"absent\";",
+      "expected": "present",
+      "why": "Use an authorized archive-aware query for recovery.",
+      "hints": [
+        "An archive preserves a record. A global scope adds a query condition automatically.",
+        "Use an authorized archive-aware query for recovery.",
+        "echo Good::withTrashed()->fi…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count all records including the archive."
+    },
+    "challenge": {
+      "problem": "Report active and archived counts separated by a slash.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho Good::count() . \"/\" . Good::onlyTrashed()->count();",
+      "expected": "1/1",
+      "why": "The populations should reconcile to the full table.",
+      "hints": [
+        "An archive preserves a record. A global scope adds a query condition automatically.",
+        "The populations should reconcile to the full table.",
+        "echo Good::count() . \"/\" . G…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count all records including the archive."
+    }
+  },
+  "tip": "Use an authorized archive-aware query for recovery.",
+  "summary": "The SoftDeletes trait marks deleted_at and adds a default query scope. The active list omits the archived product.",
+  "questions": [
+    {
+      "prompt": "Which column records the default soft-deletion time?",
+      "answer": "deleted_at",
+      "lesson": "crud-archive",
+      "topic": "Archive and restore records",
+      "difficulty": "Easy",
+      "explanation": "Soft deletion uses its own marker.",
+      "format": "choice",
+      "choices": [
+        "deleted_at",
+        "updated_at"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-archive-1"
+    },
+    {
+      "prompt": "Which scope returns archived rows only?",
+      "answer": "onlyTrashed",
+      "lesson": "crud-archive",
+      "topic": "Archive and restore records",
+      "difficulty": "Easy",
+      "explanation": "The latter includes active rows too.",
+      "format": "choice",
+      "choices": [
+        "onlyTrashed",
+        "withTrashed"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-archive-2"
+    },
+    {
+      "prompt": "Which operation returns an archived model to ordinary queries?",
+      "answer": "restore",
+      "lesson": "crud-archive",
+      "topic": "Archive and restore records",
+      "difficulty": "Easy",
+      "explanation": "Restore clears its deletion marker.",
+      "format": "choice",
+      "choices": [
+        "restore",
+        "refresh"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-archive-3"
+    },
+    {
+      "prompt": "Does soft deletion physically erase the record?",
+      "answer": "No",
+      "lesson": "crud-archive",
+      "topic": "Archive and restore records",
+      "difficulty": "Moderate",
+      "explanation": "It updates the marker.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-archive-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho Good::onlyTrashed()->firstOrFail()->name;",
+      "answer": "Rice",
+      "lesson": "crud-archive",
+      "topic": "Archive and restore records",
+      "difficulty": "Moderate",
+      "explanation": "Restrict the query to the archive.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho Good::onlyTrashed()->firstOrFail()->name;",
+      "id": "crud-archive-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\n$item->restore(); echo Good::count();",
+      "answer": "2",
+      "lesson": "crud-archive",
+      "topic": "Archive and restore records",
+      "difficulty": "Moderate",
+      "explanation": "Restoring clears the deletion marker.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\n$item->restore(); echo Good::count();",
+      "id": "crud-archive-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho Good::count() . \"/\" . Good::onlyTrashed()->count();",
+      "answer": "1/1",
+      "lesson": "crud-archive",
+      "topic": "Archive and restore records",
+      "difficulty": "Moderate",
+      "explanation": "The populations should reconcile to the full table.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho Good::count() . \"/\" . Good::onlyTrashed()->count();",
+      "id": "crud-archive-7"
+    },
+    {
+      "prompt": "Archive and restore records · Which ending gives present?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();",
+      "answer": "echo Good::withTrashed()->find(2) ? \"present\" : \"absent\";",
+      "lesson": "crud-archive",
+      "topic": "Archive and restore records",
+      "difficulty": "Hard",
+      "explanation": "Use an authorized archive-aware query for recovery.",
+      "format": "choice",
+      "choices": [
+        "echo Good::withTrashed()->find(2) ? \"present\" : \"absent\";",
+        "echo Good::find(2) ? \"present\" : \"absent\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-archive-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 1. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho Good::____();",
+      "answer": "count",
+      "lesson": "crud-archive",
+      "topic": "Archive and restore records",
+      "difficulty": "Hard",
+      "explanation": "The active list omits the archived product.",
+      "format": "text",
+      "id": "crud-archive-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(2); $item->delete();\necho Good::withTrashed()->____();",
+      "answer": "count",
+      "lesson": "crud-archive",
+      "topic": "Archive and restore records",
+      "difficulty": "Hard",
+      "explanation": "Count all records including the archive.",
+      "format": "text",
+      "id": "crud-archive-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "echo Good::count();",
+    "1"
+  ]
+}

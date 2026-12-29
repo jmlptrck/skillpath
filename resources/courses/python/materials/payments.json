@@ -1,0 +1,174 @@
+{
+  "name": "payments",
+  "title": "Pasay marketplace payment settlement",
+  "goal": "Find outstanding order value, identify orphan payments and demonstrate why joining orders at line and installment grain inflates cash.",
+  "fields": {
+    "payment": "Unique payment event",
+    "order": "Submitted order reference",
+    "paid": "Confirmed amount received in whole pesos"
+  },
+  "policy": "The processor confirms all five payments, including both installments for O1. O5 is outside the supplied orders. O4 has no receipt in this complete batch. Treat its recorded receipts as zero only for this reconciliation. An orphan payment cannot reduce the balance owed on a different order.",
+  "output": "450 430 20\n100 580\n['O3', 'O4']",
+  "question": "Which order is partly paid? Why do total orders minus all payments and the sum of order balances disagree?",
+  "decision": "O3 owes ₱40 and O4 owes ₱60. Investigate ₱20 against unknown O5 separately. The unsafe join repeats O1’s ₱150 across its two lines and shows ₱580 instead of the matched ₱430. Follow up ₱100 in balances, not the net file difference of ₱80.",
+  "challenge": "Prepare a three-column ledger of order, expected and received pesos. Retain the orphan as a separate exception. Reconcile each order, then total the columns independently.",
+  "explanation": "Check payment identities and aggregate installments by order. Join the two unique summaries and separate processor-only keys. Compute balances for the order register. The tilde flips a Boolean mask to count unmatched receipts. Reproduce a naive item-to-payment join only to measure its error.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"payments.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\npayments = pd.read_csv(source)\norders = pd.read_csv(\"orders.csv\")\nlines = pd.read_csv(\"order-details.csv\")\nassert payments[\"payment\"].is_unique and payments[\"order\"].notna().all()\nreceipts = payments.groupby(\"order\", as_index=False)[\"paid\"].sum()\naudit = orders.merge(receipts, on=\"order\", how=\"outer\", validate=\"one_to_one\", indicator=True)\naccepted = audit.loc[audit[\"_merge\"] != \"right_only\"].copy()\naccepted[\"balance\"] = accepted[\"due\"] - accepted[\"paid\"].fillna(0)\nknown = payments[\"order\"].isin(orders[\"order\"])\nprepared = [{**r, \"matched\": bool(flag)} for r, flag in zip(raw, known, strict=True)]\nunsafe = lines.merge(payments, on=\"order\", how=\"inner\")\nprint(payments[\"paid\"].sum(), payments.loc[known,\"paid\"].sum(), payments.loc[~known,\"paid\"].sum())\nprint(int(accepted[\"balance\"].sum()), unsafe[\"paid\"].sum())\nprint(accepted.loc[accepted[\"balance\"] > 0, \"order\"].tolist())",
+  "related": {
+    "customers": "Customer is the unique master key. Region is the assigned service area. Check the verified C1–C3 master against orders and retain unassigned orders.",
+    "products": "SKU is the unique product code. Item is a label. Unit_php is the contracted price in whole pesos for the entire order period. Verify every line has a price.",
+    "order-details": "Line is a unique item event. Order links to orders.csv. SKU links to products.csv. Qty is whole pieces. Price the lines and reconcile per order before attaching payments.",
+    "orders": "order — Distinct order identifier. customer — Customer master reference at checkout. due — Order amount in whole pesos before receipts."
+  },
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "payment",
+        "order",
+        "paid"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "P1",
+            "O1",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "P2",
+            "O1",
+            "50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "P3",
+            "O2",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "P4",
+            "O3",
+            "80"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "P5",
+            "O5",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "payment",
+        "order",
+        "paid",
+        "matched"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "bool"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "P1",
+            "O1",
+            "100",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "P2",
+            "O1",
+            "50",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "P3",
+            "O2",
+            "200",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "P4",
+            "O3",
+            "80",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "P5",
+            "O5",
+            "20",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

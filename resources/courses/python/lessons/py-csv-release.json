@@ -1,0 +1,427 @@
+{
+  "slug": "py-csv-release",
+  "title": "Export and reload a clean CSV",
+  "topic": "Export and reload a clean CSV",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-model-handoff",
+  "goal": "Validate exported records by reading them back under an explicit schema.",
+  "intro": "A downstream team needs a clean event file, including pending amounts for audit and a posted contribution for reporting. Put the approved dataset in a versioned output folder. Never overwrite raw inputs. Use machine-readable headers and keep identifiers as text in the import contract.",
+  "discussion": "CSV stores characters without a complete type schema. A spreadsheet may silently interpret identifiers as numbers. Supply a data dictionary and verify the reopened file using the intended reader. Check field order, unique keys, missing values, row count and signed totals. The demonstration uses a memory buffer to avoid writing files. The capstone notebook exports a physical CSV in a dedicated output folder.",
+  "terms": "A round trip is export followed by reimport. A schema defines required fields and types. Reconciliation compares returned data with approved controls.",
+  "analogy": "Pack an order, reopen the box and check every item against the shipping list before releasing it.",
+  "syntax": "Wrap the exported text as a readable stream and restore event codes as strings. For a file export supply a fresh path and encoding=\"utf-8\" to to_csv and read it back from that path.",
+  "manual": "Expect five event codes including 001. Posted contributions are 300 + 250 − 50 + 400 + 0 = 900. The raw amount column still contains 1,000 including pending. Both totals must survive.",
+  "decision": "Would you release a file that matches ₱900 but loses leading zeros?",
+  "summary": "No. It can break downstream joins even though the financial total is correct. Include an explicit text import rule and recheck the exact key sequence.",
+  "tip": "The default CSV writer includes a row index. The extra unnamed column breaks an exact header check.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "to_csv",
+    "pd.read_csv",
+    "print",
+    "StringIO",
+    "tolist",
+    "len",
+    "equals",
+    "sum"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(after.columns.tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Create an in-memory file for the export check.",
+        "Return CSV text without an extra row-index column. Use a consistent line terminator.",
+        "Wrap the exported text as a readable stream and restore event codes as strings. For a file export supply a fresh path and encoding=\"utf-8\" to to_csv and read it back from that path.",
+        "Read the delivered headers and compare them with the contract."
+      ],
+      "output": "['event', 'php', 'posted_php']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(after[\"event\"].tolist()==before[\"event\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Create an in-memory file for the export check.",
+        "Return CSV text without an extra row-index column. Use a consistent line terminator.",
+        "Wrap the exported text as a readable stream and restore event codes as strings. For a file export supply a fresh path and encoding=\"utf-8\" to to_csv and read it back from that path.",
+        "Compare every delivered key in the expected source order."
+      ],
+      "output": "True"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Validate exported records by reading them back under an explicit schema.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\n____\nprint(after.columns.tolist())",
+      "expected": "Check your result against ['event', 'php', 'posted_php']. Explain what changed and what stayed the same.",
+      "hints": [
+        "A round trip is export followed by reimport. A schema defines required fields and types. Reconciliation compares returned data with approved controls.",
+        "Try to_csv(). df.to_csv(index=False) returns CSV text without the index.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = ____\nprint(after.columns.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(after.columns.tolist())",
+      "result": "['event', 'php', 'posted_php']",
+      "why": "Wrap the exported text as a readable stream and restore event codes as strings. For a file export supply a fresh path and encoding=\"utf-8\" to to_csv and read it back from that path.",
+      "alternative": "Compare every delivered key in the expected source order."
+    },
+    "first": {
+      "problem": "Check the delivered row count.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(____)",
+      "expected": "Check your result against 5. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare with the five-event manifest.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(len(a____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(len(after))",
+      "result": "5",
+      "why": "Compare with the five-event manifest.",
+      "alternative": "Expect five event codes including 001. Posted contributions are 300 + 250 − 50 + 400 + 0 = 900. The raw amount column still contains 1,000 including pending. Both totals must survive."
+    },
+    "second": {
+      "problem": "Compute the delivered status bridge.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(____)",
+      "expected": "Check your result against 100. Explain what changed and what stayed the same.",
+      "hints": [
+        "Both signed columns should still reconcile.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(after[\"php\"].____()-after[\"posted_php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(after[\"php\"].sum()-after[\"posted_php\"].sum())",
+      "result": "100",
+      "why": "Both signed columns should still reconcile.",
+      "alternative": "Expect five event codes including 001. Posted contributions are 300 + 250 − 50 + 400 + 0 = 900. The raw amount column still contains 1,000 including pending. Both totals must survive."
+    },
+    "third": {
+      "problem": "Check event uniqueness after reimport.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Leading zeros and uniqueness matter separately.",
+        "Try to_csv(). df.to_csv(index=False) returns CSV text without the index.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(after[\"event____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(after[\"event\"].is_unique)",
+      "result": "True",
+      "why": "Leading zeros and uniqueness matter separately.",
+      "alternative": "Expect five event codes including 001. Posted contributions are 300 + 250 − 50 + 400 + 0 = 900. The raw amount column still contains 1,000 including pending. Both totals must survive."
+    },
+    "challenge": {
+      "problem": "Check value and type equality of the complete reopened table.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "The intended reader should restore the contract on this example.",
+        "Try equals(). a.equals(b) checks a table or Series against another including labels and value types.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(after.____(before))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(after.equals(before))",
+      "result": "True",
+      "why": "The intended reader should restore the contract on this example.",
+      "alternative": "Expect five event codes including 001. Posted contributions are 300 + 250 − 50 + 400 + 0 = 900. The raw amount column still contains 1,000 including pending. Both totals must survive."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Validate exported records by reading them back under an explicit schema.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(before.to_csv()),dtype={\"event\":str})\nprint(after.columns.tolist())",
+      "expected": "Observed ['Unnamed: 0', 'event', 'php', 'posted_php']. Expected ['event', 'php', 'posted_php']. Identify the cause and explain the business risk.",
+      "hints": [
+        "A round trip is export followed by reimport. A schema defines required fields and types. Reconciliation compares returned data with approved controls.",
+        "Try to_csv(). df.to_csv(index=False) returns CSV text without the index.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\n____\nprint(after.columns.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(after.columns.tolist())",
+      "result": "['event', 'php', 'posted_php']",
+      "why": "The default CSV writer includes a row index. The extra unnamed column breaks an exact header check.",
+      "alternative": "Wrap the exported text as a readable stream and restore event codes as strings. For a file export supply a fresh path and encoding=\"utf-8\" to to_csv and read it back from that path."
+    },
+    "business": {
+      "problem": "Would you release a file that matches ₱900 but loses leading zeros? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare every delivered key in the expected source order.",
+        "Try to_csv(). df.to_csv(index=False) returns CSV text without the index.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(after[\"event\"].tolist()==before[\"event\"].tolist())",
+      "result": "True",
+      "why": "No. It can break downstream joins even though the financial total is correct. Include an explicit text import rule and recheck the exact key sequence.",
+      "alternative": "Expect five event codes including 001. Posted contributions are 300 + 250 − 50 + 400 + 0 = 900. The raw amount column still contains 1,000 including pending. Both totals must survive."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-csv-release-1",
+      "lesson": "py-csv-release",
+      "topic": "Export and reload a clean CSV",
+      "prompt": "Which setting avoids exporting the default index?",
+      "answer": "index=False",
+      "explanation": "The supplied table already has an event key.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "index=False",
+        "index=True"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-csv-release-2",
+      "lesson": "py-csv-release",
+      "topic": "Export and reload a clean CSV",
+      "prompt": "What field needs text interpretation when reopening?",
+      "answer": "event",
+      "explanation": "It contains significant leading zeros.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-csv-release-3",
+      "lesson": "py-csv-release",
+      "topic": "Export and reload a clean CSV",
+      "prompt": "Do CSV files carry complete Pandas dtype information?",
+      "answer": "No",
+      "explanation": "Supply an import contract separately.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-csv-release-4",
+      "lesson": "py-csv-release",
+      "topic": "Export and reload a clean CSV",
+      "prompt": "Which controls should survive export?",
+      "answer": "Exact key strings · Signed totals",
+      "explanation": "Check identity and value.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Exact key strings",
+        "Signed totals",
+        "An extra unnamed column"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Exact key strings",
+        "Signed totals"
+      ]
+    },
+    {
+      "id": "py-csv-release-5",
+      "lesson": "py-csv-release",
+      "topic": "Export and reload a clean CSV",
+      "prompt": "What is the expected raw signed total?",
+      "answer": "1000",
+      "explanation": "The pending hundred remains in php.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-csv-release-6",
+      "lesson": "py-csv-release",
+      "topic": "Export and reload a clean CSV",
+      "prompt": "Why use an output folder separate from raw?",
+      "answer": "Preserve source evidence",
+      "explanation": "Keep input files available for a rerun.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Preserve source evidence",
+        "Automatically change types"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-csv-release-7",
+      "lesson": "py-csv-release",
+      "topic": "Export and reload a clean CSV",
+      "prompt": "What does round trip mean here?",
+      "answer": "Write then read back",
+      "explanation": "Test the delivered representation.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Write then read back",
+        "Sort then filter"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-csv-release-8",
+      "lesson": "py-csv-release",
+      "topic": "Export and reload a clean CSV",
+      "prompt": "How many headers are intended for this handoff?",
+      "answer": "3",
+      "explanation": "The contract has event and two amount fields.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-csv-release-trace-first",
+      "lesson": "py-csv-release",
+      "topic": "Export and reload a clean CSV",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(len(after))",
+      "answer": "5",
+      "explanation": "Compare with the five-event manifest.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(len(after))"
+    },
+    {
+      "id": "py-csv-release-trace-third",
+      "lesson": "py-csv-release",
+      "topic": "Export and reload a clean CSV",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(after[\"event\"].is_unique)",
+      "answer": "True",
+      "explanation": "Leading zeros and uniqueness matter separately.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"php\":[300,250,-50,400,100],\"posted_php\":[300,250,-50,400,0]})\nafter = before.copy()\nfrom io import StringIO\ncsv_text = before.to_csv(index=False,lineterminator=\"\\n\")\nafter = pd.read_csv(StringIO(csv_text),dtype={\"event\":str})\nprint(after[\"event\"].is_unique)"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "event",
+        "php",
+        "posted_php"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "001",
+            "300",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "002",
+            "250",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "003",
+            "-50",
+            "-50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "004",
+            "400",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "005",
+            "100",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "event",
+        "php",
+        "posted_php"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "001",
+            "300",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "002",
+            "250",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "003",
+            "-50",
+            "-50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "004",
+            "400",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "005",
+            "100",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "slug": "oop-identity",
+  "title": "Distinguish aliases from copies",
+  "topic": "Distinguish aliases from copies",
+  "language": "php",
+  "minutes": 45,
+  "requires": "oop-first-class",
+  "goal": "Predict when a change is visible through two variables.",
+  "intro": "An analyst adjusts a draft quote and accidentally changes the live quote too.",
+  "discussion": "Assigning an object to another variable copies an identifier for the same object. Mutating a property through either variable reaches that shared object. A clone has its own identity and copies ordinary scalar properties. This is a shallow copy. A property containing another object can still point at the original nested object.",
+  "terms": "An alias reaches the same instance. A shallow clone duplicates the outer object. Identity means the exact same instance.",
+  "analogy": "Two links can open the same document. A duplicate document has its own title but can link to the same attachment.",
+  "syntax": "Assignment shares the instance. Use clone explicitly for an independent outer object.",
+  "examples": [
+    {
+      "code": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$draft->pesos = 75; echo $live->pesos;",
+      "log": [
+        "75"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Define an initial price in whole pesos.",
+        "Create the quote held by the cashier.",
+        "Assignment shares the instance. Use clone explicitly for an independent outer object.",
+        "Both variables reach the edited quote."
+      ],
+      "output": "75"
+    },
+    {
+      "code": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$draft = clone $live; $draft->pesos = 70; echo $live->pesos;",
+      "log": [
+        "80"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Define an initial price in whole pesos.",
+        "Create the quote held by the cashier.",
+        "Assignment shares the instance. Use clone explicitly for an independent outer object.",
+        "Copy the quote before applying the discount."
+      ],
+      "output": "80"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Both variables reach the edited quote.",
+      "starter": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$draft->pesos = 75; echo ____",
+      "solution": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$draft->pesos = 75; echo $live->pesos;",
+      "expected": "75",
+      "why": "Both variables reach the edited quote.",
+      "hints": [
+        "An alias reaches the same instance. A shallow clone duplicates the outer object. Identity means the exact same instance.",
+        "Both variables reach the edited quote.",
+        "$draft->pesos = 75;…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Copy the quote before applying the discount."
+    },
+    "first": {
+      "problem": "Test whether the initial variables refer to the same instance. Print yes or no.",
+      "starter": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n",
+      "solution": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\necho $draft === $live ? \"yes\" : \"no\";",
+      "expected": "yes",
+      "why": "Strict equality checks instance identity for objects.",
+      "hints": [
+        "An alias reaches the same instance. A shallow clone duplicates the outer object. Identity means the exact same instance.",
+        "Strict equality checks instance identity for objects.",
+        "echo $draft === $l…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Copy the quote before applying the discount."
+    },
+    "second": {
+      "problem": "Clone a quote, add a ten-peso charge to the copy and report the price difference.",
+      "starter": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n",
+      "solution": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$copy = clone $live; $copy->pesos += 10; echo $copy->pesos - $live->pesos;",
+      "expected": "10",
+      "why": "Subtract the unchanged live amount from the revised copy.",
+      "hints": [
+        "An alias reaches the same instance. A shallow clone duplicates the outer object. Identity means the exact same instance.",
+        "Subtract the unchanged live amount from the revised copy.",
+        "$copy = clone $live; $copy->pesos += …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Copy the quote before applying the discount."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$draft->pesos = 60; echo $live->pesos;",
+      "solution": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$draft = clone $live; $draft->pesos = 60; echo $live->pesos;",
+      "expected": "80",
+      "why": "The assignment in setup shares the quote. Clone before the edit.",
+      "hints": [
+        "An alias reaches the same instance. A shallow clone duplicates the outer object. Identity means the exact same instance.",
+        "The assignment in setup shares the quote. Clone before the edit.",
+        "$draft = clone $live; $draft->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Copy the quote before applying the discount."
+    },
+    "challenge": {
+      "problem": "Reassign the draft to a fresh quote, change the original to 50 and print the combined amount.",
+      "starter": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n",
+      "solution": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$draft = new Quote(); $live->pesos = 50; echo $draft->pesos + $live->pesos;",
+      "expected": "130",
+      "why": "Rebinding the variable leaves the original object alive.",
+      "hints": [
+        "An alias reaches the same instance. A shallow clone duplicates the outer object. Identity means the exact same instance.",
+        "Rebinding the variable leaves the original object alive.",
+        "$draft = new Quote(); $live->pesos = …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Copy the quote before applying the discount."
+    }
+  },
+  "tip": "The assignment in setup shares the quote. Clone before the edit.",
+  "summary": "Assigning an object to another variable copies an identifier for the same object. Both variables reach the edited quote.",
+  "questions": [
+    {
+      "prompt": "Which operator tests identity for two PHP objects?",
+      "answer": "===",
+      "lesson": "oop-identity",
+      "topic": "Distinguish aliases from copies",
+      "difficulty": "Easy",
+      "explanation": "Loose equality can compare property values instead.",
+      "format": "choice",
+      "choices": [
+        "===",
+        "=="
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-identity-1"
+    },
+    {
+      "prompt": "How many objects exist just after the original draft assignment?",
+      "answer": "1",
+      "lesson": "oop-identity",
+      "topic": "Distinguish aliases from copies",
+      "difficulty": "Easy",
+      "explanation": "No allocation occurs in the second assignment.",
+      "format": "choice",
+      "choices": [
+        "1",
+        "2"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-identity-2"
+    },
+    {
+      "prompt": "What keyword makes a shallow copy of a quote?",
+      "answer": "clone",
+      "lesson": "oop-identity",
+      "topic": "Distinguish aliases from copies",
+      "difficulty": "Easy",
+      "explanation": "Use clone before the instance expression.",
+      "format": "text",
+      "id": "oop-identity-3"
+    },
+    {
+      "prompt": "Can a cloned quote retain a shared nested customer object?",
+      "answer": "Yes",
+      "lesson": "oop-identity",
+      "topic": "Distinguish aliases from copies",
+      "difficulty": "Moderate",
+      "explanation": "Nested object identifiers are copied unless explicitly replaced.",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-identity-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\necho $draft === $live ? \"yes\" : \"no\";",
+      "answer": "yes",
+      "lesson": "oop-identity",
+      "topic": "Distinguish aliases from copies",
+      "difficulty": "Moderate",
+      "explanation": "Strict equality checks instance identity for objects.",
+      "format": "text",
+      "source": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\necho $draft === $live ? \"yes\" : \"no\";",
+      "id": "oop-identity-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$copy = clone $live; $copy->pesos += 10; echo $copy->pesos - $live->pesos;",
+      "answer": "10",
+      "lesson": "oop-identity",
+      "topic": "Distinguish aliases from copies",
+      "difficulty": "Moderate",
+      "explanation": "Subtract the unchanged live amount from the revised copy.",
+      "format": "text",
+      "source": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$copy = clone $live; $copy->pesos += 10; echo $copy->pesos - $live->pesos;",
+      "id": "oop-identity-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$draft = new Quote(); $live->pesos = 50; echo $draft->pesos + $live->pesos;",
+      "answer": "130",
+      "lesson": "oop-identity",
+      "topic": "Distinguish aliases from copies",
+      "difficulty": "Moderate",
+      "explanation": "Rebinding the variable leaves the original object alive.",
+      "format": "text",
+      "source": "<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$draft = new Quote(); $live->pesos = 50; echo $draft->pesos + $live->pesos;",
+      "id": "oop-identity-7"
+    },
+    {
+      "prompt": "Distinguish aliases from copies · Which ending gives 80?\n<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;",
+      "answer": "$draft = clone $live; $draft->pesos = 60; echo $live->pesos;",
+      "lesson": "oop-identity",
+      "topic": "Distinguish aliases from copies",
+      "difficulty": "Hard",
+      "explanation": "The assignment in setup shares the quote. Clone before the edit.",
+      "format": "choice",
+      "choices": [
+        "$draft = clone $live; $draft->pesos = 60; echo $live->pesos;",
+        "$draft->pesos = 60; echo $live->pesos;"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-identity-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 75. Keep the spelling used in the first worked example.\n<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$____->pesos = 75; echo $live->pesos;",
+      "answer": "draft",
+      "lesson": "oop-identity",
+      "topic": "Distinguish aliases from copies",
+      "difficulty": "Hard",
+      "explanation": "Both variables reach the edited quote.",
+      "format": "text",
+      "id": "oop-identity-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 80. Keep the spelling used in the second worked example.\n<?php\nclass Quote { public int $pesos = 80; }\n$live = new Quote();\n$draft = $live;\n$draft = ____ $live; $draft->pesos = 70; echo $live->pesos;",
+      "answer": "clone",
+      "lesson": "oop-identity",
+      "topic": "Distinguish aliases from copies",
+      "difficulty": "Hard",
+      "explanation": "Copy the quote before applying the discount.",
+      "format": "text",
+      "id": "oop-identity-10"
+    }
+  ],
+  "flow": [
+    "class Quote",
+    "$draft->pesos = 75; echo $live->pesos;",
+    "75"
+  ]
+}

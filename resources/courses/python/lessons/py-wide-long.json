@@ -1,0 +1,390 @@
+{
+  "slug": "py-wide-long",
+  "title": "Melt monthly columns into a tidy register",
+  "topic": "Melt monthly columns into a tidy register",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-pivot-cross",
+  "goal": "Convert a wide branch report to one row per branch-month and verify the reverse reshape.",
+  "intro": "Finance sends January and February as separate columns. A chart and a calendar lookup require a field named month with one value on each record.",
+  "discussion": "Choose identifier columns to retain and measured columns to stack. Exclude printed totals to avoid counting money twice. Check expected row growth and compare each branch total. Use pivot for the reverse operation only after verifying uniqueness of the row and column pair. Preserve the reporting year when combining yearbooks.",
+  "terms": "Wide data puts separate measures or periods in columns. Long data places one observation per row with its own period label.",
+  "analogy": "Turn a two-month wall calendar into a dated list of events while retaining the branch heading.",
+  "syntax": "id_vars retains identity and value_vars selects measured columns. The former headings become month and their amounts become php.",
+  "manual": "Two branches times two months means four rows. North contributes 100 + 120 = 220 and South 80 + 90 = 170. The long table should sum to 390.",
+  "decision": "Can the four output rows be described as four distinct branches?",
+  "summary": "Report two branches and four branch-month observations. A row count increase is expected in this reshape. The ₱390 total and the branch keys should reconcile.",
+  "tip": "The restricted value list omits February. Reconcile every original period before accepting a reshape.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "melt",
+    "print",
+    "len",
+    "sum",
+    "nunique",
+    "any",
+    "to_dict",
+    "loc",
+    "duplicated",
+    "pivot",
+    "groupby"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(len(after),after[\"php\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "id_vars retains identity and value_vars selects measured columns. The former headings become month and their amounts become php.",
+        "Verify the expected expansion and preserved amount."
+      ],
+      "output": "4 390"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after.pivot(index=\"branch\",columns=\"month\",values=\"php\").loc[\"South\",\"Feb\"])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "id_vars retains identity and value_vars selects measured columns. The former headings become month and their amounts become php.",
+        "Recover one cell from the unique branch-month pairs."
+      ],
+      "output": "90"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Convert a wide branch report to one row per branch-month and verify the reverse reshape.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\n____\nprint(len(after),after[\"php\"].sum())",
+      "expected": "Check your result against 4 390. Explain what changed and what stayed the same.",
+      "hints": [
+        "Wide data puts separate measures or periods in columns. Long data places one observation per row with its own period label.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = ____\nprint(len(after),after[\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(len(after),after[\"php\"].sum())",
+      "result": "4 390",
+      "why": "id_vars retains identity and value_vars selects measured columns. The former headings become month and their amounts become php.",
+      "alternative": "Recover one cell from the unique branch-month pairs."
+    },
+    "first": {
+      "problem": "Count distinct branches after melting.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Repeated branch labels identify separate months.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after[\"branch\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after[\"branch\"].nunique())",
+      "result": "2",
+      "why": "Repeated branch labels identify separate months.",
+      "alternative": "Two branches times two months means four rows. North contributes 100 + 120 = 220 and South 80 + 90 = 170. The long table should sum to 390."
+    },
+    "second": {
+      "problem": "Find February revenue in the long table.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(____)",
+      "expected": "Check your result against 210. Explain what changed and what stayed the same.",
+      "hints": [
+        "Filter the period field before summing.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after.____[after[\"month\"]==\"Feb\",\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after.loc[after[\"month\"]==\"Feb\",\"php\"].sum())",
+      "result": "210",
+      "why": "Filter the period field before summing.",
+      "alternative": "Two branches times two months means four rows. North contributes 100 + 120 = 220 and South 80 + 90 = 170. The long table should sum to 390."
+    },
+    "third": {
+      "problem": "Check for duplicate branch-month pairs.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(____)",
+      "expected": "Check your result against False. Explain what changed and what stayed the same.",
+      "hints": [
+        "Pivot requires unambiguous coordinates.",
+        "Try any(). df.any(axis=1) returns one flag per row.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after.____([\"branch\",\"month\"]).any())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after.duplicated([\"branch\",\"month\"]).any())",
+      "result": "False",
+      "why": "Pivot requires unambiguous coordinates.",
+      "alternative": "Two branches times two months means four rows. North contributes 100 + 120 = 220 and South 80 + 90 = 170. The long table should sum to 390."
+    },
+    "challenge": {
+      "problem": "Show total revenue per branch from the long rows.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(____)",
+      "expected": "Check your result against {'North': 220, 'South': 170}. Explain what changed and what stayed the same.",
+      "hints": [
+        "The branch controls must agree in both layouts.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after.____(\"branch\")[\"php\"].sum().to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after.groupby(\"branch\")[\"php\"].sum().to_dict())",
+      "result": "{'North': 220, 'South': 170}",
+      "why": "The branch controls must agree in both layouts.",
+      "alternative": "Two branches times two months means four rows. North contributes 100 + 120 = 220 and South 80 + 90 = 170. The long table should sum to 390."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Convert a wide branch report to one row per branch-month and verify the reverse reshape.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\"],var_name=\"month\",value_name=\"php\")\nprint(len(after),after[\"php\"].sum())",
+      "expected": "Observed 2 180. Expected 4 390. Identify the cause and explain the business risk.",
+      "hints": [
+        "Wide data puts separate measures or periods in columns. Long data places one observation per row with its own period label.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\n____\nprint(len(after),after[\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(len(after),after[\"php\"].sum())",
+      "result": "4 390",
+      "why": "The restricted value list omits February. Reconcile every original period before accepting a reshape.",
+      "alternative": "id_vars retains identity and value_vars selects measured columns. The former headings become month and their amounts become php."
+    },
+    "business": {
+      "problem": "Can the four output rows be described as four distinct branches? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Recover one cell from the unique branch-month pairs.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after.pivot(index=\"branch\",columns=\"month\",values=\"php\").loc[\"South\",\"Feb\"])",
+      "result": "90",
+      "why": "Report two branches and four branch-month observations. A row count increase is expected in this reshape. The ₱390 total and the branch keys should reconcile.",
+      "alternative": "Two branches times two months means four rows. North contributes 100 + 120 = 220 and South 80 + 90 = 170. The long table should sum to 390."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-wide-long-1",
+      "lesson": "py-wide-long",
+      "topic": "Melt monthly columns into a tidy register",
+      "prompt": "Which method turns month headings into records?",
+      "answer": "melt",
+      "explanation": "It unpivots selected columns.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-wide-long-2",
+      "lesson": "py-wide-long",
+      "topic": "Melt monthly columns into a tidy register",
+      "prompt": "Which identifier remains on each new row?",
+      "answer": "branch",
+      "explanation": "The identifier repeats across periods.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-wide-long-3",
+      "lesson": "py-wide-long",
+      "topic": "Melt monthly columns into a tidy register",
+      "prompt": "Does melting inherently create new sales?",
+      "answer": "No",
+      "explanation": "It changes layout only.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-wide-long-4",
+      "lesson": "py-wide-long",
+      "topic": "Melt monthly columns into a tidy register",
+      "prompt": "Which headings become month values?",
+      "answer": "Jan · Feb",
+      "explanation": "They are the selected measurements.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Jan",
+        "Feb",
+        "branch"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Jan",
+        "Feb"
+      ]
+    },
+    {
+      "id": "py-wide-long-5",
+      "lesson": "py-wide-long",
+      "topic": "Melt monthly columns into a tidy register",
+      "prompt": "How many long rows should be produced?",
+      "answer": "4",
+      "explanation": "Two sites times two periods gives four.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-wide-long-6",
+      "lesson": "py-wide-long",
+      "topic": "Melt monthly columns into a tidy register",
+      "prompt": "What is the expected currency control?",
+      "answer": "390",
+      "explanation": "Combine both branch subtotals.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-wide-long-7",
+      "lesson": "py-wide-long",
+      "topic": "Melt monthly columns into a tidy register",
+      "prompt": "Which argument names the output measure?",
+      "answer": "value_name",
+      "explanation": "It controls the numeric column name.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-wide-long-8",
+      "lesson": "py-wide-long",
+      "topic": "Melt monthly columns into a tidy register",
+      "prompt": "What condition allows an unaggregated pivot back to wide format?",
+      "answer": "Unique branch-month pairs",
+      "explanation": "One cell needs one observation.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Unique branch-month pairs",
+        "Identical revenue on each row"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-wide-long-trace-first",
+      "lesson": "py-wide-long",
+      "topic": "Melt monthly columns into a tidy register",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after[\"branch\"].nunique())",
+      "answer": "2",
+      "explanation": "Repeated branch labels identify separate months.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after[\"branch\"].nunique())"
+    },
+    {
+      "id": "py-wide-long-trace-third",
+      "lesson": "py-wide-long",
+      "topic": "Melt monthly columns into a tidy register",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after.duplicated([\"branch\",\"month\"]).any())",
+      "answer": "False",
+      "explanation": "Pivot requires unambiguous coordinates.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"Jan\":[100,80],\"Feb\":[120,90]})\nafter = before.copy()\nafter = before.melt(id_vars=[\"branch\"],value_vars=[\"Jan\",\"Feb\"],var_name=\"month\",value_name=\"php\")\nprint(after.duplicated([\"branch\",\"month\"]).any())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "branch",
+        "Jan",
+        "Feb"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "North",
+            "100",
+            "120"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "South",
+            "80",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "branch",
+        "month",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "North",
+            "Jan",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "South",
+            "Jan",
+            "80"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "North",
+            "Feb",
+            "120"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "South",
+            "Feb",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

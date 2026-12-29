@@ -1,0 +1,385 @@
+{
+  "slug": "py-eda-frequency",
+  "title": "Compare category frequency with value share",
+  "topic": "Compare category frequency with value share",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-eda-shape",
+  "goal": "Distinguish the most common channel from the largest source of sales.",
+  "intro": "A food kiosk receives three counter orders and one online order. Marketing plans to fund only the most popular channel.",
+  "discussion": "Count one verified transaction per row. Inspect missing categories and compare transaction share with peso share. A channel may dominate frequency while contributing less revenue. Check costs and conversion denominators before recommending an investment. One large delivery may be unusual, so repeat the analysis across days.",
+  "terms": "Frequency is a count. Relative frequency divides by all eligible records. Value share divides by total pesos.",
+  "analogy": "A cash drawer can hold many small coins but most of its value in one note.",
+  "syntax": "Divide channel revenue by the positive overall total. Keep the share as a fraction until display.",
+  "manual": "Counter payments of 20, 30 and 50 total 100 of 300 pesos. The ₱200 online sale contributes two thirds of revenue with just one quarter of orders.",
+  "decision": "Which channel should the kiosk prioritize?",
+  "summary": "Staff the counter for transaction volume. Check whether online revenue repeats and whether delivery fees erase its advantage before changing marketing spend.",
+  "tip": "Order frequency is a different measure. The column intended to report revenue must use money in both terms.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "agg",
+    "print",
+    "sum",
+    "to_dict",
+    "round",
+    "mean",
+    "groupby",
+    "loc",
+    "value_counts"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nafter = before.copy()\nafter = before.groupby(\"channel\").agg(orders=(\"php\",\"size\"),sales=(\"php\",\"sum\"))\nafter[\"share\"] = after[\"sales\"]/after[\"sales\"].sum()\nprint(after[\"orders\"].to_dict(),after[\"share\"].round(3).to_dict())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Produce order counts and revenue for each observed channel.",
+        "Divide channel revenue by the positive overall total. Keep the share as a fraction until display.",
+        "Read frequency beside the proportion of sales."
+      ],
+      "output": "{'Counter': 3, 'Online': 1} {'Counter': 0.333, 'Online': 0.667}"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint(before[\"channel\"].value_counts(normalize=True).to_dict())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Compare normalized transaction counts with the revenue proportions."
+      ],
+      "output": "{'Counter': 0.75, 'Online': 0.25}"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Distinguish the most common channel from the largest source of sales.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nafter = before.copy()\nafter = before.groupby(\"channel\").agg(orders=(\"php\",\"size\"),sales=(\"php\",\"sum\"))\n____\nprint(after[\"orders\"].to_dict(),after[\"share\"].round(3).to_dict())",
+      "expected": "Check your result against {'Counter': 3, 'Online': 1} {'Counter': 0.333, 'Online': 0.667}. Explain what changed and what stayed the same.",
+      "hints": [
+        "Frequency is a count. Relative frequency divides by all eligible records. Value share divides by total pesos.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nafter = before.copy()\nafter = before.groupby(\"channel\").agg(orders=(\"php\",\"size\"),sales=(\"php\",\"sum\"))\nafter[\"share\"] = ____\nprint(after[\"orders\"].to_dict(),after[\"share\"].round(3).to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nafter = before.copy()\nafter = before.groupby(\"channel\").agg(orders=(\"php\",\"size\"),sales=(\"php\",\"sum\"))\nafter[\"share\"] = after[\"sales\"]/after[\"sales\"].sum()\nprint(after[\"orders\"].to_dict(),after[\"share\"].round(3).to_dict())",
+      "result": "{'Counter': 3, 'Online': 1} {'Counter': 0.333, 'Online': 0.667}",
+      "why": "Divide channel revenue by the positive overall total. Keep the share as a fraction until display.",
+      "alternative": "Compare normalized transaction counts with the revenue proportions."
+    },
+    "first": {
+      "problem": "Count online orders.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the row-level channel.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint((before[\"channel\"]==\"Online\").____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint((before[\"channel\"]==\"Online\").sum())",
+      "result": "1",
+      "why": "Use the row-level channel.",
+      "alternative": "Counter payments of 20, 30 and 50 total 100 of 300 pesos. The ₱200 online sale contributes two thirds of revenue with just one quarter of orders."
+    },
+    "second": {
+      "problem": "Find the average counter payment rounded to two places.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint(____)",
+      "expected": "Check your result against 33.33. Explain what changed and what stayed the same.",
+      "hints": [
+        "Only counter tickets belong in the denominator.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint(round(before.____[before[\"channel\"]==\"Counter\",\"php\"].mean(),2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint(round(before.loc[before[\"channel\"]==\"Counter\",\"php\"].mean(),2))",
+      "result": "33.33",
+      "why": "Only counter tickets belong in the denominator.",
+      "alternative": "Counter payments of 20, 30 and 50 total 100 of 300 pesos. The ₱200 online sale contributes two thirds of revenue with just one quarter of orders."
+    },
+    "third": {
+      "problem": "Calculate the counter share of transaction count.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint(____)",
+      "expected": "Check your result against 0.75. Explain what changed and what stayed the same.",
+      "hints": [
+        "The Boolean average estimates frequency.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint((before[\"channel\"]==\"Counter\").____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint((before[\"channel\"]==\"Counter\").mean())",
+      "result": "0.75",
+      "why": "The Boolean average estimates frequency.",
+      "alternative": "Counter payments of 20, 30 and 50 total 100 of 300 pesos. The ₱200 online sale contributes two thirds of revenue with just one quarter of orders."
+    },
+    "challenge": {
+      "problem": "How much online revenue would remain after a fixed ₱40 delivery fee?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nafter = before.copy()\nafter = before.groupby(\"channel\").agg(orders=(\"php\",\"size\"),sales=(\"php\",\"sum\"))\nafter[\"share\"] = after[\"sales\"]/after[\"sales\"].sum()\nprint(____)",
+      "expected": "Check your result against 160. Explain what changed and what stayed the same.",
+      "hints": [
+        "Label the result after that fee only.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nafter = before.copy()\nafter = before.groupby(\"channel\").agg(orders=(\"php\",\"size\"),sales=(\"php\",\"sum\"))\nafter[\"share\"] = after[\"sales\"]/after[\"sales\"].sum()\nprint(after.____[\"Online\",\"sales\"]-40)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nafter = before.copy()\nafter = before.groupby(\"channel\").agg(orders=(\"php\",\"size\"),sales=(\"php\",\"sum\"))\nafter[\"share\"] = after[\"sales\"]/after[\"sales\"].sum()\nprint(after.loc[\"Online\",\"sales\"]-40)",
+      "result": "160",
+      "why": "Label the result after that fee only.",
+      "alternative": "Counter payments of 20, 30 and 50 total 100 of 300 pesos. The ₱200 online sale contributes two thirds of revenue with just one quarter of orders."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Distinguish the most common channel from the largest source of sales.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nafter = before.copy()\nafter = before.groupby(\"channel\").agg(orders=(\"php\",\"size\"),sales=(\"php\",\"sum\"))\nafter[\"share\"] = after[\"orders\"]/after[\"orders\"].sum()\nprint(after[\"orders\"].to_dict(),after[\"share\"].round(3).to_dict())",
+      "expected": "Observed {'Counter': 3, 'Online': 1} {'Counter': 0.75, 'Online': 0.25}. Expected {'Counter': 3, 'Online': 1} {'Counter': 0.333, 'Online': 0.667}. Identify the cause and explain the business risk.",
+      "hints": [
+        "Frequency is a count. Relative frequency divides by all eligible records. Value share divides by total pesos.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nafter = before.copy()\nafter = before.groupby(\"channel\").agg(orders=(\"php\",\"size\"),sales=(\"php\",\"sum\"))\n____\nprint(after[\"orders\"].to_dict(),after[\"share\"].round(3).to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nafter = before.copy()\nafter = before.groupby(\"channel\").agg(orders=(\"php\",\"size\"),sales=(\"php\",\"sum\"))\nafter[\"share\"] = after[\"sales\"]/after[\"sales\"].sum()\nprint(after[\"orders\"].to_dict(),after[\"share\"].round(3).to_dict())",
+      "result": "{'Counter': 3, 'Online': 1} {'Counter': 0.333, 'Online': 0.667}",
+      "why": "Order frequency is a different measure. The column intended to report revenue must use money in both terms.",
+      "alternative": "Divide channel revenue by the positive overall total. Keep the share as a fraction until display."
+    },
+    "business": {
+      "problem": "Which channel should the kiosk prioritize? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare normalized transaction counts with the revenue proportions.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint(before[\"channel\"].value_counts(normalize=True).to_dict())",
+      "result": "{'Counter': 0.75, 'Online': 0.25}",
+      "why": "Staff the counter for transaction volume. Check whether online revenue repeats and whether delivery fees erase its advantage before changing marketing spend.",
+      "alternative": "Counter payments of 20, 30 and 50 total 100 of 300 pesos. The ₱200 online sale contributes two thirds of revenue with just one quarter of orders."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-eda-frequency-1",
+      "lesson": "py-eda-frequency",
+      "topic": "Compare category frequency with value share",
+      "prompt": "Which channel is most frequent?",
+      "answer": "Counter",
+      "explanation": "It appears three times.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Counter",
+        "Online"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-frequency-2",
+      "lesson": "py-eda-frequency",
+      "topic": "Compare category frequency with value share",
+      "prompt": "Which channel contributes more pesos?",
+      "answer": "Online",
+      "explanation": "The single ticket exceeds the counter subtotal.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Online",
+        "Counter"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-frequency-3",
+      "lesson": "py-eda-frequency",
+      "topic": "Compare category frequency with value share",
+      "prompt": "Is revenue share always equal to frequency share?",
+      "answer": "No",
+      "explanation": "Ticket sizes can differ.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-frequency-4",
+      "lesson": "py-eda-frequency",
+      "topic": "Compare category frequency with value share",
+      "prompt": "Which inputs define online value share?",
+      "answer": "Online pesos · Total pesos",
+      "explanation": "Both terms are monetary.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Online pesos",
+        "Total pesos",
+        "Number of counter staff"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Online pesos",
+        "Total pesos"
+      ]
+    },
+    {
+      "id": "py-eda-frequency-5",
+      "lesson": "py-eda-frequency",
+      "topic": "Compare category frequency with value share",
+      "prompt": "How many pesos are collected at the counter?",
+      "answer": "100",
+      "explanation": "Twenty, thirty and fifty add to 100.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-frequency-6",
+      "lesson": "py-eda-frequency",
+      "topic": "Compare category frequency with value share",
+      "prompt": "What is the online transaction share as a fraction in decimals?",
+      "answer": "0.25",
+      "explanation": "One of four orders came online.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-frequency-7",
+      "lesson": "py-eda-frequency",
+      "topic": "Compare category frequency with value share",
+      "prompt": "Which argument returns proportions from value_counts?",
+      "answer": "normalize",
+      "explanation": "True divides the counts by the covered total.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-frequency-8",
+      "lesson": "py-eda-frequency",
+      "topic": "Compare category frequency with value share",
+      "prompt": "Why avoid expanding delivery immediately?",
+      "answer": "Only one online order was observed",
+      "explanation": "Repeatability is unknown.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Only one online order was observed",
+        "The online order is invalid by definition"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-frequency-trace-first",
+      "lesson": "py-eda-frequency",
+      "topic": "Compare category frequency with value share",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint((before[\"channel\"]==\"Online\").sum())",
+      "answer": "1",
+      "explanation": "Use the row-level channel.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint((before[\"channel\"]==\"Online\").sum())"
+    },
+    {
+      "id": "py-eda-frequency-trace-third",
+      "lesson": "py-eda-frequency",
+      "topic": "Compare category frequency with value share",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint((before[\"channel\"]==\"Counter\").mean())",
+      "answer": "0.75",
+      "explanation": "The Boolean average estimates frequency.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"Counter\",\"Counter\",\"Online\",\"Counter\"],\"php\":[20,30,200,50]})\nprint((before[\"channel\"]==\"Counter\").mean())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "channel",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Counter",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Counter",
+            "30"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "Online",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "Counter",
+            "50"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "orders",
+        "sales",
+        "share"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "Counter",
+          "cells": [
+            "3.0",
+            "100.0",
+            "0.3333333333333333"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "Online",
+          "cells": [
+            "1.0",
+            "200.0",
+            "0.6666666666666666"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

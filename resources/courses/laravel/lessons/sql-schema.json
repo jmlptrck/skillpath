@@ -1,0 +1,246 @@
+{
+  "slug": "sql-schema",
+  "title": "Create a stock table with SQLite",
+  "topic": "Create a stock table with SQLite",
+  "language": "php",
+  "minutes": 45,
+  "requires": "oop-namespaces",
+  "goal": "Define one row per product and inspect a field.",
+  "intro": "A shop needs stable item codes even when prices or names change.",
+  "discussion": "A relational table stores rows under named columns. Decide what a row means before choosing a primary key that uniquely identifies it. SQL describes the requested operation. PHP sends that text through PDO, its database interface. Use exec for setup statements and query for results. fetchColumn reads the first field from the next result row. Each script starts empty.",
+  "terms": "Schema means the table structure. A primary key identifies one record. NULL represents an absent value.",
+  "analogy": "A stock card has a unique number, a printed label and a box for the current count.",
+  "syntax": "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+  "examples": [
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items WHERE id=1\")->fetchColumn();",
+      "log": [
+        "Pen"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "SELECT names the output field, FROM locates the table and WHERE identifies the record."
+      ],
+      "output": "Pen"
+    },
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT qty FROM items WHERE id=2\")->fetchColumn();",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "Read the quantity for the second key."
+      ],
+      "output": "2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. SELECT names the output field, FROM locates the table and WHERE identifies the record.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items WHERE ____",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items WHERE id=1\")->fetchColumn();",
+      "expected": "Pen",
+      "why": "SELECT names the output field, FROM locates the table and WHERE identifies the record.",
+      "hints": [
+        "Schema means the table structure. A primary key identifies one record. NULL represents an absent value.",
+        "SELECT names the output field, FROM locates the table and WHERE identifies the record.",
+        "echo $db->query(\"SELECT label FROM…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the quantity for the second key."
+    },
+    "first": {
+      "problem": "Retrieve the name on card three.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items WHERE id=3\")->fetchColumn();",
+      "expected": "Bag",
+      "why": "Match the unique key before reading the label.",
+      "hints": [
+        "Schema means the table structure. A primary key identifies one record. NULL represents an absent value.",
+        "Match the unique key before reading the label.",
+        "echo $db->query(\"SELECT label FROM…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the quantity for the second key."
+    },
+    "second": {
+      "problem": "Find the item number assigned to Pad.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT id FROM items WHERE label='Pad'\")->fetchColumn();",
+      "expected": "4",
+      "why": "Single quotes delimit SQL text. Only one Pad appears in this fixture.",
+      "hints": [
+        "Schema means the table structure. A primary key identifies one record. NULL represents an absent value.",
+        "Single quotes delimit SQL text. Only one Pad appears in this fixture.",
+        "echo $db->query(\"SELECT id FROM item…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the quantity for the second key."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT qty FROM items WHERE id=1\")->fetchColumn();",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT id FROM items WHERE id=1\")->fetchColumn();",
+      "expected": "1",
+      "why": "An item number and its count can differ. Select the identifier.",
+      "hints": [
+        "Schema means the table structure. A primary key identifies one record. NULL represents an absent value.",
+        "An item number and its count can differ. Select the identifier.",
+        "echo $db->query(\"SELECT id FROM i…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the quantity for the second key."
+    },
+    "challenge": {
+      "problem": "Find the count currently assigned to Bag without using its ID.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT qty FROM items WHERE label='Bag'\")->fetchColumn();",
+      "expected": "5",
+      "why": "Filter by the known label in this small table.",
+      "hints": [
+        "Schema means the table structure. A primary key identifies one record. NULL represents an absent value.",
+        "Filter by the known label in this small table.",
+        "echo $db->query(\"SELECT qty FROM item…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the quantity for the second key."
+    }
+  },
+  "tip": "An item number and its count can differ. Select the identifier.",
+  "summary": "A relational table stores rows under named columns. SELECT names the output field, FROM locates the table and WHERE identifies the record.",
+  "questions": [
+    {
+      "prompt": "Which SQL command defines a table?",
+      "answer": "CREATE TABLE",
+      "lesson": "sql-schema",
+      "topic": "Create a stock table with SQLite",
+      "difficulty": "Easy",
+      "explanation": "Creation defines the columns before any records exist.",
+      "format": "choice",
+      "choices": [
+        "CREATE TABLE",
+        "INSERT INTO"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-schema-1"
+    },
+    {
+      "prompt": "Which stock field must identify a single product?",
+      "answer": "id",
+      "lesson": "sql-schema",
+      "topic": "Create a stock table with SQLite",
+      "difficulty": "Easy",
+      "explanation": "Two products have the same quantity.",
+      "format": "choice",
+      "choices": [
+        "id",
+        "qty"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-schema-2"
+    },
+    {
+      "prompt": "Does the memory database survive closing this script?",
+      "answer": "No",
+      "lesson": "sql-schema",
+      "topic": "Create a stock table with SQLite",
+      "difficulty": "Easy",
+      "explanation": "The connection owns the temporary database.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-schema-3"
+    },
+    {
+      "prompt": "Which PDO method returns a result statement here?",
+      "answer": "query",
+      "lesson": "sql-schema",
+      "topic": "Create a stock table with SQLite",
+      "difficulty": "Moderate",
+      "explanation": "Use query to fetch values.",
+      "format": "choice",
+      "choices": [
+        "query",
+        "exec"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-schema-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items WHERE id=3\")->fetchColumn();",
+      "answer": "Bag",
+      "lesson": "sql-schema",
+      "topic": "Create a stock table with SQLite",
+      "difficulty": "Moderate",
+      "explanation": "Match the unique key before reading the label.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT label FROM items WHERE id=3\")->fetchColumn();",
+      "id": "sql-schema-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT id FROM items WHERE label='Pad'\")->fetchColumn();",
+      "answer": "4",
+      "lesson": "sql-schema",
+      "topic": "Create a stock table with SQLite",
+      "difficulty": "Moderate",
+      "explanation": "Single quotes delimit SQL text. Only one Pad appears in this fixture.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT id FROM items WHERE label='Pad'\")->fetchColumn();",
+      "id": "sql-schema-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT qty FROM items WHERE label='Bag'\")->fetchColumn();",
+      "answer": "5",
+      "lesson": "sql-schema",
+      "topic": "Create a stock table with SQLite",
+      "difficulty": "Moderate",
+      "explanation": "Filter by the known label in this small table.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT qty FROM items WHERE label='Bag'\")->fetchColumn();",
+      "id": "sql-schema-7"
+    },
+    {
+      "prompt": "Create a stock table with SQLite · Which ending gives 1?\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");",
+      "answer": "echo $db->query(\"SELECT id FROM items WHERE id=1\")->fetchColumn();",
+      "lesson": "sql-schema",
+      "topic": "Create a stock table with SQLite",
+      "difficulty": "Hard",
+      "explanation": "An item number and its count can differ. Select the identifier.",
+      "format": "choice",
+      "choices": [
+        "echo $db->query(\"SELECT id FROM items WHERE id=1\")->fetchColumn();",
+        "echo $db->query(\"SELECT qty FROM items WHERE id=1\")->fetchColumn();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-schema-8"
+    },
+    {
+      "prompt": "Supply the missing token for output Pen. Keep the spelling used in the first worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT ____ FROM items WHERE id=1\")->fetchColumn();",
+      "answer": "label",
+      "lesson": "sql-schema",
+      "topic": "Create a stock table with SQLite",
+      "difficulty": "Hard",
+      "explanation": "SELECT names the output field, FROM locates the table and WHERE identifies the record.",
+      "format": "text",
+      "id": "sql-schema-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the second worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT ____ FROM items WHERE id=2\")->fetchColumn();",
+      "answer": "qty",
+      "lesson": "sql-schema",
+      "topic": "Create a stock table with SQLite",
+      "difficulty": "Hard",
+      "explanation": "Read the quantity for the second key.",
+      "format": "text",
+      "id": "sql-schema-10"
+    }
+  ],
+  "flow": [
+    "Temporary SQLite database",
+    "echo $db->query(\"SELECT label FROM items WHERE id=1\")->fetchColumn();",
+    "Pen"
+  ]
+}

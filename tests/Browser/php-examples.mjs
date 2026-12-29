@@ -30,10 +30,10 @@ try {
         assert.equal(await response.text(), expected);
     };
     const course = JSON.parse(read('course.json'));
-    const module = course.modules.find(entry => entry.slug === 'php-fundamentals');
+    const modules = course.modules.filter(entry => ['php-fundamentals', 'php-objects', 'sql-data'].includes(entry.slug));
     let examples = 0;
     let solutions = 0;
-    for (const slug of module.lessons) {
+    for (const slug of modules.flatMap(entry => entry.lessons)) {
         const lesson = JSON.parse(read('lessons/' + slug + '.json'));
         assert.equal(lesson.language, 'php');
         for (const [i, example] of lesson.examples.entries()) {
@@ -65,8 +65,15 @@ try {
             examples++;
         }
         for (const [key, task] of Object.entries(lesson.tasks)) {
-            check(task.solution, slug + ' ' + key);
+            const output = check(task.solution, slug + ' ' + key);
+            if (lesson.flow) {
+                assert.equal(output, task.expected, slug + ' ' + key);
+                if (key === 'debug') assert.notEqual(check(task.starter, slug), output, slug);
+            }
             solutions++;
+        }
+        for (const item of lesson.questions.filter(item => item.source)) {
+            assert.equal(check(item.source, item.id), item.answer, item.id);
         }
     }
     console.log(examples + ' PHP outputs verified, ' + solutions + ' reference solutions ran without PHP errors');

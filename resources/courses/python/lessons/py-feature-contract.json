@@ -1,0 +1,360 @@
+{
+  "slug": "py-feature-contract",
+  "title": "Select eligible features and prevent leakage",
+  "topic": "Select eligible features and prevent leakage",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-log-feature",
+  "goal": "Build an explicit feature list and reject unavailable or irrelevant fields.",
+  "intro": "A subscription team predicts renewal on June 1. Its history contains subscriber codes, May visits, fees known before June 1, June payments and final renewal labels.",
+  "discussion": "Write one row per eligible subscriber and record when each field became available. Keep identification separately for linking and target labels separately for evaluation. Exclude June payments because they reveal later behavior. Prefer an explicit allowlist to deleting a few known bad fields. Split before learning scalers, imputations, encodings or statistical feature rankings. Repeat selection inside each validation fold. Compare against a simple baseline using untouched test data.",
+  "terms": "Leakage means information available only in hindsight influenced training or evaluation. Feature selection chooses inputs with a valid operational purpose.",
+  "analogy": "Prepare a morning forecast from the information on the desk at opening time. An evening receipt cannot travel backward.",
+  "syntax": "The outer brackets select a table. The inner list fixes allowed predictors in their expected order. copy protects the original training file.",
+  "manual": "Five supplied fields minus one account identifier, one later payment and one outcome leave two eligible predictors. The table still has both subscribers. A perfect match between later payment and renewal is a warning.",
+  "decision": "Should the June payment column stay because it matches every renewal?",
+  "summary": "Exclude it from June 1 predictions. Validate that May visits and fees were posted by the decision date. Keep identifiers for audit and compare performance on future cohorts.",
+  "tip": "Removing the label alone retains a later payment and arbitrary ID. Check a documented feature allowlist.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "equals"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(after.columns.tolist(),after.shape)",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "The outer brackets select a table. The inner list fixes allowed predictors in their expected order. copy protects the original training file.",
+        "Verify the exact schema and confirm that no subscriber disappeared."
+      ],
+      "output": "['may_visits', 'fee'] (2, 2)"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nprint(before[\"june_paid\"].equals(before[\"renewed\"]))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Expose the suspicious perfect match and confirm the posting timeline before interpreting it."
+      ],
+      "output": "True"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Build an explicit feature list and reject unavailable or irrelevant fields.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\n____\nprint(after.columns.tolist(),after.shape)",
+      "expected": "Check your result against ['may_visits', 'fee'] (2, 2). Explain what changed and what stayed the same.",
+      "hints": [
+        "Leakage means information available only in hindsight influenced training or evaluation. Feature selection chooses inputs with a valid operational purpose.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = ____\nprint(after.columns.tolist(),after.shape)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(after.columns.tolist(),after.shape)",
+      "result": "['may_visits', 'fee'] (2, 2)",
+      "why": "The outer brackets select a table. The inner list fixes allowed predictors in their expected order. copy protects the original training file.",
+      "alternative": "Expose the suspicious perfect match and confirm the posting timeline before interpreting it."
+    },
+    "first": {
+      "problem": "Count fields excluded from the model matrix.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(____)",
+      "expected": "Check your result against 3. Explain what changed and what stayed the same.",
+      "hints": [
+        "Keep nonpredictive fields outside the input table.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(before.____[1]-after.shape[1])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(before.shape[1]-after.shape[1])",
+      "result": "3",
+      "why": "Keep nonpredictive fields outside the input table.",
+      "alternative": "Five supplied fields minus one account identifier, one later payment and one outcome leave two eligible predictors. The table still has both subscribers. A perfect match between later payment and renewal is a warning."
+    },
+    "second": {
+      "problem": "Extract renewal labels separately in source order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nprint(____)",
+      "expected": "Check your result against [1, 0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Preserve row correspondence with the inputs.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nprint(before[\"renewed\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nprint(before[\"renewed\"].tolist())",
+      "result": "[1, 0]",
+      "why": "Preserve row correspondence with the inputs.",
+      "alternative": "Five supplied fields minus one account identifier, one later payment and one outcome leave two eligible predictors. The table still has both subscribers. A perfect match between later payment and renewal is a warning."
+    },
+    "third": {
+      "problem": "Check whether any June payment field survived selection.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(____)",
+      "expected": "Check your result against False. Explain what changed and what stayed the same.",
+      "hints": [
+        "An explicit schema assertion catches leakage.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(\"june_paid\" in____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(\"june_paid\" in after.columns)",
+      "result": "False",
+      "why": "An explicit schema assertion catches leakage.",
+      "alternative": "Five supplied fields minus one account identifier, one later payment and one outcome leave two eligible predictors. The table still has both subscribers. A perfect match between later payment and renewal is a warning."
+    },
+    "challenge": {
+      "problem": "Store the held-out identification column and check that its index matches the input rows.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Join predictions to customers through stable alignment.",
+        "Try equals(). a.equals(b) checks a table or Series against another including labels and value types.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(before[\"id\"].index.____(after.index))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(before[\"id\"].index.equals(after.index))",
+      "result": "True",
+      "why": "Join predictions to customers through stable alignment.",
+      "alternative": "Five supplied fields minus one account identifier, one later payment and one outcome leave two eligible predictors. The table still has both subscribers. A perfect match between later payment and renewal is a warning."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Build an explicit feature list and reject unavailable or irrelevant fields.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before.drop(columns=[\"renewed\"])\nprint(after.columns.tolist(),after.shape)",
+      "expected": "Observed ['id', 'may_visits', 'fee', 'june_paid'] (2, 4). Expected ['may_visits', 'fee'] (2, 2). Identify the cause and explain the business risk.",
+      "hints": [
+        "Leakage means information available only in hindsight influenced training or evaluation. Feature selection chooses inputs with a valid operational purpose.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\n____\nprint(after.columns.tolist(),after.shape)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(after.columns.tolist(),after.shape)",
+      "result": "['may_visits', 'fee'] (2, 2)",
+      "why": "Removing the label alone retains a later payment and arbitrary ID. Check a documented feature allowlist.",
+      "alternative": "The outer brackets select a table. The inner list fixes allowed predictors in their expected order. copy protects the original training file."
+    },
+    "business": {
+      "problem": "Should the June payment column stay because it matches every renewal? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Expose the suspicious perfect match and confirm the posting timeline before interpreting it.",
+        "Try equals(). a.equals(b) checks a table or Series against another including labels and value types.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nprint(before[\"june_paid\"].equals(before[\"renewed\"]))",
+      "result": "True",
+      "why": "Exclude it from June 1 predictions. Validate that May visits and fees were posted by the decision date. Keep identifiers for audit and compare performance on future cohorts.",
+      "alternative": "Five supplied fields minus one account identifier, one later payment and one outcome leave two eligible predictors. The table still has both subscribers. A perfect match between later payment and renewal is a warning."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-feature-contract-1",
+      "lesson": "py-feature-contract",
+      "topic": "Select eligible features and prevent leakage",
+      "prompt": "Which item records the result being predicted?",
+      "answer": "renewed",
+      "explanation": "It is the outcome.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-feature-contract-2",
+      "lesson": "py-feature-contract",
+      "topic": "Select eligible features and prevent leakage",
+      "prompt": "How many features meet the stated cutoff?",
+      "answer": "2",
+      "explanation": "Only May visits and fees qualify.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-feature-contract-3",
+      "lesson": "py-feature-contract",
+      "topic": "Select eligible features and prevent leakage",
+      "prompt": "Is a strong correlation alone permission to include a late field?",
+      "answer": "No",
+      "explanation": "Timing determines availability.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-feature-contract-4",
+      "lesson": "py-feature-contract",
+      "topic": "Select eligible features and prevent leakage",
+      "prompt": "Which fields are approved inputs?",
+      "answer": "may_visits · fee",
+      "explanation": "Both are known in time.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "may_visits",
+        "fee",
+        "june_paid"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "may_visits",
+        "fee"
+      ]
+    },
+    {
+      "id": "py-feature-contract-5",
+      "lesson": "py-feature-contract",
+      "topic": "Select eligible features and prevent leakage",
+      "prompt": "Which field is retained for record linkage?",
+      "answer": "id",
+      "explanation": "An arbitrary code is useful for matching.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-feature-contract-6",
+      "lesson": "py-feature-contract",
+      "topic": "Select eligible features and prevent leakage",
+      "prompt": "Why prefer an allowlist over dropping the label alone?",
+      "answer": "Future extra columns stay excluded",
+      "explanation": "New columns require deliberate review.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Future extra columns stay excluded",
+        "It guarantees accuracy"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-feature-contract-7",
+      "lesson": "py-feature-contract",
+      "topic": "Select eligible features and prevent leakage",
+      "prompt": "When should data-driven feature selection occur during validation?",
+      "answer": "Inside each training fold",
+      "explanation": "Validation rows must remain independent.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Inside each training fold",
+        "Before splitting"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-feature-contract-8",
+      "lesson": "py-feature-contract",
+      "topic": "Select eligible features and prevent leakage",
+      "prompt": "Which date determines input eligibility here?",
+      "answer": "June 1",
+      "explanation": "The decision precedes later payments.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "June 1",
+        "June 30"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-feature-contract-trace-first",
+      "lesson": "py-feature-contract",
+      "topic": "Select eligible features and prevent leakage",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(before.shape[1]-after.shape[1])",
+      "answer": "3",
+      "explanation": "Keep nonpredictive fields outside the input table.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(before.shape[1]-after.shape[1])"
+    },
+    {
+      "id": "py-feature-contract-trace-third",
+      "lesson": "py-feature-contract",
+      "topic": "Select eligible features and prevent leakage",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(\"june_paid\" in after.columns)",
+      "answer": "False",
+      "explanation": "An explicit schema assertion catches leakage.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_visits\":[4,1],\"fee\":[500,600],\"june_paid\":[1,0],\"renewed\":[1,0]})\nafter = before.copy()\nafter = before[[\"may_visits\",\"fee\"]].copy()\nprint(\"june_paid\" in after.columns)"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "id",
+        "may_visits",
+        "fee",
+        "june_paid",
+        "renewed"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "C1",
+            "4",
+            "500",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "C2",
+            "1",
+            "600",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "may_visits",
+        "fee"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "4",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "1",
+            "600"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

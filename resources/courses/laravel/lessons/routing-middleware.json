@@ -1,0 +1,264 @@
+{
+  "slug": "routing-middleware",
+  "title": "Inspect the middleware pipeline",
+  "topic": "Inspect the middleware pipeline",
+  "language": "php",
+  "minutes": 45,
+  "requires": "routing-inject",
+  "goal": "Wrap an action with a response header.",
+  "intro": "A branch needs an audit marker on every report response.",
+  "discussion": "Middleware sits around the next handler. It can inspect an incoming request, return a response immediately or call the next stage and then modify the outgoing response. Order matters. A short circuit never enters the skipped handler. In Laravel 13 configure application middleware in bootstrap/app.php or attach a middleware class to specific routes. Here the tag is informational and gives no access rights.",
+  "terms": "A pipeline connects processing stages. A short circuit returns before the remaining stages.",
+  "analogy": "A clerk can check an application on the way in and stamp its receipt on the way out.",
+  "syntax": "Dispatch a simulated GET request through the local router and return its response.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/report\")->headers->get(\"X-Desk\");",
+      "log": [
+        "Audit"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Define a route middleware class.",
+        "Accept the incoming request and continuation.",
+        "Run the next stage and collect its response.",
+        "Add the audit marker after the action runs.",
+        "Send the modified object back up the pipeline.",
+        "Complete handle.",
+        "End the class.",
+        "Attach the stamp to a specific route.",
+        "Dispatch a simulated GET request through the local router and return its response.",
+        "Read the added header."
+      ],
+      "output": "Audit"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/report\")->getContent();",
+      "log": [
+        "Rows"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Define a route middleware class.",
+        "Accept the incoming request and continuation.",
+        "Run the next stage and collect its response.",
+        "Add the audit marker after the action runs.",
+        "Send the modified object back up the pipeline.",
+        "Complete handle.",
+        "End the class.",
+        "Attach the stamp to a specific route.",
+        "Dispatch a simulated GET request through the local router and return its response.",
+        "The middleware leaves the action body intact."
+      ],
+      "output": "Rows"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Read the added header.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho ____",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/report\")->headers->get(\"X-Desk\");",
+      "expected": "Audit",
+      "why": "Read the added header.",
+      "hints": [
+        "A pipeline connects processing stages. A short circuit returns before the remaining stages.",
+        "Read the added header.",
+        "echo $get(\"/report\")->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The middleware leaves the action body intact."
+    },
+    "first": {
+      "problem": "Read the report status after stamping.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/report\")->getStatusCode();",
+      "expected": "200",
+      "why": "Only a header changed.",
+      "hints": [
+        "A pipeline connects processing stages. A short circuit returns before the remaining stages.",
+        "Only a header changed.",
+        "echo $get(\"/report\"…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The middleware leaves the action body intact."
+    },
+    "second": {
+      "problem": "Check whether the header exists using has.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/report\")->headers->has(\"X-Desk\") ? \"present\" : \"absent\";",
+      "expected": "present",
+      "why": "The response header bag holds the marker.",
+      "hints": [
+        "A pipeline connects processing stages. A short circuit returns before the remaining stages.",
+        "The response header bag holds the marker.",
+        "echo $get(\"/report\")->headers->has…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The middleware leaves the action body intact."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/report\")->getContent();",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/report\")->headers->get(\"X-Desk\");",
+      "expected": "Audit",
+      "why": "The stamp was placed in metadata rather than the returned rows.",
+      "hints": [
+        "A pipeline connects processing stages. A short circuit returns before the remaining stages.",
+        "The stamp was placed in metadata rather than the returned rows.",
+        "echo $get(\"/report\")->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The middleware leaves the action body intact."
+    },
+    "challenge": {
+      "problem": "Add an unstamped route and confirm the header is absent.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$router->get(\"/plain\", fn () => \"Plain\"); echo $get(\"/plain\")->headers->get(\"X-Desk\", \"none\");",
+      "expected": "none",
+      "why": "Only the report route uses Stamp.",
+      "hints": [
+        "A pipeline connects processing stages. A short circuit returns before the remaining stages.",
+        "Only the report route uses Stamp.",
+        "$router->get(\"/plain\", fn () => \"Plain\"); echo …"
+      ],
+      "alternative": "Use the second worked example as a comparison. The middleware leaves the action body intact."
+    }
+  },
+  "tip": "The stamp was placed in metadata rather than the returned rows.",
+  "summary": "Middleware sits around the next handler. Read the added header.",
+  "questions": [
+    {
+      "prompt": "Which method receives a Laravel middleware request?",
+      "answer": "handle",
+      "lesson": "routing-middleware",
+      "topic": "Inspect the middleware pipeline",
+      "difficulty": "Easy",
+      "explanation": "Handle receives the continuation too.",
+      "format": "choice",
+      "choices": [
+        "handle",
+        "render"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-middleware-1"
+    },
+    {
+      "prompt": "What runs the next stage in Stamp?",
+      "answer": "$next($r)",
+      "lesson": "routing-middleware",
+      "topic": "Inspect the middleware pipeline",
+      "difficulty": "Easy",
+      "explanation": "The continuation enters the remaining pipeline.",
+      "format": "choice",
+      "choices": [
+        "$next($r)",
+        "new Stamp()"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-middleware-2"
+    },
+    {
+      "prompt": "Can middleware return a response before reaching a controller?",
+      "answer": "Yes",
+      "lesson": "routing-middleware",
+      "topic": "Inspect the middleware pipeline",
+      "difficulty": "Easy",
+      "explanation": "An early response short circuits the chain.",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-middleware-3"
+    },
+    {
+      "prompt": "What does the report stamp modify?",
+      "answer": "Response header",
+      "lesson": "routing-middleware",
+      "topic": "Inspect the middleware pipeline",
+      "difficulty": "Moderate",
+      "explanation": "The marker is added after dispatch.",
+      "format": "choice",
+      "choices": [
+        "Response header",
+        "Request path"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-middleware-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/report\")->getStatusCode();",
+      "answer": "200",
+      "lesson": "routing-middleware",
+      "topic": "Inspect the middleware pipeline",
+      "difficulty": "Moderate",
+      "explanation": "Only a header changed.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/report\")->getStatusCode();",
+      "id": "routing-middleware-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/report\")->headers->has(\"X-Desk\") ? \"present\" : \"absent\";",
+      "answer": "present",
+      "lesson": "routing-middleware",
+      "topic": "Inspect the middleware pipeline",
+      "difficulty": "Moderate",
+      "explanation": "The response header bag holds the marker.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/report\")->headers->has(\"X-Desk\") ? \"present\" : \"absent\";",
+      "id": "routing-middleware-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$router->get(\"/plain\", fn () => \"Plain\"); echo $get(\"/plain\")->headers->get(\"X-Desk\", \"none\");",
+      "answer": "none",
+      "lesson": "routing-middleware",
+      "topic": "Inspect the middleware pipeline",
+      "difficulty": "Moderate",
+      "explanation": "Only the report route uses Stamp.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$router->get(\"/plain\", fn () => \"Plain\"); echo $get(\"/plain\")->headers->get(\"X-Desk\", \"none\");",
+      "id": "routing-middleware-7"
+    },
+    {
+      "prompt": "Inspect the middleware pipeline · Which ending gives Audit?\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));",
+      "answer": "echo $get(\"/report\")->headers->get(\"X-Desk\");",
+      "lesson": "routing-middleware",
+      "topic": "Inspect the middleware pipeline",
+      "difficulty": "Hard",
+      "explanation": "The stamp was placed in metadata rather than the returned rows.",
+      "format": "choice",
+      "choices": [
+        "echo $get(\"/report\")->headers->get(\"X-Desk\");",
+        "echo $get(\"/report\")->getContent();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-middleware-8"
+    },
+    {
+      "prompt": "Supply the missing token for output Audit. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/report\")->____->get(\"X-Desk\");",
+      "answer": "headers",
+      "lesson": "routing-middleware",
+      "topic": "Inspect the middleware pipeline",
+      "difficulty": "Hard",
+      "explanation": "Read the added header.",
+      "format": "text",
+      "id": "routing-middleware-9"
+    },
+    {
+      "prompt": "Supply the missing token for output Rows. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Stamp {\n    public function handle(Request $r, Closure $next) {\n        $response = $next($r);\n        $response->headers->set(\"X-Desk\",\"Audit\");\n        return $response;\n    }\n}\n$router->get(\"/report\", fn () => \"Rows\")->middleware(Stamp::class);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/____\")->getContent();",
+      "answer": "report",
+      "lesson": "routing-middleware",
+      "topic": "Inspect the middleware pipeline",
+      "difficulty": "Hard",
+      "explanation": "The middleware leaves the action body intact.",
+      "format": "text",
+      "id": "routing-middleware-10"
+    }
+  ],
+  "flow": [
+    "use Illuminate\\Http\\Request;",
+    "echo $get(\"/report\")->headers->get(\"X-Desk\");",
+    "Audit"
+  ]
+}

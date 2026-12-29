@@ -1,0 +1,250 @@
+{
+  "slug": "auth-hash",
+  "title": "Store and verify credentials through Laravel",
+  "topic": "Store and verify credentials through Laravel",
+  "language": "php",
+  "minutes": 45,
+  "requires": "auth-guard",
+  "goal": "Use the framework hasher without displaying passwords or hashes.",
+  "intro": "A registration flow must store a verifier and later check a sign-in request.",
+  "discussion": "Use Laravel’s configured Hash service in a normal project. Hash::make produces a stored hash and Hash::check checks a submitted password against it. The exercise constructs the framework bcrypt hasher on an ephemeral random example. Do not store plain passwords, log credentials or compare a new hash string with the stored one. Real login should use the existing guard and rate-limited authentication flow.",
+  "terms": "A password hash supports verification. A salt makes separate hash outputs differ. Rehashing updates a stored verifier under an approved policy.",
+  "analogy": "A verification desk returns a yes or no decision while keeping private input out of the report.",
+  "syntax": "Create an opaque verifier and never print it.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $hasher->check($sample,$stored) ? \"match\" : \"reject\";",
+      "log": [
+        "match"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Select the framework bcrypt implementation for this demonstration.",
+        "Generate a temporary example inside this process.",
+        "Create an opaque verifier and never print it.",
+        "Verify the original sample with the stored hash."
+      ],
+      "output": "match"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $hasher->check($sample.\"x\",$stored) ? \"match\" : \"reject\";",
+      "log": [
+        "reject"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Select the framework bcrypt implementation for this demonstration.",
+        "Generate a temporary example inside this process.",
+        "Create an opaque verifier and never print it.",
+        "Check the rejection path with a different input."
+      ],
+      "output": "reject"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Verify the original sample with the stored hash.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $hasher->check($sample,$stored) ? \"match\" : ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $hasher->check($sample,$stored) ? \"match\" : \"reject\";",
+      "expected": "match",
+      "why": "Verify the original sample with the stored hash.",
+      "hints": [
+        "A password hash supports verification. A salt makes separate hash outputs differ. Rehashing updates a stored verifier under an approved policy.",
+        "Verify the original sample with the stored hash.",
+        "echo $hasher->check($sample,$…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check the rejection path with a different input."
+    },
+    "first": {
+      "problem": "Check whether the saved value equals the plain sample without printing either.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $stored === $sample ? \"plain\" : \"hashed\";",
+      "expected": "hashed",
+      "why": "The stored value is a verifier.",
+      "hints": [
+        "A password hash supports verification. A salt makes separate hash outputs differ. Rehashing updates a stored verifier under an approved policy.",
+        "The stored value is a verifier.",
+        "echo $stored === $sampl…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check the rejection path with a different input."
+    },
+    "second": {
+      "problem": "Report whether the freshly created verifier uses the current settings.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $hasher->needsRehash($stored) ? \"update\" : \"current\";",
+      "expected": "current",
+      "why": "Use the same configuration for creation and inspection.",
+      "hints": [
+        "A password hash supports verification. A salt makes separate hash outputs differ. Rehashing updates a stored verifier under an approved policy.",
+        "Use the same configuration for creation and inspection.",
+        "echo $hasher->needsRehash($st…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check the rejection path with a different input."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $sample === $stored ? \"match\" : \"reject\";",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $hasher->check($sample,$stored) ? \"match\" : \"reject\";",
+      "expected": "match",
+      "why": "Use the library verification function.",
+      "hints": [
+        "A password hash supports verification. A salt makes separate hash outputs differ. Rehashing updates a stored verifier under an approved policy.",
+        "Use the library verification function.",
+        "echo $hasher->check($sample,$…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check the rejection path with a different input."
+    },
+    "challenge": {
+      "problem": "Create a second verifier and confirm that both accept the original sample.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\n$second=$hasher->make($sample); echo $hasher->check($sample,$second) && $hasher->check($sample,$stored) ? \"both\" : \"review\";",
+      "expected": "both",
+      "why": "Separate verifiers can represent the same input.",
+      "hints": [
+        "A password hash supports verification. A salt makes separate hash outputs differ. Rehashing updates a stored verifier under an approved policy.",
+        "Separate verifiers can represent the same input.",
+        "$second=$hasher->make($sample); echo $hasher->check($sample,$s…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check the rejection path with a different input."
+    }
+  },
+  "tip": "Use the library verification function.",
+  "summary": "Use Laravel’s configured Hash service in a normal project. Verify the original sample with the stored hash.",
+  "questions": [
+    {
+      "prompt": "Which Laravel hashing operation creates a password verifier?",
+      "answer": "make",
+      "lesson": "auth-hash",
+      "topic": "Store and verify credentials through Laravel",
+      "difficulty": "Easy",
+      "explanation": "Make returns a stored hash.",
+      "format": "choice",
+      "choices": [
+        "make",
+        "check"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-hash-1"
+    },
+    {
+      "prompt": "What type does the hasher check method return?",
+      "answer": "Boolean",
+      "lesson": "auth-hash",
+      "topic": "Store and verify credentials through Laravel",
+      "difficulty": "Easy",
+      "explanation": "It reports a match.",
+      "format": "choice",
+      "choices": [
+        "Boolean",
+        "Plain password"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-hash-2"
+    },
+    {
+      "prompt": "Should the application print the user’s submitted password?",
+      "answer": "No",
+      "lesson": "auth-hash",
+      "topic": "Store and verify credentials through Laravel",
+      "difficulty": "Easy",
+      "explanation": "Keep private inputs out of output and logs.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-hash-3"
+    },
+    {
+      "prompt": "Which method checks whether configured settings require a replacement hash?",
+      "answer": "needsRehash",
+      "lesson": "auth-hash",
+      "topic": "Store and verify credentials through Laravel",
+      "difficulty": "Moderate",
+      "explanation": "It compares hash settings to the chosen policy.",
+      "format": "choice",
+      "choices": [
+        "needsRehash",
+        "getKey"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-hash-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $stored === $sample ? \"plain\" : \"hashed\";",
+      "answer": "hashed",
+      "lesson": "auth-hash",
+      "topic": "Store and verify credentials through Laravel",
+      "difficulty": "Moderate",
+      "explanation": "The stored value is a verifier.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $stored === $sample ? \"plain\" : \"hashed\";",
+      "id": "auth-hash-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $hasher->needsRehash($stored) ? \"update\" : \"current\";",
+      "answer": "current",
+      "lesson": "auth-hash",
+      "topic": "Store and verify credentials through Laravel",
+      "difficulty": "Moderate",
+      "explanation": "Use the same configuration for creation and inspection.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $hasher->needsRehash($stored) ? \"update\" : \"current\";",
+      "id": "auth-hash-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\n$second=$hasher->make($sample); echo $hasher->check($sample,$second) && $hasher->check($sample,$stored) ? \"both\" : \"review\";",
+      "answer": "both",
+      "lesson": "auth-hash",
+      "topic": "Store and verify credentials through Laravel",
+      "difficulty": "Moderate",
+      "explanation": "Separate verifiers can represent the same input.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\n$second=$hasher->make($sample); echo $hasher->check($sample,$second) && $hasher->check($sample,$stored) ? \"both\" : \"review\";",
+      "id": "auth-hash-7"
+    },
+    {
+      "prompt": "Store and verify credentials through Laravel · Which ending gives match?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);",
+      "answer": "echo $hasher->check($sample,$stored) ? \"match\" : \"reject\";",
+      "lesson": "auth-hash",
+      "topic": "Store and verify credentials through Laravel",
+      "difficulty": "Hard",
+      "explanation": "Use the library verification function.",
+      "format": "choice",
+      "choices": [
+        "echo $hasher->check($sample,$stored) ? \"match\" : \"reject\";",
+        "echo $sample === $stored ? \"match\" : \"reject\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-hash-8"
+    },
+    {
+      "prompt": "Supply the missing token for output match. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $hasher->____($sample,$stored) ? \"match\" : \"reject\";",
+      "answer": "check",
+      "lesson": "auth-hash",
+      "topic": "Store and verify credentials through Laravel",
+      "difficulty": "Hard",
+      "explanation": "Verify the original sample with the stored hash.",
+      "format": "text",
+      "id": "auth-hash-9"
+    },
+    {
+      "prompt": "Supply the missing token for output reject. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$hasher=new Illuminate\\Hashing\\BcryptHasher();\n$sample=bin2hex(random_bytes(16));\n$stored=$hasher->make($sample);\necho $hasher->____($sample.\"x\",$stored) ? \"match\" : \"reject\";",
+      "answer": "check",
+      "lesson": "auth-hash",
+      "topic": "Store and verify credentials through Laravel",
+      "difficulty": "Hard",
+      "explanation": "Check the rejection path with a different input.",
+      "format": "text",
+      "id": "auth-hash-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $hasher->check($sample,$stored) ? \"match\" : \"reject\";",
+    "match"
+  ]
+}

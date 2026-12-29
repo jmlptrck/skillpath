@@ -1,0 +1,256 @@
+{
+  "slug": "auth-matrix",
+  "title": "Test a permission matrix",
+  "topic": "Test a permission matrix",
+  "language": "php",
+  "minutes": 45,
+  "requires": "auth-form",
+  "goal": "Exercise the same action for guest, owner and colleague.",
+  "intro": "A report was visible to all signed-in users because the test covered only its creator.",
+  "discussion": "Design a matrix with one row per identity and one column per action. Include guests, ordinary members, owners and colleagues from another team. Define the expected result before running the check. For denied writes verify that the record is unchanged. A passing gate unit test should be followed by an HTTP test covering actual middleware and route binding. Keep test fixtures separate from learner accounts.",
+  "terms": "A permission matrix records expected decisions. A negative test verifies that an action is denied.",
+  "analogy": "A door inspection checks both the correct badge and the badges that should be turned away.",
+  "syntax": "Evaluate a draft owned by user seven for each supplied identity.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho $check($staff) ? \"allow\" : \"deny\";",
+      "log": [
+        "allow"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use an in-memory test identity. No real account is created.",
+        "Load the installed framework in the isolated practice process.",
+        "Start with a fictional clerk in team two.",
+        "Give the isolated gate a trusted test identity resolver.",
+        "Use a required actor and a trusted owner key.",
+        "Represent an authenticated colleague.",
+        "Evaluate a draft owned by user seven for each supplied identity.",
+        "The original actor owns the draft."
+      ],
+      "output": "allow"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho $check($peer) ? \"allow\" : \"deny\";",
+      "log": [
+        "deny"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use an in-memory test identity. No real account is created.",
+        "Load the installed framework in the isolated practice process.",
+        "Start with a fictional clerk in team two.",
+        "Give the isolated gate a trusted test identity resolver.",
+        "Use a required actor and a trusted owner key.",
+        "Represent an authenticated colleague.",
+        "Evaluate a draft owned by user seven for each supplied identity.",
+        "The colleague has an identity but lacks ownership."
+      ],
+      "output": "deny"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. The original actor owns the draft.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho $check($staff) ? \"allow\" : ____",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho $check($staff) ? \"allow\" : \"deny\";",
+      "expected": "allow",
+      "why": "The original actor owns the draft.",
+      "hints": [
+        "A permission matrix records expected decisions. A negative test verifies that an action is denied.",
+        "The original actor owns the draft.",
+        "echo $check($staff)…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The colleague has an identity but lacks ownership."
+    },
+    "first": {
+      "problem": "Verify the guest decision.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho $check(null) ? \"allow\" : \"deny\";",
+      "expected": "deny",
+      "why": "The typed callback requires an authenticated actor.",
+      "hints": [
+        "A permission matrix records expected decisions. A negative test verifies that an action is denied.",
+        "The typed callback requires an authenticated actor.",
+        "echo $check(null) …"
+      ],
+      "alternative": "Use the second worked example as a comparison. The colleague has an identity but lacks ownership."
+    },
+    "second": {
+      "problem": "Count permitted requests among the three identities.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho count(array_filter([null,$staff,$peer],$check));",
+      "expected": "1",
+      "why": "Only the owner qualifies.",
+      "hints": [
+        "A permission matrix records expected decisions. A negative test verifies that an action is denied.",
+        "Only the owner qualifies.",
+        "echo count(array_filter([n…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The colleague has an identity but lacks ownership."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho $peer ? \"allow\" : \"deny\";",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho $check($peer) ? \"allow\" : \"deny\";",
+      "expected": "deny",
+      "why": "A nonempty user object proves no ownership.",
+      "hints": [
+        "A permission matrix records expected decisions. A negative test verifies that an action is denied.",
+        "A nonempty user object proves no ownership.",
+        "echo $check($peer) …"
+      ],
+      "alternative": "Use the second worked example as a comparison. The colleague has an identity but lacks ownership."
+    },
+    "challenge": {
+      "problem": "Simulate an attempted denied write to a local label and print the final label.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\n$label=\"original\"; if ($check($peer)) $label=\"changed\"; echo $label;",
+      "expected": "original",
+      "why": "The negative case confirms the value remains intact.",
+      "hints": [
+        "A permission matrix records expected decisions. A negative test verifies that an action is denied.",
+        "The negative case confirms the value remains intact.",
+        "$label=\"original\"; if ($check($pee…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The colleague has an identity but lacks ownership."
+    }
+  },
+  "tip": "A nonempty user object proves no ownership.",
+  "summary": "Design a matrix with one row per identity and one column per action. The original actor owns the draft.",
+  "questions": [
+    {
+      "prompt": "Which actor should edit draft seven under this rule?",
+      "answer": "User seven",
+      "lesson": "auth-matrix",
+      "topic": "Test a permission matrix",
+      "difficulty": "Easy",
+      "explanation": "Ownership is keyed by account ID.",
+      "format": "choice",
+      "choices": [
+        "User seven",
+        "User eight"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-matrix-1"
+    },
+    {
+      "prompt": "What represents the guest in the exercise?",
+      "answer": "null",
+      "lesson": "auth-matrix",
+      "topic": "Test a permission matrix",
+      "difficulty": "Easy",
+      "explanation": "There is no authenticated identity.",
+      "format": "choice",
+      "choices": [
+        "null",
+        "The clerk object"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-matrix-2"
+    },
+    {
+      "prompt": "Which action should a denial test inspect besides status?",
+      "answer": "Whether state stayed unchanged",
+      "lesson": "auth-matrix",
+      "topic": "Test a permission matrix",
+      "difficulty": "Easy",
+      "explanation": "A denied write must have no side effect.",
+      "format": "choice",
+      "choices": [
+        "Whether state stayed unchanged",
+        "The account avatar"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-matrix-3"
+    },
+    {
+      "prompt": "Can an owner-only test reveal an allow-everyone rule?",
+      "answer": "No",
+      "lesson": "auth-matrix",
+      "topic": "Test a permission matrix",
+      "difficulty": "Moderate",
+      "explanation": "Both a correct and a permissive rule allow the owner.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-matrix-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho $check(null) ? \"allow\" : \"deny\";",
+      "answer": "deny",
+      "lesson": "auth-matrix",
+      "topic": "Test a permission matrix",
+      "difficulty": "Moderate",
+      "explanation": "The typed callback requires an authenticated actor.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho $check(null) ? \"allow\" : \"deny\";",
+      "id": "auth-matrix-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho count(array_filter([null,$staff,$peer],$check));",
+      "answer": "1",
+      "lesson": "auth-matrix",
+      "topic": "Test a permission matrix",
+      "difficulty": "Moderate",
+      "explanation": "Only the owner qualifies.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho count(array_filter([null,$staff,$peer],$check));",
+      "id": "auth-matrix-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\n$label=\"original\"; if ($check($peer)) $label=\"changed\"; echo $label;",
+      "answer": "original",
+      "lesson": "auth-matrix",
+      "topic": "Test a permission matrix",
+      "difficulty": "Moderate",
+      "explanation": "The negative case confirms the value remains intact.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\n$label=\"original\"; if ($check($peer)) $label=\"changed\"; echo $label;",
+      "id": "auth-matrix-7"
+    },
+    {
+      "prompt": "Test a permission matrix · Which ending gives deny?\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);",
+      "answer": "echo $check($peer) ? \"allow\" : \"deny\";",
+      "lesson": "auth-matrix",
+      "topic": "Test a permission matrix",
+      "difficulty": "Hard",
+      "explanation": "A nonempty user object proves no ownership.",
+      "format": "choice",
+      "choices": [
+        "echo $check($peer) ? \"allow\" : \"deny\";",
+        "echo $peer ? \"allow\" : \"deny\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-matrix-8"
+    },
+    {
+      "prompt": "Supply the missing token for output allow. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho $check($staff) ? \"allow\" : \"____\";",
+      "answer": "deny",
+      "lesson": "auth-matrix",
+      "topic": "Test a permission matrix",
+      "difficulty": "Hard",
+      "explanation": "The original actor owns the draft.",
+      "format": "text",
+      "id": "auth-matrix-9"
+    },
+    {
+      "prompt": "Supply the missing token for output deny. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"revise\",fn (GenericUser $u,int $owner)=>$u->getAuthIdentifier()===$owner);\n$peer=new GenericUser([\"id\"=>8]);\n$check=fn ($actor)=>$gate->forUser($actor)->allows(\"revise\",[7]);\necho $check($peer) ? \"allow\" : \"____\";",
+      "answer": "deny",
+      "lesson": "auth-matrix",
+      "topic": "Test a permission matrix",
+      "difficulty": "Hard",
+      "explanation": "The colleague has an identity but lacks ownership.",
+      "format": "text",
+      "id": "auth-matrix-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $check($staff) ? \"allow\" : \"deny\";",
+    "allow"
+  ]
+}

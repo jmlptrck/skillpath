@@ -1,0 +1,433 @@
+{
+  "name": "meter-review",
+  "title": "Lucena grocery refrigeration alerts",
+  "goal": "Compare a pooled outlier detector and an engineering threshold on one meter. Explain which events need investigation and how shift context changes the ranking.",
+  "fields": {
+    "interval": "Sequential one-hour reading ID",
+    "mode": "Operating mode recorded at start of hour",
+    "kwh": "Measured consumption for this interval",
+    "expected": "Historical reference kWh for the mode"
+  },
+  "policy": "The site engineer requests review of ratios strictly above 1.5. T050 coincides with a confirmed overnight delivery. T083 has no explanation yet. Do not remove either reading. The pooled Isolation Forest is a retrospective comparison only.",
+  "output": "['T050', 'T083']\n['T050', 'T083']\n110 6711",
+  "question": "Which reading has the largest relative load and which has the larger absolute excess? Classify each event as explained or pending based on the log.",
+  "decision": "T050 reaches three times its night reference and is explained by the delivery. T083 exceeds its day reference by 70 kWh. Request compressor and maintenance logs for T083. Both remain in the energy total. An isolation flag by itself cannot confirm a fault.",
+  "challenge": "Recalculate excess energy using the night reference for every row to demonstrate the distortion. Restore the correct mode-specific basis before reporting.",
+  "explanation": "Compare every measurement with the approved reference mode before rounding. Fit a pooled detector using consumption alone. Print both lists in source order. Sum the excess over matched reference for rule alerts, then reconcile all recorded energy.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"meter-review.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\nfrom sklearn.ensemble import IsolationForest\ndf = pd.read_csv(source)\nassert df.interval.is_unique and df.expected.gt(0).all()\nratio = df.kwh/df.expected\nrule = ratio > 1.5\nforest = IsolationForest(n_estimators=100,contamination=.02,random_state=8)\nunusual = forest.fit_predict(df[[\"kwh\"]]) == -1\nprepared = [{**r,\"relative_load\":round(float(v),3)} for r,v in zip(raw,ratio,strict=True)]\nprint(df.loc[rule,\"interval\"].tolist())\nprint(df.loc[unusual,\"interval\"].tolist())\nprint((df.kwh-df.expected)[rule].sum(),df.kwh.sum())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "interval",
+        "mode",
+        "kwh",
+        "expected"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int"
+      ],
+      "count": 120,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "T000",
+            "night",
+            "18",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "T001",
+            "night",
+            "19",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "T002",
+            "night",
+            "20",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "T003",
+            "night",
+            "21",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "T004",
+            "night",
+            "22",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "T005",
+            "night",
+            "18",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "T006",
+            "night",
+            "19",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "T007",
+            "day",
+            "90",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 8,
+          "cells": [
+            "T008",
+            "day",
+            "91",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 9,
+          "cells": [
+            "T009",
+            "day",
+            "92",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 10,
+          "cells": [
+            "T010",
+            "day",
+            "88",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 11,
+          "cells": [
+            "T011",
+            "day",
+            "89",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 12,
+          "cells": [
+            "T012",
+            "day",
+            "90",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 13,
+          "cells": [
+            "T013",
+            "day",
+            "91",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 14,
+          "cells": [
+            "T014",
+            "day",
+            "92",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "interval",
+        "mode",
+        "kwh",
+        "expected",
+        "relative_load"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int",
+        "float"
+      ],
+      "count": 120,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "T000",
+            "night",
+            "18",
+            "20",
+            "0.9"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "T001",
+            "night",
+            "19",
+            "20",
+            "0.95"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "T002",
+            "night",
+            "20",
+            "20",
+            "1.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "T003",
+            "night",
+            "21",
+            "20",
+            "1.05"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "T004",
+            "night",
+            "22",
+            "20",
+            "1.1"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "T005",
+            "night",
+            "18",
+            "20",
+            "0.9"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "T006",
+            "night",
+            "19",
+            "20",
+            "0.95"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "T007",
+            "day",
+            "90",
+            "90",
+            "1.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 8,
+          "cells": [
+            "T008",
+            "day",
+            "91",
+            "90",
+            "1.011"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 9,
+          "cells": [
+            "T009",
+            "day",
+            "92",
+            "90",
+            "1.022"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 10,
+          "cells": [
+            "T010",
+            "day",
+            "88",
+            "90",
+            "0.978"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 11,
+          "cells": [
+            "T011",
+            "day",
+            "89",
+            "90",
+            "0.989"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 12,
+          "cells": [
+            "T012",
+            "day",
+            "90",
+            "90",
+            "1.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 13,
+          "cells": [
+            "T013",
+            "day",
+            "91",
+            "90",
+            "1.011"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 14,
+          "cells": [
+            "T014",
+            "day",
+            "92",
+            "90",
+            "1.022"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

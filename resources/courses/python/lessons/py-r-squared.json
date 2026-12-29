@@ -1,0 +1,399 @@
+{
+  "slug": "py-r-squared",
+  "title": "Read R-squared against a mean benchmark",
+  "topic": "Read R-squared against a mean benchmark",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-regression-errors",
+  "goal": "Compute R-squared and recognize a negative test score.",
+  "intro": "A bicycle rental desk wants a relative measure of demand fit across three test days. Managers also need the error in bicycles for planning. Keep the evaluation period identical for every candidate.",
+  "discussion": "R-squared compares squared prediction errors with deviations from the mean of the evaluated outcomes. A perfect fit scores one. Zero matches this retrospective mean benchmark in squared loss. A negative result is possible on new data. Report MAE too because a relative score can hide a large operational error. A constant target offers no variation for this formula.",
+  "terms": "R² = 1 − SSE ÷ SST. SSE sums squared actual minus forecast errors. SST sums squared actual minus evaluation-mean deviations. Both quantities use the same cases.",
+  "analogy": "Compare a player's misses with the misses of someone always aiming at the center of the observed targets.",
+  "syntax": "Center actuals on their own evaluation mean for the denominator. This benchmark describes variation after observing outcomes. Keep it separate from a usable training-only baseline.",
+  "manual": "Actuals 2, 4, 6 average 4. SST = 4 + 0 + 4 = 8. Predictions 3, 4, 5 give SSE = 1 + 0 + 1 = 2. R² = 1 − 2 ÷ 8 = 0.75.",
+  "decision": "Does 0.75 mean three of four predictions are correct?",
+  "summary": "No. The squared error is a quarter of the mean benchmark's loss. Only one prediction matches exactly. Report bicycle errors and compare a deployable baseline learned from training.",
+  "tip": "Centering forecasts measures variation in the wrong series. R-squared is asymmetric.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "mean",
+    "sum",
+    "r2_score"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = (before[\"actual\"]-before[\"actual\"].mean())**2\nprint(after[\"total2\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the regression comparison score.",
+        "Square each forecast error for the numerator.",
+        "Center actuals on their own evaluation mean for the denominator. This benchmark describes variation after observing outcomes. Keep it separate from a usable training-only baseline.",
+        "Read the three contributions to the total variation."
+      ],
+      "output": "[4.0, 0.0, 4.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = (before[\"actual\"]-before[\"actual\"].mean())**2\nprint(r2_score(after[\"actual\"],after[\"forecast\"]))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the regression comparison score.",
+        "Square each forecast error for the numerator.",
+        "Center actuals on their own evaluation mean for the denominator. This benchmark describes variation after observing outcomes. Keep it separate from a usable training-only baseline.",
+        "Pass actual values first because they determine the denominator."
+      ],
+      "output": "0.75"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compute R-squared and recognize a negative test score.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\n____\nprint(after[\"total2\"].tolist())",
+      "expected": "Check your result against [4.0, 0.0, 4.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "R² = 1 − SSE ÷ SST. SSE sums squared actual minus forecast errors. SST sums squared actual minus evaluation-mean deviations. Both quantities use the same cases.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = ____\nprint(after[\"total2\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = (before[\"actual\"]-before[\"actual\"].mean())**2\nprint(after[\"total2\"].tolist())",
+      "result": "[4.0, 0.0, 4.0]",
+      "why": "Center actuals on their own evaluation mean for the denominator. This benchmark describes variation after observing outcomes. Keep it separate from a usable training-only baseline.",
+      "alternative": "Pass actual values first because they determine the denominator."
+    },
+    "first": {
+      "problem": "Find the evaluation mean.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nprint(____)",
+      "expected": "Check your result against 4.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use all three observed outcomes.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nprint(before[\"actual\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nprint(before[\"actual\"].mean())",
+      "result": "4.0",
+      "why": "Use all three observed outcomes.",
+      "alternative": "Actuals 2, 4, 6 average 4. SST = 4 + 0 + 4 = 8. Predictions 3, 4, 5 give SSE = 1 + 0 + 1 = 2. R² = 1 − 2 ÷ 8 = 0.75."
+    },
+    "second": {
+      "problem": "Recover R-squared directly from the two squared columns.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = (before[\"actual\"]-before[\"actual\"].mean())**2\nprint(____)",
+      "expected": "Check your result against 0.75. Explain what changed and what stayed the same.",
+      "hints": [
+        "Divide error by total variation before subtracting from one.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = (before[\"actual\"]-before[\"actual\"].mean())**2\nprint(1-after[\"resid2\"].____()/after[\"total2\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = (before[\"actual\"]-before[\"actual\"].mean())**2\nprint(1-after[\"resid2\"].sum()/after[\"total2\"].sum())",
+      "result": "0.75",
+      "why": "Divide error by total variation before subtracting from one.",
+      "alternative": "Actuals 2, 4, 6 average 4. SST = 4 + 0 + 4 = 8. Predictions 3, 4, 5 give SSE = 1 + 0 + 1 = 2. R² = 1 − 2 ÷ 8 = 0.75."
+    },
+    "third": {
+      "problem": "Count exact predictions.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Equality answers a different question from R-squared.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nprint((before[\"actual\"]==before[\"forecast\"]).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nprint((before[\"actual\"]==before[\"forecast\"]).sum())",
+      "result": "1",
+      "why": "Equality answers a different question from R-squared.",
+      "alternative": "Actuals 2, 4, 6 average 4. SST = 4 + 0 + 4 = 8. Predictions 3, 4, 5 give SSE = 1 + 0 + 1 = 2. R² = 1 − 2 ÷ 8 = 0.75."
+    },
+    "challenge": {
+      "problem": "Calculate R-squared for a constant prediction of zero using the existing denominator.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = (before[\"actual\"]-before[\"actual\"].mean())**2\nprint(____)",
+      "expected": "Check your result against -6.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use squared actuals as the errors when predicting zero.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = (before[\"actual\"]-before[\"actual\"].mean())**2\nprint(1-(after[\"actual\"]**2).____()/after[\"total2\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = (before[\"actual\"]-before[\"actual\"].mean())**2\nprint(1-(after[\"actual\"]**2).sum()/after[\"total2\"].sum())",
+      "result": "-6.0",
+      "why": "Use squared actuals as the errors when predicting zero.",
+      "alternative": "Actuals 2, 4, 6 average 4. SST = 4 + 0 + 4 = 8. Predictions 3, 4, 5 give SSE = 1 + 0 + 1 = 2. R² = 1 − 2 ÷ 8 = 0.75."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compute R-squared and recognize a negative test score.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = (before[\"forecast\"]-before[\"forecast\"].mean())**2\nprint(after[\"total2\"].tolist())",
+      "expected": "Observed [1.0, 0.0, 1.0]. Expected [4.0, 0.0, 4.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "R² = 1 − SSE ÷ SST. SSE sums squared actual minus forecast errors. SST sums squared actual minus evaluation-mean deviations. Both quantities use the same cases.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\n____\nprint(after[\"total2\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = (before[\"actual\"]-before[\"actual\"].mean())**2\nprint(after[\"total2\"].tolist())",
+      "result": "[4.0, 0.0, 4.0]",
+      "why": "Centering forecasts measures variation in the wrong series. R-squared is asymmetric.",
+      "alternative": "Center actuals on their own evaluation mean for the denominator. This benchmark describes variation after observing outcomes. Keep it separate from a usable training-only baseline."
+    },
+    "business": {
+      "problem": "Does 0.75 mean three of four predictions are correct? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Pass actual values first because they determine the denominator.",
+        "Try r2_score(). r2_score(y_true, y_pred) returns relative squared-loss fit.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = (before[\"actual\"]-before[\"actual\"].mean())**2\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nafter = before.copy()\nfrom sklearn.metrics import r2_score\nafter[\"resid2\"] = (before[\"actual\"]-before[\"forecast\"])**2\nafter[\"total2\"] = (before[\"actual\"]-before[\"actual\"].mean())**2\nprint(r2_score(after[\"actual\"],after[\"forecast\"]))",
+      "result": "0.75",
+      "why": "No. The squared error is a quarter of the mean benchmark's loss. Only one prediction matches exactly. Report bicycle errors and compare a deployable baseline learned from training.",
+      "alternative": "Actuals 2, 4, 6 average 4. SST = 4 + 0 + 4 = 8. Predictions 3, 4, 5 give SSE = 1 + 0 + 1 = 2. R² = 1 − 2 ÷ 8 = 0.75."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-r-squared-1",
+      "lesson": "py-r-squared",
+      "topic": "Read R-squared against a mean benchmark",
+      "prompt": "What is SST in this example?",
+      "answer": "8",
+      "explanation": "The deviations are minus two, zero and two.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-r-squared-2",
+      "lesson": "py-r-squared",
+      "topic": "Read R-squared against a mean benchmark",
+      "prompt": "Can a held-out R-squared be negative?",
+      "answer": "Yes",
+      "explanation": "A candidate may have more squared error than the mean.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-r-squared-3",
+      "lesson": "py-r-squared",
+      "topic": "Read R-squared against a mean benchmark",
+      "prompt": "Which quantity determines the centering value?",
+      "answer": "Observed outcomes",
+      "explanation": "The denominator measures variation in actuals.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Observed outcomes",
+        "Forecasts"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-r-squared-4",
+      "lesson": "py-r-squared",
+      "topic": "Read R-squared against a mean benchmark",
+      "prompt": "Which checks help interpret this score?",
+      "answer": "Nonconstant actuals · Matching evaluation rows",
+      "explanation": "Both a useful denominator and comparable cases matter.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Nonconstant actuals",
+        "Matching evaluation rows",
+        "Exact equality of forecast and actual means"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Nonconstant actuals",
+        "Matching evaluation rows"
+      ]
+    },
+    {
+      "id": "py-r-squared-5",
+      "lesson": "py-r-squared",
+      "topic": "Read R-squared against a mean benchmark",
+      "prompt": "What score corresponds to a perfect fit on a varying target?",
+      "answer": "1",
+      "explanation": "The residual sum is zero.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-r-squared-6",
+      "lesson": "py-r-squared",
+      "topic": "Read R-squared against a mean benchmark",
+      "prompt": "What score results when SSE equals positive SST?",
+      "answer": "0",
+      "explanation": "The ratio equals one.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-r-squared-7",
+      "lesson": "py-r-squared",
+      "topic": "Read R-squared against a mean benchmark",
+      "prompt": "Does R-squared give the percentage of exact matches?",
+      "answer": "No",
+      "explanation": "It compares squared distances.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-r-squared-8",
+      "lesson": "py-r-squared",
+      "topic": "Read R-squared against a mean benchmark",
+      "prompt": "Which companion measure describes a typical error magnitude in bikes?",
+      "answer": "MAE",
+      "explanation": "The target is numeric and MAE uses its units.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "MAE",
+        "Class precision"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-r-squared-trace-first",
+      "lesson": "py-r-squared",
+      "topic": "Read R-squared against a mean benchmark",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nprint(before[\"actual\"].mean())",
+      "answer": "4.0",
+      "explanation": "Use all three observed outcomes.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nprint(before[\"actual\"].mean())"
+    },
+    {
+      "id": "py-r-squared-trace-third",
+      "lesson": "py-r-squared",
+      "topic": "Read R-squared against a mean benchmark",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nprint((before[\"actual\"]==before[\"forecast\"]).sum())",
+      "answer": "1",
+      "explanation": "Equality answers a different question from R-squared.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[2,4,6],\"forecast\":[3,4,5]})\nprint((before[\"actual\"]==before[\"forecast\"]).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "actual",
+        "forecast"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "2",
+            "3"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "4",
+            "4"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "6",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "actual",
+        "forecast",
+        "resid2",
+        "total2"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "2.0",
+            "3.0",
+            "1.0",
+            "4.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "4.0",
+            "4.0",
+            "0.0",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "6.0",
+            "5.0",
+            "1.0",
+            "4.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

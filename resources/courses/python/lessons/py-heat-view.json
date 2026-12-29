@@ -1,0 +1,398 @@
+{
+  "slug": "py-heat-view",
+  "title": "Map demand across shifts",
+  "topic": "Map demand across shifts",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-spread-view",
+  "goal": "Turn four desk and shift counts into an annotated heatmap.",
+  "intro": "A service manager needs to assign a relief worker across two desks and two equally long shifts. Each row gives the verified request count for one combination during a complete day.",
+  "discussion": "A heatmap lays out one category per row and another per column. Find the intersection and use its printed number for precision. A sequential scale grows darker as counts rise. Use a diverging scale centered on zero for positive and negative deviations. A blank combination needs investigation before anyone interprets it as zero.",
+  "terms": "A matrix arranges cells by two keys. A color bar maps shades to values. A pivot rearranges records into that grid.",
+  "analogy": "Read a seat map by matching a row letter with a seat number.",
+  "syntax": "Use site as the row label, shift as the column label and requests as the cell value. Pivot requires one record per key pair. Investigate repeated keys before considering pivot_table with an approved summary.",
+  "manual": "North handled 18 + 26 = 44 requests and South 12 + 14 = 26. The afternoon gap is 26 − 14 = 12.",
+  "decision": "Which shift should receive relief first?",
+  "summary": "North afternoon has 26 of 70 requests. Check average service minutes and existing coverage before making the assignment permanent.",
+  "tip": "Transposing the categories leaves totals intact but makes the axis titles wrong. Verify both label sequences.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pivot",
+    "print",
+    "tolist",
+    "to_dict",
+    "sum",
+    "loc",
+    "subplots",
+    "heatmap",
+    "ax.set",
+    "show"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.index.tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use site as the row label, shift as the column label and requests as the cell value. Pivot requires one record per key pair. Investigate repeated keys before considering pivot_table with an approved summary.",
+        "Check that the vertical labels identify desks."
+      ],
+      "output": "['North', 'South']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nprint(before[\"requests\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Compare the source count with all four cells."
+      ],
+      "output": "70"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Turn four desk and shift counts into an annotated heatmap.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\n____\nprint(after.index.tolist())",
+      "expected": "Check your result against ['North', 'South']. Explain what changed and what stayed the same.",
+      "hints": [
+        "A matrix arranges cells by two keys. A color bar maps shades to values. A pivot rearranges records into that grid.",
+        "Try pivot(). df.pivot(index=\"site\",columns=\"month\",values=\"php\") creates one cell per unique pair.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = ____\nprint(after.index.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.index.tolist())",
+      "result": "['North', 'South']",
+      "why": "Use site as the row label, shift as the column label and requests as the cell value. Pivot requires one record per key pair. Investigate repeated keys before considering pivot_table with an approved summary.",
+      "alternative": "Compare the source count with all four cells."
+    },
+    "first": {
+      "problem": "Read the North afternoon cell.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(____)",
+      "expected": "Check your result against 26. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use a row and a column label.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.____[\"North\",\"Afternoon\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.loc[\"North\",\"Afternoon\"])",
+      "result": "26",
+      "why": "Use a row and a column label.",
+      "alternative": "North handled 18 + 26 = 44 requests and South 12 + 14 = 26. The afternoon gap is 26 − 14 = 12."
+    },
+    "second": {
+      "problem": "Print the sum for each shift.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(____)",
+      "expected": "Check your result against {'Afternoon': 40, 'Morning': 30}. Explain what changed and what stayed the same.",
+      "hints": [
+        "Column totals combine both desks.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.____().to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.sum().to_dict())",
+      "result": "{'Afternoon': 40, 'Morning': 30}",
+      "why": "Column totals combine both desks.",
+      "alternative": "North handled 18 + 26 = 44 requests and South 12 + 14 = 26. The afternoon gap is 26 − 14 = 12."
+    },
+    "third": {
+      "problem": "Measure the increase at South from morning to afternoon.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Follow one row and subtract the morning baseline.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.____[\"South\",\"Afternoon\"]-after.loc[\"South\",\"Morning\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.loc[\"South\",\"Afternoon\"]-after.loc[\"South\",\"Morning\"])",
+      "result": "2",
+      "why": "Follow one row and subtract the morning baseline.",
+      "alternative": "North handled 18 + 26 = 44 requests and South 12 + 14 = 26. The afternoon gap is 26 − 14 = 12."
+    },
+    "challenge": {
+      "problem": "Reconcile the matrix with the raw total. Print the difference.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(____)",
+      "expected": "Check your result against 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Sum down columns and then across the resulting series.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.____().sum()-before[\"requests\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.sum().sum()-before[\"requests\"].sum())",
+      "result": "0",
+      "why": "Sum down columns and then across the resulting series.",
+      "alternative": "North handled 18 + 26 = 44 requests and South 12 + 14 = 26. The afternoon gap is 26 − 14 = 12."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Turn four desk and shift counts into an annotated heatmap.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"shift\",columns=\"site\",values=\"requests\")\nprint(after.index.tolist())",
+      "expected": "Observed ['Afternoon', 'Morning']. Expected ['North', 'South']. Identify the cause and explain the business risk.",
+      "hints": [
+        "A matrix arranges cells by two keys. A color bar maps shades to values. A pivot rearranges records into that grid.",
+        "Try pivot(). df.pivot(index=\"site\",columns=\"month\",values=\"php\") creates one cell per unique pair.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\n____\nprint(after.index.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.index.tolist())",
+      "result": "['North', 'South']",
+      "why": "Transposing the categories leaves totals intact but makes the axis titles wrong. Verify both label sequences.",
+      "alternative": "Use site as the row label, shift as the column label and requests as the cell value. Pivot requires one record per key pair. Investigate repeated keys before considering pivot_table with an approved summary."
+    },
+    "business": {
+      "problem": "Which shift should receive relief first? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare the source count with all four cells.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nprint(before[\"requests\"].sum())",
+      "result": "70",
+      "why": "North afternoon has 26 of 70 requests. Check average service minutes and existing coverage before making the assignment permanent.",
+      "alternative": "North handled 18 + 26 = 44 requests and South 12 + 14 = 26. The afternoon gap is 26 − 14 = 12."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-heat-view-1",
+      "lesson": "py-heat-view",
+      "topic": "Map demand across shifts",
+      "prompt": "Which shift has the darkest North cell?",
+      "answer": "Afternoon",
+      "explanation": "The highest count is 26.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-heat-view-2",
+      "lesson": "py-heat-view",
+      "topic": "Map demand across shifts",
+      "prompt": "What does annot=True add?",
+      "answer": "Cell text",
+      "explanation": "It writes values directly on the grid.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Cell text",
+        "More observations"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-heat-view-3",
+      "lesson": "py-heat-view",
+      "topic": "Map demand across shifts",
+      "prompt": "Which format code displays integers in this example?",
+      "answer": "d",
+      "explanation": "The matrix contains whole requests.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-heat-view-4",
+      "lesson": "py-heat-view",
+      "topic": "Map demand across shifts",
+      "prompt": "Which choices make shade comparisons across days fair?",
+      "answer": "Same scale limits · Same counting window",
+      "explanation": "A given shade should keep the same meaning.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Same scale limits",
+        "Same counting window",
+        "Independent daily color ranges"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Same scale limits",
+        "Same counting window"
+      ]
+    },
+    {
+      "id": "py-heat-view-5",
+      "lesson": "py-heat-view",
+      "topic": "Map demand across shifts",
+      "prompt": "Is a missing key pair evidence of no service?",
+      "answer": "No",
+      "explanation": "It may be an incomplete export.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-heat-view-6",
+      "lesson": "py-heat-view",
+      "topic": "Map demand across shifts",
+      "prompt": "Which palette suits change above and below a quota?",
+      "answer": "Diverging",
+      "explanation": "Two directions share a meaningful center.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Diverging",
+        "Single hue from zero upward"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-heat-view-7",
+      "lesson": "py-heat-view",
+      "topic": "Map demand across shifts",
+      "prompt": "What does the color bar measure here?",
+      "answer": "Requests",
+      "explanation": "Hue intensity encodes workload.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Requests",
+        "Hours"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-heat-view-8",
+      "lesson": "py-heat-view",
+      "topic": "Map demand across shifts",
+      "prompt": "How many combinations appear in a complete two by two grid?",
+      "answer": "4",
+      "explanation": "Each site has two shifts.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-heat-view-trace-first",
+      "lesson": "py-heat-view",
+      "topic": "Map demand across shifts",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.loc[\"North\",\"Afternoon\"])",
+      "answer": "26",
+      "explanation": "Use a row and a column label.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.loc[\"North\",\"Afternoon\"])"
+    },
+    {
+      "id": "py-heat-view-trace-third",
+      "lesson": "py-heat-view",
+      "topic": "Map demand across shifts",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.loc[\"South\",\"Afternoon\"]-after.loc[\"South\",\"Morning\"])",
+      "answer": "2",
+      "explanation": "Follow one row and subtract the morning baseline.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"North\",\"North\",\"South\",\"South\"],\"shift\":[\"Morning\",\"Afternoon\",\"Morning\",\"Afternoon\"],\"requests\":[18,26,12,14]})\nafter = before.copy()\nafter = before.pivot(index=\"site\",columns=\"shift\",values=\"requests\")\nprint(after.loc[\"South\",\"Afternoon\"]-after.loc[\"South\",\"Morning\"])"
+    }
+  ],
+  "chart": {
+    "type": "static",
+    "caption": "North’s afternoon cell holds the most requests at 26. Each cell combines one branch and one shift. Darker blue means more requests.",
+    "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\nfig, ax = plt.subplots(figsize=(7, 4), layout=\"constrained\")\nsns.heatmap(after,annot=True,fmt=\"d\",cmap=\"Blues\",vmin=0,cbar_kws={\"label\":\"Requests\"},ax=ax)\nax.set(title=\"North afternoons show peak load\",xlabel=\"Shift\",ylabel=\"Service desk\")\nplt.show()",
+    "lines": [
+      "Load Matplotlib’s plotting interface as plt.",
+      "Load Seaborn for a statistical chart driven by table fields.",
+      "Create a seven-by-four inch figure and one drawing area. Increase figsize for more space. Constrained layout reserves room for labels.",
+      "Pass the matrix. annot prints values, d formats integers and vmin anchors the color scale at zero. Use a diverging scale for signed departures.",
+      "Name both dimensions. The color bar describes the third quantity.",
+      "Display the current figure in Jupyter. Use fig.savefig with a fresh file path before show to export a static copy."
+    ]
+  },
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "site",
+        "shift",
+        "requests"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "North",
+            "Morning",
+            "18"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "North",
+            "Afternoon",
+            "26"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "South",
+            "Morning",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "South",
+            "Afternoon",
+            "14"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "Afternoon",
+        "Morning"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "North",
+          "cells": [
+            "26",
+            "18"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "South",
+          "cells": [
+            "14",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

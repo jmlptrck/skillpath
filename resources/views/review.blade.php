@@ -10,7 +10,7 @@
             @endphp
             <article class="card space-y-4 wrap-anywhere" id="mistake-{{ $attempt->id }}-{{ $index }}">
                 <p class="eyebrow">{{ $row['topic'] }} · {{ $attempt->created_at->setTimezone('Asia/Manila')->format('M j, g:i A') }}</p>
-                <h2 class="heading">{{ $question['prompt'] }}</h2>
+                <h2 class="heading whitespace-pre-wrap">{{ $question['prompt'] }}</h2>
                 <p class="text-sm"><strong>My answer:</strong> {{ $row['answer'] }}</p>
                 <details class="rounded-xl bg-indigo-50 p-4 text-sm leading-6 dark:bg-indigo-400/10" open>
                     <summary class="cursor-pointer font-semibold">Correct answer and explanation</summary>

@@ -1,0 +1,447 @@
+{
+  "slug": "py-group-fill",
+  "title": "Borrow information within comparable groups",
+  "topic": "Borrow information within comparable groups",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-mode-fill",
+  "goal": "Estimate handling time by depot while leaving unsupported groups unresolved.",
+  "intro": "A supervisor estimates loading minutes for three terminals. The north facility uses a conveyor and the south uses manual loading. A new terminal has no measured time yet.",
+  "discussion": "A single estimate mixes different processes. Compare counts within groups and confirm that equipment and work are comparable. Use the group median to limit the influence of slow days. For this demonstration the supervisor accepts two measured peers for a rough scenario. With fewer, request measurements. Small groups are unstable and splitting too finely can leave many gaps. In prediction, compute group statistics from training history alone.",
+  "terms": "A group is a set sharing a relevant condition. A transform returns a result aligned with the original rows.",
+  "analogy": "Ask workers on the same production line how long a task takes before asking the whole factory.",
+  "syntax": "A Series replacement is aligned by row index. Existing times remain observed and a missing replacement leaves an unsupported gap.",
+  "manual": "North measurements 8 and 12 give 10. South 24 and 28 give 26. The pooled median is (12 + 24) ÷ 2 = 18, eight minutes too high for North and eight too low for South under the local assumptions.",
+  "decision": "Can all three terminals receive a planning estimate?",
+  "summary": "Use 10 and 26 minutes as scenarios for North and South. Leave New unresolved until timed trials are available. Equal pooled totals would still allocate time to the wrong sites.",
+  "tip": "Pooling ignores the machinery difference and invents evidence for New. Check support per site.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "where",
+    "fillna",
+    "print",
+    "groupby",
+    "tolist",
+    "median",
+    "to_dict",
+    "sum",
+    "transform",
+    "count",
+    "isna",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(after[\"minutes\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Group the time field by the documented terminal code.",
+        "Repeat each median on its member rows and suppress groups with fewer than two known times.",
+        "A Series replacement is aligned by row index. Existing times remain observed and a missing replacement leaves an unsupported gap.",
+        "Look for distinct estimates and an unresolved final cell."
+      ],
+      "output": "[8.0, 12.0, 10.0, 24.0, 26.0, 28.0, nan]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(before[\"minutes\"].median(),after[\"minutes\"].isna().sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Group the time field by the documented terminal code.",
+        "Repeat each median on its member rows and suppress groups with fewer than two known times.",
+        "A Series replacement is aligned by row index. Existing times remain observed and a missing replacement leaves an unsupported gap.",
+        "Compare the pooled center with the number still awaiting evidence."
+      ],
+      "output": "18.0 1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Estimate handling time by depot while leaving unsupported groups unresolved.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\n____\nprint(after[\"minutes\"].tolist())",
+      "expected": "Check your result against [8.0, 12.0, 10.0, 24.0, 26.0, 28.0, nan]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A group is a set sharing a relevant condition. A transform returns a result aligned with the original rows.",
+        "Try where(). s.where(condition, other) keeps entries where True and substitutes other elsewhere.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = ____\nprint(after[\"minutes\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(after[\"minutes\"].tolist())",
+      "result": "[8.0, 12.0, 10.0, 24.0, 26.0, 28.0, nan]",
+      "why": "A Series replacement is aligned by row index. Existing times remain observed and a missing replacement leaves an unsupported gap.",
+      "alternative": "Compare the pooled center with the number still awaiting evidence."
+    },
+    "first": {
+      "problem": "Find the observed South median.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nprint(____)",
+      "expected": "Check your result against 26.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subset the records before finding a center.",
+        "Try median(). s.median(skipna=True) gives the middle of observed numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nprint(before.____[before[\"site\"]==\"S\",\"minutes\"].median())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nprint(before.loc[before[\"site\"]==\"S\",\"minutes\"].median())",
+      "result": "26.0",
+      "why": "Subset the records before finding a center.",
+      "alternative": "North measurements 8 and 12 give 10. South 24 and 28 give 26. The pooled median is (12 + 24) ÷ 2 = 18, eight minutes too high for North and eight too low for South under the local assumptions."
+    },
+    "second": {
+      "problem": "Report known counts for each site.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nprint(____)",
+      "expected": "Check your result against {'N': 2, 'New': 0, 'S': 2}. Explain what changed and what stayed the same.",
+      "hints": [
+        "count skips missing times.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nprint(before.____(\"site\")[\"minutes\"].count().to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nprint(before.groupby(\"site\")[\"minutes\"].count().to_dict())",
+      "result": "{'N': 2, 'New': 0, 'S': 2}",
+      "why": "count skips missing times.",
+      "alternative": "North measurements 8 and 12 give 10. South 24 and 28 give 26. The pooled median is (12 + 24) ÷ 2 = 18, eight minutes too high for North and eight too low for South under the local assumptions."
+    },
+    "third": {
+      "problem": "List the sites still without a planning value.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(____)",
+      "expected": "Check your result against ['New']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Check coverage again after filling.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(after.____[after[\"minutes\"].isna(),\"site\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(after.loc[after[\"minutes\"].isna(),\"site\"].tolist())",
+      "result": "['New']",
+      "why": "Check coverage again after filling.",
+      "alternative": "North measurements 8 and 12 give 10. South 24 and 28 give 26. The pooled median is (12 + 24) ÷ 2 = 18, eight minutes too high for North and eight too low for South under the local assumptions."
+    },
+    "challenge": {
+      "problem": "Compare North's proposed subtotal to a pooled fill of 18 for its one gap.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(____)",
+      "expected": "Check your result against 30.0 38. Explain what changed and what stayed the same.",
+      "hints": [
+        "Opposite errors can cancel in a company total.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(after.____[after[\"site\"]==\"N\",\"minutes\"].sum(),8+12+18)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(after.loc[after[\"site\"]==\"N\",\"minutes\"].sum(),8+12+18)",
+      "result": "30.0 38",
+      "why": "Opposite errors can cancel in a company total.",
+      "alternative": "North measurements 8 and 12 give 10. South 24 and 28 give 26. The pooled median is (12 + 24) ÷ 2 = 18, eight minutes too high for North and eight too low for South under the local assumptions."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Estimate handling time by depot while leaving unsupported groups unresolved.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(before[\"minutes\"].median())\nprint(after[\"minutes\"].tolist())",
+      "expected": "Observed [8.0, 12.0, 18.0, 24.0, 18.0, 28.0, 18.0]. Expected [8.0, 12.0, 10.0, 24.0, 26.0, 28.0, nan]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A group is a set sharing a relevant condition. A transform returns a result aligned with the original rows.",
+        "Try where(). s.where(condition, other) keeps entries where True and substitutes other elsewhere.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\n____\nprint(after[\"minutes\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(after[\"minutes\"].tolist())",
+      "result": "[8.0, 12.0, 10.0, 24.0, 26.0, 28.0, nan]",
+      "why": "Pooling ignores the machinery difference and invents evidence for New. Check support per site.",
+      "alternative": "A Series replacement is aligned by row index. Existing times remain observed and a missing replacement leaves an unsupported gap."
+    },
+    "business": {
+      "problem": "Can all three terminals receive a planning estimate? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare the pooled center with the number still awaiting evidence.",
+        "Try median(). s.median(skipna=True) gives the middle of observed numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(before[\"minutes\"].median(),after[\"minutes\"].isna().sum())",
+      "result": "18.0 1",
+      "why": "Use 10 and 26 minutes as scenarios for North and South. Leave New unresolved until timed trials are available. Equal pooled totals would still allocate time to the wrong sites.",
+      "alternative": "North measurements 8 and 12 give 10. South 24 and 28 give 26. The pooled median is (12 + 24) ÷ 2 = 18, eight minutes too high for North and eight too low for South under the local assumptions."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-group-fill-1",
+      "lesson": "py-group-fill",
+      "topic": "Borrow information within comparable groups",
+      "prompt": "Which feature defines comparable loading processes here?",
+      "answer": "site",
+      "explanation": "Equipment differs by site.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-group-fill-2",
+      "lesson": "py-group-fill",
+      "topic": "Borrow information within comparable groups",
+      "prompt": "What is the North estimate in minutes?",
+      "answer": "10",
+      "explanation": "The midpoint of eight and twelve is ten.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-group-fill-3",
+      "lesson": "py-group-fill",
+      "topic": "Borrow information within comparable groups",
+      "prompt": "Is a new depot with no readings assigned zero?",
+      "answer": "No",
+      "explanation": "No observed duration supports zero.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-group-fill-4",
+      "lesson": "py-group-fill",
+      "topic": "Borrow information within comparable groups",
+      "prompt": "Which operations can transform repeat for each group member?",
+      "answer": "median · count",
+      "explanation": "Both are group summaries.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "median",
+        "count",
+        "File download"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "median",
+        "count"
+      ]
+    },
+    {
+      "id": "py-group-fill-5",
+      "lesson": "py-group-fill",
+      "topic": "Borrow information within comparable groups",
+      "prompt": "What is the pooled center in minutes?",
+      "answer": "18",
+      "explanation": "The central observations are 12 and 24.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-group-fill-6",
+      "lesson": "py-group-fill",
+      "topic": "Borrow information within comparable groups",
+      "prompt": "Which site fails the two-observation rule?",
+      "answer": "New",
+      "explanation": "It has no measured times.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-group-fill-7",
+      "lesson": "py-group-fill",
+      "topic": "Borrow information within comparable groups",
+      "prompt": "Why prefer transform for a row-aligned fill?",
+      "answer": "It preserves row alignment",
+      "explanation": "Group aggregates alone are keyed by site.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "It preserves row alignment",
+        "It sorts the terminal names only"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-group-fill-8",
+      "lesson": "py-group-fill",
+      "topic": "Borrow information within comparable groups",
+      "prompt": "How much does pooling understate the South gap in minutes?",
+      "answer": "8",
+      "explanation": "Twenty-six minus eighteen gives eight.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-group-fill-trace-first",
+      "lesson": "py-group-fill",
+      "topic": "Borrow information within comparable groups",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nprint(before.loc[before[\"site\"]==\"S\",\"minutes\"].median())",
+      "answer": "26.0",
+      "explanation": "Subset the records before finding a center.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nprint(before.loc[before[\"site\"]==\"S\",\"minutes\"].median())"
+    },
+    {
+      "id": "py-group-fill-trace-third",
+      "lesson": "py-group-fill",
+      "topic": "Borrow information within comparable groups",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(after.loc[after[\"minutes\"].isna(),\"site\"].tolist())",
+      "answer": "['New']",
+      "explanation": "Check coverage again after filling.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"site\":[\"N\",\"N\",\"N\",\"S\",\"S\",\"S\",\"New\"],\"minutes\":[8,12,None,24,None,28,None]})\nafter = before.copy()\npeers = before.groupby(\"site\")[\"minutes\"]\nestimate = peers.transform(\"median\").where(peers.transform(\"count\")>=2)\nafter[\"minutes\"] = before[\"minutes\"].fillna(estimate)\nprint(after.loc[after[\"minutes\"].isna(),\"site\"].tolist())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "site",
+        "minutes"
+      ],
+      "types": [
+        "object",
+        "float64"
+      ],
+      "count": 7,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "N",
+            "8.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "N",
+            "12.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "N",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "S",
+            "24.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "S",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "S",
+            "28.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "New",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "site",
+        "minutes"
+      ],
+      "types": [
+        "object",
+        "float64"
+      ],
+      "count": 7,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "N",
+            "8.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "N",
+            "12.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "N",
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "S",
+            "24.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "S",
+            "26.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "S",
+            "28.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "New",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

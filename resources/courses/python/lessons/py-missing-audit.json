@@ -1,0 +1,397 @@
+{
+  "slug": "py-missing-audit",
+  "title": "Separate missing markers from meaningful blanks",
+  "topic": "Separate missing markers from meaningful blanks",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-raw-copy",
+  "goal": "Profile each field for missing entries and test why the source system left a gap.",
+  "intro": "A Cebu bookstore reports three paid sales. One customer used a loyalty card, one checked out as a guest and one tried to scan a card during a terminal failure. Two IDs are empty for different reasons. Each payment is settled.",
+  "discussion": "Check raw values, entry instructions and the terminal incident log. Pandas recognizes None and its standard missing markers. Empty strings and text like UNKNOWN need an explicit rule from the source owner. A guest never needed a card. The failed scan represents an expected link that is absent. Create review flags beside raw fields so the cashier can investigate the right receipt. Asking for a rescan can restore a known link but takes time. Leaving a confirmed guest unlinked protects privacy and avoids assigning someone else’s purchase. Guessing a frequent ID exaggerates loyalty.",
+  "analogy": "An empty coat hook might mean the guest brought no coat or that a ticket has gone missing. Only the second situation calls for a search.",
+  "terms": "Structural missingness means no value was applicable. A collection failure leaves an expected value unknown. A sentinel is a special stored token used in place of a value.",
+  "syntax": "before[\"Customer_ID\"] retrieves the column. Its isna() method returns a Boolean Series of the same length. The & operator keeps rows meeting both the missing test and the documented failed-scan condition. The raw table stays intact.",
+  "dataframe": true,
+  "manual": "All three sales total ₱200 + ₱500 + ₱100 = ₱800. One guest purchase accounts for ₱500 and one failed link accounts for ₱100. Excluding both leaves only ₱200. The terminal failure affects a possible ₱100 of loyalty attribution.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "isna",
+    "sum",
+    "pd.Series",
+    "tolist",
+    "strip",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Should the store contact every customer without a linked ID?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"Customer_ID\":[\"C9\",None,None],\"checkout\":[\"card\",\"guest\",\"scan failed\"],\"php\":[200,500,100]})\nafter=before.copy()\nmissing=before[\"Customer_ID\"].isna()\nafter[\"recover\"]=missing & (before[\"checkout\"]==\"scan failed\")\nprint(missing.sum(),after[\"recover\"].sum())",
+      "output": "2 1",
+      "lines": [
+        "Load Pandas.",
+        "Enter the three source receipts with customer, checkout evidence and pesos.",
+        "Keep the original free of review annotations.",
+        "Find explicit gaps in the loyalty ID field.",
+        "Require a failed scan as well as an empty ID to request recovery.",
+        "Contrast the two missing IDs with the one actionable problem."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nd=pd.DataFrame({\"checkout\":[\"card\",\"guest\",\"scan failed\"],\"php\":[200,500,100]})\nprint(d[\"php\"].sum(),d.loc[d[\"checkout\"]==\"scan failed\",\"php\"].sum())",
+      "output": "800 100",
+      "lines": [
+        "Import Pandas.",
+        "Retain all sales and the source evidence.",
+        "Compare settled revenue with the amount needing an attribution review."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which store record explains the expected absence of a loyalty ID?",
+      "id": "py-missing-audit-1",
+      "answer": "Guest checkout",
+      "explanation": "The guest did not supply an ID.",
+      "topic": "Separate missing markers from meaningful blanks",
+      "lesson": "py-missing-audit",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Guest checkout",
+        "Confirmed card scan"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What is a special string standing in for a missing value called?",
+      "id": "py-missing-audit-2",
+      "answer": "sentinel",
+      "explanation": "The source owner defines such codes.",
+      "topic": "Separate missing markers from meaningful blanks",
+      "lesson": "py-missing-audit",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "A missing card number always invalidates a settled payment.",
+      "id": "py-missing-audit-3",
+      "answer": "False",
+      "explanation": "Payment and loyalty linkage serve different purposes.",
+      "topic": "Separate missing markers from meaningful blanks",
+      "lesson": "py-missing-audit",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What evidence distinguishes guest checkout from failed capture?",
+      "id": "py-missing-audit-4",
+      "answer": "Checkout mode · Incident log",
+      "explanation": "Both relate to collection.",
+      "topic": "Separate missing markers from meaningful blanks",
+      "lesson": "py-missing-audit",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Checkout mode",
+        "Incident log",
+        "Customer spending rank"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Checkout mode",
+        "Incident log"
+      ]
+    },
+    {
+      "prompt": "What amount in pesos needs a failed-scan review?",
+      "id": "py-missing-audit-5",
+      "answer": "100",
+      "explanation": "Only the third receipt needs recovery.",
+      "topic": "Separate missing markers from meaningful blanks",
+      "lesson": "py-missing-audit",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Why avoid using the most frequent ID for an unknown shopper?",
+      "id": "py-missing-audit-6",
+      "answer": "It credits an unrelated person",
+      "explanation": "A guessed identity changes attribution.",
+      "topic": "Separate missing markers from meaningful blanks",
+      "lesson": "py-missing-audit",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "It credits an unrelated person",
+        "It lowers every sale price"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which mask targets a missing ID during a terminal incident?",
+      "id": "py-missing-audit-7",
+      "answer": "Missing ID and failed scan",
+      "explanation": "Both conditions are required.",
+      "topic": "Separate missing markers from meaningful blanks",
+      "lesson": "py-missing-audit",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Missing ID and failed scan",
+        "Missing ID or paid sale"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "An analyst marks empty text as missing across all fields. Which check is missing?",
+      "id": "py-missing-audit-8",
+      "answer": "Confirm blank conventions by field",
+      "explanation": "Some fields permit blank entries.",
+      "topic": "Separate missing markers from meaningful blanks",
+      "lesson": "py-missing-audit",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Confirm blank conventions by field",
+        "Choose a different font"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "How much settled revenue would disappear if every missing ID were removed?",
+      "id": "py-missing-audit-9",
+      "answer": "600",
+      "explanation": "The guest and failed scan contribute 500 and 100.",
+      "topic": "Separate missing markers from meaningful blanks",
+      "lesson": "py-missing-audit",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-missing-audit-trace-first",
+      "lesson": "py-missing-audit",
+      "topic": "Separate missing markers from meaningful blanks",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(pd.Series([None,\"\",\"UNKNOWN\"]).isna().tolist())",
+      "source": "import pandas as pd\nprint(pd.Series([None,\"\",\"UNKNOWN\"]).isna().tolist())",
+      "answer": "[True, False, False]",
+      "explanation": "Only the explicit missing marker passes without a business rule."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Profile each field for missing entries and test why the source system left a gap.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"Customer_ID\":[\"C9\",None,None],\"checkout\":[\"card\",\"guest\",\"scan failed\"],\"php\":[200,500,100]})\nafter=before.copy()\nmissing=before[\"Customer_ID\"].isna()\nafter[\"recover\"]=missing & (before[\"checkout\"]==\"scan failed\")\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"Customer_ID\":[\"C9\",None,None],\"checkout\":[\"card\",\"guest\",\"scan failed\"],\"php\":[200,500,100]})\nafter=before.copy()\nmissing=before[\"Customer_ID\"].isna()\nafter[\"recover\"]=missing & (before[\"checkout\"]==\"scan failed\")\nprint(missing.sum(),after[\"recover\"].sum())",
+      "result": "2 1",
+      "why": "Contrast the two missing IDs with the one actionable problem.",
+      "expected": "Compare with 2 1. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. before[\"Customer_ID\"] retrieves the column. Its isna() method returns a Boolean Series of the same length. The & operator keeps rows meeting both the missing test and the documented failed-scan condition. The raw table stays intact.",
+      "hints": [
+        "Structural missingness means no value was applicable. A collection failure leaves an expected value unknown. A sentinel is a special stored token used in place of a value.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"Customer_ID\":[\"C9\",None,None],\"checkout\":[\"card\",\"guest\",\"scan failed\"],\"php\":[200,500,100]})\nafter=before.____()\nmissing=before[\"Customer_ID\"].isna()\nafter[\"recover\"]=missing & (before[\"checkout\"]==\"scan failed\")\nprint(missing.sum(),after[\"recover\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "Print the missing mask for None, an empty string and the literal UNKNOWN.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([None,\"\",\"UNKNOWN\"]).isna().tolist())",
+      "result": "[True, False, False]",
+      "why": "Only the explicit missing marker passes without a business rule.",
+      "expected": "Compare with [True, False, False]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. before[\"Customer_ID\"] retrieves the column. Its isna() method returns a Boolean Series of the same length. The & operator keeps rows meeting both the missing test and the documented failed-scan condition. The raw table stays intact.",
+      "hints": [
+        "Only the explicit missing marker passes without a business rule.",
+        "Use isna() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([None,\"\",\"UNKNOWN\"]).____().tolist())"
+      ]
+    },
+    "second": {
+      "problem": "Count blank contact strings confirmed as missing in the values A, an empty string and a single space.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([\"A\",\"\",\" \"])\nprint((s.str.strip()==\"\").sum())",
+      "result": "2",
+      "why": "Use a trimmed comparison key while preserving the supplied values.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. before[\"Customer_ID\"] retrieves the column. Its isna() method returns a Boolean Series of the same length. The & operator keeps rows meeting both the missing test and the documented failed-scan condition. The raw table stays intact.",
+      "hints": [
+        "Use a trimmed comparison key while preserving the supplied values.",
+        "Use strip() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([\"A\",\"\",\" \"])\nprint((s.str.____()==\"\").sum())"
+      ]
+    },
+    "third": {
+      "problem": "List failed-scan receipt numbers for sales 11, 12 and 13 if only receipt 12 has that status.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"id\":[11,12,13],\"state\":[\"guest\",\"scan failed\",\"card\"]})\nprint(d.loc[d[\"state\"]==\"scan failed\",\"id\"].tolist())",
+      "result": "[12]",
+      "why": "Use the source event to target investigation.",
+      "expected": "Compare with [12]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. before[\"Customer_ID\"] retrieves the column. Its isna() method returns a Boolean Series of the same length. The & operator keeps rows meeting both the missing test and the documented failed-scan condition. The raw table stays intact.",
+      "hints": [
+        "Use the source event to target investigation.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\nd=____({\"id\":[11,12,13],\"state\":[\"guest\",\"scan failed\",\"card\"]})\nprint(d.loc[d[\"state\"]==\"scan failed\",\"id\"].tolist())"
+      ]
+    },
+    "challenge": {
+      "problem": "For card, guest and scan failed purchases of 200, 500 and 100, calculate the minimum and maximum possible card-attributed sales assuming only the failed scan is unresolved.",
+      "starter": "",
+      "solution": "confirmed=200\npending=100\nprint(confirmed,confirmed+pending)",
+      "result": "200 300",
+      "why": "Bound the uncertain contribution without inventing an identity.",
+      "expected": "Compare with 200 300. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. before[\"Customer_ID\"] retrieves the column. Its isna() method returns a Boolean Series of the same length. The & operator keeps rows meeting both the missing test and the documented failed-scan condition. The raw table stays intact.",
+      "hints": [
+        "Bound the uncertain contribution without inventing an identity.",
+        "Use print() and check the inputs against the formula.",
+        "confirmed=200\npending=100\n____(confirmed,confirmed+pending)"
+      ]
+    },
+    "debug": {
+      "problem": "Count missing ID cells for the values C9, None and None. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\ns=pd.Series([\"C9\",None,None])\nprint((s==None).sum())",
+      "solution": "import pandas as pd\ns=pd.Series([\"C9\",None,None])\nprint(s.isna().sum())",
+      "result": "2",
+      "why": "Elementwise equality with None can miss Pandas null markers. Use isna and test a known gap.",
+      "expected": "Observed 0. Expected 2. Explain the difference.",
+      "alternative": "Check one source row by hand. before[\"Customer_ID\"] retrieves the column. Its isna() method returns a Boolean Series of the same length. The & operator keeps rows meeting both the missing test and the documented failed-scan condition. The raw table stays intact.",
+      "hints": [
+        "before[\"Customer_ID\"] retrieves the column. Its isna() method returns a Boolean Series of the same length. The & operator keeps rows meeting both the missing test and the documented failed-scan condition. The raw table stays intact.",
+        "Use isna() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([\"C9\",None,None])\nprint(s.____().sum())"
+      ]
+    },
+    "business": {
+      "problem": "Should the store contact every customer without a linked ID? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"checkout\":[\"card\",\"guest\",\"scan failed\"],\"php\":[200,500,100]})\nprint(d[\"php\"].sum(),d.loc[d[\"checkout\"]==\"scan failed\",\"php\"].sum())",
+      "result": "800 100",
+      "why": "Investigate only the confirmed failed scan using authorized transaction records. Preserve the guest’s choice and all ₱800 of settled sales.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. before[\"Customer_ID\"] retrieves the column. Its isna() method returns a Boolean Series of the same length. The & operator keeps rows meeting both the missing test and the documented failed-scan condition. The raw table stays intact.",
+      "hints": [
+        "Structural missingness means no value was applicable. A collection failure leaves an expected value unknown. A sentinel is a special stored token used in place of a value.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\nd=____({\"checkout\":[\"card\",\"guest\",\"scan failed\"],\"php\":[200,500,100]})\nprint(d[\"php\"].sum(),d.loc[d[\"checkout\"]==\"scan failed\",\"php\"].sum())"
+      ]
+    }
+  },
+  "summary": "Investigate only the confirmed failed scan using authorized transaction records. Preserve the guest’s choice and all ₱800 of settled sales.",
+  "tip": "Elementwise equality with None can miss Pandas null markers. Use isna and test a known gap.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "Customer_ID",
+        "checkout",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "C9",
+            "card",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "",
+            "guest",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "",
+            "scan failed",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "Customer_ID",
+        "checkout",
+        "php",
+        "recover"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64",
+        "bool"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "C9",
+            "card",
+            "200",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "",
+            "guest",
+            "500",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "",
+            "scan failed",
+            "100",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,393 @@
+{
+  "slug": "py-z-screen",
+  "title": "Compare a transaction to a historical baseline",
+  "topic": "Compare a transaction to a historical baseline",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-iqr-screen",
+  "goal": "Calculate signed Z-scores and choose a screening method that fits the data.",
+  "intro": "A ticket desk typically sells similar bundles. Audit compares today’s transactions to a verified historical reference, including a large booking made for a school.",
+  "discussion": "Choose a stable peer group before observing today’s sales. A Z-score expresses distance from a mean in standard deviations and shows direction. It is easy to compare across scales but a skewed or contaminated baseline distorts both inputs. Use IQR for asymmetric groups and segment by transaction type. A normal tail interpretation needs stronger assumptions than simply computing the score. Do not divide by a zero spread.",
+  "terms": "The reference mean is the comparison center. Population standard deviation measures the typical squared deviation after taking its square root.",
+  "analogy": "Compare a jump with that athlete’s usual variation instead of judging by height alone.",
+  "syntax": "Absolute value detects both unusually high and low scores. The strict threshold excludes exactly three. This teaching baseline is too small for deployment.",
+  "manual": "For the full training example baseline 90, 110, 90, 110 the mean μ is 400 ÷ 4 = 100. Population variance = (100 + 100 + 100 + 100) ÷ 4 = 100. Standard deviation σ = √100 = 10. For value x, z = (x − μ) ÷ σ. Values 80, 100, 140 score −2, 0, 4. Flag absolute scores greater than 3.",
+  "decision": "Should staff cancel the school booking because it scores four?",
+  "summary": "Route the ₱140 booking to review. Match the group authorization and payment record. A valid group order belongs in revenue and may need its own reference population.",
+  "tip": "An undocumented threshold of five ignores the policy and a one-sided comparison misses low anomalies.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pd.Series",
+    "std",
+    "print",
+    "abs",
+    "tolist",
+    "sum",
+    "mean",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\nafter[\"review\"] = after[\"z\"].abs()>3\nprint(after[\"z\"].tolist(),after[\"review\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use a separate, fixed teaching baseline in the same currency.",
+        "Use all four baseline observations as the reference population. Confirm the spread is positive.",
+        "Center each new amount and divide by the baseline standard deviation.",
+        "Absolute value detects both unusually high and low scores. The strict threshold excludes exactly three. This teaching baseline is too small for deployment.",
+        "Read the direction of each deviation before judging magnitude."
+      ],
+      "output": "[-2.0, 0.0, 4.0] [False, False, True]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\nafter[\"review\"] = after[\"z\"].abs()>3\nprint(after.loc[after[\"review\"],\"php\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use a separate, fixed teaching baseline in the same currency.",
+        "Use all four baseline observations as the reference population. Confirm the spread is positive.",
+        "Center each new amount and divide by the baseline standard deviation.",
+        "Absolute value detects both unusually high and low scores. The strict threshold excludes exactly three. This teaching baseline is too small for deployment.",
+        "Retrieve the original amount crossing the screening threshold."
+      ],
+      "output": "[140]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Calculate signed Z-scores and choose a screening method that fits the data.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\n____\nprint(after[\"z\"].tolist(),after[\"review\"].tolist())",
+      "expected": "Check your result against [-2.0, 0.0, 4.0] [False, False, True]. Explain what changed and what stayed the same.",
+      "hints": [
+        "The reference mean is the comparison center. Population standard deviation measures the typical squared deviation after taking its square root.",
+        "Try pd.Series(). pd.Series([6, 0], index=['a','b'], name='kwh') creates a labeled column.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\nafter[\"review\"] = ____\nprint(after[\"z\"].tolist(),after[\"review\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\nafter[\"review\"] = after[\"z\"].abs()>3\nprint(after[\"z\"].tolist(),after[\"review\"].tolist())",
+      "result": "[-2.0, 0.0, 4.0] [False, False, True]",
+      "why": "Absolute value detects both unusually high and low scores. The strict threshold excludes exactly three. This teaching baseline is too small for deployment.",
+      "alternative": "Retrieve the original amount crossing the screening threshold."
+    },
+    "first": {
+      "problem": "Calculate the population spread of the four historical values.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nprint(____)",
+      "expected": "Check your result against 10.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Set the divisor to the population count.",
+        "Try std(). s.std(ddof=0) gives population standard deviation.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nprint(pd.Series([90,110,90,110]).____(ddof=0))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nprint(pd.Series([90,110,90,110]).std(ddof=0))",
+      "result": "10.0",
+      "why": "Set the divisor to the population count.",
+      "alternative": "For the full training example baseline 90, 110, 90, 110 the mean μ is 400 ÷ 4 = 100. Population variance = (100 + 100 + 100 + 100) ÷ 4 = 100. Standard deviation σ = √100 = 10. For value x, z = (x − μ) ÷ σ. Values 80, 100, 140 score −2, 0, 4. Flag absolute scores greater than 3."
+    },
+    "second": {
+      "problem": "How far below the reference mean is the first sale in pesos?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nprint(____)",
+      "expected": "Check your result against 20. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract its value from the center.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nprint(100-before.____[0,\"php\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nprint(100-before.loc[0,\"php\"])",
+      "result": "20",
+      "why": "Subtract its value from the center.",
+      "alternative": "For the full training example baseline 90, 110, 90, 110 the mean μ is 400 ÷ 4 = 100. Population variance = (100 + 100 + 100 + 100) ÷ 4 = 100. Standard deviation σ = √100 = 10. For value x, z = (x − μ) ÷ σ. Values 80, 100, 140 score −2, 0, 4. Flag absolute scores greater than 3."
+    },
+    "third": {
+      "problem": "How many signed scores are strictly negative?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\nafter[\"review\"] = after[\"z\"].abs()>3\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Values below the baseline mean have negative scores.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\nafter[\"review\"] = after[\"z\"].abs()>3\nprint( (after[\"z\"]<0).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\nafter[\"review\"] = after[\"z\"].abs()>3\nprint( (after[\"z\"]<0).sum())",
+      "result": "1",
+      "why": "Values below the baseline mean have negative scores.",
+      "alternative": "For the full training example baseline 90, 110, 90, 110 the mean μ is 400 ÷ 4 = 100. Population variance = (100 + 100 + 100 + 100) ÷ 4 = 100. Standard deviation σ = √100 = 10. For value x, z = (x − μ) ÷ σ. Values 80, 100, 140 score −2, 0, 4. Flag absolute scores greater than 3."
+    },
+    "challenge": {
+      "problem": "Test whether a constant baseline could support a Z-score.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nprint(____)",
+      "expected": "Check your result against False. Explain what changed and what stayed the same.",
+      "hints": [
+        "Stop if the reference has no variation.",
+        "Try std(). s.std(ddof=0) gives population standard deviation.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nprint(pd.Series([100,100,100]).____(ddof=0)>0)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nprint(pd.Series([100,100,100]).std(ddof=0)>0)",
+      "result": "False",
+      "why": "Stop if the reference has no variation.",
+      "alternative": "For the full training example baseline 90, 110, 90, 110 the mean μ is 400 ÷ 4 = 100. Population variance = (100 + 100 + 100 + 100) ÷ 4 = 100. Standard deviation σ = √100 = 10. For value x, z = (x − μ) ÷ σ. Values 80, 100, 140 score −2, 0, 4. Flag absolute scores greater than 3."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Calculate signed Z-scores and choose a screening method that fits the data.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\nafter[\"review\"] = after[\"z\"]>5\nprint(after[\"z\"].tolist(),after[\"review\"].tolist())",
+      "expected": "Observed [-2.0, 0.0, 4.0] [False, False, False]. Expected [-2.0, 0.0, 4.0] [False, False, True]. Identify the cause and explain the business risk.",
+      "hints": [
+        "The reference mean is the comparison center. Population standard deviation measures the typical squared deviation after taking its square root.",
+        "Try pd.Series(). pd.Series([6, 0], index=['a','b'], name='kwh') creates a labeled column.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\n____\nprint(after[\"z\"].tolist(),after[\"review\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\nafter[\"review\"] = after[\"z\"].abs()>3\nprint(after[\"z\"].tolist(),after[\"review\"].tolist())",
+      "result": "[-2.0, 0.0, 4.0] [False, False, True]",
+      "why": "An undocumented threshold of five ignores the policy and a one-sided comparison misses low anomalies.",
+      "alternative": "Absolute value detects both unusually high and low scores. The strict threshold excludes exactly three. This teaching baseline is too small for deployment."
+    },
+    "business": {
+      "problem": "Should staff cancel the school booking because it scores four? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Retrieve the original amount crossing the screening threshold.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\nafter[\"review\"] = after[\"z\"].abs()>3\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\nafter[\"review\"] = after[\"z\"].abs()>3\nprint(after.loc[after[\"review\"],\"php\"].tolist())",
+      "result": "[140]",
+      "why": "Route the ₱140 booking to review. Match the group authorization and payment record. A valid group order belongs in revenue and may need its own reference population.",
+      "alternative": "For the full training example baseline 90, 110, 90, 110 the mean μ is 400 ÷ 4 = 100. Population variance = (100 + 100 + 100 + 100) ÷ 4 = 100. Standard deviation σ = √100 = 10. For value x, z = (x − μ) ÷ σ. Values 80, 100, 140 score −2, 0, 4. Flag absolute scores greater than 3."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-z-screen-1",
+      "lesson": "py-z-screen",
+      "topic": "Compare a transaction to a historical baseline",
+      "prompt": "What is the unit of a Z-score?",
+      "answer": "Standard deviations",
+      "explanation": "Division cancels the currency units.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Standard deviations",
+        "Pesos"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-z-screen-2",
+      "lesson": "py-z-screen",
+      "topic": "Compare a transaction to a historical baseline",
+      "prompt": "What value scores zero against this baseline?",
+      "answer": "100",
+      "explanation": "The center has no deviation.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-z-screen-3",
+      "lesson": "py-z-screen",
+      "topic": "Compare a transaction to a historical baseline",
+      "prompt": "Does a negative Z-score imply a negative sale?",
+      "answer": "No",
+      "explanation": "A positive amount can be below the mean.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-z-screen-4",
+      "lesson": "py-z-screen",
+      "topic": "Compare a transaction to a historical baseline",
+      "prompt": "Which baseline inputs determine the Z-score?",
+      "answer": "Mean · Standard deviation",
+      "explanation": "Location and scale are required.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Mean",
+        "Standard deviation",
+        "Invoice ID"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Mean",
+        "Standard deviation"
+      ]
+    },
+    {
+      "id": "py-z-screen-5",
+      "lesson": "py-z-screen",
+      "topic": "Compare a transaction to a historical baseline",
+      "prompt": "What is the score for ₱140 here?",
+      "answer": "4",
+      "explanation": "Forty divided by ten gives four.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-z-screen-6",
+      "lesson": "py-z-screen",
+      "topic": "Compare a transaction to a historical baseline",
+      "prompt": "Why use abs in a two-sided screen?",
+      "answer": "Catch both directions",
+      "explanation": "Magnitude is independent of direction.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Catch both directions",
+        "Turn every sale into revenue"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-z-screen-7",
+      "lesson": "py-z-screen",
+      "topic": "Compare a transaction to a historical baseline",
+      "prompt": "Which screen relies less on extreme historical amounts?",
+      "answer": "IQR",
+      "explanation": "Quartiles resist a few extreme values.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "IQR",
+        "Mean and standard deviation"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-z-screen-8",
+      "lesson": "py-z-screen",
+      "topic": "Compare a transaction to a historical baseline",
+      "prompt": "What if all historical values equal 100?",
+      "answer": "Stop and review the baseline",
+      "explanation": "There is no positive spread.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Stop and review the baseline",
+        "Divide by zero"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-z-screen-trace-first",
+      "lesson": "py-z-screen",
+      "topic": "Compare a transaction to a historical baseline",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nprint(pd.Series([90,110,90,110]).std(ddof=0))",
+      "answer": "10.0",
+      "explanation": "Set the divisor to the population count.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nprint(pd.Series([90,110,90,110]).std(ddof=0))"
+    },
+    {
+      "id": "py-z-screen-trace-third",
+      "lesson": "py-z-screen",
+      "topic": "Compare a transaction to a historical baseline",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\nafter[\"review\"] = after[\"z\"].abs()>3\nprint( (after[\"z\"]<0).sum())",
+      "answer": "1",
+      "explanation": "Values below the baseline mean have negative scores.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[80,100,140]})\nafter = before.copy()\nhistory = pd.Series([90,110,90,110])\nspread = history.std(ddof=0)\nafter[\"z\"] = (before[\"php\"]-history.mean())/spread\nafter[\"review\"] = after[\"z\"].abs()>3\nprint( (after[\"z\"]<0).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "php"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "80"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "140"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "php",
+        "z",
+        "review"
+      ],
+      "types": [
+        "int64",
+        "float64",
+        "bool"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "80",
+            "-2.0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "100",
+            "0.0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "140",
+            "4.0",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

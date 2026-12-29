@@ -1,0 +1,419 @@
+{
+  "slug": "py-attrition-tree",
+  "title": "Read a decision tree for attrition",
+  "topic": "Read a decision tree for attrition",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-churn-logit",
+  "goal": "Trace a shallow split and explain the limits of employee predictions.",
+  "intro": "An HR analyst studies aggregate retention support using voluntary survey results on scheduling changes. The first six synthetic histories supply labels and two later records check the rule. Never use this tiny model to discipline staff or decide employment.",
+  "discussion": "A decision tree asks a sequence of feature questions. Each split aims to make the resulting groups more uniform in the outcome. A leaf records the training class mix and supplies a prediction. Restricting depth can reduce memorization. Verify representation, worker privacy and group-level errors. A scheduling association is a reason to investigate working conditions.",
+  "terms": "Gini impurity = 1 − Σp² where p is each class proportion at a node. A pure node has one class. Depth counts splits along a path from the root.",
+  "analogy": "A short checklist routes requests into bins. The labels already in each bin inform the next case.",
+  "syntax": "Follow the fitted branch for each validation row. The output is a predicted class with uncertainty. Use an aggregate error check and keep identities outside the demonstration.",
+  "manual": "Six training labels split evenly, giving 1 − 0.5² − 0.5² = 0.5. A split at 2.5 changes separates three stayers from three leavers. Each child has impurity 1 − 1² = 0. The weighted reduction is 0.5.",
+  "decision": "Should management treat a predicted exit as proof an employee plans to leave?",
+  "summary": "No. The validation pair includes a false alarm. Present only aggregate scheduling patterns, invite voluntary feedback and assess a support pilot with privacy oversight.",
+  "tip": "Testing equality to zero returns a stay indicator. Check that one always means departure.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fit",
+    "predict",
+    "print",
+    "tolist",
+    "mean",
+    "sum",
+    "get_n_leaves",
+    "DecisionTreeClassifier",
+    "iloc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(after[\"flag\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a branching classifier.",
+        "Permit one split and fit the six completed histories. The seed makes tie handling repeatable.",
+        "Keep the two later observations separate.",
+        "Follow the fitted branch for each validation row. The output is a predicted class with uncertainty. Use an aggregate error check and keep identities outside the demonstration.",
+        "Read one predicted flag per later record."
+      ],
+      "output": "[0, 1]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(((after[\"flag\"]==1) & (after[\"left\"]==0)).sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a branching classifier.",
+        "Permit one split and fit the six completed histories. The seed makes tie handling repeatable.",
+        "Keep the two later observations separate.",
+        "Follow the fitted branch for each validation row. The output is a predicted class with uncertainty. Use an aggregate error check and keep identities outside the demonstration.",
+        "Count false alarms that would have affected stayers."
+      ],
+      "output": "1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Trace a shallow split and explain the limits of employee predictions.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\n____\nprint(after[\"flag\"].tolist())",
+      "expected": "Check your result against [0, 1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Gini impurity = 1 − Σp² where p is each class proportion at a node. A pure node has one class. Depth counts splits along a path from the root.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = ____\nprint(after[\"flag\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(after[\"flag\"].tolist())",
+      "result": "[0, 1]",
+      "why": "Follow the fitted branch for each validation row. The output is a predicted class with uncertainty. Use an aggregate error check and keep identities outside the demonstration.",
+      "alternative": "Count false alarms that would have affected stayers."
+    },
+    "first": {
+      "problem": "Read the root threshold.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(____)",
+      "expected": "Check your result against 2.5. Explain what changed and what stayed the same.",
+      "hints": [
+        "Index zero identifies the first node.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(model.tree_.____[0])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(model.tree_.threshold[0])",
+      "result": "2.5",
+      "why": "Index zero identifies the first node.",
+      "alternative": "Six training labels split evenly, giving 1 − 0.5² − 0.5² = 0.5. A split at 2.5 changes separates three stayers from three leavers. Each child has impurity 1 − 1² = 0. The weighted reduction is 0.5."
+    },
+    "second": {
+      "problem": "Compute the training departure proportion.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nprint(____)",
+      "expected": "Check your result against 0.5. Explain what changed and what stayed the same.",
+      "hints": [
+        "Average binary labels in training.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nprint(before[\"left\"].____[:6].mean())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nprint(before[\"left\"].iloc[:6].mean())",
+      "result": "0.5",
+      "why": "Average binary labels in training.",
+      "alternative": "Six training labels split evenly, giving 1 − 0.5² − 0.5² = 0.5. A split at 2.5 changes separates three stayers from three leavers. Each child has impurity 1 − 1² = 0. The weighted reduction is 0.5."
+    },
+    "third": {
+      "problem": "Count departures actually observed in validation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(____)",
+      "expected": "Check your result against 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Only final labels can confirm events.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(after[\"left\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(after[\"left\"].sum())",
+      "result": "0",
+      "why": "Only final labels can confirm events.",
+      "alternative": "Six training labels split evenly, giving 1 − 0.5² − 0.5² = 0.5. A split at 2.5 changes separates three stayers from three leavers. Each child has impurity 1 − 1² = 0. The weighted reduction is 0.5."
+    },
+    "challenge": {
+      "problem": "Check the number of learned leaves.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "One successful binary split creates two terminal groups.",
+        "Try get_n_leaves(). model.get_n_leaves() takes no arguments and returns the fitted tree's number of terminal groups.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(model.____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(model.get_n_leaves())",
+      "result": "2",
+      "why": "One successful binary split creates two terminal groups.",
+      "alternative": "Six training labels split evenly, giving 1 − 0.5² − 0.5² = 0.5. A split at 2.5 changes separates three stayers from three leavers. Each child has impurity 1 − 1² = 0. The weighted reduction is 0.5."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Trace a shallow split and explain the limits of employee predictions.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])==0\nprint(after[\"flag\"].tolist())",
+      "expected": "Observed [True, False]. Expected [0, 1]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Gini impurity = 1 − Σp² where p is each class proportion at a node. A pure node has one class. Depth counts splits along a path from the root.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\n____\nprint(after[\"flag\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(after[\"flag\"].tolist())",
+      "result": "[0, 1]",
+      "why": "Testing equality to zero returns a stay indicator. Check that one always means departure.",
+      "alternative": "Follow the fitted branch for each validation row. The output is a predicted class with uncertainty. Use an aggregate error check and keep identities outside the demonstration."
+    },
+    "business": {
+      "problem": "Should management treat a predicted exit as proof an employee plans to leave? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Count false alarms that would have affected stayers.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(((after[\"flag\"]==1) & (after[\"left\"]==0)).sum())",
+      "result": "1",
+      "why": "No. The validation pair includes a false alarm. Present only aggregate scheduling patterns, invite voluntary feedback and assess a support pilot with privacy oversight.",
+      "alternative": "Six training labels split evenly, giving 1 − 0.5² − 0.5² = 0.5. A split at 2.5 changes separates three stayers from three leavers. Each child has impurity 1 − 1² = 0. The weighted reduction is 0.5."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-attrition-tree-1",
+      "lesson": "py-attrition-tree",
+      "topic": "Read a decision tree for attrition",
+      "prompt": "Which input drives this tree?",
+      "answer": "Schedule changes",
+      "explanation": "It is the sole training feature.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Schedule changes",
+        "Employee name"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-attrition-tree-2",
+      "lesson": "py-attrition-tree",
+      "topic": "Read a decision tree for attrition",
+      "prompt": "How many splits are allowed along one path?",
+      "answer": "1",
+      "explanation": "The depth limit is one.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-attrition-tree-3",
+      "lesson": "py-attrition-tree",
+      "topic": "Read a decision tree for attrition",
+      "prompt": "What is the impurity of a pure leaf?",
+      "answer": "0",
+      "explanation": "One class has proportion one.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-attrition-tree-4",
+      "lesson": "py-attrition-tree",
+      "topic": "Read a decision tree for attrition",
+      "prompt": "Which checks should precede any workplace pilot?",
+      "answer": "Privacy review · Group-level error assessment",
+      "explanation": "Evaluate possible harm before operational use.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Privacy review",
+        "Group-level error assessment",
+        "Publishing staff risk rankings"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Privacy review",
+        "Group-level error assessment"
+      ]
+    },
+    {
+      "id": "py-attrition-tree-5",
+      "lesson": "py-attrition-tree",
+      "topic": "Read a decision tree for attrition",
+      "prompt": "Which direction does a value of two take at a threshold of 2.5?",
+      "answer": "Less than or equal branch",
+      "explanation": "Two is below the split.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Less than or equal branch",
+        "Greater branch"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-attrition-tree-6",
+      "lesson": "py-attrition-tree",
+      "topic": "Read a decision tree for attrition",
+      "prompt": "Does a pure training split guarantee reliable outcomes for future staff?",
+      "answer": "No",
+      "explanation": "Validation already shows a mistake.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-attrition-tree-7",
+      "lesson": "py-attrition-tree",
+      "topic": "Read a decision tree for attrition",
+      "prompt": "Which configuration limits the number of successive splits?",
+      "answer": "max_depth",
+      "explanation": "It caps path length.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-attrition-tree-8",
+      "lesson": "py-attrition-tree",
+      "topic": "Read a decision tree for attrition",
+      "prompt": "What is a terminal node called?",
+      "answer": "Leaf",
+      "explanation": "It provides a final class distribution.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-attrition-tree-trace-first",
+      "lesson": "py-attrition-tree",
+      "topic": "Read a decision tree for attrition",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(model.tree_.threshold[0])",
+      "answer": "2.5",
+      "explanation": "Index zero identifies the first node.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(model.tree_.threshold[0])"
+    },
+    {
+      "id": "py-attrition-tree-trace-third",
+      "lesson": "py-attrition-tree",
+      "topic": "Read a decision tree for attrition",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(after[\"left\"].sum())",
+      "answer": "0",
+      "explanation": "Only final labels can confirm events.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"changes\":[0,1,2,3,4,5,1,4],\"left\":[0,0,0,1,1,1,0,0]})\nafter = before.copy()\nfrom sklearn.tree import DecisionTreeClassifier\nmodel = DecisionTreeClassifier(max_depth=1,random_state=4).fit(before.iloc[:6][[\"changes\"]],before[\"left\"].iloc[:6])\nafter = before.iloc[6:].copy()\nafter[\"flag\"] = model.predict(after[[\"changes\"]])\nprint(after[\"left\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "changes",
+        "left"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "1",
+            "0"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "2",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "3",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "4",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "5",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "1",
+            "0"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "7",
+          "cells": [
+            "4",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "changes",
+        "left",
+        "flag"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "6",
+          "cells": [
+            "1",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "7",
+          "cells": [
+            "4",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+{
+  "slug": "sql-write",
+  "title": "Insert records under constraints",
+  "topic": "Insert records under constraints",
+  "language": "php",
+  "minutes": 45,
+  "requires": "sql-schema",
+  "goal": "Add a stock card using an explicit column list.",
+  "intro": "A clerk knows the name of a new supply but the stocktake has not happened.",
+  "discussion": "INSERT INTO names a destination and columns. VALUES supplies the matching values in that order. Omit a nullable field when its value is unknown. SQLite can assign an INTEGER PRIMARY KEY when omitted. A CHECK rejects a false test but permits NULL, so add NOT NULL when the business requires a measured count. These examples use fixed teaching literals. Bind values for external input.",
+  "terms": "A constraint enforces a storage rule. A column list pairs each value with its intended field.",
+  "analogy": "A new stock card may be issued before its quantity box is filled.",
+  "syntax": "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+  "examples": [
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(label,qty) VALUES('Cup',3)\"); echo $db->query(\"SELECT qty FROM items WHERE label='Cup'\")->fetchColumn();",
+      "log": [
+        "3"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "Insert Cup with a measured quantity and read it back."
+      ],
+      "output": "3"
+    },
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(label) VALUES('Tape')\"); echo $db->query(\"SELECT COUNT(*) FROM items\")->fetchColumn();",
+      "log": [
+        "5"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "Add Tape without inventing a quantity. COUNT(*) includes every record."
+      ],
+      "output": "5"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Insert Cup with a measured quantity and read it back.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(label,qty) VALUES('Cup',3)\"); echo $db->query(\"SELECT qty FROM items WHERE ____",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(label,qty) VALUES('Cup',3)\"); echo $db->query(\"SELECT qty FROM items WHERE label='Cup'\")->fetchColumn();",
+      "expected": "3",
+      "why": "Insert Cup with a measured quantity and read it back.",
+      "hints": [
+        "A constraint enforces a storage rule. A column list pairs each value with its intended field.",
+        "Insert Cup with a measured quantity and read it back.",
+        "$db->exec(\"INSERT INTO items(label,qty) VALUES('Cup',3)\"); echo $d…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add Tape without inventing a quantity. COUNT(*) includes every record."
+    },
+    "first": {
+      "problem": "Insert Mat with a real zero and verify its count.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(label,qty) VALUES('Mat',0)\"); echo $db->query(\"SELECT qty FROM items WHERE label='Mat'\")->fetchColumn();",
+      "expected": "0",
+      "why": "Zero is a measured value allowed by the rule.",
+      "hints": [
+        "A constraint enforces a storage rule. A column list pairs each value with its intended field.",
+        "Zero is a measured value allowed by the rule.",
+        "$db->exec(\"INSERT INTO items(label,qty) VALUES('Mat',0)\"); echo $d…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add Tape without inventing a quantity. COUNT(*) includes every record."
+    },
+    "second": {
+      "problem": "Insert an explicit key of 20 for Cap and retrieve its name.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(id,label) VALUES(20,'Cap')\"); echo $db->query(\"SELECT label FROM items WHERE id=20\")->fetchColumn();",
+      "expected": "Cap",
+      "why": "Pair the ID with the first supplied value.",
+      "hints": [
+        "A constraint enforces a storage rule. A column list pairs each value with its intended field.",
+        "Pair the ID with the first supplied value.",
+        "$db->exec(\"INSERT INTO items(id,label) VALUES(20,'Cap')\"); echo …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add Tape without inventing a quantity. COUNT(*) includes every record."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(label) VALUES('Box')\"); echo $db->query(\"SELECT COUNT(qty) FROM items\")->fetchColumn();",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(label) VALUES('Box')\"); echo $db->query(\"SELECT COUNT(*) FROM items\")->fetchColumn();",
+      "expected": "5",
+      "why": "Counting a nullable field skips unmeasured stock cards.",
+      "hints": [
+        "A constraint enforces a storage rule. A column list pairs each value with its intended field.",
+        "Counting a nullable field skips unmeasured stock cards.",
+        "$db->exec(\"INSERT INTO items(label) VALUES('Box')\"); echo…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add Tape without inventing a quantity. COUNT(*) includes every record."
+    },
+    "challenge": {
+      "problem": "Add two new names in one statement and count all cards.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(label) VALUES('Tray'),('Clip')\"); echo $db->query(\"SELECT COUNT(*) FROM items\")->fetchColumn();",
+      "expected": "6",
+      "why": "Each parenthesized group contributes a separate row.",
+      "hints": [
+        "A constraint enforces a storage rule. A column list pairs each value with its intended field.",
+        "Each parenthesized group contributes a separate row.",
+        "$db->exec(\"INSERT INTO items(label) VALUES('Tray'),('Clip')\");…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add Tape without inventing a quantity. COUNT(*) includes every record."
+    }
+  },
+  "tip": "Counting a nullable field skips unmeasured stock cards.",
+  "summary": "INSERT INTO names a destination and columns. Insert Cup with a measured quantity and read it back.",
+  "questions": [
+    {
+      "prompt": "Which clause supplies new row data?",
+      "answer": "VALUES",
+      "lesson": "sql-write",
+      "topic": "Insert records under constraints",
+      "difficulty": "Easy",
+      "explanation": "The values correspond to the insert columns.",
+      "format": "choice",
+      "choices": [
+        "VALUES",
+        "WHERE"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-write-1"
+    },
+    {
+      "prompt": "Which quantity violates CHECK(qty >= 0)?",
+      "answer": "-1",
+      "lesson": "sql-write",
+      "topic": "Insert records under constraints",
+      "difficulty": "Easy",
+      "explanation": "Zero satisfies the boundary.",
+      "format": "choice",
+      "choices": [
+        "-1",
+        "0"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-write-2"
+    },
+    {
+      "prompt": "Can an omitted nullable quantity mean uncounted stock?",
+      "answer": "Yes",
+      "lesson": "sql-write",
+      "topic": "Insert records under constraints",
+      "difficulty": "Easy",
+      "explanation": "The field defaults to NULL in this schema.",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-write-3"
+    },
+    {
+      "prompt": "What aligns an inserted price with its destination?",
+      "answer": "Column order in the insert list",
+      "lesson": "sql-write",
+      "topic": "Insert records under constraints",
+      "difficulty": "Moderate",
+      "explanation": "Values map by position.",
+      "format": "choice",
+      "choices": [
+        "Column order in the insert list",
+        "Alphabetical order"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-write-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(label,qty) VALUES('Mat',0)\"); echo $db->query(\"SELECT qty FROM items WHERE label='Mat'\")->fetchColumn();",
+      "answer": "0",
+      "lesson": "sql-write",
+      "topic": "Insert records under constraints",
+      "difficulty": "Moderate",
+      "explanation": "Zero is a measured value allowed by the rule.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(label,qty) VALUES('Mat',0)\"); echo $db->query(\"SELECT qty FROM items WHERE label='Mat'\")->fetchColumn();",
+      "id": "sql-write-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(id,label) VALUES(20,'Cap')\"); echo $db->query(\"SELECT label FROM items WHERE id=20\")->fetchColumn();",
+      "answer": "Cap",
+      "lesson": "sql-write",
+      "topic": "Insert records under constraints",
+      "difficulty": "Moderate",
+      "explanation": "Pair the ID with the first supplied value.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(id,label) VALUES(20,'Cap')\"); echo $db->query(\"SELECT label FROM items WHERE id=20\")->fetchColumn();",
+      "id": "sql-write-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(label) VALUES('Tray'),('Clip')\"); echo $db->query(\"SELECT COUNT(*) FROM items\")->fetchColumn();",
+      "answer": "6",
+      "lesson": "sql-write",
+      "topic": "Insert records under constraints",
+      "difficulty": "Moderate",
+      "explanation": "Each parenthesized group contributes a separate row.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(label) VALUES('Tray'),('Clip')\"); echo $db->query(\"SELECT COUNT(*) FROM items\")->fetchColumn();",
+      "id": "sql-write-7"
+    },
+    {
+      "prompt": "Insert records under constraints · Which ending gives 5?\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");",
+      "answer": "$db->exec(\"INSERT INTO items(label) VALUES('Box')\"); echo $db->query(\"SELECT COUNT(*) FROM items\")->fetchColumn();",
+      "lesson": "sql-write",
+      "topic": "Insert records under constraints",
+      "difficulty": "Hard",
+      "explanation": "Counting a nullable field skips unmeasured stock cards.",
+      "format": "choice",
+      "choices": [
+        "$db->exec(\"INSERT INTO items(label) VALUES('Box')\"); echo $db->query(\"SELECT COUNT(*) FROM items\")->fetchColumn();",
+        "$db->exec(\"INSERT INTO items(label) VALUES('Box')\"); echo $db->query(\"SELECT COUNT(qty) FROM items\")->fetchColumn();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-write-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 3. Keep the spelling used in the first worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"____ INTO items(label,qty) VALUES('Cup',3)\"); echo $db->query(\"SELECT qty FROM items WHERE label='Cup'\")->fetchColumn();",
+      "answer": "INSERT",
+      "lesson": "sql-write",
+      "topic": "Insert records under constraints",
+      "difficulty": "Hard",
+      "explanation": "Insert Cup with a measured quantity and read it back.",
+      "format": "text",
+      "id": "sql-write-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 5. Keep the spelling used in the second worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(label) VALUES('Tape')\"); echo $db->query(\"SELECT ____(*) FROM items\")->fetchColumn();",
+      "answer": "COUNT",
+      "lesson": "sql-write",
+      "topic": "Insert records under constraints",
+      "difficulty": "Hard",
+      "explanation": "Add Tape without inventing a quantity. COUNT(*) includes every record.",
+      "format": "text",
+      "id": "sql-write-10"
+    }
+  ],
+  "flow": [
+    "Temporary SQLite database",
+    "$db->exec(\"INSERT INTO items(label,qty) VALUES('Cup',3)\"); echo $db->query(\"SELECT qty FROM items WHERE label='Cup'\")->fetchColumn();",
+    "3"
+  ]
+}

@@ -1,0 +1,474 @@
+{
+  "slug": "py-ml-monitor",
+  "title": "Evaluate deployment risks by segment",
+  "topic": "Evaluate deployment risks by segment",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-ml-importance",
+  "goal": "Compare a frozen forecast with observed outcomes and check service gaps across routes.",
+  "intro": "A delivery pilot predicts minutes for six later trips. The manager allows up to five minutes of mean absolute error per zone. The team committed to reviewing both zones before rollout. All forecasts were saved before departure and every trip has a final arrival.",
+  "discussion": "Evaluate the frozen design on untouched records matching the intended setting. Inspect error size and direction for relevant groups alongside the overall result. A pooled score can hide poor performance in a small group. Monitor changing inputs, missing predictions and delayed outcomes after launch. If findings cause a redesign, evaluate the revision on fresh later records.",
+  "terms": "A residual here is actual minus forecast. Drift means a change in inputs or relationships over time. A guardrail is a threshold that can block rollout.",
+  "analogy": "A citywide average bus delay can look acceptable even when a small hillside route consistently misses its schedule.",
+  "syntax": "Use absolute values for magnitude so early and late trips cannot cancel. Compare each group's mean to its predeclared limit and report sample size.",
+  "manual": "Town errors are 1, −1, 1 and −1. Hill errors are 9 and 11. The pooled MAE is (4 + 20) ÷ 6 = 4 minutes while Hill's MAE is 10.",
+  "decision": "Should the dispatcher roll this rule out across both zones?",
+  "summary": "Pause expansion. Town averages one minute of absolute error while Hill averages ten. Inspect terrain and missing route variables, use a manual fallback and collect more hill trips before retesting.",
+  "tip": "Signed errors can cancel. They diagnose directional bias but cannot replace mean absolute error.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "abs",
+    "print",
+    "tolist",
+    "mean",
+    "to_dict",
+    "sum",
+    "size",
+    "groupby"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(after[\"miss\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Keep the sign to see whether a trip took longer than promised.",
+        "Use absolute values for magnitude so early and late trips cannot cancel. Compare each group's mean to its predeclared limit and report sample size.",
+        "Locate the two large misses before averaging."
+      ],
+      "output": "[1, 1, 1, 1, 9, 11]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(after.groupby(\"zone\")[\"miss\"].mean().to_dict())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Keep the sign to see whether a trip took longer than promised.",
+        "Use absolute values for magnitude so early and late trips cannot cancel. Compare each group's mean to its predeclared limit and report sample size.",
+        "Compare the independent zone guardrails."
+      ],
+      "output": "{'Hill': 10.0, 'Town': 1.0}"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compare a frozen forecast with observed outcomes and check service gaps across routes.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\n____\nprint(after[\"miss\"].tolist())",
+      "expected": "Check your result against [1, 1, 1, 1, 9, 11]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A residual here is actual minus forecast. Drift means a change in inputs or relationships over time. A guardrail is a threshold that can block rollout.",
+        "Try abs(). Use abs(number) when only size matters.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = ____\nprint(after[\"miss\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(after[\"miss\"].tolist())",
+      "result": "[1, 1, 1, 1, 9, 11]",
+      "why": "Use absolute values for magnitude so early and late trips cannot cancel. Compare each group's mean to its predeclared limit and report sample size.",
+      "alternative": "Compare the independent zone guardrails."
+    },
+    "first": {
+      "problem": "Compute the pooled absolute error average.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(____)",
+      "expected": "Check your result against 4.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Weight each trip once.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(after[\"miss\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(after[\"miss\"].mean())",
+      "result": "4.0",
+      "why": "Weight each trip once.",
+      "alternative": "Town errors are 1, −1, 1 and −1. Hill errors are 9 and 11. The pooled MAE is (4 + 20) ÷ 6 = 4 minutes while Hill's MAE is 10."
+    },
+    "second": {
+      "problem": "Compare signed average errors by zone.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(____)",
+      "expected": "Check your result against {'Hill': 10.0, 'Town': 0.0}. Explain what changed and what stayed the same.",
+      "hints": [
+        "Positive errors indicate underestimates in this convention.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(after.____(\"zone\")[\"error\"].mean().to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(after.groupby(\"zone\")[\"error\"].mean().to_dict())",
+      "result": "{'Hill': 10.0, 'Town': 0.0}",
+      "why": "Positive errors indicate underestimates in this convention.",
+      "alternative": "Town errors are 1, −1, 1 and −1. Hill errors are 9 and 11. The pooled MAE is (4 + 20) ÷ 6 = 4 minutes while Hill's MAE is 10."
+    },
+    "third": {
+      "problem": "Count misses strictly above five minutes.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Count individual breaches separately from the zone means.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint((after[\"miss\"]>5).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint((after[\"miss\"]>5).sum())",
+      "result": "2",
+      "why": "Count individual breaches separately from the zone means.",
+      "alternative": "Town errors are 1, −1, 1 and −1. Hill errors are 9 and 11. The pooled MAE is (4 + 20) ÷ 6 = 4 minutes while Hill's MAE is 10."
+    },
+    "challenge": {
+      "problem": "Report group sizes before deciding how much confidence to place in the Hill estimate.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nprint(____)",
+      "expected": "Check your result against {'Hill': 2, 'Town': 4}. Explain what changed and what stayed the same.",
+      "hints": [
+        "Count the supporting trips for each estimate.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nprint(before.____(\"zone\").size().to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nprint(before.groupby(\"zone\").size().to_dict())",
+      "result": "{'Hill': 2, 'Town': 4}",
+      "why": "Count the supporting trips for each estimate.",
+      "alternative": "Town errors are 1, −1, 1 and −1. Hill errors are 9 and 11. The pooled MAE is (4 + 20) ÷ 6 = 4 minutes while Hill's MAE is 10."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compare a frozen forecast with observed outcomes and check service gaps across routes.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"]\nprint(after[\"miss\"].tolist())",
+      "expected": "Observed [1, -1, 1, -1, 9, 11]. Expected [1, 1, 1, 1, 9, 11]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A residual here is actual minus forecast. Drift means a change in inputs or relationships over time. A guardrail is a threshold that can block rollout.",
+        "Try abs(). Use abs(number) when only size matters.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\n____\nprint(after[\"miss\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(after[\"miss\"].tolist())",
+      "result": "[1, 1, 1, 1, 9, 11]",
+      "why": "Signed errors can cancel. They diagnose directional bias but cannot replace mean absolute error.",
+      "alternative": "Use absolute values for magnitude so early and late trips cannot cancel. Compare each group's mean to its predeclared limit and report sample size."
+    },
+    "business": {
+      "problem": "Should the dispatcher roll this rule out across both zones? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare the independent zone guardrails.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(after.groupby(\"zone\")[\"miss\"].mean().to_dict())",
+      "result": "{'Hill': 10.0, 'Town': 1.0}",
+      "why": "Pause expansion. Town averages one minute of absolute error while Hill averages ten. Inspect terrain and missing route variables, use a manual fallback and collect more hill trips before retesting.",
+      "alternative": "Town errors are 1, −1, 1 and −1. Hill errors are 9 and 11. The pooled MAE is (4 + 20) ÷ 6 = 4 minutes while Hill's MAE is 10."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-ml-monitor-1",
+      "lesson": "py-ml-monitor",
+      "topic": "Evaluate deployment risks by segment",
+      "prompt": "Which zone exceeds its promised average error limit?",
+      "answer": "Hill",
+      "explanation": "Its two absolute misses average ten.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-monitor-2",
+      "lesson": "py-ml-monitor",
+      "topic": "Evaluate deployment risks by segment",
+      "prompt": "What does a positive residual mean in this convention?",
+      "answer": "Actual time exceeded forecast",
+      "explanation": "Actual time is the first operand.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Actual time exceeded forecast",
+        "Arrival was earlier"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-monitor-3",
+      "lesson": "py-ml-monitor",
+      "topic": "Evaluate deployment risks by segment",
+      "prompt": "Can a pooled pass hide a local failure?",
+      "answer": "Yes",
+      "explanation": "The smaller group carries less weight.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-monitor-4",
+      "lesson": "py-ml-monitor",
+      "topic": "Evaluate deployment risks by segment",
+      "prompt": "Which monitoring signals can be tracked before actual arrivals?",
+      "answer": "Missing predictions · Changes in route distances",
+      "explanation": "Inputs and prediction availability arrive before labels.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Missing predictions",
+        "Changes in route distances",
+        "Final trip error"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Missing predictions",
+        "Changes in route distances"
+      ]
+    },
+    {
+      "id": "py-ml-monitor-5",
+      "lesson": "py-ml-monitor",
+      "topic": "Evaluate deployment risks by segment",
+      "prompt": "What is the town's mean signed error?",
+      "answer": "0",
+      "explanation": "Two positive and two negative ones cancel.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-monitor-6",
+      "lesson": "py-ml-monitor",
+      "topic": "Evaluate deployment risks by segment",
+      "prompt": "Which term describes a change in the production input distribution?",
+      "answer": "Drift",
+      "explanation": "The population may change after launch.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-monitor-7",
+      "lesson": "py-ml-monitor",
+      "topic": "Evaluate deployment risks by segment",
+      "prompt": "How many hill trips were measured?",
+      "answer": "2",
+      "explanation": "Both need review and the sample is small.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-monitor-8",
+      "lesson": "py-ml-monitor",
+      "topic": "Evaluate deployment risks by segment",
+      "prompt": "Why log the model version beside a forecast?",
+      "answer": "Connect each error to the deployed rule",
+      "explanation": "Version history makes a deployment auditable.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Connect each error to the deployed rule",
+        "Guarantee zero error"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-monitor-trace-first",
+      "lesson": "py-ml-monitor",
+      "topic": "Evaluate deployment risks by segment",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(after[\"miss\"].mean())",
+      "answer": "4.0",
+      "explanation": "Weight each trip once.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint(after[\"miss\"].mean())"
+    },
+    {
+      "id": "py-ml-monitor-trace-third",
+      "lesson": "py-ml-monitor",
+      "topic": "Evaluate deployment risks by segment",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint((after[\"miss\"]>5).sum())",
+      "answer": "2",
+      "explanation": "Count individual breaches separately from the zone means.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"zone\":[\"Town\"]*4+[\"Hill\"]*2,\"actual\":[11,9,13,11,29,31],\"forecast\":[10,10,12,12,20,20]})\nafter = before.copy()\nafter[\"error\"] = before[\"actual\"]-before[\"forecast\"]\nafter[\"miss\"] = after[\"error\"].abs()\nprint((after[\"miss\"]>5).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "zone",
+        "actual",
+        "forecast"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Town",
+            "11",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Town",
+            "9",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "Town",
+            "13",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "Town",
+            "11",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "Hill",
+            "29",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "Hill",
+            "31",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "zone",
+        "actual",
+        "forecast",
+        "error",
+        "miss"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Town",
+            "11",
+            "10",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Town",
+            "9",
+            "10",
+            "-1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "Town",
+            "13",
+            "12",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "Town",
+            "11",
+            "12",
+            "-1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "Hill",
+            "29",
+            "20",
+            "9",
+            "9"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "Hill",
+            "31",
+            "20",
+            "11",
+            "11"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

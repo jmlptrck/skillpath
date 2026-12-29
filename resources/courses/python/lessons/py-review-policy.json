@@ -1,0 +1,477 @@
+{
+  "slug": "py-review-policy",
+  "title": "Compare detectors and close the review loop",
+  "topic": "Compare detectors and close the review loop",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-inventory-check",
+  "goal": "Select a screening rule using verified outcomes, review capacity and documented evidence.",
+  "intro": "Six historical cases have independent investigation outcomes. An IQR rule and a forest each produced an alert list before review. The team can investigate three cases per batch. It wants to identify verified errors without labeling legitimate unusual purchases as wrongdoing.",
+  "discussion": "Use a validation batch containing reviewed alerts and a sample of unflagged activity. Here all six were checked. Compare true errors caught, missed errors and staff load. An IQR rule is easy to explain for one skewed measure. A Z-score suits a stable symmetric reference. Isolation Forest handles unusual combinations. LOF compares local peers. DBSCAN identifies records outside dense groups. Select the method that fits the evidence and confirm it on later batches.",
+  "terms": "Review precision equals verified errors among flags divided by flags. Detection recall equals verified errors among flags divided by all verified errors. Record source ID, reason, reviewer, evidence, action and reconciled impact for every resolved case.",
+  "analogy": "Compare two inspection checklists on the same deliveries while keeping independent signed inspection reports as the answer key.",
+  "syntax": "Intersect frozen alerts and independently confirmed errors with parenthesized comparisons. Keep the outcome only for evaluation. Reusing it as a predictor would leak the answer.",
+  "manual": "Errors occurred at B and E. IQR flags A and B, catching one of two with precision 1÷2 and recall 1÷2. Forest flags B, D and E, catching both with precision 2÷3 and recall 2÷2. Both fit the three-case budget.",
+  "decision": "Which detector should advance to a monitored trial?",
+  "summary": "Pilot the forest because it catches both known errors within capacity. D was legitimate and should stay in the ledger. Check fresh cases and sample nonalerts to estimate missed errors.",
+  "tip": "Treating every alert as confirmed hides the false positive. Obtain independent outcomes before grading a detector.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "round",
+    "list",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\nafter[\"caught\"] = (before[\"forest\"]==1) & (before[\"error\"]==1)\nprint(after[\"caught\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Intersect frozen alerts and independently confirmed errors with parenthesized comparisons. Keep the outcome only for evaluation. Reusing it as a predictor would leak the answer.",
+        "Identify the true positives for the forest."
+      ],
+      "output": "[False, True, False, False, True, False]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\nafter[\"caught\"] = (before[\"forest\"]==1) & (before[\"error\"]==1)\nprint(round(after[\"caught\"].sum()/after[\"forest\"].sum(),3))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Intersect frozen alerts and independently confirmed errors with parenthesized comparisons. Keep the outcome only for evaluation. Reusing it as a predictor would leak the answer.",
+        "Calculate the yield per investigation. Check that at least one alert exists before division."
+      ],
+      "output": "0.667"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Select a screening rule using verified outcomes, review capacity and documented evidence.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\n____\nprint(after[\"caught\"].tolist())",
+      "expected": "Check your result against [False, True, False, False, True, False]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Review precision equals verified errors among flags divided by flags. Detection recall equals verified errors among flags divided by all verified errors. Record source ID, reason, reviewer, evidence, action and reconciled impact for every resolved case.",
+        "Try list(). Use list(items) to collect an iterable.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\nafter[\"caught\"] = ____\nprint(after[\"caught\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\nafter[\"caught\"] = (before[\"forest\"]==1) & (before[\"error\"]==1)\nprint(after[\"caught\"].tolist())",
+      "result": "[False, True, False, False, True, False]",
+      "why": "Intersect frozen alerts and independently confirmed errors with parenthesized comparisons. Keep the outcome only for evaluation. Reusing it as a predictor would leak the answer.",
+      "alternative": "Calculate the yield per investigation. Check that at least one alert exists before division."
+    },
+    "first": {
+      "problem": "Compute IQR review workload.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Sum binary flags for the simple rule.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nprint(before[\"iqr\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nprint(before[\"iqr\"].sum())",
+      "result": "2",
+      "why": "Sum binary flags for the simple rule.",
+      "alternative": "Errors occurred at B and E. IQR flags A and B, catching one of two with precision 1÷2 and recall 1÷2. Forest flags B, D and E, catching both with precision 2÷3 and recall 2÷2. Both fit the three-case budget."
+    },
+    "second": {
+      "problem": "Find the legitimate case that the forest flags.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nprint(____)",
+      "expected": "Check your result against ['D']. Explain what changed and what stayed the same.",
+      "hints": [
+        "An alert with zero confirmed error is a false positive.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nprint(before.____[(before[\"forest\"]==1) & (before[\"error\"]==0),\"case\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nprint(before.loc[(before[\"forest\"]==1) & (before[\"error\"]==0),\"case\"].tolist())",
+      "result": "['D']",
+      "why": "An alert with zero confirmed error is a false positive.",
+      "alternative": "Errors occurred at B and E. IQR flags A and B, catching one of two with precision 1÷2 and recall 1÷2. Forest flags B, D and E, catching both with precision 2÷3 and recall 2÷2. Both fit the three-case budget."
+    },
+    "third": {
+      "problem": "Calculate the forest recall.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\nafter[\"caught\"] = (before[\"forest\"]==1) & (before[\"error\"]==1)\nprint(____)",
+      "expected": "Check your result against 1.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use all confirmed errors as denominator.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\nafter[\"caught\"] = (before[\"forest\"]==1) & (before[\"error\"]==1)\nprint(after[\"caught\"].____()/after[\"error\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\nafter[\"caught\"] = (before[\"forest\"]==1) & (before[\"error\"]==1)\nprint(after[\"caught\"].sum()/after[\"error\"].sum())",
+      "result": "1.0",
+      "why": "Use all confirmed errors as denominator.",
+      "alternative": "Errors occurred at B and E. IQR flags A and B, catching one of two with precision 1÷2 and recall 1÷2. Forest flags B, D and E, catching both with precision 2÷3 and recall 2÷2. Both fit the three-case budget."
+    },
+    "challenge": {
+      "problem": "Identify the verified error that IQR missed.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nprint(____)",
+      "expected": "Check your result against ['E']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Review negative decisions against independent evidence.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nprint(before.____[(before[\"iqr\"]==0) & (before[\"error\"]==1),\"case\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nprint(before.loc[(before[\"iqr\"]==0) & (before[\"error\"]==1),\"case\"].tolist())",
+      "result": "['E']",
+      "why": "Review negative decisions against independent evidence.",
+      "alternative": "Errors occurred at B and E. IQR flags A and B, catching one of two with precision 1÷2 and recall 1÷2. Forest flags B, D and E, catching both with precision 2÷3 and recall 2÷2. Both fit the three-case budget."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Select a screening rule using verified outcomes, review capacity and documented evidence.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\nafter[\"caught\"] = before[\"forest\"]==1\nprint(after[\"caught\"].tolist())",
+      "expected": "Observed [False, True, False, True, True, False]. Expected [False, True, False, False, True, False]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Review precision equals verified errors among flags divided by flags. Detection recall equals verified errors among flags divided by all verified errors. Record source ID, reason, reviewer, evidence, action and reconciled impact for every resolved case.",
+        "Try list(). Use list(items) to collect an iterable.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\n____\nprint(after[\"caught\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\nafter[\"caught\"] = (before[\"forest\"]==1) & (before[\"error\"]==1)\nprint(after[\"caught\"].tolist())",
+      "result": "[False, True, False, False, True, False]",
+      "why": "Treating every alert as confirmed hides the false positive. Obtain independent outcomes before grading a detector.",
+      "alternative": "Intersect frozen alerts and independently confirmed errors with parenthesized comparisons. Keep the outcome only for evaluation. Reusing it as a predictor would leak the answer."
+    },
+    "business": {
+      "problem": "Which detector should advance to a monitored trial? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Calculate the yield per investigation. Check that at least one alert exists before division.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\nafter[\"caught\"] = (before[\"forest\"]==1) & (before[\"error\"]==1)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\nafter[\"caught\"] = (before[\"forest\"]==1) & (before[\"error\"]==1)\nprint(round(after[\"caught\"].sum()/after[\"forest\"].sum(),3))",
+      "result": "0.667",
+      "why": "Pilot the forest because it catches both known errors within capacity. D was legitimate and should stay in the ledger. Check fresh cases and sample nonalerts to estimate missed errors.",
+      "alternative": "Errors occurred at B and E. IQR flags A and B, catching one of two with precision 1÷2 and recall 1÷2. Forest flags B, D and E, catching both with precision 2÷3 and recall 2÷2. Both fit the three-case budget."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-review-policy-1",
+      "lesson": "py-review-policy",
+      "topic": "Compare detectors and close the review loop",
+      "prompt": "What determines ground truth in this batch?",
+      "answer": "Independent review",
+      "explanation": "Use the signed findings of the investigation.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Independent review",
+        "Alert status"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-review-policy-2",
+      "lesson": "py-review-policy",
+      "topic": "Compare detectors and close the review loop",
+      "prompt": "How many reviews does the forest require?",
+      "answer": "3",
+      "explanation": "B, D and E are flagged.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-review-policy-3",
+      "lesson": "py-review-policy",
+      "topic": "Compare detectors and close the review loop",
+      "prompt": "Did IQR catch both errors?",
+      "answer": "No",
+      "explanation": "It missed E.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-review-policy-4",
+      "lesson": "py-review-policy",
+      "topic": "Compare detectors and close the review loop",
+      "prompt": "Which details belong in a correction log?",
+      "answer": "Supporting evidence · Reconciled impact",
+      "explanation": "Maintain an auditable decision trail.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Supporting evidence",
+        "Reconciled impact",
+        "An unsupported allegation"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Supporting evidence",
+        "Reconciled impact"
+      ]
+    },
+    {
+      "id": "py-review-policy-5",
+      "lesson": "py-review-policy",
+      "topic": "Compare detectors and close the review loop",
+      "prompt": "What is IQR recall as a percentage?",
+      "answer": "50",
+      "explanation": "It finds one of two.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-review-policy-6",
+      "lesson": "py-review-policy",
+      "topic": "Compare detectors and close the review loop",
+      "prompt": "Which alert is a false positive for the forest?",
+      "answer": "D",
+      "explanation": "D is verified legitimate.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-review-policy-7",
+      "lesson": "py-review-policy",
+      "topic": "Compare detectors and close the review loop",
+      "prompt": "Why review some unflagged records?",
+      "answer": "Estimate missed errors",
+      "explanation": "Checking only alerts hides false negatives.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Estimate missed errors",
+        "Increase the score automatically"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-review-policy-8",
+      "lesson": "py-review-policy",
+      "topic": "Compare detectors and close the review loop",
+      "prompt": "Which method uses local density ratios?",
+      "answer": "LOF",
+      "explanation": "Local Outlier Factor compares neighbors.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "LOF",
+        "IQR"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-review-policy-trace-first",
+      "lesson": "py-review-policy",
+      "topic": "Compare detectors and close the review loop",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nprint(before[\"iqr\"].sum())",
+      "answer": "2",
+      "explanation": "Sum binary flags for the simple rule.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nprint(before[\"iqr\"].sum())"
+    },
+    {
+      "id": "py-review-policy-trace-third",
+      "lesson": "py-review-policy",
+      "topic": "Compare detectors and close the review loop",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\nafter[\"caught\"] = (before[\"forest\"]==1) & (before[\"error\"]==1)\nprint(after[\"caught\"].sum()/after[\"error\"].sum())",
+      "answer": "1.0",
+      "explanation": "Use all confirmed errors as denominator.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"case\":list(\"ABCDEF\"),\"error\":[0,1,0,0,1,0],\"iqr\":[1,1,0,0,0,0],\"forest\":[0,1,0,1,1,0]})\nafter = before.copy()\nafter[\"caught\"] = (before[\"forest\"]==1) & (before[\"error\"]==1)\nprint(after[\"caught\"].sum()/after[\"error\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "case",
+        "error",
+        "iqr",
+        "forest"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "0",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "1",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "0",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "E",
+            "1",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "F",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "case",
+        "error",
+        "iqr",
+        "forest",
+        "caught"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "bool"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "0",
+            "1",
+            "0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "1",
+            "1",
+            "1",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "0",
+            "0",
+            "0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "0",
+            "0",
+            "1",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "E",
+            "1",
+            "0",
+            "1",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "F",
+            "0",
+            "0",
+            "0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "slug": "py-route-density-lab",
+  "scope": "lab",
+  "title": "Laboratory exam · DBSCAN · Leyte pickup network",
+  "after": "py-density",
+  "instructions": "Report pickup zones along a straight road. Use DBSCAN with Euclidean distance in kilometers, epsilon 2 and minimum samples 3 including the point itself. Provide all IDs in source order separated by single spaces. All locations are verified. Include isolated stops in the service audit. Use Python locally. Submit ten results. Each correct result earns one point and eight points pass. Keep your code for comparison after grading.",
+  "questions": [
+    {
+      "id": "py-route-density-lab-1",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "format": "text",
+      "difficulty": "Easy",
+      "prompt": "How many verified Leyte stops are in the service audit?",
+      "answer": "9",
+      "explanation": "Use all stop IDs including isolated stops.",
+      "reference": "import pandas as pd\nfrom sklearn.cluster import DBSCAN\ndf = pd.read_csv(\"route-density.csv\")\nmodel = DBSCAN(eps=2, min_samples=3)\nlabels = model.fit_predict(df[[\"km\"]])\ncore = df.index.isin(model.core_sample_indices_)\nnoise = labels==-1\nborder = ~noise & ~core\nprint(len(df))\nprint(len(set(labels)-{-1}))\nprint(*df.stop[core])\nprint(*df.stop[border])\nprint(*df.stop[noise])\nprint((~noise).sum())\nprint((labels==labels[0]).sum())\nprint((labels==labels[3]).sum())\nprint(((df.km-2).abs()<=2).sum())\nprint((df.km[~noise]-18).abs().min())"
+    },
+    {
+      "id": "py-route-density-lab-2",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "format": "text",
+      "difficulty": "Easy",
+      "prompt": "How many pickup zones form, excluding noise?",
+      "answer": "2",
+      "explanation": "Two connected groups meet the density requirement."
+    },
+    {
+      "id": "py-route-density-lab-3",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "format": "text",
+      "difficulty": "Moderate",
+      "prompt": "List the core stop IDs.",
+      "answer": "B D E F G",
+      "explanation": "Each has three or more points within two kilometers including itself."
+    },
+    {
+      "id": "py-route-density-lab-4",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "format": "text",
+      "difficulty": "Moderate",
+      "prompt": "List the border stop IDs.",
+      "answer": "A C",
+      "explanation": "Both are reachable from B without being core."
+    },
+    {
+      "id": "py-route-density-lab-5",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "format": "text",
+      "difficulty": "Moderate",
+      "prompt": "Which IDs need separate service arrangements because they are noise?",
+      "answer": "H I",
+      "explanation": "Both are beyond the reach of any core."
+    },
+    {
+      "id": "py-route-density-lab-6",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "format": "text",
+      "difficulty": "Moderate",
+      "prompt": "How many pickups belong to some zone?",
+      "answer": "7",
+      "explanation": "Remove the two noise points only from the count of assigned stops."
+    },
+    {
+      "id": "py-route-density-lab-7",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "format": "text",
+      "difficulty": "Hard",
+      "prompt": "How many stops share A's zone, including A?",
+      "answer": "3",
+      "explanation": "A, B and C form the first zone."
+    },
+    {
+      "id": "py-route-density-lab-8",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "format": "text",
+      "difficulty": "Hard",
+      "prompt": "How many stops share D's zone, including D?",
+      "answer": "4",
+      "explanation": "D through G form the other zone."
+    },
+    {
+      "id": "py-route-density-lab-9",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "format": "text",
+      "difficulty": "Hard",
+      "prompt": "Count all stops in B's inclusive radius including B.",
+      "answer": "3",
+      "explanation": "Both endpoints are exactly two kilometers away."
+    },
+    {
+      "id": "py-route-density-lab-10",
+      "lesson": "py-density",
+      "topic": "Trace DBSCAN reachability",
+      "format": "text",
+      "difficulty": "Hard",
+      "prompt": "What is H's distance in kilometers to the nearest assigned stop?",
+      "answer": "5",
+      "explanation": "G is at 13 and H at 18."
+    }
+  ]
+}

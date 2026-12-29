@@ -1,0 +1,254 @@
+{
+  "slug": "auth-abilities",
+  "title": "Define a gate for a permission",
+  "topic": "Define a gate for a permission",
+  "language": "php",
+  "minutes": 45,
+  "requires": "auth-verify",
+  "goal": "Use a named ability for a non-record action.",
+  "intro": "Only supervisors may release the daily cash report.",
+  "discussion": "A Laravel gate maps a name to a decision. The first callback argument is the current user. In an application define gates at startup and check them before doing protected work. allows returns a boolean. authorize throws when denied. The practice gate is local to this script. Compare at least one permitted and one denied example so an inverted rule cannot pass unnoticed.",
+  "terms": "An ability is a named permission. A gate evaluates it for an actor.",
+  "analogy": "A duty roster lists who can sign off the closing report.",
+  "syntax": "Add a separate positive test case.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->allows(\"release\") ? \"allow\" : \"deny\";",
+      "log": [
+        "deny"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use an in-memory test identity. No real account is created.",
+        "Load the installed framework in the isolated practice process.",
+        "Start with a fictional clerk in team two.",
+        "Give the isolated gate a trusted test identity resolver.",
+        "Permit the release action only for a verified supervisor role.",
+        "Add a separate positive test case.",
+        "The default resolver supplies a clerk."
+      ],
+      "output": "deny"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->forUser($boss)->allows(\"release\") ? \"allow\" : \"deny\";",
+      "log": [
+        "allow"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use an in-memory test identity. No real account is created.",
+        "Load the installed framework in the isolated practice process.",
+        "Start with a fictional clerk in team two.",
+        "Give the isolated gate a trusted test identity resolver.",
+        "Permit the release action only for a verified supervisor role.",
+        "Add a separate positive test case.",
+        "Evaluate the same gate for a supervisor."
+      ],
+      "output": "allow"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. The default resolver supplies a clerk.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->allows(\"release\") ? \"allow\" : ____",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->allows(\"release\") ? \"allow\" : \"deny\";",
+      "expected": "deny",
+      "why": "The default resolver supplies a clerk.",
+      "hints": [
+        "An ability is a named permission. A gate evaluates it for an actor.",
+        "The default resolver supplies a clerk.",
+        "echo $gate->allows(\"rele…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Evaluate the same gate for a supervisor."
+    },
+    "first": {
+      "problem": "Report whether the clerk is explicitly denied.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->denies(\"release\") ? \"blocked\" : \"ok\";",
+      "expected": "blocked",
+      "why": "denies expresses the negative decision.",
+      "hints": [
+        "An ability is a named permission. A gate evaluates it for an actor.",
+        "denies expresses the negative decision.",
+        "echo $gate->denies(\"rele…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Evaluate the same gate for a supervisor."
+    },
+    "second": {
+      "problem": "Check whether the release ability exists.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->has(\"release\") ? \"defined\" : \"absent\";",
+      "expected": "defined",
+      "why": "An ability can exist even when the actor lacks permission.",
+      "hints": [
+        "An ability is a named permission. A gate evaluates it for an actor.",
+        "An ability can exist even when the actor lacks permission.",
+        "echo $gate->has(\"release\"…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Evaluate the same gate for a supervisor."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->has(\"release\") ? \"allow\" : \"deny\";",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->allows(\"release\") ? \"allow\" : \"deny\";",
+      "expected": "deny",
+      "why": "Registration is different from authorization.",
+      "hints": [
+        "An ability is a named permission. A gate evaluates it for an actor.",
+        "Registration is different from authorization.",
+        "echo $gate->allows(\"rele…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Evaluate the same gate for a supervisor."
+    },
+    "challenge": {
+      "problem": "Use authorize for the clerk and report the expected exception as denied.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\ntry { $gate->authorize(\"release\"); echo \"ok\"; } catch (Illuminate\\Auth\\Access\\AuthorizationException $e) { echo \"denied\"; }",
+      "expected": "denied",
+      "why": "The exception interrupts the protected path.",
+      "hints": [
+        "An ability is a named permission. A gate evaluates it for an actor.",
+        "The exception interrupts the protected path.",
+        "try { $gate->authorize(\"release\"); echo \"ok\"; } catch (Illumi…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Evaluate the same gate for a supervisor."
+    }
+  },
+  "tip": "Registration is different from authorization.",
+  "summary": "A Laravel gate maps a name to a decision. The default resolver supplies a clerk.",
+  "questions": [
+    {
+      "prompt": "What does the gate callback receive first?",
+      "answer": "Current user",
+      "lesson": "auth-abilities",
+      "topic": "Define a gate for a permission",
+      "difficulty": "Easy",
+      "explanation": "Authorization starts from an actor.",
+      "format": "choice",
+      "choices": [
+        "Current user",
+        "Response body"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-abilities-1"
+    },
+    {
+      "prompt": "Which method returns permission as a boolean?",
+      "answer": "allows",
+      "lesson": "auth-abilities",
+      "topic": "Define a gate for a permission",
+      "difficulty": "Easy",
+      "explanation": "Has only checks registration.",
+      "format": "choice",
+      "choices": [
+        "allows",
+        "has"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-abilities-2"
+    },
+    {
+      "prompt": "Which method requires a positive decision or throws?",
+      "answer": "authorize",
+      "lesson": "auth-abilities",
+      "topic": "Define a gate for a permission",
+      "difficulty": "Easy",
+      "explanation": "Authorize enforces the outcome.",
+      "format": "choice",
+      "choices": [
+        "authorize",
+        "define"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-abilities-3"
+    },
+    {
+      "prompt": "Does registering an ability grant it to everyone?",
+      "answer": "No",
+      "lesson": "auth-abilities",
+      "topic": "Define a gate for a permission",
+      "difficulty": "Moderate",
+      "explanation": "The callback still evaluates each request.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-abilities-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->denies(\"release\") ? \"blocked\" : \"ok\";",
+      "answer": "blocked",
+      "lesson": "auth-abilities",
+      "topic": "Define a gate for a permission",
+      "difficulty": "Moderate",
+      "explanation": "denies expresses the negative decision.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->denies(\"release\") ? \"blocked\" : \"ok\";",
+      "id": "auth-abilities-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->has(\"release\") ? \"defined\" : \"absent\";",
+      "answer": "defined",
+      "lesson": "auth-abilities",
+      "topic": "Define a gate for a permission",
+      "difficulty": "Moderate",
+      "explanation": "An ability can exist even when the actor lacks permission.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->has(\"release\") ? \"defined\" : \"absent\";",
+      "id": "auth-abilities-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\ntry { $gate->authorize(\"release\"); echo \"ok\"; } catch (Illuminate\\Auth\\Access\\AuthorizationException $e) { echo \"denied\"; }",
+      "answer": "denied",
+      "lesson": "auth-abilities",
+      "topic": "Define a gate for a permission",
+      "difficulty": "Moderate",
+      "explanation": "The exception interrupts the protected path.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\ntry { $gate->authorize(\"release\"); echo \"ok\"; } catch (Illuminate\\Auth\\Access\\AuthorizationException $e) { echo \"denied\"; }",
+      "id": "auth-abilities-7"
+    },
+    {
+      "prompt": "Define a gate for a permission · Which ending gives deny?\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);",
+      "answer": "echo $gate->allows(\"release\") ? \"allow\" : \"deny\";",
+      "lesson": "auth-abilities",
+      "topic": "Define a gate for a permission",
+      "difficulty": "Hard",
+      "explanation": "Registration is different from authorization.",
+      "format": "choice",
+      "choices": [
+        "echo $gate->allows(\"release\") ? \"allow\" : \"deny\";",
+        "echo $gate->has(\"release\") ? \"allow\" : \"deny\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-abilities-8"
+    },
+    {
+      "prompt": "Supply the missing token for output deny. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->____(\"release\") ? \"allow\" : \"deny\";",
+      "answer": "allows",
+      "lesson": "auth-abilities",
+      "topic": "Define a gate for a permission",
+      "difficulty": "Hard",
+      "explanation": "The default resolver supplies a clerk.",
+      "format": "text",
+      "id": "auth-abilities-9"
+    },
+    {
+      "prompt": "Supply the missing token for output allow. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\n$gate->define(\"release\",fn ($user)=>$user->role === \"supervisor\");\n$boss=new GenericUser([\"id\"=>8,\"role\"=>\"supervisor\"]);\necho $gate->forUser($boss)->____(\"release\") ? \"allow\" : \"deny\";",
+      "answer": "allows",
+      "lesson": "auth-abilities",
+      "topic": "Define a gate for a permission",
+      "difficulty": "Hard",
+      "explanation": "Evaluate the same gate for a supervisor.",
+      "format": "text",
+      "id": "auth-abilities-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $gate->allows(\"release\") ? \"allow\" : \"deny\";",
+    "deny"
+  ]
+}

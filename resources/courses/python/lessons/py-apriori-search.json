@@ -1,0 +1,415 @@
+{
+  "slug": "py-apriori-search",
+  "title": "Prune candidate bundles with Apriori",
+  "topic": "Prune candidate bundles with Apriori",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-basket-rules",
+  "goal": "Find frequent item pairs after screening singleton support.",
+  "intro": "A small grocer wants to identify product bundles present in at least half of four baskets. Testing every possible itemset becomes expensive as the catalog grows. Apriori reduces the search by using the support of smaller sets.",
+  "discussion": "Count individual product presence, discard infrequent candidates from the search and join surviving items to form pairs. For larger sets, join frequent sets sharing a prefix and require all immediate subsets to be frequent. Count survivors against the original baskets. Repeat until none qualify. Only then derive directional rules using confidence and lift. This example implements the complete search through the pair size requested by the grocer.",
+  "terms": "An itemset is an unordered group of products. If S is contained in T then support of T cannot exceed support of S, because every basket containing T contains S. This is the Apriori pruning principle.",
+  "analogy": "If only one shopper bought cheese, at most one shopper could have bought any combo containing cheese.",
+  "syntax": "For each pair select its two columns. all across each row requires both items. Average the resulting flags for pair support. Use only complete binary data and keep all original baskets.",
+  "manual": "Bread and milk each appear in three baskets, eggs in two and cheese in one. Minimum count is 4 × 0.5 = 2. Bread with milk appears twice, bread with eggs once and milk with eggs once. Only bread with milk qualifies and no triple can survive.",
+  "decision": "Should the shop include cheese in a high-reach bundle under this rule?",
+  "summary": "No. Its one basket cannot reach the minimum of two. Retain cheese in the source for a different objective such as high-margin niche products.",
+  "tip": "Using any counts baskets with either product. A bundle requires every selected product.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "list",
+    "print",
+    "combinations",
+    "tolist",
+    "mean",
+    "sum",
+    "join",
+    "loc",
+    "all"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint(after[\"support\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import an iterator that generates distinct unordered pairs.",
+        "Calculate presence shares and keep products meeting minimum support.",
+        "Construct pairs from the surviving singleton names.",
+        "For each pair select its two columns. all across each row requires both items. Average the resulting flags for pair support. Use only complete binary data and keep all original baskets.",
+        "Compare observed shares with the half-basket threshold."
+      ],
+      "output": "[0.5, 0.25, 0.25]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint(after.loc[after[\"support\"]>=.5,\"pair\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import an iterator that generates distinct unordered pairs.",
+        "Calculate presence shares and keep products meeting minimum support.",
+        "Construct pairs from the surviving singleton names.",
+        "For each pair select its two columns. all across each row requires both items. Average the resulting flags for pair support. Use only complete binary data and keep all original baskets.",
+        "Report pairs passing the minimum, including equality."
+      ],
+      "output": "['bread + milk']"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Find frequent item pairs after screening singleton support.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\n____\nprint(after[\"support\"].tolist())",
+      "expected": "Check your result against [0.5, 0.25, 0.25]. Explain what changed and what stayed the same.",
+      "hints": [
+        "An itemset is an unordered group of products. If S is contained in T then support of T cannot exceed support of S, because every basket containing T contains S. This is the Apriori pruning principle.",
+        "Try list(). Use list(items) to collect an iterable.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = ____\nprint(after[\"support\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint(after[\"support\"].tolist())",
+      "result": "[0.5, 0.25, 0.25]",
+      "why": "For each pair select its two columns. all across each row requires both items. Average the resulting flags for pair support. Use only complete binary data and keep all original baskets.",
+      "alternative": "Report pairs passing the minimum, including equality."
+    },
+    "first": {
+      "problem": "Calculate cheese support.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nprint(____)",
+      "expected": "Check your result against 0.25. Explain what changed and what stayed the same.",
+      "hints": [
+        "Its singleton support bounds every cheese combination.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nprint(before[\"cheese\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nprint(before[\"cheese\"].mean())",
+      "result": "0.25",
+      "why": "Its singleton support bounds every cheese combination.",
+      "alternative": "Bread and milk each appear in three baskets, eggs in two and cheese in one. Minimum count is 4 × 0.5 = 2. Bread with milk appears twice, bread with eggs once and milk with eggs once. Only bread with milk qualifies and no triple can survive."
+    },
+    "second": {
+      "problem": "Print retained candidate pair names.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint(____)",
+      "expected": "Check your result against ['bread + milk', 'bread + eggs', 'milk + eggs']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Pair only the surviving items.",
+        "Try list(). Use list(items) to collect an iterable.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint(after[\"pair\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint(after[\"pair\"].tolist())",
+      "result": "['bread + milk', 'bread + eggs', 'milk + eggs']",
+      "why": "Pair only the surviving items.",
+      "alternative": "Bread and milk each appear in three baskets, eggs in two and cheese in one. Minimum count is 4 × 0.5 = 2. Bread with milk appears twice, bread with eggs once and milk with eggs once. Only bread with milk qualifies and no triple can survive."
+    },
+    "third": {
+      "problem": "Count pairs that meet the minimum.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "A share of exactly half qualifies.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint((after[\"support\"]>=.5).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint((after[\"support\"]>=.5).sum())",
+      "result": "1",
+      "why": "A share of exactly half qualifies.",
+      "alternative": "Bread and milk each appear in three baskets, eggs in two and cheese in one. Minimum count is 4 × 0.5 = 2. Bread with milk appears twice, bread with eggs once and milk with eggs once. Only bread with milk qualifies and no triple can survive."
+    },
+    "challenge": {
+      "problem": "What pair names survive if the threshold is relaxed to one quarter among the existing candidates?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint(____)",
+      "expected": "Check your result against ['bread + milk', 'bread + eggs', 'milk + eggs']. Explain what changed and what stayed the same.",
+      "hints": [
+        "This tests the current table only. A full rerun must reconsider pruned cheese too.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint(after.____[after[\"support\"]>=.25,\"pair\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint(after.loc[after[\"support\"]>=.25,\"pair\"].tolist())",
+      "result": "['bread + milk', 'bread + eggs', 'milk + eggs']",
+      "why": "This tests the current table only. A full rerun must reconsider pruned cheese too.",
+      "alternative": "Bread and milk each appear in three baskets, eggs in two and cheese in one. Minimum count is 4 × 0.5 = 2. Bread with milk appears twice, bread with eggs once and milk with eggs once. Only bread with milk qualifies and no triple can survive."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Find frequent item pairs after screening singleton support.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].any(axis=1).mean() for p in pairs]})\nprint(after[\"support\"].tolist())",
+      "expected": "Observed [1.0, 1.0, 1.0]. Expected [0.5, 0.25, 0.25]. Identify the cause and explain the business risk.",
+      "hints": [
+        "An itemset is an unordered group of products. If S is contained in T then support of T cannot exceed support of S, because every basket containing T contains S. This is the Apriori pruning principle.",
+        "Try list(). Use list(items) to collect an iterable.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\n____\nprint(after[\"support\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint(after[\"support\"].tolist())",
+      "result": "[0.5, 0.25, 0.25]",
+      "why": "Using any counts baskets with either product. A bundle requires every selected product.",
+      "alternative": "For each pair select its two columns. all across each row requires both items. Average the resulting flags for pair support. Use only complete binary data and keep all original baskets."
+    },
+    "business": {
+      "problem": "Should the shop include cheese in a high-reach bundle under this rule? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Report pairs passing the minimum, including equality.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint(after.loc[after[\"support\"]>=.5,\"pair\"].tolist())",
+      "result": "['bread + milk']",
+      "why": "No. Its one basket cannot reach the minimum of two. Retain cheese in the source for a different objective such as high-margin niche products.",
+      "alternative": "Bread and milk each appear in three baskets, eggs in two and cheese in one. Minimum count is 4 × 0.5 = 2. Bread with milk appears twice, bread with eggs once and milk with eggs once. Only bread with milk qualifies and no triple can survive."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-apriori-search-1",
+      "lesson": "py-apriori-search",
+      "topic": "Prune candidate bundles with Apriori",
+      "prompt": "Which item fails the singleton threshold?",
+      "answer": "Cheese",
+      "explanation": "One basket out of four is below half.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Cheese",
+        "Bread"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-apriori-search-2",
+      "lesson": "py-apriori-search",
+      "topic": "Prune candidate bundles with Apriori",
+      "prompt": "What does combinations generate here?",
+      "answer": "Unordered pairs",
+      "explanation": "Bread plus milk appears once as a candidate.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Unordered pairs",
+        "Both possible orderings"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-apriori-search-3",
+      "lesson": "py-apriori-search",
+      "topic": "Prune candidate bundles with Apriori",
+      "prompt": "How many singleton items survive?",
+      "answer": "3",
+      "explanation": "Bread, milk and eggs meet the minimum.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-apriori-search-4",
+      "lesson": "py-apriori-search",
+      "topic": "Prune candidate bundles with Apriori",
+      "prompt": "Which subsets must be frequent for a bread milk eggs triple to qualify?",
+      "answer": "Bread with eggs · Milk with eggs",
+      "explanation": "Every subset of a frequent itemset must qualify.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Bread with eggs",
+        "Milk with eggs",
+        "Cheese with eggs"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Bread with eggs",
+        "Milk with eggs"
+      ]
+    },
+    {
+      "id": "py-apriori-search-5",
+      "lesson": "py-apriori-search",
+      "topic": "Prune candidate bundles with Apriori",
+      "prompt": "Can a triple have higher support than one of its pairs?",
+      "answer": "No",
+      "explanation": "The triple occurs in a subset of those baskets.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-apriori-search-6",
+      "lesson": "py-apriori-search",
+      "topic": "Prune candidate bundles with Apriori",
+      "prompt": "Which row operation requires every item to be present?",
+      "answer": "all",
+      "explanation": "Use axis one across columns.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "all",
+        "any"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-apriori-search-7",
+      "lesson": "py-apriori-search",
+      "topic": "Prune candidate bundles with Apriori",
+      "prompt": "Which pair passes at half support?",
+      "answer": "Bread and milk",
+      "explanation": "The first two baskets contain both.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Bread and milk",
+        "Milk and eggs"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-apriori-search-8",
+      "lesson": "py-apriori-search",
+      "topic": "Prune candidate bundles with Apriori",
+      "prompt": "What is the minimum number of baskets here?",
+      "answer": "2",
+      "explanation": "Half of four is two.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-apriori-search-trace-first",
+      "lesson": "py-apriori-search",
+      "topic": "Prune candidate bundles with Apriori",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nprint(before[\"cheese\"].mean())",
+      "answer": "0.25",
+      "explanation": "Its singleton support bounds every cheese combination.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nprint(before[\"cheese\"].mean())"
+    },
+    {
+      "id": "py-apriori-search-trace-third",
+      "lesson": "py-apriori-search",
+      "topic": "Prune candidate bundles with Apriori",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint((after[\"support\"]>=.5).sum())",
+      "answer": "1",
+      "explanation": "A share of exactly half qualifies.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"bread\":[1,1,1,0],\"milk\":[1,1,0,1],\"eggs\":[0,0,1,1],\"cheese\":[1,0,0,0]})\nafter = before.copy()\nfrom itertools import combinations\nfrequent = before.columns[before.mean()>=.5]\npairs = list(combinations(frequent,2))\nafter = pd.DataFrame({\"pair\":[\" + \".join(p) for p in pairs],\"support\":[before[list(p)].all(axis=1).mean() for p in pairs]})\nprint((after[\"support\"]>=.5).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "bread",
+        "milk",
+        "eggs",
+        "cheese"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "1",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "1",
+            "1",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "1",
+            "0",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "0",
+            "1",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "pair",
+        "support"
+      ],
+      "types": [
+        "object",
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "bread + milk",
+            "0.5"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "bread + eggs",
+            "0.25"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "milk + eggs",
+            "0.25"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

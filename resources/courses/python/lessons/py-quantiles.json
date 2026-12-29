@@ -1,0 +1,275 @@
+{
+  "slug": "py-quantiles",
+  "title": "Read quartiles, percentiles and the IQR",
+  "topic": "Read quartiles, percentiles and the IQR",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-dispersion",
+  "goal": "Calculate inclusive percentiles with interpolation and use the middle half to screen delays.",
+  "intro": "Five courier times are 10, 20, 30, 40 and 100 minutes. The service team wants a typical spread and a threshold near the slow end.",
+  "discussion": "A percentile marks a location in ordered data. Quartiles divide the ordered scale into four parts. Q1 and Q3 bound the middle half and their difference is the interquartile range. Different software conventions can disagree in small samples. Here the minimum is at zero percent and the maximum at 100%. Interpolate between adjacent observations when a rank is fractional. A fence is only a prompt to investigate.",
+  "analogy": "Imagine marks along a ruler stretched between ordered observations. A fractional mark falls between two labels.",
+  "terms": "n counts sorted values, p is the percentile fraction and h is the zero-based position. j is the integer below h and d is the remaining fraction. x[j] means the value at index j.",
+  "syntax": "h = (n − 1)p. Interpolated value = x[j] + d(x[j+1] − x[j]) for a fractional position. Use x[j] directly for integers. IQR = Q3 − Q1.",
+  "manual": "For n = 5, positions at 25%, 50% and 75% are 4 × 0.25 = 1, 2 and 3. Values are 20, 30 and 40. IQR = 40 − 20 = 20 minutes. At 90%, h = 3.6 so the estimate is 40 + 0.6 × (100 − 40) = 76. Upper fence = 40 + 1.5 × 20 = 70. The 100-minute delivery warrants a review.",
+  "functions": [
+    "print",
+    "quantiles"
+  ],
+  "decision": "Should the manager erase the 100-minute trip?",
+  "examples": [
+    {
+      "code": "from statistics import quantiles\nq = quantiles([10,20,30,40,100], n=4, method=\"inclusive\")\nprint(q, q[2]-q[0])",
+      "output": "[20.0, 30.0, 40.0] 20.0",
+      "lines": [
+        "Import the function for equally spaced probability cut points.",
+        "Request four groups with endpoints included in the scale.",
+        "Read the third and first cuts to calculate IQR."
+      ]
+    },
+    {
+      "code": "from statistics import quantiles\ncuts = quantiles([10,20,30,40,100], n=10, method=\"inclusive\")\nprint(cuts[8])",
+      "output": "76.0",
+      "lines": [
+        "Load the same convention.",
+        "Ten groups create nine internal boundaries.",
+        "Index eight gives the ninth boundary at 90%."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which percentile is the median?",
+      "id": "py-quantiles-1",
+      "answer": "50",
+      "explanation": "Halfway corresponds to fifty percent.",
+      "topic": "Read quartiles, percentiles and the IQR",
+      "lesson": "py-quantiles",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "What does IQR measure?",
+      "id": "py-quantiles-2",
+      "answer": "Spread of middle half",
+      "explanation": "It excludes the outer quarters from its width.",
+      "topic": "Read quartiles, percentiles and the IQR",
+      "lesson": "py-quantiles",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Spread of middle half",
+        "Full range"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Every percentile must equal a recorded observation.",
+      "id": "py-quantiles-3",
+      "answer": "False",
+      "explanation": "Interpolation can create intermediate values.",
+      "topic": "Read quartiles, percentiles and the IQR",
+      "lesson": "py-quantiles",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which cut points define IQR?",
+      "id": "py-quantiles-4",
+      "answer": "Q1 · Q3",
+      "explanation": "Subtract lower from upper.",
+      "topic": "Read quartiles, percentiles and the IQR",
+      "lesson": "py-quantiles",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Q1",
+        "Q3",
+        "Q2 alone"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Q1",
+        "Q3"
+      ]
+    },
+    {
+      "prompt": "How many cut points divide observations into deciles?",
+      "id": "py-quantiles-5",
+      "answer": "9",
+      "explanation": "Ten intervals use nine interior boundaries.",
+      "topic": "Read quartiles, percentiles and the IQR",
+      "lesson": "py-quantiles",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Which option includes minimum and maximum as scale endpoints?",
+      "id": "py-quantiles-6",
+      "answer": "inclusive",
+      "explanation": "This is the method name used here.",
+      "topic": "Read quartiles, percentiles and the IQR",
+      "lesson": "py-quantiles",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What follows an unusual percentile flag?",
+      "id": "py-quantiles-7",
+      "answer": "Investigation",
+      "explanation": "An unusual value may be legitimate.",
+      "topic": "Read quartiles, percentiles and the IQR",
+      "lesson": "py-quantiles",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Investigation",
+        "Automatic deletion"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-quantiles-trace-first",
+      "lesson": "py-quantiles",
+      "topic": "Read quartiles, percentiles and the IQR",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nprint(32-12)",
+      "source": "print(32-12)",
+      "answer": "20",
+      "explanation": "The width uses the outer quartiles."
+    },
+    {
+      "id": "py-quantiles-trace-second",
+      "lesson": "py-quantiles",
+      "topic": "Read quartiles, percentiles and the IQR",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Eight values are sorted. Under the inclusive rule, what is the zero-based position for the median?",
+      "answer": "3.5",
+      "explanation": "Seven gaps multiplied by one half gives 3.5."
+    },
+    {
+      "id": "py-quantiles-trace-third",
+      "lesson": "py-quantiles",
+      "topic": "Read quartiles, percentiles and the IQR",
+      "difficulty": "Hard",
+      "format": "choice",
+      "prompt": "An IQR of zero occurs in a product file with many repeated prices. What should happen to rare prices?",
+      "answer": "Investigate rather than purge",
+      "explanation": "A collapsed fence can flag valid variety.",
+      "choices": [
+        "Investigate rather than purge",
+        "Automatically treat them as errors"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Calculate inclusive percentiles with interpolation and use the middle half to screen delays.",
+      "starter": "from statistics import quantiles\nq = quantiles([10,20,30,40,100], n=4, method=\"inclusive\")\nprint(____)",
+      "solution": "from statistics import quantiles\nq = quantiles([10,20,30,40,100], n=4, method=\"inclusive\")\nprint(q, q[2]-q[0])",
+      "result": "[20.0, 30.0, 40.0] 20.0",
+      "why": "Read the third and first cuts to calculate IQR.",
+      "expected": "Compare with [20.0, 30.0, 40.0] 20.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. h = (n − 1)p. Interpolated value = x[j] + d(x[j+1] − x[j]) for a fractional position. Use x[j] directly for integers. IQR = Q3 − Q1.",
+      "hints": [
+        "n counts sorted values, p is the percentile fraction and h is the zero-based position. j is the integer below h and d is the remaining fraction. x[j] means the value at index j.",
+        "Use quantiles() and check the inputs against the formula.",
+        "from statistics import quantiles\nq = quantiles([____,20,30,40,100], n=4, method=\"inclusive\")\nprint(q, q[2]-q[0])"
+      ]
+    },
+    "first": {
+      "problem": "Calculate IQR for Q1 of 12 and Q3 of 32.",
+      "starter": "",
+      "solution": "print(32-12)",
+      "result": "20",
+      "why": "The width uses the outer quartiles.",
+      "expected": "Compare with 20. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. h = (n − 1)p. Interpolated value = x[j] + d(x[j+1] − x[j]) for a fractional position. Use x[j] directly for integers. IQR = Q3 − Q1.",
+      "hints": [
+        "The width uses the outer quartiles.",
+        "Use print() and check the inputs against the formula.",
+        "print(____-12)"
+      ]
+    },
+    "second": {
+      "problem": "Find the zero-based location of the 75th percentile among nine observations.",
+      "starter": "",
+      "solution": "print((9-1)*0.75)",
+      "result": "6.0",
+      "why": "Eight gaps connect nine values.",
+      "expected": "Compare with 6.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. h = (n − 1)p. Interpolated value = x[j] + d(x[j+1] − x[j]) for a fractional position. Use x[j] directly for integers. IQR = Q3 − Q1.",
+      "hints": [
+        "Eight gaps connect nine values.",
+        "Use print() and check the inputs against the formula.",
+        "print((____-1)*0.75)"
+      ]
+    },
+    "third": {
+      "problem": "Interpolate halfway between 16 and 24.",
+      "starter": "",
+      "solution": "print(16+0.5*(24-16))",
+      "result": "20.0",
+      "why": "Move halfway across the local gap.",
+      "expected": "Compare with 20.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. h = (n − 1)p. Interpolated value = x[j] + d(x[j+1] − x[j]) for a fractional position. Use x[j] directly for integers. IQR = Q3 − Q1.",
+      "hints": [
+        "Move halfway across the local gap.",
+        "Use print() and check the inputs against the formula.",
+        "print(____+0.5*(24-16))"
+      ]
+    },
+    "challenge": {
+      "problem": "Return inclusive quartiles of sales 0, 10, 20 and 30.",
+      "starter": "",
+      "solution": "from statistics import quantiles\nprint(quantiles([0,10,20,30],method=\"inclusive\"))",
+      "result": "[7.5, 15.0, 22.5]",
+      "why": "Three gaps place the first boundary three quarters of the way to ten.",
+      "expected": "Compare with [7.5, 15.0, 22.5]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. h = (n − 1)p. Interpolated value = x[j] + d(x[j+1] − x[j]) for a fractional position. Use x[j] directly for integers. IQR = Q3 − Q1.",
+      "hints": [
+        "Three gaps place the first boundary three quarters of the way to ten.",
+        "Use quantiles() and check the inputs against the formula.",
+        "from statistics import quantiles\nprint(quantiles([____,10,20,30],method=\"inclusive\"))"
+      ]
+    },
+    "debug": {
+      "problem": "Calculate the upper review fence at Q1 of 20 and Q3 of 40. Diagnose the faulty expression and repair it.",
+      "starter": "print(1.5*(40-20))",
+      "solution": "print(40+1.5*(40-20))",
+      "result": "70.0",
+      "why": "The width must be added to the upper quartile.",
+      "expected": "Observed 30.0. Expected 70.0. Explain the difference.",
+      "alternative": "Check by hand before rounding. h = (n − 1)p. Interpolated value = x[j] + d(x[j+1] − x[j]) for a fractional position. Use x[j] directly for integers. IQR = Q3 − Q1.",
+      "hints": [
+        "h = (n − 1)p. Interpolated value = x[j] + d(x[j+1] − x[j]) for a fractional position. Use x[j] directly for integers. IQR = Q3 − Q1.",
+        "Use print() and check the inputs against the formula.",
+        "print(____+1.5*(40-20))"
+      ]
+    },
+    "business": {
+      "problem": "Should the manager erase the 100-minute trip? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "from statistics import quantiles\ncuts = quantiles([10,20,30,40,100], n=10, method=\"inclusive\")\nprint(cuts[8])",
+      "result": "76.0",
+      "why": "Investigate its route and timestamp first. Removing a genuine delay would understate customer risk. Five trips give an unstable tail estimate.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check by hand before rounding. h = (n − 1)p. Interpolated value = x[j] + d(x[j+1] − x[j]) for a fractional position. Use x[j] directly for integers. IQR = Q3 − Q1.",
+      "hints": [
+        "n counts sorted values, p is the percentile fraction and h is the zero-based position. j is the integer below h and d is the remaining fraction. x[j] means the value at index j.",
+        "Use quantiles() and check the inputs against the formula.",
+        "from statistics import quantiles\ncuts = quantiles([____,20,30,40,100], n=10, method=\"inclusive\")\nprint(cuts[8])"
+      ]
+    }
+  },
+  "summary": "Investigate its route and timestamp first. Removing a genuine delay would understate customer risk. Five trips give an unstable tail estimate.",
+  "tip": "The width must be added to the upper quartile."
+}

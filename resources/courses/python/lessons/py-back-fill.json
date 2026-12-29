@@ -1,0 +1,407 @@
+{
+  "slug": "py-back-fill",
+  "title": "Use a later confirmation only in hindsight",
+  "topic": "Use a later confirmation only in hindsight",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-forward-fill",
+  "goal": "Reconstruct a verified batch code while protecting a live decision from future data.",
+  "intro": "In a Cebu packing log the closing scan records a lot code covering the immediately preceding packing slot. Operations confirmed that the two slots belong to the same lot.",
+  "discussion": "Backward fill can reconstruct a historical label when a later observation explicitly describes earlier work. Check batch boundaries and maximum coverage against the production register. A later observation is convenient for reconciliation but unavailable to a live predictor. Use an unresolved state until confirmation arrives. Never assume the next price applied to earlier sales.",
+  "terms": "Backward fill takes the next known value. Hindsight leakage means a decision uses information recorded later.",
+  "analogy": "The final stamp on a two-page dispatch form can identify its first page only when the pages are a verified pair.",
+  "syntax": "bfill searches later rows within each ordered lot. limit=1 implements the one preceding slot covered by the closing stamp.",
+  "manual": "Lot A closes with X7 at slot 2. Its preceding slot inherits X7. Lot B has no closing code and both B slots remain open.",
+  "decision": "May a real-time alert at A slot 1 rely on X7?",
+  "summary": "Only the retrospective register can use the closing scan. The live alert must flag a missing confirmation and wait for the scan.",
+  "tip": "A previous-value search cannot find a later closing scan. Confirm which time the evidence describes.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "bfill",
+    "print",
+    "tolist",
+    "sum",
+    "groupby",
+    "fillna",
+    "isna",
+    "unique",
+    "notna",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(after[\"code\"].fillna(\"?\").tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "bfill searches later rows within each ordered lot. limit=1 implements the one preceding slot covered by the closing stamp.",
+        "Read each reconstructed code and both unresolved B positions."
+      ],
+      "output": "['X7', 'X7', '?', '?']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(before[\"code\"].notna().sum(),after[\"code\"].notna().sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "bfill searches later rows within each ordered lot. limit=1 implements the one preceding slot covered by the closing stamp.",
+        "Compare observed stamps with historical slots now attributable."
+      ],
+      "output": "1 2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Reconstruct a verified batch code while protecting a live decision from future data.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\n____\nprint(after[\"code\"].fillna(\"?\").tolist())",
+      "expected": "Check your result against ['X7', 'X7', '?', '?']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Backward fill takes the next known value. Hindsight leakage means a decision uses information recorded later.",
+        "Try fillna(). s.fillna(5) fills missing markers with 5 and returns the completed Series.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = ____\nprint(after[\"code\"].fillna(\"?\").tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(after[\"code\"].fillna(\"?\").tolist())",
+      "result": "['X7', 'X7', '?', '?']",
+      "why": "bfill searches later rows within each ordered lot. limit=1 implements the one preceding slot covered by the closing stamp.",
+      "alternative": "Compare observed stamps with historical slots now attributable."
+    },
+    "first": {
+      "problem": "Count unresolved historical codes.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "No B scan can support an estimate.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(after[\"code\"].____().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(after[\"code\"].isna().sum())",
+      "result": "2",
+      "why": "No B scan can support an estimate.",
+      "alternative": "Lot A closes with X7 at slot 2. Its preceding slot inherits X7. Lot B has no closing code and both B slots remain open."
+    },
+    "second": {
+      "problem": "List unique lots needing follow-up.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(____)",
+      "expected": "Check your result against ['B']. Explain what changed and what stayed the same.",
+      "hints": [
+        "The review unit is a lot.",
+        "Try unique(). s.unique() returns distinct values in encounter order, so B,A,B gives B,A.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(after.____[after[\"code\"].isna(),\"lot\"].unique().tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(after.loc[after[\"code\"].isna(),\"lot\"].unique().tolist())",
+      "result": "['B']",
+      "why": "The review unit is a lot.",
+      "alternative": "Lot A closes with X7 at slot 2. Its preceding slot inherits X7. Lot B has no closing code and both B slots remain open."
+    },
+    "third": {
+      "problem": "Count stamps known at slot one in the original log.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nprint(____)",
+      "expected": "Check your result against 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use original availability for a live task.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nprint(before.____[before[\"slot\"]==1,\"code\"].notna().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nprint(before.loc[before[\"slot\"]==1,\"code\"].notna().sum())",
+      "result": "0",
+      "why": "Use original availability for a live task.",
+      "alternative": "Lot A closes with X7 at slot 2. Its preceding slot inherits X7. Lot B has no closing code and both B slots remain open."
+    },
+    "challenge": {
+      "problem": "Identify reconstructed row labels.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(____)",
+      "expected": "Check your result against [0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A gap became present without a new physical scan.",
+        "Try isna(). s.isna() returns a mask with True at missing values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(before.____[before[\"code\"].isna() & after[\"code\"].notna()].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(before.index[before[\"code\"].isna() & after[\"code\"].notna()].tolist())",
+      "result": "[0]",
+      "why": "A gap became present without a new physical scan.",
+      "alternative": "Lot A closes with X7 at slot 2. Its preceding slot inherits X7. Lot B has no closing code and both B slots remain open."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Reconstruct a verified batch code while protecting a live decision from future data.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].ffill(limit=1)\nprint(after[\"code\"].fillna(\"?\").tolist())",
+      "expected": "Observed ['?', 'X7', '?', '?']. Expected ['X7', 'X7', '?', '?']. Identify the cause and explain the business risk.",
+      "hints": [
+        "Backward fill takes the next known value. Hindsight leakage means a decision uses information recorded later.",
+        "Try fillna(). s.fillna(5) fills missing markers with 5 and returns the completed Series.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\n____\nprint(after[\"code\"].fillna(\"?\").tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(after[\"code\"].fillna(\"?\").tolist())",
+      "result": "['X7', 'X7', '?', '?']",
+      "why": "A previous-value search cannot find a later closing scan. Confirm which time the evidence describes.",
+      "alternative": "bfill searches later rows within each ordered lot. limit=1 implements the one preceding slot covered by the closing stamp."
+    },
+    "business": {
+      "problem": "May a real-time alert at A slot 1 rely on X7? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare observed stamps with historical slots now attributable.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(before[\"code\"].notna().sum(),after[\"code\"].notna().sum())",
+      "result": "1 2",
+      "why": "Only the retrospective register can use the closing scan. The live alert must flag a missing confirmation and wait for the scan.",
+      "alternative": "Lot A closes with X7 at slot 2. Its preceding slot inherits X7. Lot B has no closing code and both B slots remain open."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-back-fill-1",
+      "lesson": "py-back-fill",
+      "topic": "Use a later confirmation only in hindsight",
+      "prompt": "Which method searches later values?",
+      "answer": "bfill",
+      "explanation": "It propagates backward.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-back-fill-2",
+      "lesson": "py-back-fill",
+      "topic": "Use a later confirmation only in hindsight",
+      "prompt": "Which lot has the closing stamp?",
+      "answer": "A",
+      "explanation": "Only A supplies X7.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-back-fill-3",
+      "lesson": "py-back-fill",
+      "topic": "Use a later confirmation only in hindsight",
+      "prompt": "Does backward fill resolve a trailing gap without a later value?",
+      "answer": "No",
+      "explanation": "There is no donor.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-back-fill-4",
+      "lesson": "py-back-fill",
+      "topic": "Use a later confirmation only in hindsight",
+      "prompt": "What authorizes the reconstruction?",
+      "answer": "Confirmed lot boundary · Known stamp coverage",
+      "explanation": "Both limit the inference.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Confirmed lot boundary",
+        "Known stamp coverage",
+        "Convenient sort order"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Confirmed lot boundary",
+        "Known stamp coverage"
+      ]
+    },
+    {
+      "id": "py-back-fill-5",
+      "lesson": "py-back-fill",
+      "topic": "Use a later confirmation only in hindsight",
+      "prompt": "How many new historical labels appear?",
+      "answer": "1",
+      "explanation": "One preceding slot gains X7.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-back-fill-6",
+      "lesson": "py-back-fill",
+      "topic": "Use a later confirmation only in hindsight",
+      "prompt": "When is X7 first observed in A?",
+      "answer": "Slot 2",
+      "explanation": "Slot 1 is inferred later.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Slot 2",
+        "Slot 1"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-back-fill-7",
+      "lesson": "py-back-fill",
+      "topic": "Use a later confirmation only in hindsight",
+      "prompt": "Which application would leak future knowledge?",
+      "answer": "Live slot-one prediction",
+      "explanation": "The closing code has yet to arrive.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Live slot-one prediction",
+        "Retrospective reconciliation"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-back-fill-8",
+      "lesson": "py-back-fill",
+      "topic": "Use a later confirmation only in hindsight",
+      "prompt": "Can the next unrelated shipment supply B’s missing lot?",
+      "answer": "No",
+      "explanation": "A lot boundary blocks propagation.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-back-fill-trace-first",
+      "lesson": "py-back-fill",
+      "topic": "Use a later confirmation only in hindsight",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(after[\"code\"].isna().sum())",
+      "answer": "2",
+      "explanation": "No B scan can support an estimate.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nafter = before.copy()\nafter[\"code\"] = before.groupby(\"lot\")[\"code\"].bfill(limit=1)\nprint(after[\"code\"].isna().sum())"
+    },
+    {
+      "id": "py-back-fill-trace-third",
+      "lesson": "py-back-fill",
+      "topic": "Use a later confirmation only in hindsight",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nprint(before.loc[before[\"slot\"]==1,\"code\"].notna().sum())",
+      "answer": "0",
+      "explanation": "Use original availability for a live task.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"lot\":[\"A\",\"A\",\"B\",\"B\"],\"slot\":[1,2,1,2],\"code\":[None,\"X7\",None,None]})\nprint(before.loc[before[\"slot\"]==1,\"code\"].notna().sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "lot",
+        "slot",
+        "code"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "object"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "1",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "A",
+            "2",
+            "X7"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "B",
+            "1",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "B",
+            "2",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "lot",
+        "slot",
+        "code"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "object"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "1",
+            "X7"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "A",
+            "2",
+            "X7"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "B",
+            "1",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "B",
+            "2",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

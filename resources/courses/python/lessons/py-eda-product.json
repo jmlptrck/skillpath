@@ -1,0 +1,379 @@
+{
+  "slug": "py-eda-product",
+  "title": "Separate product volume from profit contribution",
+  "topic": "Separate product volume from profit contribution",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-eda-repeat",
+  "goal": "Rank products using sales, units and contribution after variable costs.",
+  "intro": "A vendor has shelf space for a feature display. Product A sells more units but B earns a larger amount after direct costs.",
+  "discussion": "Compare equivalent periods with similar shelf availability. Multiply units by net selling price to measure sales. Subtract unit variable costs before multiplying to obtain contribution. A high volume product may attract complementary purchases. Use a controlled display rotation and monitor total basket value before discontinuing an item. Fixed overhead and stockouts can change the business conclusion.",
+  "terms": "Contribution is money left after variable costs. A ranking orders products by a specified measure.",
+  "analogy": "A busy queue may fill a till quickly while leaving little after ingredients are paid.",
+  "syntax": "Subtract the variable cost per piece before multiplying by units sold. Costs and prices must describe the same unit.",
+  "manual": "A sells 100 units at ₱20 with ₱18 cost. Revenue is 2,000 and contribution 200. B sells 30 at ₱50 with ₱30 cost. Revenue is 1,500 and contribution 600. B contributes three times as much despite lower sales.",
+  "decision": "Which item should get a trial premium display?",
+  "summary": "Trial B for contribution while tracking A’s traffic and total basket results. Check whether product availability and shared costs differ.",
+  "tip": "Subtracting one unit cost from total sales ignores all other pieces. Match the grain of both terms.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "loc",
+    "idxmax"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after[\"sales\"].tolist(),after[\"contribution\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Multiply unit sales by realized price for each SKU.",
+        "Subtract the variable cost per piece before multiplying by units sold. Costs and prices must describe the same unit.",
+        "Compare the two rankings for the same pair of products."
+      ],
+      "output": "[2000, 1500] [200, 600]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after.loc[after[\"contribution\"].idxmax(),\"sku\"])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Multiply unit sales by realized price for each SKU.",
+        "Subtract the variable cost per piece before multiplying by units sold. Costs and prices must describe the same unit.",
+        "Find the product code at the highest contribution."
+      ],
+      "output": "B"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Rank products using sales, units and contribution after variable costs.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\n____\nprint(after[\"sales\"].tolist(),after[\"contribution\"].tolist())",
+      "expected": "Check your result against [2000, 1500] [200, 600]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Contribution is money left after variable costs. A ranking orders products by a specified measure.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = ____\nprint(after[\"sales\"].tolist(),after[\"contribution\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after[\"sales\"].tolist(),after[\"contribution\"].tolist())",
+      "result": "[2000, 1500] [200, 600]",
+      "why": "Subtract the variable cost per piece before multiplying by units sold. Costs and prices must describe the same unit.",
+      "alternative": "Find the product code at the highest contribution."
+    },
+    "first": {
+      "problem": "Find the product with highest revenue.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(____)",
+      "expected": "Check your result against A. Explain what changed and what stayed the same.",
+      "hints": [
+        "The top line and bottom line can rank items differently.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after.____[after[\"sales\"].idxmax(),\"sku\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after.loc[after[\"sales\"].idxmax(),\"sku\"])",
+      "result": "A",
+      "why": "The top line and bottom line can rank items differently.",
+      "alternative": "A sells 100 units at ₱20 with ₱18 cost. Revenue is 2,000 and contribution 200. B sells 30 at ₱50 with ₱30 cost. Revenue is 1,500 and contribution 600. B contributes three times as much despite lower sales."
+    },
+    "second": {
+      "problem": "Compute the ratio of B contribution to A contribution.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(____)",
+      "expected": "Check your result against 3.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Divide comparable period totals.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after.____[1,\"contribution\"]/after.loc[0,\"contribution\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after.loc[1,\"contribution\"]/after.loc[0,\"contribution\"])",
+      "result": "3.0",
+      "why": "Divide comparable period totals.",
+      "alternative": "A sells 100 units at ₱20 with ₱18 cost. Revenue is 2,000 and contribution 200. B sells 30 at ₱50 with ₱30 cost. Revenue is 1,500 and contribution 600. B contributes three times as much despite lower sales."
+    },
+    "third": {
+      "problem": "Calculate total contribution across both products.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(____)",
+      "expected": "Check your result against 800. Explain what changed and what stayed the same.",
+      "hints": [
+        "Variable costs are already deducted.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after[\"contribution\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after[\"contribution\"].sum())",
+      "result": "800",
+      "why": "Variable costs are already deducted.",
+      "alternative": "A sells 100 units at ₱20 with ₱18 cost. Revenue is 2,000 and contribution 200. B sells 30 at ₱50 with ₱30 cost. Revenue is 1,500 and contribution 600. B contributes three times as much despite lower sales."
+    },
+    "challenge": {
+      "problem": "How many units of B would match A’s contribution at current costs?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(____)",
+      "expected": "Check your result against 10.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare against B’s per-unit contribution.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after.____[0,\"contribution\"]/(before.loc[1,\"price\"]-before.loc[1,\"cost\"]))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after.loc[0,\"contribution\"]/(before.loc[1,\"price\"]-before.loc[1,\"cost\"]))",
+      "result": "10.0",
+      "why": "Compare against B’s per-unit contribution.",
+      "alternative": "A sells 100 units at ₱20 with ₱18 cost. Revenue is 2,000 and contribution 200. B sells 30 at ₱50 with ₱30 cost. Revenue is 1,500 and contribution 600. B contributes three times as much despite lower sales."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Rank products using sales, units and contribution after variable costs.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = after[\"sales\"]-before[\"cost\"]\nprint(after[\"sales\"].tolist(),after[\"contribution\"].tolist())",
+      "expected": "Observed [2000, 1500] [1982, 1470]. Expected [2000, 1500] [200, 600]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Contribution is money left after variable costs. A ranking orders products by a specified measure.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\n____\nprint(after[\"sales\"].tolist(),after[\"contribution\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after[\"sales\"].tolist(),after[\"contribution\"].tolist())",
+      "result": "[2000, 1500] [200, 600]",
+      "why": "Subtracting one unit cost from total sales ignores all other pieces. Match the grain of both terms.",
+      "alternative": "Subtract the variable cost per piece before multiplying by units sold. Costs and prices must describe the same unit."
+    },
+    "business": {
+      "problem": "Which item should get a trial premium display? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Find the product code at the highest contribution.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after.loc[after[\"contribution\"].idxmax(),\"sku\"])",
+      "result": "B",
+      "why": "Trial B for contribution while tracking A’s traffic and total basket results. Check whether product availability and shared costs differ.",
+      "alternative": "A sells 100 units at ₱20 with ₱18 cost. Revenue is 2,000 and contribution 200. B sells 30 at ₱50 with ₱30 cost. Revenue is 1,500 and contribution 600. B contributes three times as much despite lower sales."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-eda-product-1",
+      "lesson": "py-eda-product",
+      "topic": "Separate product volume from profit contribution",
+      "prompt": "Which SKU leads unit volume?",
+      "answer": "A",
+      "explanation": "One hundred units exceed thirty.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-product-2",
+      "lesson": "py-eda-product",
+      "topic": "Separate product volume from profit contribution",
+      "prompt": "Which SKU contributes more after variable costs?",
+      "answer": "B",
+      "explanation": "B contributes 600 pesos.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-product-3",
+      "lesson": "py-eda-product",
+      "topic": "Separate product volume from profit contribution",
+      "prompt": "Does higher gross revenue guarantee more contribution?",
+      "answer": "No",
+      "explanation": "Variable costs differ.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-product-4",
+      "lesson": "py-eda-product",
+      "topic": "Separate product volume from profit contribution",
+      "prompt": "Which inputs determine per-unit contribution?",
+      "answer": "Net price · Variable cost",
+      "explanation": "Subtract cost from realized price.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Net price",
+        "Variable cost",
+        "Number of visits"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Net price",
+        "Variable cost"
+      ]
+    },
+    {
+      "id": "py-eda-product-5",
+      "lesson": "py-eda-product",
+      "topic": "Separate product volume from profit contribution",
+      "prompt": "How many pesos remain per unit of A?",
+      "answer": "2",
+      "explanation": "Twenty less eighteen is two.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-product-6",
+      "lesson": "py-eda-product",
+      "topic": "Separate product volume from profit contribution",
+      "prompt": "What is B’s sales revenue?",
+      "answer": "1500",
+      "explanation": "Thirty times fifty gives fifteen hundred.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-product-7",
+      "lesson": "py-eda-product",
+      "topic": "Separate product volume from profit contribution",
+      "prompt": "Which cost could still reduce final profit?",
+      "answer": "Fixed rent",
+      "explanation": "Contribution precedes overhead allocation.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Fixed rent",
+        "Already deducted unit cost a second time"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-product-8",
+      "lesson": "py-eda-product",
+      "topic": "Separate product volume from profit contribution",
+      "prompt": "What limits sales comparisons during a stockout?",
+      "answer": "Unobserved demand",
+      "explanation": "Sales are constrained by availability.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Unobserved demand",
+        "Too many decimal places"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-product-trace-first",
+      "lesson": "py-eda-product",
+      "topic": "Separate product volume from profit contribution",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after.loc[after[\"sales\"].idxmax(),\"sku\"])",
+      "answer": "A",
+      "explanation": "The top line and bottom line can rank items differently.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after.loc[after[\"sales\"].idxmax(),\"sku\"])"
+    },
+    {
+      "id": "py-eda-product-trace-third",
+      "lesson": "py-eda-product",
+      "topic": "Separate product volume from profit contribution",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after[\"contribution\"].sum())",
+      "answer": "800",
+      "explanation": "Variable costs are already deducted.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\"],\"units\":[100,30],\"price\":[20,50],\"cost\":[18,30]})\nafter = before.copy()\nafter[\"sales\"] = before[\"units\"]*before[\"price\"]\nafter[\"contribution\"] = before[\"units\"]*(before[\"price\"]-before[\"cost\"])\nprint(after[\"contribution\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "sku",
+        "units",
+        "price",
+        "cost"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "100",
+            "20",
+            "18"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "30",
+            "50",
+            "30"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "sku",
+        "units",
+        "price",
+        "cost",
+        "sales",
+        "contribution"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "100",
+            "20",
+            "18",
+            "2000",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "30",
+            "50",
+            "30",
+            "1500",
+            "600"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,444 @@
+{
+  "slug": "py-line-view",
+  "title": "Trace orders against a daily target",
+  "topic": "Trace orders against a daily target",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-bar-view",
+  "goal": "Order observations by time and label the gap between actual and target.",
+  "intro": "A Quezon City shop plans packing shifts around 20 orders a day. The export arrived out of order. The day number runs from Monday 1 through Friday 5. All five days are complete.",
+  "discussion": "A line invites the eye to follow neighboring observations. Read the horizontal labels before interpreting slopes. A rising segment means a gain over that interval. Plotting weekday names alphabetically invents a sequence. If Wednesday were missing, keep its gap visible with a missing value and a real date axis. Markers distinguish observed days from the connecting line.",
+  "terms": "A time series is a value measured repeatedly. A reference line represents a benchmark. A legend identifies plotted series.",
+  "analogy": "Follow numbered stops on a bus route. Reordering the stops changes the journey.",
+  "syntax": "Sort on the numeric calendar key in ascending order. For multiple weeks sort by a full date to distinguish repeated weekdays.",
+  "manual": "Monday is 12 − 20 = −8 orders below the target. Friday is 24 − 20 = 4 above. The five differences sum to −16.",
+  "decision": "Does Friday justify increasing regular staffing?",
+  "summary": "Only one of five days clears 20. Schedule a Friday observation and repeat over several weeks before committing to recurring capacity.",
+  "tip": "Alphabetical Friday appears first. A chart can render successfully while telling a false time story.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "sort_values",
+    "print",
+    "tolist",
+    "min",
+    "sum",
+    "iloc",
+    "subplots",
+    "plot",
+    "axhline",
+    "ax.set",
+    "legend",
+    "show"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint(after[\"day\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Sort on the numeric calendar key in ascending order. For multiple weeks sort by a full date to distinguish repeated weekdays.",
+        "Read the plotting sequence from Monday to Friday."
+      ],
+      "output": "['Mon', 'Tue', 'Wed', 'Thu', 'Fri']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nprint((before[\"orders\"]>20).sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Count True values for days strictly above the benchmark."
+      ],
+      "output": "1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Order observations by time and label the gap between actual and target.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\n____\nprint(after[\"day\"].tolist())",
+      "expected": "Check your result against ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']. Explain what changed and what stayed the same.",
+      "hints": [
+        "A time series is a value measured repeatedly. A reference line represents a benchmark. A legend identifies plotted series.",
+        "Try sort_values(). df.sort_values(['qty','id'], ascending=[False,True]) ranks larger quantities first and breaks ties by increasing ID.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = ____\nprint(after[\"day\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint(after[\"day\"].tolist())",
+      "result": "['Mon', 'Tue', 'Wed', 'Thu', 'Fri']",
+      "why": "Sort on the numeric calendar key in ascending order. For multiple weeks sort by a full date to distinguish repeated weekdays.",
+      "alternative": "Count True values for days strictly above the benchmark."
+    },
+    "first": {
+      "problem": "Find the lowest point in orders.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nprint(____)",
+      "expected": "Check your result against 12. Explain what changed and what stayed the same.",
+      "hints": [
+        "Read the smallest vertical position.",
+        "Try min(). Use min(a, b) to find the smaller limit or min(values) for a collection.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nprint(before[\"orders\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nprint(before[\"orders\"].min())",
+      "result": "12",
+      "why": "Read the smallest vertical position.",
+      "alternative": "Monday is 12 − 20 = −8 orders below the target. Friday is 24 − 20 = 4 above. The five differences sum to −16."
+    },
+    "second": {
+      "problem": "Calculate Monday through Friday deviations.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint(____)",
+      "expected": "Check your result against [-8, -5, -2, -5, 4]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract a constant from the ordered series.",
+        "Try sort_values(). df.sort_values(['qty','id'], ascending=[False,True]) ranks larger quantities first and breaks ties by increasing ID.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint((after[\"orders\"]-20).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint((after[\"orders\"]-20).tolist())",
+      "result": "[-8, -5, -2, -5, 4]",
+      "why": "Subtract a constant from the ordered series.",
+      "alternative": "Monday is 12 − 20 = −8 orders below the target. Friday is 24 − 20 = 4 above. The five differences sum to −16."
+    },
+    "third": {
+      "problem": "Measure the last segment change in orders.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint(____)",
+      "expected": "Check your result against 9. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare Friday with Thursday.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint(after[\"orders\"].____[-1]-after[\"orders\"].iloc[-2])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint(after[\"orders\"].iloc[-1]-after[\"orders\"].iloc[-2])",
+      "result": "9",
+      "why": "Compare Friday with Thursday.",
+      "alternative": "Monday is 12 − 20 = −8 orders below the target. Friday is 24 − 20 = 4 above. The five differences sum to −16."
+    },
+    "challenge": {
+      "problem": "Change the dashed target to 15. How many days meet or exceed it?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint(____)",
+      "expected": "Check your result against 4. Explain what changed and what stayed the same.",
+      "hints": [
+        "Include equality under the new policy.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint( (after[\"orders\"]>=15).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint( (after[\"orders\"]>=15).sum())",
+      "result": "4",
+      "why": "Include equality under the new policy.",
+      "alternative": "Monday is 12 − 20 = −8 orders below the target. Friday is 24 − 20 = 4 above. The five differences sum to −16."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Order observations by time and label the gap between actual and target.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"day\")\nprint(after[\"day\"].tolist())",
+      "expected": "Observed ['Fri', 'Mon', 'Thu', 'Tue', 'Wed']. Expected ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']. Identify the cause and explain the business risk.",
+      "hints": [
+        "A time series is a value measured repeatedly. A reference line represents a benchmark. A legend identifies plotted series.",
+        "Try sort_values(). df.sort_values(['qty','id'], ascending=[False,True]) ranks larger quantities first and breaks ties by increasing ID.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\n____\nprint(after[\"day\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint(after[\"day\"].tolist())",
+      "result": "['Mon', 'Tue', 'Wed', 'Thu', 'Fri']",
+      "why": "Alphabetical Friday appears first. A chart can render successfully while telling a false time story.",
+      "alternative": "Sort on the numeric calendar key in ascending order. For multiple weeks sort by a full date to distinguish repeated weekdays."
+    },
+    "business": {
+      "problem": "Does Friday justify increasing regular staffing? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Count True values for days strictly above the benchmark.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nprint((before[\"orders\"]>20).sum())",
+      "result": "1",
+      "why": "Only one of five days clears 20. Schedule a Friday observation and repeat over several weeks before committing to recurring capacity.",
+      "alternative": "Monday is 12 − 20 = −8 orders below the target. Friday is 24 − 20 = 4 above. The five differences sum to −16."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-line-view-1",
+      "lesson": "py-line-view",
+      "topic": "Trace orders against a daily target",
+      "prompt": "Which axis carries the trading day?",
+      "answer": "Horizontal",
+      "explanation": "Time increases to the right.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Horizontal",
+        "Vertical"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-line-view-2",
+      "lesson": "py-line-view",
+      "topic": "Trace orders against a daily target",
+      "prompt": "What does the dashed trace mean?",
+      "answer": "Target",
+      "explanation": "The reference stays at 20.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Target",
+        "Missing orders"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-line-view-3",
+      "lesson": "py-line-view",
+      "topic": "Trace orders against a daily target",
+      "prompt": "Which day follows the midweek peak of 18?",
+      "answer": "Thu",
+      "explanation": "Thursday dips to 15.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-line-view-4",
+      "lesson": "py-line-view",
+      "topic": "Trace orders against a daily target",
+      "prompt": "Choose cues that help without color.",
+      "answer": "Dashed reference · Point markers",
+      "explanation": "Line style and symbols carry different information.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Dashed reference",
+        "Point markers",
+        "Two shades of red alone"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Dashed reference",
+        "Point markers"
+      ]
+    },
+    {
+      "id": "py-line-view-5",
+      "lesson": "py-line-view",
+      "topic": "Trace orders against a daily target",
+      "prompt": "Which argument supplies the text used by legend()?",
+      "answer": "label",
+      "explanation": "Label each series at creation.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-line-view-6",
+      "lesson": "py-line-view",
+      "topic": "Trace orders against a daily target",
+      "prompt": "Does the connecting line prove a count was measured at noon?",
+      "answer": "No",
+      "explanation": "These are daily totals.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-line-view-7",
+      "lesson": "py-line-view",
+      "topic": "Trace orders against a daily target",
+      "prompt": "What would deleting a missing trading day hide on a categorical axis?",
+      "answer": "Elapsed time",
+      "explanation": "Adjacent positions could span unequal durations.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Elapsed time",
+        "The weekly currency"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-line-view-8",
+      "lesson": "py-line-view",
+      "topic": "Trace orders against a daily target",
+      "prompt": "What happened from Tuesday to Thursday overall?",
+      "answer": "No net change",
+      "explanation": "Both days closed at 15.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No net change",
+        "Steady rise"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-line-view-trace-first",
+      "lesson": "py-line-view",
+      "topic": "Trace orders against a daily target",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nprint(before[\"orders\"].min())",
+      "answer": "12",
+      "explanation": "Read the smallest vertical position.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nprint(before[\"orders\"].min())"
+    },
+    {
+      "id": "py-line-view-trace-third",
+      "lesson": "py-line-view",
+      "topic": "Trace orders against a daily target",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint(after[\"orders\"].iloc[-1]-after[\"orders\"].iloc[-2])",
+      "answer": "9",
+      "explanation": "Compare Friday with Thursday.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"sequence\":[3,1,4,2,5],\"day\":[\"Wed\",\"Mon\",\"Thu\",\"Tue\",\"Fri\"],\"orders\":[18,12,15,15,24]})\nafter = before.copy()\nafter = before.sort_values(\"sequence\")\nprint(after[\"orders\"].iloc[-1]-after[\"orders\"].iloc[-2])"
+    }
+  ],
+  "chart": {
+    "type": "static",
+    "caption": "Orders climb from 12 to 18, fall to 15, then rise to 24. The dashed target stays at 20. Only Friday clears it.",
+    "code": "import matplotlib.pyplot as plt\nfig, ax = plt.subplots(figsize=(7, 4), layout=\"constrained\")\nax.plot(after[\"day\"],after[\"orders\"],marker=\"o\",color=\"#175db7\",label=\"Orders\")\nax.axhline(20,linestyle=\"--\",color=\"#983c24\",label=\"Daily target\")\nax.set(title=\"Friday alone exceeds target\",xlabel=\"Trading day\",ylabel=\"Orders\",ylim=(0,28))\nax.legend()\nplt.show()",
+    "lines": [
+      "Load Matplotlib’s plotting interface as plt.",
+      "Create a seven-by-four inch figure and one drawing area. Increase figsize for more space. Constrained layout reserves room for labels.",
+      "Connect observations in calendar order. Markers identify actual samples. Label supplies the legend entry.",
+      "Place a dashed line at the policy threshold. The dash pattern also distinguishes it without color.",
+      "Include zero, the target and every observation in the visible range.",
+      "Display the line labels. Objects without useful labels can be absent from the legend.",
+      "Display the current figure in Jupyter. Use fig.savefig with a fresh file path before show to export a static copy."
+    ]
+  },
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "sequence",
+        "day",
+        "orders"
+      ],
+      "types": [
+        "int64",
+        "object",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "3",
+            "Wed",
+            "18"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "1",
+            "Mon",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "4",
+            "Thu",
+            "15"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "2",
+            "Tue",
+            "15"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "5",
+            "Fri",
+            "24"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "sequence",
+        "day",
+        "orders"
+      ],
+      "types": [
+        "int64",
+        "object",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "1",
+          "cells": [
+            "1",
+            "Mon",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "2",
+            "Tue",
+            "15"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "0",
+          "cells": [
+            "3",
+            "Wed",
+            "18"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "4",
+            "Thu",
+            "15"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "5",
+            "Fri",
+            "24"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

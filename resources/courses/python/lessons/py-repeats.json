@@ -1,0 +1,417 @@
+{
+  "slug": "py-repeats",
+  "title": "Separate identical records from repeated identifiers",
+  "topic": "Separate identical records from repeated identifiers",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-coverage",
+  "goal": "Produce a review queue for exact copies and conflicting versions without removing any rows.",
+  "intro": "A payment processor sends two identical P1 records and two P2 records with different amounts. Finance needs the daily total but the source could be a stream of status updates.",
+  "discussion": "Test complete-row equality first, then repeat the check on the proposed payment key. A repeated amount on distinct references may be ordinary business. Identical records might reflect a replay or two indistinguishable events. Different amounts under one key could be corrections or split payments. Compare against timestamps, version numbers, processor settlement references and the expected grain before applying any exclusion. Quantify the exposure while the issue is open.",
+  "analogy": "Two photocopies of a receipt and a receipt with a handwritten amendment need different investigations.",
+  "terms": "An exact repeat matches every compared field. A key conflict shares an identifier across differing observations. A replay is a previously delivered event sent again.",
+  "syntax": "df.duplicated(keep=False) flags every member of identical groups. Add subset=[\"ref\"] to check references alone. The default keep=\"first\" leaves the first occurrence unflagged.",
+  "dataframe": true,
+  "manual": "P1 contributes two apparent ₱80 rows. P2 shows ₱50 and ₱70. The file adds to ₱280. If P1 was replayed once and ₱70 replaced ₱50, settlement would be ₱150. This is a scenario requiring evidence.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "duplicated",
+    "sum",
+    "pd.Series",
+    "list",
+    "nunique",
+    "tolist"
+  ],
+  "decision": "Can accounting book ₱150 immediately?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"ref\":[\"P1\",\"P1\",\"P2\",\"P2\"],\"php\":[80,80,50,70]})\nafter=before.copy()\nafter[\"exact\"]=before.duplicated(keep=False)\nafter[\"ref_repeat\"]=before.duplicated([\"ref\"],keep=False)\nprint(after[\"exact\"].sum(),after[\"ref_repeat\"].sum())",
+      "output": "2 4",
+      "lines": [
+        "Import Pandas.",
+        "Keep four incoming records in their original order.",
+        "Make a working review copy.",
+        "Mark both rows of identical pairs.",
+        "Mark every row sharing a payment reference.",
+        "Count flagged rows for each test separately."
+      ]
+    },
+    {
+      "code": "import pandas as pd\ns=pd.Series([80,80,50,70])\nprint(s.sum(),80+70)",
+      "output": "280 150",
+      "lines": [
+        "Load Pandas.",
+        "Enter all four recorded amounts.",
+        "Compare the file sum with one explicitly conditional scenario."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What kind of repeat matches every compared field?",
+      "id": "py-repeats-1",
+      "answer": "Exact repeat",
+      "explanation": "All compared values agree.",
+      "topic": "Separate identical records from repeated identifiers",
+      "lesson": "py-repeats",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Exact repeat",
+        "Partial match"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which method flags repeated DataFrame rows?",
+      "id": "py-repeats-2",
+      "answer": "duplicated",
+      "explanation": "The method returns a mask.",
+      "topic": "Separate identical records from repeated identifiers",
+      "lesson": "py-repeats",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Matching payment amounts prove that a transaction was replayed.",
+      "id": "py-repeats-3",
+      "answer": "False",
+      "explanation": "Customers can spend equal amounts.",
+      "topic": "Separate identical records from repeated identifiers",
+      "lesson": "py-repeats",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What evidence could resolve conflicting versions?",
+      "id": "py-repeats-4",
+      "answer": "Processor journal · Version number",
+      "explanation": "These identify source events and sequence.",
+      "topic": "Separate identical records from repeated identifiers",
+      "lesson": "py-repeats",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Processor journal",
+        "Version number",
+        "Row color"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Processor journal",
+        "Version number"
+      ]
+    },
+    {
+      "prompt": "How many exact repeat members occur in the P1 group?",
+      "id": "py-repeats-5",
+      "answer": "2",
+      "explanation": "Both copies match.",
+      "topic": "Separate identical records from repeated identifiers",
+      "lesson": "py-repeats",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Why does a key-only check flag P2?",
+      "id": "py-repeats-6",
+      "answer": "The reference repeats despite a price difference",
+      "explanation": "Only the selected field is compared.",
+      "topic": "Separate identical records from repeated identifiers",
+      "lesson": "py-repeats",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "The reference repeats despite a price difference",
+        "The amounts are equal"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What does duplicated() mark for a sequence of three identical rows by default?",
+      "id": "py-repeats-7",
+      "answer": "Last two",
+      "explanation": "The first occurrence is retained.",
+      "topic": "Separate identical records from repeated identifiers",
+      "lesson": "py-repeats",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Last two",
+        "First only"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Why can a newly generated unique import ID hide exact payment copies?",
+      "id": "py-repeats-8",
+      "answer": "That extra field differs on every row",
+      "explanation": "The comparison must reflect business fields.",
+      "topic": "Separate identical records from repeated identifiers",
+      "lesson": "py-repeats",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "That extra field differs on every row",
+        "It changes currency"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "How much separates the file sum and the conditional settlement in pesos?",
+      "id": "py-repeats-9",
+      "answer": "130",
+      "explanation": "Subtract 150 from 280.",
+      "topic": "Separate identical records from repeated identifiers",
+      "lesson": "py-repeats",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-repeats-trace-first",
+      "lesson": "py-repeats",
+      "topic": "Separate identical records from repeated identifiers",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(pd.Series([4,4,4,9]).duplicated(keep=False).sum())",
+      "source": "import pandas as pd\nprint(pd.Series([4,4,4,9]).duplicated(keep=False).sum())",
+      "answer": "3",
+      "explanation": "Every copy in the group belongs in review."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Produce a review queue for exact copies and conflicting versions without removing any rows.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"ref\":[\"P1\",\"P1\",\"P2\",\"P2\"],\"php\":[80,80,50,70]})\nafter=before.copy()\nafter[\"exact\"]=before.duplicated(keep=False)\nafter[\"ref_repeat\"]=before.duplicated([\"ref\"],keep=False)\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"ref\":[\"P1\",\"P1\",\"P2\",\"P2\"],\"php\":[80,80,50,70]})\nafter=before.copy()\nafter[\"exact\"]=before.duplicated(keep=False)\nafter[\"ref_repeat\"]=before.duplicated([\"ref\"],keep=False)\nprint(after[\"exact\"].sum(),after[\"ref_repeat\"].sum())",
+      "result": "2 4",
+      "why": "Count flagged rows for each test separately.",
+      "expected": "Compare with 2 4. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.duplicated(keep=False) flags every member of identical groups. Add subset=[\"ref\"] to check references alone. The default keep=\"first\" leaves the first occurrence unflagged.",
+      "hints": [
+        "An exact repeat matches every compared field. A key conflict shares an identifier across differing observations. A replay is a previously delivered event sent again.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"ref\":[\"P1\",\"P1\",\"P2\",\"P2\"],\"php\":[80,80,50,70]})\nafter=before.____()\nafter[\"exact\"]=before.duplicated(keep=False)\nafter[\"ref_repeat\"]=before.duplicated([\"ref\"],keep=False)\nprint(after[\"exact\"].sum(),after[\"ref_repeat\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "Count exact repeat members for amounts 4,4,4,9.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([4,4,4,9]).duplicated(keep=False).sum())",
+      "result": "3",
+      "why": "Every copy in the group belongs in review.",
+      "expected": "Compare with 3. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.duplicated(keep=False) flags every member of identical groups. Add subset=[\"ref\"] to check references alone. The default keep=\"first\" leaves the first occurrence unflagged.",
+      "hints": [
+        "Every copy in the group belongs in review.",
+        "Use duplicated() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([4,4,4,9]).____(keep=False).sum())"
+      ]
+    },
+    "second": {
+      "problem": "Show how many rows come after the first occurrence in IDs A,A,A,B.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series(list(\"AAAB\")).duplicated().sum())",
+      "result": "2",
+      "why": "By default the first occurrence stays unflagged.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.duplicated(keep=False) flags every member of identical groups. Add subset=[\"ref\"] to check references alone. The default keep=\"first\" leaves the first occurrence unflagged.",
+      "hints": [
+        "By default the first occurrence stays unflagged.",
+        "Use list() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series(____(\"AAAB\")).duplicated().sum())"
+      ]
+    },
+    "third": {
+      "problem": "Compare two rows with different IDs and equal amounts for full equality.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"id\":[1,2],\"php\":[90,90]})\nprint(d.duplicated(keep=False).sum())",
+      "result": "0",
+      "why": "Equal prices do not imply identical rows.",
+      "expected": "Compare with 0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.duplicated(keep=False) flags every member of identical groups. Add subset=[\"ref\"] to check references alone. The default keep=\"first\" leaves the first occurrence unflagged.",
+      "hints": [
+        "Equal prices do not imply identical rows.",
+        "Use duplicated() and check the inputs against the formula.",
+        "import pandas as pd\nd=pd.DataFrame({\"id\":[1,2],\"php\":[90,90]})\nprint(d.____(keep=False).sum())"
+      ]
+    },
+    "challenge": {
+      "problem": "Print the number of distinct references involved in repeats for A,B,B,C,C,C.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series(list(\"ABBCCC\"))\nprint(s[s.duplicated(keep=False)].nunique())",
+      "result": "2",
+      "why": "Count groups separately from affected rows.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.duplicated(keep=False) flags every member of identical groups. Add subset=[\"ref\"] to check references alone. The default keep=\"first\" leaves the first occurrence unflagged.",
+      "hints": [
+        "Count groups separately from affected rows.",
+        "Use list() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series(____(\"ABBCCC\"))\nprint(s[s.duplicated(keep=False)].nunique())"
+      ]
+    },
+    "debug": {
+      "problem": "Flag both entries for ID C when amounts differ. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nd=pd.DataFrame({\"id\":[\"C\",\"C\"],\"php\":[1,2]})\nprint(d.duplicated(keep=False).tolist())",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"id\":[\"C\",\"C\"],\"php\":[1,2]})\nprint(d.duplicated([\"id\"],keep=False).tolist())",
+      "result": "[True, True]",
+      "why": "Comparing all fields hides a conflicting ID.",
+      "expected": "Observed [False, False]. Expected [True, True]. Explain the difference.",
+      "alternative": "Check one source row by hand. df.duplicated(keep=False) flags every member of identical groups. Add subset=[\"ref\"] to check references alone. The default keep=\"first\" leaves the first occurrence unflagged.",
+      "hints": [
+        "df.duplicated(keep=False) flags every member of identical groups. Add subset=[\"ref\"] to check references alone. The default keep=\"first\" leaves the first occurrence unflagged.",
+        "Use duplicated() and check the inputs against the formula.",
+        "import pandas as pd\nd=pd.DataFrame({\"id\":[\"C\",\"C\"],\"php\":[1,2]})\nprint(d.____([\"id\"],keep=False).tolist())"
+      ]
+    },
+    "business": {
+      "problem": "Can accounting book ₱150 immediately? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([80,80,50,70])\nprint(s.sum(),80+70)",
+      "result": "280 150",
+      "why": "Hold the settlement figure. Request processor version history for P2 and replay evidence for P1. Keep both the ₱280 observed sum and the conditional scenario.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. df.duplicated(keep=False) flags every member of identical groups. Add subset=[\"ref\"] to check references alone. The default keep=\"first\" leaves the first occurrence unflagged.",
+      "hints": [
+        "An exact repeat matches every compared field. A key conflict shares an identifier across differing observations. A replay is a previously delivered event sent again.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\ns=____([80,80,50,70])\nprint(s.sum(),80+70)"
+      ]
+    }
+  },
+  "summary": "Hold the settlement figure. Request processor version history for P2 and replay evidence for P1. Keep both the ₱280 observed sum and the conditional scenario.",
+  "tip": "Comparing all fields hides a conflicting ID.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "ref",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "P1",
+            "80"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "P1",
+            "80"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "P2",
+            "50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "P2",
+            "70"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "ref",
+        "php",
+        "exact",
+        "ref_repeat"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "bool",
+        "bool"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "P1",
+            "80",
+            "True",
+            "True"
+          ],
+          "duplicate": true,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "P1",
+            "80",
+            "True",
+            "True"
+          ],
+          "duplicate": true,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "P2",
+            "50",
+            "False",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "P2",
+            "70",
+            "False",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

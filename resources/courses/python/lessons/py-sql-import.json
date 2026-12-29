@@ -1,0 +1,378 @@
+{
+  "slug": "py-sql-import",
+  "title": "Load a bounded SQL result",
+  "topic": "Load a bounded SQL result",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-json-import",
+  "goal": "Read a SQLite result with named columns, a bound filter and predictable order.",
+  "intro": "A local café records posted and void sales in one table. The cashier wants a check of posted receipts for the current example without changing the ledger.",
+  "discussion": "A database table stores rows under a schema. A query selects fields and records for a question. Start with an authorized read-only source and request only needed columns. The example builds a separate in-memory SQLite database from fictional values. Never point these setup commands at the SkillPath database. Bind values through parameters and keep the query structure fixed. Request an explicit order before interpreting row positions.",
+  "analogy": "A query is a written request to the records desk specifying the fields, eligibility rule and delivery order.",
+  "terms": "SELECT names the fields. FROM names the table. WHERE filters rows. ORDER BY specifies the sequence. A parameter fills a value position.",
+  "syntax": "pd.read_sql_query(sql, connection, params=(value,)) uses a question mark for a SQLite value. The trailing comma makes a one-element tuple. The connection exists only in this practice process.",
+  "dataframe": true,
+  "manual": "Posted receipt A contributes 250, B is void for 90 and C contributes 150. The source amount sum is 490. Posted receipts total 400. The difference equals the confirmed void.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "connect",
+    "to_sql",
+    "pd.read_sql_query",
+    "set_index",
+    "close",
+    "sum",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Should finance report 490 as posted receipts?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nimport sqlite3\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"state\":[\"posted\",\"void\",\"posted\"],\"php\":[250,90,150]})\ndb = sqlite3.connect(\":memory:\")\nbefore.to_sql(\"sales\",db,index=False)\nsql = \"SELECT id, state, php FROM sales WHERE state = ? ORDER BY id\"\nafter = pd.read_sql_query(sql,db,params=(\"posted\",)).set_index(\"id\",drop=False)\nbefore = before.set_index(\"id\",drop=False)\ndb.close()\nprint(after[\"php\"].sum())",
+      "output": "400",
+      "lines": [
+        "Import Pandas.",
+        "Import the bundled SQLite interface.",
+        "Create three fictional ledger events.",
+        "Open an isolated temporary database.",
+        "Write the practice table without a generated index.",
+        "Request defined fields and restrict one status in ID order.",
+        "Bind the posted value and preserve the ID as a field and label.",
+        "Set the original index to the same ID for comparison.",
+        "Close the temporary connection.",
+        "Sum eligible pesos."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndf = pd.read_sql_query(\"SELECT ? AS unit_php\",db,params=(80,))\ndb.close()\nprint(df.loc[0,\"unit_php\"])",
+      "output": "80",
+      "lines": [
+        "Load Pandas.",
+        "Load SQLite.",
+        "Open temporary storage.",
+        "Bind a value and name its result column with AS.",
+        "Release the temporary database.",
+        "Read the resulting scalar."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which SQL clause filters rows?",
+      "id": "py-sql-import-1",
+      "answer": "WHERE",
+      "explanation": "It defines eligibility.",
+      "topic": "Load a bounded SQL result",
+      "lesson": "py-sql-import",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Which SQL clause specifies row order?",
+      "id": "py-sql-import-2",
+      "answer": "ORDER BY",
+      "explanation": "A result has no guaranteed order without it.",
+      "topic": "Load a bounded SQL result",
+      "lesson": "py-sql-import",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "The example connects to the application database.",
+      "id": "py-sql-import-3",
+      "answer": "False",
+      "explanation": "The special name creates temporary storage.",
+      "topic": "Load a bounded SQL result",
+      "lesson": "py-sql-import",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which identifiers are selected for the posted ledger view?",
+      "id": "py-sql-import-4",
+      "answer": "A · C",
+      "explanation": "The middle event is void.",
+      "topic": "Load a bounded SQL result",
+      "lesson": "py-sql-import",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "A",
+        "C",
+        "B"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "prompt": "Which keyword argument supplies SQLite bound values here?",
+      "id": "py-sql-import-5",
+      "answer": "params",
+      "explanation": "Values are passed separately from query text.",
+      "topic": "Load a bounded SQL result",
+      "lesson": "py-sql-import",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Why include a trailing comma in (\"posted\",)?",
+      "id": "py-sql-import-6",
+      "answer": "Make a tuple",
+      "explanation": "Parentheses alone do not create a one-item tuple.",
+      "topic": "Load a bounded SQL result",
+      "lesson": "py-sql-import",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Make a tuple",
+        "End a SQL clause"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which method releases the connection?",
+      "id": "py-sql-import-7",
+      "answer": "close",
+      "explanation": "A closed temporary database is no longer needed.",
+      "topic": "Load a bounded SQL result",
+      "lesson": "py-sql-import",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What can AS control?",
+      "id": "py-sql-import-8",
+      "answer": "Output column name",
+      "explanation": "The alias becomes a field label.",
+      "topic": "Load a bounded SQL result",
+      "lesson": "py-sql-import",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Output column name",
+        "Database location"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Why specify individual fields instead of requesting every column?",
+      "id": "py-sql-import-9",
+      "answer": "Minimize unnecessary data",
+      "explanation": "Field choice controls exposure and volume.",
+      "topic": "Load a bounded SQL result",
+      "lesson": "py-sql-import",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Minimize unnecessary data",
+        "Guarantee no duplicates"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-sql-import-trace-first",
+      "lesson": "py-sql-import",
+      "topic": "Load a bounded SQL result",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nimport sqlite3\ndb=sqlite3.connect(\":memory:\")\nprint(pd.read_sql_query(\"SELECT 3 AS qty\",db).loc[0,\"qty\"])\ndb.close()",
+      "source": "import pandas as pd\nimport sqlite3\ndb=sqlite3.connect(\":memory:\")\nprint(pd.read_sql_query(\"SELECT 3 AS qty\",db).loc[0,\"qty\"])\ndb.close()",
+      "answer": "3",
+      "explanation": "The alias supplies a predictable label."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Read a SQLite result with named columns, a bound filter and predictable order.",
+      "starter": "import pandas as pd\nimport sqlite3\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"state\":[\"posted\",\"void\",\"posted\"],\"php\":[250,90,150]})\ndb = sqlite3.connect(\":memory:\")\nbefore.to_sql(\"sales\",db,index=False)\nsql = \"SELECT id, state, php FROM sales WHERE state = ? ORDER BY id\"\nafter = pd.read_sql_query(sql,db,params=(\"posted\",)).set_index(\"id\",drop=False)\nbefore = before.set_index(\"id\",drop=False)\ndb.close()\nprint(____)",
+      "solution": "import pandas as pd\nimport sqlite3\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"state\":[\"posted\",\"void\",\"posted\"],\"php\":[250,90,150]})\ndb = sqlite3.connect(\":memory:\")\nbefore.to_sql(\"sales\",db,index=False)\nsql = \"SELECT id, state, php FROM sales WHERE state = ? ORDER BY id\"\nafter = pd.read_sql_query(sql,db,params=(\"posted\",)).set_index(\"id\",drop=False)\nbefore = before.set_index(\"id\",drop=False)\ndb.close()\nprint(after[\"php\"].sum())",
+      "result": "400",
+      "why": "Sum eligible pesos.",
+      "expected": "Compare with 400. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_sql_query(sql, connection, params=(value,)) uses a question mark for a SQLite value. The trailing comma makes a one-element tuple. The connection exists only in this practice process.",
+      "hints": [
+        "SELECT names the fields. FROM names the table. WHERE filters rows. ORDER BY specifies the sequence. A parameter fills a value position.",
+        "Use connect() and check the inputs against the formula.",
+        "import pandas as pd\nimport sqlite3\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\"],\"state\":[\"posted\",\"void\",\"posted\"],\"php\":[250,90,150]})\ndb = sqlite3.____(\":memory:\")\nbefore.to_sql(\"sales\",db,index=False)\nsql = \"SELECT id, state, php FROM sales WHERE state = ? ORDER BY id\"\nafter = pd.read_sql_query(sql,db,params=(\"posted\",)).set_index(\"id\",drop=False)\nbefore = before.set_index(\"id\",drop=False)\ndb.close()\nprint(after[\"php\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "Select the constant 3 as qty in an in-memory connection and display its value.",
+      "starter": "",
+      "solution": "import pandas as pd\nimport sqlite3\ndb=sqlite3.connect(\":memory:\")\nprint(pd.read_sql_query(\"SELECT 3 AS qty\",db).loc[0,\"qty\"])\ndb.close()",
+      "result": "3",
+      "why": "The alias supplies a predictable label.",
+      "expected": "Compare with 3. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_sql_query(sql, connection, params=(value,)) uses a question mark for a SQLite value. The trailing comma makes a one-element tuple. The connection exists only in this practice process.",
+      "hints": [
+        "The alias supplies a predictable label.",
+        "Use connect() and check the inputs against the formula.",
+        "import pandas as pd\nimport sqlite3\ndb=sqlite3.____(\":memory:\")\nprint(pd.read_sql_query(\"SELECT 3 AS qty\",db).loc[0,\"qty\"])\ndb.close()"
+      ]
+    },
+    "second": {
+      "problem": "Bind the amount 120 and double it in a SELECT expression named total.",
+      "starter": "",
+      "solution": "import pandas as pd\nimport sqlite3\ndb=sqlite3.connect(\":memory:\")\nprint(pd.read_sql_query(\"SELECT ? * 2 AS total\",db,params=(120,)).loc[0,\"total\"])\ndb.close()",
+      "result": "240",
+      "why": "Only the numeric value is supplied separately.",
+      "expected": "Compare with 240. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_sql_query(sql, connection, params=(value,)) uses a question mark for a SQLite value. The trailing comma makes a one-element tuple. The connection exists only in this practice process.",
+      "hints": [
+        "Only the numeric value is supplied separately.",
+        "Use connect() and check the inputs against the formula.",
+        "import pandas as pd\nimport sqlite3\ndb=sqlite3.____(\":memory:\")\nprint(pd.read_sql_query(\"SELECT ? * 2 AS total\",db,params=(120,)).loc[0,\"total\"])\ndb.close()"
+      ]
+    },
+    "third": {
+      "problem": "Read a query returning two named scalar columns and show the shape.",
+      "starter": "",
+      "solution": "import pandas as pd\nimport sqlite3\ndb=sqlite3.connect(\":memory:\")\nprint(pd.read_sql_query(\"SELECT 2 AS qty, 5 AS rate\",db).shape)\ndb.close()",
+      "result": "(1, 2)",
+      "why": "Two selected values can belong to one record.",
+      "expected": "Compare with (1, 2). Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_sql_query(sql, connection, params=(value,)) uses a question mark for a SQLite value. The trailing comma makes a one-element tuple. The connection exists only in this practice process.",
+      "hints": [
+        "Two selected values can belong to one record.",
+        "Use connect() and check the inputs against the formula.",
+        "import pandas as pd\nimport sqlite3\ndb=sqlite3.____(\":memory:\")\nprint(pd.read_sql_query(\"SELECT 2 AS qty, 5 AS rate\",db).shape)\ndb.close()"
+      ]
+    },
+    "challenge": {
+      "problem": "Create an in-memory stock table of quantities 3 and 9. Read only rows exceeding 5 and show the surviving quantity.",
+      "starter": "",
+      "solution": "import pandas as pd\nimport sqlite3\ndb=sqlite3.connect(\":memory:\")\npd.DataFrame({\"qty\":[3,9]}).to_sql(\"stock\",db,index=False)\nprint(pd.read_sql_query(\"SELECT qty FROM stock WHERE qty > ?\",db,params=(5,)).loc[0,\"qty\"])\ndb.close()",
+      "result": "9",
+      "why": "The database filters records before transferring the selected rows.",
+      "expected": "Compare with 9. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_sql_query(sql, connection, params=(value,)) uses a question mark for a SQLite value. The trailing comma makes a one-element tuple. The connection exists only in this practice process.",
+      "hints": [
+        "The database filters records before transferring the selected rows.",
+        "Use connect() and check the inputs against the formula.",
+        "import pandas as pd\nimport sqlite3\ndb=sqlite3.____(\":memory:\")\npd.DataFrame({\"qty\":[3,9]}).to_sql(\"stock\",db,index=False)\nprint(pd.read_sql_query(\"SELECT qty FROM stock WHERE qty > ?\",db,params=(5,)).loc[0,\"qty\"])\ndb.close()"
+      ]
+    },
+    "debug": {
+      "problem": "Display a SQL result aliased as fee. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nimport sqlite3\ndb=sqlite3.connect(\":memory:\")\nprint(pd.read_sql_query(\"SELECT 30 AS fee\",db).loc[0,\"fees\"])",
+      "solution": "import pandas as pd\nimport sqlite3\ndb=sqlite3.connect(\":memory:\")\nprint(pd.read_sql_query(\"SELECT 30 AS fee\",db).loc[0,\"fee\"])\ndb.close()",
+      "result": "30",
+      "why": "The selected alias is singular. A plural DataFrame lookup raises KeyError.",
+      "expected": "Observed KeyError: 'fees'. Expected 30. Explain the difference.",
+      "alternative": "Check one source row by hand. pd.read_sql_query(sql, connection, params=(value,)) uses a question mark for a SQLite value. The trailing comma makes a one-element tuple. The connection exists only in this practice process.",
+      "hints": [
+        "pd.read_sql_query(sql, connection, params=(value,)) uses a question mark for a SQLite value. The trailing comma makes a one-element tuple. The connection exists only in this practice process.",
+        "Use connect() and check the inputs against the formula.",
+        "import pandas as pd\nimport sqlite3\ndb=sqlite3.____(\":memory:\")\nprint(pd.read_sql_query(\"SELECT 30 AS fee\",db).loc[0,\"fee\"])\ndb.close()"
+      ]
+    },
+    "business": {
+      "problem": "Should finance report 490 as posted receipts? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nimport sqlite3\ndb = sqlite3.connect(\":memory:\")\ndf = pd.read_sql_query(\"SELECT ? AS unit_php\",db,params=(80,))\ndb.close()\nprint(df.loc[0,\"unit_php\"])",
+      "result": "80",
+      "why": "Use 400 for posted revenue and retain the void in the source. Check the status definition and cut-off before sharing.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. pd.read_sql_query(sql, connection, params=(value,)) uses a question mark for a SQLite value. The trailing comma makes a one-element tuple. The connection exists only in this practice process.",
+      "hints": [
+        "SELECT names the fields. FROM names the table. WHERE filters rows. ORDER BY specifies the sequence. A parameter fills a value position.",
+        "Use connect() and check the inputs against the formula.",
+        "import pandas as pd\nimport sqlite3\ndb = sqlite3.____(\":memory:\")\ndf = pd.read_sql_query(\"SELECT ? AS unit_php\",db,params=(80,))\ndb.close()\nprint(df.loc[0,\"unit_php\"])"
+      ]
+    }
+  },
+  "summary": "Use 400 for posted revenue and retain the void in the source. Check the status definition and cut-off before sharing.",
+  "tip": "The selected alias is singular. A plural DataFrame lookup raises KeyError.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "id",
+        "state",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "A",
+          "cells": [
+            "A",
+            "posted",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "B",
+          "cells": [
+            "B",
+            "void",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "C",
+          "cells": [
+            "C",
+            "posted",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "id",
+        "state",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "A",
+          "cells": [
+            "A",
+            "posted",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "C",
+          "cells": [
+            "C",
+            "posted",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

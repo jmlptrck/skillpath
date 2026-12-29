@@ -1,0 +1,246 @@
+{
+  "slug": "sql-aggregate",
+  "title": "Summarize quantities without changing the denominator",
+  "topic": "Summarize quantities without changing the denominator",
+  "language": "php",
+  "minutes": 45,
+  "requires": "sql-order",
+  "goal": "Distinguish item counts, measured counts and total units.",
+  "intro": "The buyer divided stock by four products even though one had no count.",
+  "discussion": "An aggregate reduces many records to a summary. COUNT(*) counts rows. COUNT(qty), SUM(qty) and AVG(qty) ignore NULL inputs. Five plus two plus five is twelve. Three measured items give a mean of four. Dividing by all four gives three and silently treats the missing count as zero. When no values qualify, SUM returns NULL in SQLite.",
+  "terms": "An aggregate summarizes records. DISTINCT keeps different values. Coverage compares measured records with eligible ones.",
+  "analogy": "An attendance sheet distinguishes enrolled students from students who took the exam.",
+  "syntax": "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+  "examples": [
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT SUM(qty) FROM items\")->fetchColumn();",
+      "log": [
+        "12"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "Sum the three recorded counts."
+      ],
+      "output": "12"
+    },
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT AVG(qty) FROM items\")->fetchColumn();",
+      "log": [
+        "4"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "Divide twelve by the three nonmissing counts."
+      ],
+      "output": "4"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Sum the three recorded counts.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT SUM(qty) FROM ____",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT SUM(qty) FROM items\")->fetchColumn();",
+      "expected": "12",
+      "why": "Sum the three recorded counts.",
+      "hints": [
+        "An aggregate summarizes records. DISTINCT keeps different values. Coverage compares measured records with eligible ones.",
+        "Sum the three recorded counts.",
+        "echo $db->query(\"SELECT SUM(qt…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Divide twelve by the three nonmissing counts."
+    },
+    "first": {
+      "problem": "Calculate the number of missing counts by subtraction.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT COUNT(*)-COUNT(qty) FROM items\")->fetchColumn();",
+      "expected": "1",
+      "why": "Subtract measured rows from the full population.",
+      "hints": [
+        "An aggregate summarizes records. DISTINCT keeps different values. Coverage compares measured records with eligible ones.",
+        "Subtract measured rows from the full population.",
+        "echo $db->query(\"SELECT COUNT(*)-COU…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Divide twelve by the three nonmissing counts."
+    },
+    "second": {
+      "problem": "Count distinct known quantities.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT COUNT(DISTINCT qty) FROM items\")->fetchColumn();",
+      "expected": "2",
+      "why": "The value five occurs twice but contributes once.",
+      "hints": [
+        "An aggregate summarizes records. DISTINCT keeps different values. Coverage compares measured records with eligible ones.",
+        "The value five occurs twice but contributes once.",
+        "echo $db->query(\"SELECT COUNT(DISTIN…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Divide twelve by the three nonmissing counts."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT COUNT(*) FROM items\")->fetchColumn();",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT COUNT(qty) FROM items\")->fetchColumn();",
+      "expected": "3",
+      "why": "The buyer asked how many counts were measured.",
+      "hints": [
+        "An aggregate summarizes records. DISTINCT keeps different values. Coverage compares measured records with eligible ones.",
+        "The buyer asked how many counts were measured.",
+        "echo $db->query(\"SELECT COUNT(q…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Divide twelve by the three nonmissing counts."
+    },
+    "challenge": {
+      "problem": "Calculate coverage as a whole percent using 100 times measured count divided by all cards.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT 100*COUNT(qty)/COUNT(*) FROM items\")->fetchColumn();",
+      "expected": "75",
+      "why": "Three out of four records have counts. This fixture divides evenly.",
+      "hints": [
+        "An aggregate summarizes records. DISTINCT keeps different values. Coverage compares measured records with eligible ones.",
+        "Three out of four records have counts. This fixture divides evenly.",
+        "echo $db->query(\"SELECT 100*COUNT(qty)…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Divide twelve by the three nonmissing counts."
+    }
+  },
+  "tip": "The buyer asked how many counts were measured.",
+  "summary": "An aggregate reduces many records to a summary. Sum the three recorded counts.",
+  "questions": [
+    {
+      "prompt": "What does COUNT(*) include that COUNT(qty) omits?",
+      "answer": "Rows with NULL quantities",
+      "lesson": "sql-aggregate",
+      "topic": "Summarize quantities without changing the denominator",
+      "difficulty": "Easy",
+      "explanation": "COUNT of an expression skips NULL.",
+      "format": "choice",
+      "choices": [
+        "Rows with NULL quantities",
+        "Rows with zero"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-aggregate-1"
+    },
+    {
+      "prompt": "Which aggregate reports the arithmetic mean?",
+      "answer": "AVG",
+      "lesson": "sql-aggregate",
+      "topic": "Summarize quantities without changing the denominator",
+      "difficulty": "Easy",
+      "explanation": "AVG divides the sum by the number of measured values.",
+      "format": "choice",
+      "choices": [
+        "AVG",
+        "SUM"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-aggregate-2"
+    },
+    {
+      "prompt": "Which aggregate returns the largest observed quantity?",
+      "answer": "MAX",
+      "lesson": "sql-aggregate",
+      "topic": "Summarize quantities without changing the denominator",
+      "difficulty": "Easy",
+      "explanation": "Maximum chooses the high endpoint.",
+      "format": "choice",
+      "choices": [
+        "MAX",
+        "MIN"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-aggregate-3"
+    },
+    {
+      "prompt": "Does DISTINCT count a repeated five twice?",
+      "answer": "No",
+      "lesson": "sql-aggregate",
+      "topic": "Summarize quantities without changing the denominator",
+      "difficulty": "Moderate",
+      "explanation": "It removes repeats within the expression.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-aggregate-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT COUNT(*)-COUNT(qty) FROM items\")->fetchColumn();",
+      "answer": "1",
+      "lesson": "sql-aggregate",
+      "topic": "Summarize quantities without changing the denominator",
+      "difficulty": "Moderate",
+      "explanation": "Subtract measured rows from the full population.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT COUNT(*)-COUNT(qty) FROM items\")->fetchColumn();",
+      "id": "sql-aggregate-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT COUNT(DISTINCT qty) FROM items\")->fetchColumn();",
+      "answer": "2",
+      "lesson": "sql-aggregate",
+      "topic": "Summarize quantities without changing the denominator",
+      "difficulty": "Moderate",
+      "explanation": "The value five occurs twice but contributes once.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT COUNT(DISTINCT qty) FROM items\")->fetchColumn();",
+      "id": "sql-aggregate-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT 100*COUNT(qty)/COUNT(*) FROM items\")->fetchColumn();",
+      "answer": "75",
+      "lesson": "sql-aggregate",
+      "topic": "Summarize quantities without changing the denominator",
+      "difficulty": "Moderate",
+      "explanation": "Three out of four records have counts. This fixture divides evenly.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT 100*COUNT(qty)/COUNT(*) FROM items\")->fetchColumn();",
+      "id": "sql-aggregate-7"
+    },
+    {
+      "prompt": "Summarize quantities without changing the denominator · Which ending gives 3?\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");",
+      "answer": "echo $db->query(\"SELECT COUNT(qty) FROM items\")->fetchColumn();",
+      "lesson": "sql-aggregate",
+      "topic": "Summarize quantities without changing the denominator",
+      "difficulty": "Hard",
+      "explanation": "The buyer asked how many counts were measured.",
+      "format": "choice",
+      "choices": [
+        "echo $db->query(\"SELECT COUNT(qty) FROM items\")->fetchColumn();",
+        "echo $db->query(\"SELECT COUNT(*) FROM items\")->fetchColumn();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-aggregate-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 12. Keep the spelling used in the first worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT ____(qty) FROM items\")->fetchColumn();",
+      "answer": "SUM",
+      "lesson": "sql-aggregate",
+      "topic": "Summarize quantities without changing the denominator",
+      "difficulty": "Hard",
+      "explanation": "Sum the three recorded counts.",
+      "format": "text",
+      "id": "sql-aggregate-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 4. Keep the spelling used in the second worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT ____(qty) FROM items\")->fetchColumn();",
+      "answer": "AVG",
+      "lesson": "sql-aggregate",
+      "topic": "Summarize quantities without changing the denominator",
+      "difficulty": "Hard",
+      "explanation": "Divide twelve by the three nonmissing counts.",
+      "format": "text",
+      "id": "sql-aggregate-10"
+    }
+  ],
+  "flow": [
+    "Temporary SQLite database",
+    "echo $db->query(\"SELECT SUM(qty) FROM items\")->fetchColumn();",
+    "12"
+  ]
+}

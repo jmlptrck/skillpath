@@ -1,0 +1,435 @@
+{
+  "slug": "py-alert-sequence",
+  "title": "Find a collective refund anomaly",
+  "topic": "Find a collective refund anomaly",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-alert-context",
+  "goal": "Use ordered rolling windows to detect a run of small adjustments.",
+  "intro": "A restaurant reviews consecutive adjustments at one terminal. Each refund below ₱100 is individually routine. Operations requests a review when the latest three events contain more than ₱200 in refunds. The extract is in event order.",
+  "discussion": "A collective anomaly is visible only across a run. Choose a window matching the policy. Three transactions and three minutes describe different risks. Preserve true order with timestamps and a tie-breaker. Group by terminal when several are present. Overlapping windows may describe one incident, so link related alerts during review.",
+  "terms": "A rolling sum at event t adds the current value and preceding values in the window. A complete three-event window needs three observed entries. A zero is an observed event without a refund.",
+  "analogy": "One drip may be ordinary. A series of drips in the same place calls for a pipe inspection.",
+  "syntax": "Use a three-row trailing window and require all three observations. The first two empty results indicate insufficient history. Sum positive refund magnitudes under this extract's convention.",
+  "manual": "Refund magnitudes are 0, 70, 80, 75 and 0. Complete sums are 150, 225 and 155. Event four closes the one qualifying window even though no refund exceeds 100.",
+  "decision": "Should the supervisor conclude that the cashier acted improperly?",
+  "summary": "No. Inspect the three linked refunds and any shared order, service incident or terminal retry. A cancelled group reservation could explain the sequence.",
+  "tip": "A two-event window omits one adjustment from each policy comparison. Trace the end of the qualifying run.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "sum",
+    "print",
+    "tolist",
+    "max",
+    "rolling",
+    "notna",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(after[\"last_three\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use a three-row trailing window and require all three observations. The first two empty results indicate insufficient history. Sum positive refund magnitudes under this extract's convention.",
+        "Read each sum at the event closing its window."
+      ],
+      "output": "[nan, nan, 150.0, 225.0, 155.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(after.loc[after[\"last_three\"]>200,\"event\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use a three-row trailing window and require all three observations. The first two empty results indicate insufficient history. Sum positive refund magnitudes under this extract's convention.",
+        "Locate the closing event of the qualifying sequence."
+      ],
+      "output": "[4]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Use ordered rolling windows to detect a run of small adjustments.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\n____\nprint(after[\"last_three\"].tolist())",
+      "expected": "Check your result against [nan, nan, 150.0, 225.0, 155.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A rolling sum at event t adds the current value and preceding values in the window. A complete three-event window needs three observed entries. A zero is an observed event without a refund.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = ____\nprint(after[\"last_three\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(after[\"last_three\"].tolist())",
+      "result": "[nan, nan, 150.0, 225.0, 155.0]",
+      "why": "Use a three-row trailing window and require all three observations. The first two empty results indicate insufficient history. Sum positive refund magnitudes under this extract's convention.",
+      "alternative": "Locate the closing event of the qualifying sequence."
+    },
+    "first": {
+      "problem": "Calculate the largest individual refund.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nprint(____)",
+      "expected": "Check your result against 80. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare with the separate individual threshold.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nprint(before[\"refund\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nprint(before[\"refund\"].max())",
+      "result": "80",
+      "why": "Compare with the separate individual threshold.",
+      "alternative": "Refund magnitudes are 0, 70, 80, 75 and 0. Complete sums are 150, 225 and 155. Event four closes the one qualifying window even though no refund exceeds 100."
+    },
+    "second": {
+      "problem": "Count complete rolling totals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(____)",
+      "expected": "Check your result against 3. Explain what changed and what stayed the same.",
+      "hints": [
+        "Early positions lack enough history.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(after[\"last_three\"].____().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(after[\"last_three\"].notna().sum())",
+      "result": "3",
+      "why": "Early positions lack enough history.",
+      "alternative": "Refund magnitudes are 0, 70, 80, 75 and 0. Complete sums are 150, 225 and 155. Event four closes the one qualifying window even though no refund exceeds 100."
+    },
+    "third": {
+      "problem": "Read the largest complete window.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(____)",
+      "expected": "Check your result against 225.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Locate the peak run total.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(after[\"last_three\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(after[\"last_three\"].max())",
+      "result": "225.0",
+      "why": "Locate the peak run total.",
+      "alternative": "Refund magnitudes are 0, 70, 80, 75 and 0. Complete sums are 150, 225 and 155. Event four closes the one qualifying window even though no refund exceeds 100."
+    },
+    "challenge": {
+      "problem": "Compute the total refund across the full ledger. Why must rolling sums stay out of this calculation?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nprint(____)",
+      "expected": "Check your result against 225. Explain what changed and what stayed the same.",
+      "hints": [
+        "An event can appear in several rolling windows.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nprint(before[\"refund\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nprint(before[\"refund\"].sum())",
+      "result": "225",
+      "why": "An event can appear in several rolling windows.",
+      "alternative": "Refund magnitudes are 0, 70, 80, 75 and 0. Complete sums are 150, 225 and 155. Event four closes the one qualifying window even though no refund exceeds 100."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Use ordered rolling windows to detect a run of small adjustments.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(2).sum()\nprint(after[\"last_three\"].tolist())",
+      "expected": "Observed [nan, 70.0, 150.0, 155.0, 75.0]. Expected [nan, nan, 150.0, 225.0, 155.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A rolling sum at event t adds the current value and preceding values in the window. A complete three-event window needs three observed entries. A zero is an observed event without a refund.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\n____\nprint(after[\"last_three\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(after[\"last_three\"].tolist())",
+      "result": "[nan, nan, 150.0, 225.0, 155.0]",
+      "why": "A two-event window omits one adjustment from each policy comparison. Trace the end of the qualifying run.",
+      "alternative": "Use a three-row trailing window and require all three observations. The first two empty results indicate insufficient history. Sum positive refund magnitudes under this extract's convention."
+    },
+    "business": {
+      "problem": "Should the supervisor conclude that the cashier acted improperly? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Locate the closing event of the qualifying sequence.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(after.loc[after[\"last_three\"]>200,\"event\"].tolist())",
+      "result": "[4]",
+      "why": "No. Inspect the three linked refunds and any shared order, service incident or terminal retry. A cancelled group reservation could explain the sequence.",
+      "alternative": "Refund magnitudes are 0, 70, 80, 75 and 0. Complete sums are 150, 225 and 155. Event four closes the one qualifying window even though no refund exceeds 100."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-alert-sequence-1",
+      "lesson": "py-alert-sequence",
+      "topic": "Find a collective refund anomaly",
+      "prompt": "What is unusual in this example?",
+      "answer": "A sequence of refunds",
+      "explanation": "The combined amount crosses the review limit.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "A sequence of refunds",
+        "Each refund alone"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-sequence-2",
+      "lesson": "py-alert-sequence",
+      "topic": "Find a collective refund anomaly",
+      "prompt": "What event closes the largest three-row sum?",
+      "answer": "4",
+      "explanation": "Events two through four total 225.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-sequence-3",
+      "lesson": "py-alert-sequence",
+      "topic": "Find a collective refund anomaly",
+      "prompt": "Can a rolling window represent three events without representing three minutes?",
+      "answer": "Yes",
+      "explanation": "Event spacing can vary.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-sequence-4",
+      "lesson": "py-alert-sequence",
+      "topic": "Find a collective refund anomaly",
+      "prompt": "What should be preserved before rolling?",
+      "answer": "Terminal identity · Event order",
+      "explanation": "Sequence and grouping define the comparison.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Terminal identity",
+        "Event order",
+        "Descending refund size"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Terminal identity",
+        "Event order"
+      ]
+    },
+    {
+      "id": "py-alert-sequence-5",
+      "lesson": "py-alert-sequence",
+      "topic": "Find a collective refund anomaly",
+      "prompt": "Why are the first two totals missing?",
+      "answer": "Incomplete window",
+      "explanation": "Three observations are required.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Incomplete window",
+        "Confirmed zero refund totals"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-sequence-6",
+      "lesson": "py-alert-sequence",
+      "topic": "Find a collective refund anomaly",
+      "prompt": "What argument sets the minimum required observations?",
+      "answer": "min_periods",
+      "explanation": "It controls when a result appears.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-sequence-7",
+      "lesson": "py-alert-sequence",
+      "topic": "Find a collective refund anomaly",
+      "prompt": "Does adding overlapping window totals reproduce refund value reliably?",
+      "answer": "No",
+      "explanation": "The same event can be counted repeatedly.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-sequence-8",
+      "lesson": "py-alert-sequence",
+      "topic": "Find a collective refund anomaly",
+      "prompt": "What is the last complete window's sum?",
+      "answer": "155",
+      "explanation": "Add 80, 75 and zero.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-sequence-trace-first",
+      "lesson": "py-alert-sequence",
+      "topic": "Find a collective refund anomaly",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nprint(before[\"refund\"].max())",
+      "answer": "80",
+      "explanation": "Compare with the separate individual threshold.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nprint(before[\"refund\"].max())"
+    },
+    {
+      "id": "py-alert-sequence-trace-third",
+      "lesson": "py-alert-sequence",
+      "topic": "Find a collective refund anomaly",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(after[\"last_three\"].max())",
+      "answer": "225.0",
+      "explanation": "Locate the peak run total.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[1,2,3,4,5],\"refund\":[0,70,80,75,0]})\nafter = before.copy()\nafter[\"last_three\"] = before[\"refund\"].rolling(3,min_periods=3).sum()\nprint(after[\"last_three\"].max())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "event",
+        "refund"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2",
+            "70"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3",
+            "80"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "4",
+            "75"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "5",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "event",
+        "refund",
+        "last_three"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1.0",
+            "0.0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2.0",
+            "70.0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3.0",
+            "80.0",
+            "150.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "4.0",
+            "75.0",
+            "225.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "5.0",
+            "0.0",
+            "155.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -9,7 +9,15 @@
     if ($phpLesson) {
         $file = 'lesson.php';
     }
-    $exampleFile = $javascript ? 'app.js' : $file;
+    $python = $language === 'python';
+    $exampleFile = $language === 'powershell' ? 'PowerShell' : ($python ? 'Python 3.12' : ($javascript ? 'app.js' : $file));
+    $activities = ['guided' => 'Guided activity', 'first' => 'Independent exercise 1', 'second' => 'Independent exercise 2'];
+    if ($python) {
+        $download = fn ($file) => route('python.material', ['lesson' => $lesson->slug, 'file' => $file]);
+        $activities['third'] = 'Independent exercise 3';
+        $activities['business'] = 'Business decision';
+    }
+    $activities += ['debug' => 'Debugging lab', 'challenge' => 'Extra challenge'];
     $sections = ['start' => 'Setup', 'concept' => 'How it works', 'examples' => 'Examples', 'practice' => 'Exercises', 'recap' => 'Cheat sheet', 'complete' => 'Quiz'];
 @endphp
 <div class="lesson-body">
@@ -19,6 +27,8 @@
         <p class="muted mt-3 text-sm">Prerequisite:
             @if ($previous)
                 <a class="text-link" href="{{ route('lessons.show', ['lesson' => $previous->slug]) }}" wire:navigate>{{ $previous->title }}</a>
+            @elseif ($python)
+                None. Start by reading the examples as simple calculations.
             @else
                 None. You only need a browser and a plain text editor.
             @endif
@@ -30,6 +40,14 @@
         @endforeach
     </nav>
     <p>{{ $guide['intro'] }}</p>
+    @if ($python)
+        @include('course.python-setup')
+        <a class="text-link" href="{{ route('python.toolkit') }}" wire:navigate>Python reference and debugging lab</a>
+    @elseif ($lesson->module->number === 8)
+        @include('course.git-setup')
+    @elseif ($lesson->module->number >= 9 && $phpLesson)
+        @include('course.framework-setup')
+    @else
     <details id="start" @if ($lesson->position % 1000 === 1 || $terminal || $tailwind || $missingFileLab || $javascript || $phpLesson) open @endif>
         <summary>Where to work</summary>
         <p>Create a folder called <strong>SkillPathPractice</strong> outside the Laravel project. Inside it, make a separate folder named <strong>{{ $lesson->slug }}</strong> for this lesson. In Notepad choose File → Save As, select All files, choose UTF-8 and save as <strong>{{ $file }}</strong> inside that folder.</p>
@@ -37,6 +55,9 @@
             <p>Use a fresh folder without index.html or index.php. The PHP server may send an index page instead of a missing-file error. Stop the previous server with Ctrl+C, then start it in this lesson’s folder.</p>
         @endif
         @if ($phpLesson)
+            @if ($lesson->module->number === 7)
+                <p>Check <code>php -m</code> for pdo_sqlite. This driver runs SQL inside PHP. Each example uses its own temporary database in memory. Keep the connection string exactly as shown. Start each exercise with the supplied setup.</p>
+            @endif
             <p>Save as UTF-8 without a byte order mark. Put only one complete example or solution in lesson.php at a time, including the opening tag. Type <code>powershell</code> into the folder address bar in File Explorer and press Enter. Run these commands in that window.</p>
             @if ($guide['web'] ?? false)
                 <p>Save the following form as <strong>form.html</strong> beside lesson.php. Each name supplies a query key. The form uses GET and sends its values to lesson.php. Use fictional data only. Stop any earlier practice listener on port 8081.</p>
@@ -76,23 +97,49 @@ npx.cmd @tailwindcss/cli -i ./input.css -o ./output.css --watch</code></pre>
         @endif
     </details>
 
+    @endif
     <details id="concept" open>
         <summary>How it works</summary>
         <p>{{ $guide['discussion'] }}</p>
         <p class="my-4 border-l-4 border-indigo-400 pl-4 font-medium">{{ $guide['analogy'] }}</p>
         <p><strong>Vocabulary.</strong> {{ $guide['terms'] }}</p>
         <p class="mt-3"><strong>Reading the symbols.</strong> {{ $guide['syntax'] }}</p>
-        @include('course.diagram')
+        @isset($guide['manual'])
+            <section class="my-4 rounded-xl bg-indigo-50 p-4 dark:bg-indigo-500/10">
+                <h3 class="font-bold">Work it out by hand</h3>
+                <p class="mt-2">{{ $guide['manual'] }}</p>
+            </section>
+        @endisset
+        @if ($python)
+            <p class="mt-4 font-semibold">{{ $guide['decision'] }}</p>
+            @include('course.functions')
+        @else
+            @include('course.diagram')
+        @endif
     </details>
     <details id="examples" open>
         <summary>Worked examples</summary>
         @foreach ($guide['examples'] as $example)
             <section class="mt-5 space-y-3">
                 <h3 class="eyebrow">Example {{ $loop->iteration }} · {{ $terminal ? 'PowerShell' : ($lesson->slug === 'file-paths' && $loop->last ? 'pages/fees.html' : $exampleFile) }}</h3>
-                <pre><code class="language-{{ $language }}">{{ $example['code'] }}</code></pre>
+                @if ($loop->first && isset($guide['frames']))
+                    <div class="grid gap-4 lg:grid-cols-2">
+                        <div class="min-w-0">
+                            <pre><code class="language-python">{{ $example['code'] }}</code></pre>
+                            <a class="text-link" href="{{ $download($lesson->slug.'.csv') }}" download>Download input CSV</a>
+                            <p class="muted text-sm">The CSV includes row_index to preserve labels. Blank numeric fields indicate missing readings. The code recreates the small input directly.</p>
+                        </div>
+                        <x-frame-comparison :frames="$guide['frames']" />
+                    </div>
+                @else
+                    <pre><code class="language-{{ $language }}">{{ $example['code'] }}</code></pre>
+                @endif
                 @isset($example['query'])
                     <p>Test address <code>http://127.0.0.1:8081/lesson.php{{ $example['query'] }}</code></p>
                 @endisset
+                @if ($loop->first && isset($guide['chart']))
+                    @include('course.chart', ['chart' => $guide['chart']])
+                @endif
                 <details>
                     <summary>Explain each line</summary>
                     <ol class="list-decimal space-y-2 pl-6">
@@ -101,7 +148,7 @@ npx.cmd @tailwindcss/cli -i ./input.css -o ./output.css --watch</code></pre>
                 </details>
                 <div class="rounded-xl bg-teal-50 p-4 text-sm leading-6 dark:bg-teal-500/10">
                     <strong>Expected result</strong>
-                    <p>{{ $example['output'] }}</p>
+                    <p class="whitespace-pre-wrap">{{ $example['output'] }}</p>
                 </div>
                 @if ($language === 'html' && !$tailwind && in_array($lesson->module->number, [2, 3], true) && !str_contains($example['code'], '<img'))
                     <iframe sandbox class="h-44 w-full rounded-xl border bg-white" title="Rendered example {{ $loop->iteration }}" srcdoc="&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'&quot;&gt;{{ $example['code'] }}"></iframe>
@@ -109,21 +156,29 @@ npx.cmd @tailwindcss/cli -i ./input.css -o ./output.css --watch</code></pre>
             </section>
         @endforeach
     </details>
+    @if ($python)
+        @if ($lesson->module->number === 9)
+            @include('course.feature-comparison')
+        @endif
+        @include('course.datasets', ['cases' => (new App\Learning\CourseCatalog('python'))->cases($lesson->module->number)])
+    @endif
     <h2 id="practice">Practice on your computer</h2>
     <p>Predict the result, then try your own solution. Use the setup above, compare your result and save the code or command with your observations. SkillPath stores your work as text. It does not run or automatically grade it.</p>
-    @foreach (['guided' => 'Guided activity', 'first' => 'Independent exercise 1', 'second' => 'Independent exercise 2', 'debug' => 'Debugging lab', 'challenge' => 'Extra challenge'] as $key => $label)
+    @foreach ($activities as $key => $label)
         @include('course.exercise', ['task' => $guide['tasks'][$key], 'work' => $submissions->get($key)])
     @endforeach
     <details open id="recap">
         <summary>Summary and cheat sheet</summary>
         <p>{{ $guide['summary'] }}</p>
-        <p class="mt-3"><strong>Common pitfall:</strong> {{ $guide['tasks']['debug']['problem'] }}</p>
-        <p class="my-3"><strong>Good habit:</strong> {{ $guide['tip'] }}</p>
+        <p class="mt-3"><strong>Common pitfall:</strong> {{ $python ? $guide['tasks']['debug']['why'] : $guide['tasks']['debug']['problem'] }}</p>
+        @unless ($python)
+            <p class="my-3"><strong>Good habit:</strong> {{ $guide['tip'] }}</p>
+        @endunless
         <p>{{ $guide['syntax'] }}</p>
         @if ($next)
             <p class="mt-4 text-sm font-semibold">Next lesson: {{ $next->title }}</p>
         @else
-            <a class="text-link mt-4" href="{{ route('paths.show', ['path' => 'laravel']) }}" wire:navigate>Review your progress and explore the storefront track</a>
+            <a class="text-link mt-4" href="{{ route('paths.show', ['path' => $path->slug]) }}" wire:navigate>Review your progress and explore the original track</a>
         @endif
     </details>
 </div>

@@ -1,0 +1,405 @@
+{
+  "slug": "py-line-economics",
+  "title": "Build revenue, expense and margin columns",
+  "topic": "Build revenue, expense and margin columns",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-cleaning-log",
+  "goal": "Calculate discounted revenue and profit at the correct grain, then reconcile the overall margin.",
+  "intro": "A market stall sells two ₱100 meals on one ticket and one ₱300 platter on another. The meal ticket gets a 10% discount. Each ticket has a packaging fee paid by the stall.",
+  "discussion": "Convert price strings before arithmetic. Multiply price by pieces for gross value. Discounts reduce what the customer pays. Include per-piece costs once per unit and packaging once per ticket. These are the only expenses in this simplified case. Avoid repeating ticket charges across lines. Divide aggregate profit by aggregate revenue for a portfolio margin. If revenue is zero, leave margin undefined and explain the reason.",
+  "terms": "A calculated column derives a value from each row. Margin is profit per peso of revenue. Markup instead divides by cost.",
+  "analogy": "Calculate the remaining contents of a cash drawer after promotions and supplier payments.",
+  "syntax": "Subtract all listed expenses from discounted sales. Brackets select the newly created columns on the working table.",
+  "manual": "Ticket one brings 2 × 100 × (1 − 0.10) = 180. Costs are 2 × 60 + 10 = 130. Profit is 50. Ticket two brings 300 and costs 200 + 10 = 210. Total profit is 140 on 480, or 29.17%.",
+  "decision": "Which ticket contributes more pesos and what margin should the owner use?",
+  "summary": "The platter contributes ₱90 versus ₱50. Quote a combined 29.17% on the listed expenses only. Rent or wages would reduce the result if applicable.",
+  "tip": "Using gross sales restores money waived at checkout. Trace the discount before explaining profit.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "pd.to_numeric",
+    "tolist",
+    "sum",
+    "round",
+    "int",
+    "loc",
+    "len"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(after[\"profit\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Convert the price text and multiply within each ticket.",
+        "A discount of 0.1 retains 90 percent of gross sales.",
+        "Scale the unit cost but add packaging only once.",
+        "Subtract all listed expenses from discounted sales. Brackets select the newly created columns on the working table.",
+        "Compare ticket contributions in pesos."
+      ],
+      "output": "[50.0, 90.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(round(100*after[\"profit\"].sum()/after[\"net\"].sum(),2))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Convert the price text and multiply within each ticket.",
+        "A discount of 0.1 retains 90 percent of gross sales.",
+        "Scale the unit cost but add packaging only once.",
+        "Subtract all listed expenses from discounted sales. Brackets select the newly created columns on the working table.",
+        "Use total net sales for the denominator after verifying the total is positive."
+      ],
+      "output": "29.17"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Calculate discounted revenue and profit at the correct grain, then reconcile the overall margin.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\n____\nprint(after[\"profit\"].tolist())",
+      "expected": "Check your result against [50.0, 90.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A calculated column derives a value from each row. Margin is profit per peso of revenue. Markup instead divides by cost.",
+        "Try pd.to_numeric(). pd.to_numeric(s, errors='coerce') converts text amounts to numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = ____\nprint(after[\"profit\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(after[\"profit\"].tolist())",
+      "result": "[50.0, 90.0]",
+      "why": "Subtract all listed expenses from discounted sales. Brackets select the newly created columns on the working table.",
+      "alternative": "Use total net sales for the denominator after verifying the total is positive."
+    },
+    "first": {
+      "problem": "Print total expense for the two tickets.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(____)",
+      "expected": "Check your result against 340. Explain what changed and what stayed the same.",
+      "hints": [
+        "Add both the production and packaging costs.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(after[\"expense\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(after[\"expense\"].sum())",
+      "result": "340",
+      "why": "Add both the production and packaging costs.",
+      "alternative": "Ticket one brings 2 × 100 × (1 − 0.10) = 180. Costs are 2 × 60 + 10 = 130. Profit is 50. Ticket two brings 300 and costs 200 + 10 = 210. Total profit is 140 on 480, or 29.17%."
+    },
+    "second": {
+      "problem": "Report each ticket margin to one decimal place as a percent.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(____)",
+      "expected": "Check your result against [27.8, 30.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Both tickets have positive revenue.",
+        "Try pd.to_numeric(). pd.to_numeric(s, errors='coerce') converts text amounts to numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint((100*after[\"profit\"]/after[\"net\"]).____(1).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint((100*after[\"profit\"]/after[\"net\"]).round(1).tolist())",
+      "result": "[27.8, 30.0]",
+      "why": "Both tickets have positive revenue.",
+      "alternative": "Ticket one brings 2 × 100 × (1 − 0.10) = 180. Costs are 2 × 60 + 10 = 130. Profit is 50. Ticket two brings 300 and costs 200 + 10 = 210. Total profit is 140 on 480, or 29.17%."
+    },
+    "third": {
+      "problem": "Calculate the first discount in pesos.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nprint(____)",
+      "expected": "Check your result against 20.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "A rate applies to the gross line amount.",
+        "Try int(). Use int(value) to parse whole-number text.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nprint(before.____[0,\"qty\"]*int(before.loc[0,\"price\"])*before.loc[0,\"rate\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nprint(before.loc[0,\"qty\"]*int(before.loc[0,\"price\"])*before.loc[0,\"rate\"])",
+      "result": "20.0",
+      "why": "A rate applies to the gross line amount.",
+      "alternative": "Ticket one brings 2 × 100 × (1 − 0.10) = 180. Costs are 2 × 60 + 10 = 130. Profit is 50. Ticket two brings 300 and costs 200 + 10 = 210. Total profit is 140 on 480, or 29.17%."
+    },
+    "challenge": {
+      "problem": "Recalculate total profit if each packaging fee rises by ₱3.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(____)",
+      "expected": "Check your result against 134.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The fee is per ticket, independent of pieces.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(after[\"profit\"].____()-3*len(after))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(after[\"profit\"].sum()-3*len(after))",
+      "result": "134.0",
+      "why": "The fee is per ticket, independent of pieces.",
+      "alternative": "Ticket one brings 2 × 100 × (1 − 0.10) = 180. Costs are 2 × 60 + 10 = 130. Profit is 50. Ticket two brings 300 and costs 200 + 10 = 210. Total profit is 140 on 480, or 29.17%."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Calculate discounted revenue and profit at the correct grain, then reconcile the overall margin.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = gross-after[\"expense\"]\nprint(after[\"profit\"].tolist())",
+      "expected": "Observed [70, 90]. Expected [50.0, 90.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A calculated column derives a value from each row. Margin is profit per peso of revenue. Markup instead divides by cost.",
+        "Try pd.to_numeric(). pd.to_numeric(s, errors='coerce') converts text amounts to numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\n____\nprint(after[\"profit\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(after[\"profit\"].tolist())",
+      "result": "[50.0, 90.0]",
+      "why": "Using gross sales restores money waived at checkout. Trace the discount before explaining profit.",
+      "alternative": "Subtract all listed expenses from discounted sales. Brackets select the newly created columns on the working table."
+    },
+    "business": {
+      "problem": "Which ticket contributes more pesos and what margin should the owner use? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Use total net sales for the denominator after verifying the total is positive.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(round(100*after[\"profit\"].sum()/after[\"net\"].sum(),2))",
+      "result": "29.17",
+      "why": "The platter contributes ₱90 versus ₱50. Quote a combined 29.17% on the listed expenses only. Rent or wages would reduce the result if applicable.",
+      "alternative": "Ticket one brings 2 × 100 × (1 − 0.10) = 180. Costs are 2 × 60 + 10 = 130. Profit is 50. Ticket two brings 300 and costs 200 + 10 = 210. Total profit is 140 on 480, or 29.17%."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-line-economics-1",
+      "lesson": "py-line-economics",
+      "topic": "Build revenue, expense and margin columns",
+      "prompt": "Which field is stored as price text?",
+      "answer": "price",
+      "explanation": "Quotation marks enclose the raw prices.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-line-economics-2",
+      "lesson": "py-line-economics",
+      "topic": "Build revenue, expense and margin columns",
+      "prompt": "Which charge applies once per ticket?",
+      "answer": "Packaging",
+      "explanation": "The packaging fee belongs to a ticket.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Packaging",
+        "Meal cost"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-line-economics-3",
+      "lesson": "py-line-economics",
+      "topic": "Build revenue, expense and margin columns",
+      "prompt": "Should a waived discount still count as cash collected?",
+      "answer": "No",
+      "explanation": "Customers pay the reduced amount.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-line-economics-4",
+      "lesson": "py-line-economics",
+      "topic": "Build revenue, expense and margin columns",
+      "prompt": "Which inputs determine gross sales before promotions?",
+      "answer": "Price · Quantity",
+      "explanation": "Multiply units by list price.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Price",
+        "Quantity",
+        "Packaging fee"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Price",
+        "Quantity"
+      ]
+    },
+    {
+      "id": "py-line-economics-5",
+      "lesson": "py-line-economics",
+      "topic": "Build revenue, expense and margin columns",
+      "prompt": "How many pesos are collected on ticket one?",
+      "answer": "180",
+      "explanation": "Two hundred less twenty gives 180.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-line-economics-6",
+      "lesson": "py-line-economics",
+      "topic": "Build revenue, expense and margin columns",
+      "prompt": "What is the combined profit in pesos?",
+      "answer": "140",
+      "explanation": "The contributions are fifty and ninety.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-line-economics-7",
+      "lesson": "py-line-economics",
+      "topic": "Build revenue, expense and margin columns",
+      "prompt": "Which denominator produces markup?",
+      "answer": "Cost",
+      "explanation": "Markup uses expense as its base.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Cost",
+        "Revenue"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-line-economics-8",
+      "lesson": "py-line-economics",
+      "topic": "Build revenue, expense and margin columns",
+      "prompt": "A free replacement has zero revenue. Is its individual margin defined?",
+      "answer": "No",
+      "explanation": "Division by zero has no value.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-line-economics-trace-first",
+      "lesson": "py-line-economics",
+      "topic": "Build revenue, expense and margin columns",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(after[\"expense\"].sum())",
+      "answer": "340",
+      "explanation": "Add both the production and packaging costs.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nafter = before.copy()\ngross = before[\"qty\"]*pd.to_numeric(before[\"price\"])\nafter[\"net\"] = gross*(1-before[\"rate\"])\nafter[\"expense\"] = before[\"qty\"]*before[\"cost\"]+before[\"pack\"]\nafter[\"profit\"] = after[\"net\"]-after[\"expense\"]\nprint(after[\"expense\"].sum())"
+    },
+    {
+      "id": "py-line-economics-trace-third",
+      "lesson": "py-line-economics",
+      "topic": "Build revenue, expense and margin columns",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nprint(before.loc[0,\"qty\"]*int(before.loc[0,\"price\"])*before.loc[0,\"rate\"])",
+      "answer": "20.0",
+      "explanation": "A rate applies to the gross line amount.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"qty\":[2,1],\"price\":[\"100\",\"300\"],\"rate\":[0.1,0],\"cost\":[60,200],\"pack\":[10,10]})\nprint(before.loc[0,\"qty\"]*int(before.loc[0,\"price\"])*before.loc[0,\"rate\"])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "qty",
+        "price",
+        "rate",
+        "cost",
+        "pack"
+      ],
+      "types": [
+        "int64",
+        "object",
+        "float64",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "2",
+            "100",
+            "0.1",
+            "60",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "1",
+            "300",
+            "0.0",
+            "200",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "qty",
+        "price",
+        "rate",
+        "cost",
+        "pack",
+        "net",
+        "expense",
+        "profit"
+      ],
+      "types": [
+        "int64",
+        "object",
+        "float64",
+        "int64",
+        "int64",
+        "float64",
+        "int64",
+        "float64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "2",
+            "100",
+            "0.1",
+            "60",
+            "10",
+            "180.0",
+            "130",
+            "50.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "1",
+            "300",
+            "0.0",
+            "200",
+            "10",
+            "300.0",
+            "210",
+            "90.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            5,
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  ]
+}

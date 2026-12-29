@@ -1,0 +1,271 @@
+{
+  "name": "restaurant-lines",
+  "title": "Iloilo restaurant kitchen queue",
+  "goal": "Select the two highest-value unserved dishes for a manager to check against the kitchen display. How much is waiting across all open lines?",
+  "fields": {
+    "line": "Unique kitchen line",
+    "ticket": "Order number, may span dishes",
+    "dish": "Menu label",
+    "qty": "Portions ordered",
+    "unit_php": "Whole pesos per portion",
+    "state": "Open, served or cancelled"
+  },
+  "policy": "The kitchen confirms distinct ticket lines. Identical dishes can be separate orders. Rank only open lines by their extended price. For ties use the earlier line code. Cancelled lines remain in the audit file. This queue is separate from the sales ledger.",
+  "output": "['K03', 'K01']\n4 775",
+  "question": "Which open lines tie? Would dropping repeats of dish, quantity and price understate the queue? How much would the largest cancelled line add if misclassified?",
+  "decision": "Inspect K03 and K01. Four open lines represent ₱775 of work. Discarding K04 would hide ₱230. The ₱700 cancellation is outside the queue. Ask for order times before using value alone to prioritize customers.",
+  "challenge": "Include every line tied at second place. Compare the selected pesos with the original two-line selection and state which policy you would use with one manager.",
+  "explanation": "Keep ticket zeros, check the line key and require every status to be known. Multiply portions by price for all lines. Select open work, sort the result in two directions and take the first two codes. Attach full values in source order and total the entire open subset.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"restaurant-lines.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\ndf = pd.read_csv(source, dtype={\"ticket\": \"string\"})\nassert df[\"line\"].nunique() == len(df)\nassert df[\"state\"].isin([\"open\", \"served\", \"cancelled\"]).all()\ndf[\"value_php\"] = df[\"qty\"] * df[\"unit_php\"]\nwaiting = df.loc[df[\"state\"] == \"open\"]\nranked = waiting.sort_values([\"value_php\", \"line\"], ascending=[False, True])\nprepared = [{**r, \"value_php\": int(v)} for r, v in zip(raw, df[\"value_php\"], strict=True)]\nprint(ranked.head(2)[\"line\"].tolist())\nprint(len(waiting), waiting[\"value_php\"].sum())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "line",
+        "ticket",
+        "dish",
+        "qty",
+        "unit_php",
+        "state"
+      ],
+      "types": [
+        "text",
+        "text",
+        "text",
+        "int",
+        "int",
+        "text"
+      ],
+      "count": 7,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "K01",
+            "0021",
+            "Pancit",
+            "2",
+            "115",
+            "open"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "K02",
+            "0021",
+            "Tea",
+            "2",
+            "45",
+            "served"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "K03",
+            "0022",
+            "Batchoy",
+            "3",
+            "90",
+            "open"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "K04",
+            "0023",
+            "Pancit",
+            "2",
+            "115",
+            "open"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "K05",
+            "0024",
+            "Chicken",
+            "5",
+            "140",
+            "cancelled"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "K06",
+            "0025",
+            "Tea",
+            "1",
+            "45",
+            "open"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "K07",
+            "0026",
+            "Batchoy",
+            "1",
+            "90",
+            "served"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "line",
+        "ticket",
+        "dish",
+        "qty",
+        "unit_php",
+        "state",
+        "value_php"
+      ],
+      "types": [
+        "text",
+        "text",
+        "text",
+        "int",
+        "int",
+        "text",
+        "int"
+      ],
+      "count": 7,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "K01",
+            "0021",
+            "Pancit",
+            "2",
+            "115",
+            "open",
+            "230"
+          ],
+          "duplicate": false,
+          "changed": [
+            6
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "K02",
+            "0021",
+            "Tea",
+            "2",
+            "45",
+            "served",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": [
+            6
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "K03",
+            "0022",
+            "Batchoy",
+            "3",
+            "90",
+            "open",
+            "270"
+          ],
+          "duplicate": false,
+          "changed": [
+            6
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "K04",
+            "0023",
+            "Pancit",
+            "2",
+            "115",
+            "open",
+            "230"
+          ],
+          "duplicate": false,
+          "changed": [
+            6
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "K05",
+            "0024",
+            "Chicken",
+            "5",
+            "140",
+            "cancelled",
+            "700"
+          ],
+          "duplicate": false,
+          "changed": [
+            6
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "K06",
+            "0025",
+            "Tea",
+            "1",
+            "45",
+            "open",
+            "45"
+          ],
+          "duplicate": false,
+          "changed": [
+            6
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "K07",
+            "0026",
+            "Batchoy",
+            "1",
+            "90",
+            "served",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": [
+            6
+          ]
+        }
+      ]
+    }
+  ]
+}

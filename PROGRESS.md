@@ -93,7 +93,7 @@ The user authorized the detailed Phase 3 brief in place of the missing PROJECT_R
 - [x] 3B · Module 4, Level 2 Beginner. Twelve JavaScript lessons from console output through DOM updates and click handling. 120 lesson questions, 36 new module questions and 60 exercises. Local Chrome checked 24 expected outputs and ran all 60 reference solutions without script errors. Checked mobile reader and exam at 320px.
 - [x] 3B · Module 5, Level 2 Beginner. Twelve PHP lessons from terminal execution, variables and types through arrays, loops, functions, request data, server-side validation and HTML output. 120 lesson questions, 36 module questions, 60 exercises and 50 new cross-language Level 2 questions. Both Level 2 modules are published.
 - [x] Isolated CLI and browser checks matched all 24 PHP outputs, ran 60 PHP reference solutions without runtime errors and submitted forms against a separate local PHP server. Checked rejection of out-of-range, missing, fractional and array input, preservation of a valid zero, and HTML encoding of tag-like text. Passed the full 50-question Level 2 exam in Chrome and inspected the PHP reader at 320px.
-- [ ] 3C · Level 3 Intermediate. OOP, Database Management and SQL, Git, GitHub and development tools.
+- [x] 3C · Level 3 Intermediate. Published Modules 6–8 covering object-oriented PHP, SQL with PDO and Git with a local simulation of GitHub review. Ten lessons, 20 worked examples, 50 activities, 100 quiz questions and 30 module questions per module. The Level 3 exam has 60 additional questions.
 - [ ] 3D · Level 4 Upper Intermediate. Laravel 13 fundamentals, routing and controllers, Blade and components. Verify examples against official docs and the installed release.
 - [ ] 3E · Level 5 Advanced. Eloquent, relationships and complete CRUD.
 - [ ] 3F · Level 5 Advanced. Authentication, authorization, advanced Laravel and REST APIs.
@@ -104,8 +104,132 @@ The user authorized the detailed Phase 3 brief in place of the missing PROJECT_R
 
 ### Published counts
 
-5/17 modules, 54 lessons, 54 lesson quizzes, 5/17 module exams, 2/7 level exams, 802 questions (540 practice and 262 exam), 270 exercises including 54 debugging tasks, 0/15 projects, 0/21 dedicated debugging cases, 108/108 worked examples verified. Remaining minimum of 12 modules, 120 lessons, 600 exercises and 1,810 questions. Extra lessons in one module do not lower the minimum in another.
+8/17 modules, 84 lessons, 84 lesson quizzes, 8/17 module exams, 3/7 level exams, 1,252 questions (840 lesson and 412 exam), 420 exercises including 84 debugging tasks, 0/15 projects, 0/21 dedicated debugging cases, 168 worked examples verified.
 
 Latest run after Module 5 — production build, content checks, all three browser suites, Pint, Larastan and 115 Pest tests with 2,232 assertions passed. The local database now contains 60 lessons and 65 assessments including the legacy tracks. Working data was migrated in place, with no reset. The PHPStan command uses a 512 MB process limit because the installed PHP default of 128 MB exhausted memory during a full scan. No global PHP configuration was modified.
 
-Next task — Phase 3C, Module 6. Write `resources/courses/laravel/lessons/oop-first-class.json` after `php-output`. Refactor the product array into a PHP class and introduce objects, properties and the -> operator before methods, constructors and visibility. Reuse the PHP setup and extend the trusted CLI test to cover the new module. Publish the completed module with its own exam before Module 7. Keep Level 3 open until Module 8 is finished.
+Phase 3C checks — PHP and Chrome verified 64 examples and 160 solutions covering Modules 5–7, including the isolated SQLite exercises. Git passed 80 checks using temporary local repositories. Only local copies were used. No hosted pull request was created. The targeted learning suite passed 34 tests with 3,642 assertions. After course:check and the additive seed, 297 lessons and 338 assessments were installed across both paths. Existing course identifiers and learner tables matched their pre-seed values. The working database had zero accounts and no foreign key violations.
+
+Next task — Phase 3D, Module 9 after git-review. Use the isolated practice setup with the installed Laravel 13 dependencies for fundamentals, routing, controllers, Blade and components.
+
+## Phase 4 — Python for Business Analytics · 18 modules published · 2026-12-29
+
+The user requested Phase 4 before resuming Phase 3C. PROJECT_REQUIREMENTS.md is absent. The detailed Phase 4 brief in the conversation defines scope. The three starter Python lessons are independent of the numbered curriculum. Phase 5 practice sets are excluded.
+
+### 4A — Foundations
+
+| Published module | Lessons / quizzes | Activities | Lesson / module questions | Guided and independent notebook cases |
+| --- | ---: | ---: | ---: | --- |
+| 1 · Introduction to Business Analytics | 10 / 10 | 70 | 100 / 30 | Pasig permit desk, Iloilo shop returns |
+| 2 · Python Fundamentals | 10 / 10 | 70 | 100 / 30 | Bohol room bookings, Davao employee expenses |
+| 3 · Python Programming and Data Structures | 10 / 10 | 70 | 100 / 30 | Laguna stock movements, Cebu online orders |
+
+- [x] Three modules, 30 lessons, 30 quizzes, three module exams, one 50-question Level 1 exam and one 10-item Cebu ferry laboratory examination. Total 450 questions. The 210 activities include 30 guided tasks, 90 independent exercises, 30 debugging challenges, 30 business decisions and 30 extensions.
+- [x] Six notebook cases with raw and prepared CSVs, field definitions, decision records and three downloadable ZIPs. The ferry assessment has an additional CSV. The largest teaching export has 1,200 rows. The reader shows up to 15 rows per table with dimensions, declared field types, missing cells, duplicates and added values. Introductory examples use standard Python and CSV.
+- [x] Local Python 3.12.10 verification passed for 60 worked examples, 210 reference activities, 90 output questions, ferry controls and six clean-kernel notebook executions. The verifier checked CSV previews and ZIP contents. Google Colab was not tested. Grading tests submit the answer keys to verify scoring. They do not independently prove every conceptual answer.
+- [x] Which Method Should I Use? includes 26 situations. Selection is checked and the learner compares their written explanation with feedback. The searchable reference and debugging index covers the published lessons. Exercise drafts and self-checks are private. The lab scores specified results and three exact Python expressions with one point each. No learner code executes on the server.
+- [x] Chrome with separate test data passed on the path, first lesson, toolkit, files lesson, ferry lab and knowledge check at 1280px light and 320px dark. Checked Livewire navigation, table switching, search and horizontal overflow. The use of the local Laravel development router fixed a login timeout in the browser harness.
+- [x] Ran course:check before seeding. Working SQLite grew from 60 to 90 lessons and 65 to 100 assessments. No learner accounts, attempts or progress existed there. Verified the 54 numbered Laravel bodies against original files. A repeat seed touched lesson timestamps until the course flag was cast to boolean. Fixed that and prevented the starter seeder from replacing numbered path summaries. Follow-up comparison showed unchanged records in all tracked tables and no foreign key violations.
+
+### 4B — Quantitative foundations
+
+| Published module | Lessons / quizzes | Activities | Lesson / module questions | Guided and independent notebook cases |
+| --- | ---: | ---: | ---: | --- |
+| 4 · Mathematics and Statistics | 12 / 12 | 84 | 120 / 36 | Bacolod meal prices, Cagayan de Oro dispatch |
+| 5 · NumPy | 11 / 11 | 77 | 110 / 33 | Batangas solar monitoring, Quezon City supermarket |
+
+- [x] Manual calculations, formula components and limitations for descriptive statistics, probability, the normal model, skewness, kurtosis, association, sampling, t intervals and an exact one-sided sign test. NumPy covers arrays, dimensions, views, reshape, vectorization, broadcasting, reductions, Boolean selection, stable ranking, seeded simulation and missing readings.
+- [x] A separate 52-question Level 2 exam covers all 23 lessons. Replaced 106 repeated practice traces across both levels with scenario and interpretation questions while retaining stable item IDs.
+- [x] Verified locally with CPython 3.12.10, NumPy 2.3.5, nbformat 5.11.1, nbclient 0.11.0 and ipykernel 7.4.0. The final run checked 106 examples, 371 exercise solutions, 53 deliberately broken programs or incorrect results, 53 output questions, all ferry controls and 10 clean-kernel notebooks. Checked each archived CSV, preview dimensions and all exported rows against the executed notebooks. Jupyter logged a Windows event-loop fallback and a local kernel transport warning. Colab remains untested.
+- [x] npm.cmd run build and course:check passed. Targeted Pest passed 27 tests with 1,017 assertions. composer ci:check passed Pint, Larastan and 120 tests with 2,942 assertions. Isolated Chrome passed nine pages at 1280px light and 320px dark including the statistics, NumPy and Level 2 exam pages. A final seed comparison found no changed records across both paths, 113 lessons, 126 assessments and learner tables. SQLite foreign key check passed.
+
+### 4C — Pandas and data profiling
+
+- [x] Module 6 · Pandas Fundamentals. Published 14 lessons and quizzes, 98 activities, 140 lesson questions, 42 exam questions, 28 worked examples and 14 input CSVs with before/after DataFrames. Added an attendance audit and restaurant queue case with two notebooks, dictionaries, prepared outputs and a ZIP. Used pandas 2.3.3 and openpyxl 3.1.5. Ran all 12 notebooks in separate clean kernels. Verified 134 examples, 469 solutions, 67 error demonstrations, 67 output questions, 14 lesson previews and ferry controls.
+- [x] Production build, course:check, targeted Pest (28 tests, 1,235 assertions), Pint, Larastan and full Pest (121 tests, 3,160 assertions) passed. Chrome passed 11 pages at 1280px light and 320px dark, including Pandas table switching. Seeded after course:check. SQLite now has 127 lessons and 141 assessments. Comparison found no changed pre-existing rows in the tracked tables or foreign key violations.
+
+- [x] Module 7 · Data Understanding and Profiling. Published 10 lessons and quizzes, 70 activities, 100 lesson questions, 30 module questions and a separate 50-question Level 3 exam spanning all 24 lessons in Modules 6 and 7. Includes 20 worked examples, 10 downloadable input CSVs and comparisons, a Taguig training center score release review and a Laguna broadband churn case. Both cases have paired CSVs, a dictionary, notebook, reference calculation and decision.
+- [x] Production build and course:check passed. Final targeted Pest passed 28 tests with 1,394 assertions. composer ci:check passed Pint, Larastan and 121 tests with 3,319 assertions. Chrome passed 13 pages at 1280px light and 320px dark, including Livewire navigation, toolkit search, duplicate highlighting, before/after selection and the Level 3 exam. No horizontal page overflow was observed on the tested pages. Reseeding after course:check grew SQLite from 127 to 137 lessons and 141 to 153 assessments. Verified prior rows were unchanged across 13 tables including learner records, paths, lessons, modules and assessments. SQLite foreign key checks passed.
+- [x] Python 3.12.10 passed all 154 published examples, 539 reference activities, 77 debugging demonstrations, 77 executable quiz items, 24 DataFrame comparisons with input CSVs and the ferry assessment controls. The verifier compared archived notebook inputs and previews, then checked every prepared row and displayed control against clean-kernel execution. All 14 published notebooks passed. The same Jupyter event loop and local transport warnings appeared. Colab and independent manual review of every conceptual question remain unverified.
+
+### 4D — Data cleaning, published
+
+- [x] Published all 27 lessons from py-raw-copy through py-cleaning-log, 27 quizzes, 270 lesson questions, 58 new exam questions and 189 exercises. Released both notebook cases, Cebu bookstore loyalty outage and Antipolo depot recount. Each example comparison highlights removed labels, changes, gaps and repeats when present. Reviewed imputation limitations, time and group boundaries, duplicate approvals, signs and currency, dates, quartiles, population Z-scores, reconciled corrections and handoff evidence.
+- [x] Python 3.12.10 and pandas 2.3.3 passed 54 worked examples, 189 solutions, 27 debugging checks, 50 executable quiz items and 27 before/after snapshots with input CSVs. Rechecked the ferry controls. Three faulty solutions initially produced identical displayed results to the fixes. Added discriminating output for their flags, quantities and unobserved adjustments.
+- [x] Production build and course:check passed. Targeted learning suite passed 29 tests / 1,782 assertions. CI passed Pint, Larastan and 122 tests / 3,707 assertions. Isolated Chrome at 1280px light and 320px dark passed navigation, preview labels and toggles, toolkit and layout checks after opening the collapsed module and waiting for Alpine updates. Seeded after validation, 137 to 164 lessons and 153 to 181 assessments. No original rows changed across 13 tracked tables. SQLite foreign keys passed.
+
+### 4E — Transformation and integration
+
+- [x] Module 9 · Data Transformation and Feature Engineering. Published 13 lessons and quizzes, 130 lesson and 39 exam questions, 91 activities, 26 verified examples and 13 CSV comparisons. Added the Makati stall profitability and Mandaluyong membership cases. Running the stall example exposed an incorrect draft total. Verified ₱640 listed expenses, ₱220 contribution and a 25.58% contribution margin. Scikit-learn 1.7.2 examples use training-only encoders and scalers. Added a comparison chart for the four transformations and a table separating class labels, nominal flags and ordinal ranks.
+- [x] Module 10 · Data Integration and Aggregation. Published 10 lessons and quizzes, 100 lesson and 30 exam questions, 70 activities, 20 verified examples and 10 CSV comparisons. The Pasay cases link customers, products, orders, order details and payments. Totals are ₱530 due, ₱430 matched payments, ₱100 outstanding and ₱20 in orphan payments. The unsafe item-to-payment join inflates matched payments to ₱580. Added 50 original Level 4 exam questions covering each lesson in Modules 8–10.
+- [x] Verified both new modules with isolated Python processes, including 161 solutions, 23 debugging demonstrations, 46 executable quiz items and 23 DataFrame previews. All 20 notebooks passed fresh local kernels from ZIPs. Checked original and prepared tables, related files and calculated controls. Same Windows selector and unencrypted local kernel transport warnings as earlier runs. No Colab testing.
+- [x] npm.cmd run build passed, targeted Pest passed 30 tests with 2,153 assertions. composer ci:check passed Pint, Larastan and all 123 tests with 4,078 assertions. Chrome passed the isolated navigation, download, chart switch and layout run at 1280px light and 320px dark. Ran course:check before each seed. After Module 10 the working SQLite file contains 187 lessons and 207 assessments across all paths. Compared all original rows across 13 tables before and after the two additions with no changes or foreign key violations. No active learner accounts existed in the working file. Automated learner tests use a separate database.
+
+### 4F — Exploration and communication, published
+
+- [x] Module 11 · Exploratory Data Analysis. Ten lessons and quizzes, 100 lesson questions, 30 module exam questions, 70 activities, 20 examples and ten input comparisons. Cagayan de Oro delivery mix and Caloocan outreach cases examine 180 jobs and 4,000 eligible shoppers. Verified both cases and all 22 notebooks at that milestone.
+- [x] Module 12 · Data Visualization. Ten lessons and quizzes, 100 lesson questions, 30 module questions, a 50-question Level 5 exam across all 20 lessons, 70 activities, 20 examples, ten input comparisons and ten rendered figures. Added explanations, equivalent text, protected PNGs and a sandboxed interactive Plotly chart with local JavaScript. Iloilo parcel waits and Baguio weekend sales include executable chart cells.
+- [x] Python 3.12.10 verified both modules in isolation, 40 worked examples, 140 solutions, 20 debugging demonstrations, 40 executable questions and 20 frame comparisons. All nine PNGs matched fresh pixels and the standalone Plotly output matched a fresh render. All 24 notebooks passed fresh local kernels from ZIPs, including PNG output checks for both chart notebooks. Windows selector and local Jupyter transport warnings continue. Colab remains untested.
+- [x] Production build, course:check and targeted Pest passed (31 tests, 2,483 assertions). CI passed Pint, Larastan and 124 Pest tests (4,408 assertions). Isolated Chrome passed light at 1280px and dark at 320px, including image rendering, Plotly legend changes, Livewire navigation, download, search and Level 5 exam layout. The working database has 207 lessons and 230 assessments across all paths after seeding. The Module 11 repeat seed and Module 12 seed left existing rows unchanged across 13 tables. Foreign key checks passed.
+
+### 4G — Machine learning and predictive modeling, published
+
+- [x] Module 13 · Machine Learning Fundamentals. Ten lessons and quizzes, 100 lesson and 30 module questions, 70 activities, 20 worked examples and ten CSV comparisons. The Dumaguete courier case uses 90 training trips and 30 later trips. Training-only imputation and regression give 1.58 minutes MAE against 10.53 for the benchmark. Bacolod memberships include a deliberately leaky confirmation field and 240 members. Verified 49 of 60 correct versus a 32-correct baseline. Updated the verifier to read multiline exception headers.
+- [x] Module 14 · Regression and Classification. Ten lessons and quizzes, 100 lesson questions, 30 module questions, a 50-question Level 6 exam with all 20 lessons, 70 activities, 20 worked examples and ten CSV comparisons. Tagaytay bakery demand and Iloilo subscriptions use distinct training, validation and test partitions. Final regression MAE 2.823. The selected subscription model has 87 true negatives, four false positives, four misses and 25 true positives.
+- [x] Verified both modules' 40 examples, 140 solutions, 20 debugging checks, 40 output questions and 20 comparisons with scikit-learn 1.7.2. All 28 notebooks passed clean local kernels from ZIPs with the previously reported Jupyter warnings. Production build, course:check, targeted Pest (32 tests, 2,804 assertions), Pint, Larastan and full Pest (125 tests, 4,729 assertions) passed. Chrome passed light 1280px and dark 320px including the confusion table and new level exam. Checked existing records before and after both seeds with zero original rows changed in 13 tables. Foreign keys passed. The working database has 227 lessons and 253 assessments.
+
+### 4H — Clustering and anomaly detection, published
+
+- [x] Module 15 · Clustering Methods. Ten lessons and quizzes, 100 questions, 30 module exam items, 70 activities, 20 examples and ten comparisons. Four illustrated algorithms with independent ten-item laboratory exams on retail stores, pickup zones, product hierarchies and purchasing behavior. Verified each reference answer against its CSV. Added the Pasig shopper and Bataan energy notebooks. DIANA uses maximum cluster diameter, an initial maximum-average-distance seed and repeated positive average dissimilarity differences. Hand checks cover each split, tied points, invalid inputs, nested cuts and unequal cluster sizes.
+- [x] The initial Module 15 seed rolled back on an existing lesson and scope uniqueness rule. Each laboratory is now attached to the matching lesson, with duplicate placement checked in the catalog before seeding. Verified all four downloads, locked access, hidden references, server grading and roadmap links. Fixed static analysis of the lab filename allowlist.
+- [x] Module 16 · Anomaly Detection. Ten lessons and quizzes, 100 questions, 30 module questions, 50 Level 7 items, 70 activities, 20 examples and ten CSV comparisons. Batangas stock reconciliation and Lucena refrigeration cases distinguish size, relative load, confirmed events and pending investigations. Python checks passed for both modules including 40 examples, 140 solutions, 20 errors, 40 output questions, four plots, 20 comparisons and all lab reference programs. All 32 notebooks passed clean local kernels. One connection-reset warning from a Jupyter process appeared in the run alongside the Windows event loop and local transport warnings. Repeat during final validation.
+- [x] Production build, course:check, targeted Pest (33 tests, 3,184 assertions), Pint, Larastan and full Pest (126 tests, 5,109 assertions) passed. Chrome passed at both sizes including the DIANA image, exam download and Level 7 layout. Compared 13 tables at both successful seeds with no changes to prior rows. SQLite now has 247 lessons and 280 assessments including the independent earlier paths. Foreign keys passed.
+
+### 4I — Advanced business analytics
+
+- [x] Module 17 runs from py-rfm-profiles to py-kpi-contract. Ten lessons, ten quizzes with 100 questions, a 30-question module exam, 70 activities, 20 examples and ten CSV comparisons cover RFM, retention, churn, discounted customer value, baskets, Apriori, forecasting, inventory, profit, campaign lift and KPI definitions.
+- [x] Marikina checkout baskets and Naga demand cases include raw and prepared files, notebooks and a ZIP. The basket rule has support 0.5, confidence 0.833 and lift 1.389. The weekly forecast validation MAE is 1 against 5.673 for the moving average. Test MAE is 1. The reorder comparison puts 47 packs against a 60-pack trigger.
+
+### 4J — Complete data preparation and reporting
+
+- [x] Module 18 runs from py-report-intake to py-executive-brief. Ten lessons, ten quizzes with 100 questions, 30 module questions, 50 Level 8 questions across Modules 17–18, 70 activities, 20 examples and ten CSV comparisons.
+- [x] Laguna dispatch reconciles ₱900 posted and ₱100 pending against a ₱1,000 target. Quezon City packing separates 75 training, 15 validation, 15 test and 15 open cases. Validation MAE in minutes is 3.867 for the baseline and 0.965 for the pipeline, with a final test MAE of 0.932. Both notebooks create separate relative export folders, reload their Excel and CSV outputs and leave the input intact.
+- [x] Visayas monthly release is an independent ten-point capstone after the final lesson. The deterministic generator, control calculations and reference program are checked against the exam file. Learners submit control answers for grading and compare their own files and executive brief against the reference after submission.
+
+### 4K — Cross-module validation and publication
+
+| Published Python materials | Count |
+| --- | ---: |
+| Modules / levels | 18 / 8 |
+| Lessons / lesson quizzes / quiz questions | 207 / 207 / 2,070 |
+| Module exams / level exams / laboratory exams | 18 / 8 / 6 |
+| Module / level / laboratory questions | 600 / 400 / 60 |
+| All graded questions | 3,130 |
+| Worked examples / activities | 414 / 1,449 |
+| Independent exercises / guided / debugging / business / extension | 621 / 207 / 207 / 207 / 207 |
+| Lesson CSV comparisons / rendered charts | 154 / 14 |
+| Synthetic business cases / notebooks / offline ZIP packages | 36 / 36 / 18 |
+| Method scenarios / function reference entries | 26 / 230 |
+
+- [x] The 36 cases each have raw and prepared files. Module 10 adds three related tables. Six laboratory CSVs are separate. No Phase 5 practice sets are included.
+- [x] Verified course:check before publication and repeated the seed without resetting the database. Compared existing rows across 13 tables, with no changes to prior rows. The installed SQLite database contains 267 lessons and 304 assessments across all tracks. Foreign key checks passed. The working database contained no learner accounts. History and repeat rewards are exercised in isolated test databases.
+- [x] The original storefront and starter Python paths remain independent. The numbered Laravel catalog still has 54 lessons, 540 quiz questions, seven exams with 262 questions, 270 exercises and 108 examples.
+- [x] Local checks include executable answers, broken examples, task solutions, rendered figures, before and after tables, independent statistical controls, DIANA splits, lab controls and notebooks extracted from ZIPs. All 1,141 short text keys fit the single-line answer field.
+
+### 2026-12-29 verification
+
+- [x] Reviewed the 100 introductory quiz prompts. Revised 34 quiz items and all 30 Module 1 exam questions with decision scenarios, plausible alternatives and explanations. Preserved every ID and answer key. Added worked calculations to all ten Module 1 lessons. The Pasig experiment uses the prepared records. It keeps P04 visibly missing while the learner compares measured and hypothetical outcomes against three targets.
+- [x] Verified the current catalog with php artisan course:check before republishing the revised course via WebCourseSeeder. All 239 Python assessments in SQLite match their files. Compared learner tables, lessons, modules, quiz identifiers and keys before and after publication. No differences in those checks or foreign key violations.
+- [x] Python 3.12 local Run All passed in fresh kernels for all 36 notebooks extracted from the 18 ZIPs. All six laboratory solutions passed. Jupyter logged Windows event loop support and unencrypted local transport warnings. The earlier connection reset did not recur in the final checks.
+- [x] The final audit passed 207 lessons, 414 worked examples, 1,449 activity solutions, 207 debugging cases, 333 executable question answers, 154 CSV comparisons and 14 rendered charts. Checked 1,755 choice, 234 multiple selection and 1,141 text keys. Checked the permit calculations against the prepared CSV, the statistical controls against NumPy and SciPy and the DIANA implementation against known splits. The regression debugging example triggers a scikit-learn feature-name warning.
+- [x] npm.cmd run build succeeded. php artisan test --filter=Learning passed 34 tests with 3,534 assertions. composer ci:check passed Pint, Larastan with zero errors and 127 tests with 5,459 assertions.
+- [x] Isolated Chrome checks passed in 1280px light and 320px dark mode. Coverage includes Livewire navigation, permit outcomes, scrolling comparisons, Plotly controls, clustering and reporting downloads, search and layout. The final lab hides the reference through an incomplete submission and reveals it after a graded submission.
+
+### Scope and follow-up
+
+- [ ] A second editorial pass over every conceptual question and explanation remains open. Automated checks verify structure and executable results. They cannot establish that each distractor is equally plausible. Google Colab has not been tested.
+- Exercise drafts, written reasoning and report files are self-reviewed. Laboratory control answers are server graded. Laravel never executes learner Python.
+
+Reviewed Module 2 setup, lesson and exam questions. Revised 25 questions and added a Windows file check and a notebook state demonstration. Added a portable download for each of the 36 investigations with the necessary raw inputs embedded. Both the 36 ZIP notebooks and the 36 portable copies passed fresh local kernels. The portable checks start in empty folders and compare every input and prepared row. The audit passed all modules. Hosted Colab remains unverified.
+
+Next editorial task — review Python Programming and Data Structures starting at py-branches. Preserve question IDs and previous attempt snapshots.

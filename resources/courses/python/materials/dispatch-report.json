@@ -1,0 +1,184 @@
+{
+  "name": "dispatch-report",
+  "title": "Laguna desk sales release",
+  "goal": "Deliver an auditable June statement to the finance lead. Reconcile posted sales, assign territories and advise whether to approve longer shifts. The target is ₱500 per desk.",
+  "fields": {
+    "event": "Unique text key with significant leading zeros",
+    "desk": "Ledger desk as originally entered",
+    "status": "Posted for realized sales or pending for unsettled events",
+    "php": "Signed integer amount, refunds negative"
+  },
+  "policy": "Revision 1 is a complete June event export. Preserve the original. Finance confirms all five event keys, the signed refund and the spaced North alias. Controls are ₱900 posted and ₱100 pending. Approved routing is North to Luzon and South to Visayas. Reject any unknown mapping or status. Use only the two supplied target amounts.",
+  "output": "['002']\n[['North', 500, 0, 0], ['South', 400, 100, -100]]\n900 1000 -100",
+  "question": "Write an intake note with revision, unit, status policy and required controls. Identify the desk requiring follow-up. Explain why adding a target to each event before summing would distort the comparison.",
+  "decision": "Release the controlled statement. June posted ₱900 against ₱1,000. South is ₱100 below goal with ₱100 pending. Finance should resolve event 005 before the next close. Defer permanent staffing changes and test additional hours against comparable shifts.",
+  "challenge": "In a copy of the source introduce an unrecognized territory and show that a quality check stops the release. Write a three-sentence summary for a manager who asks whether all unresolved funds will settle.",
+  "explanation": "Use text event codes and verify the five-row control. Compare the normalized copy to the source to log one change. Merge the routing dimension after checking cardinality. Keep pending and posted amounts separate. Attach each target once at desk grain. Compare both totals with Finance before creating any release.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"dispatch-report.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\ndf = pd.read_csv(source, dtype={\"event\":str}, keep_default_na=False)\nassert df.event.is_unique and df.event.str.fullmatch(r\"[0-9]{3}\").all()\nassert len(df)==5 and df.status.isin([\"posted\",\"pending\"]).all()\nclean = df.copy()\nclean[\"desk\"] = clean.desk.replace({\" north \":\"North\"})\naudit = df.loc[df.desk!=clean.desk,[\"event\",\"desk\"]].copy()\naudit[\"approved_desk\"] = clean.loc[audit.index,\"desk\"]\naudit[\"reason\"] = \"Finance confirmed alias\"\nrouting = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"region\":[\"Luzon\",\"Visayas\"],\"target\":[500,500]})\ndetails = clean.merge(routing[[\"desk\",\"region\"]],how=\"left\",on=\"desk\",validate=\"many_to_one\")\nassert details.region.notna().all() and details.event.tolist()==df.event.tolist()\nassert details.php.sum()==df.php.sum()\ndetails[\"posted_php\"] = details.php.where(details.status==\"posted\",0)\ndetails[\"pending_php\"] = details.php - details.posted_php\nsummary = details.groupby(\"desk\",as_index=False)[[\"posted_php\",\"pending_php\"]].sum()\nsummary = summary.merge(routing,on=\"desk\",validate=\"one_to_one\")\nassert set(summary.desk)==set(routing.desk)\nsummary[\"gap\"] = summary.posted_php-summary.target\nassert summary.posted_php.sum()==900 and summary.pending_php.sum()==100\nprepared = [{**r,\"desk\":desk,\"posted_php\":int(amount)} for r,desk,amount in zip(raw,details.desk,details.posted_php,strict=True)]\nprint(audit.event.tolist())\nprint(summary[[\"desk\",\"posted_php\",\"pending_php\",\"gap\"]].values.tolist())\nprint(summary.posted_php.sum(), summary.target.sum(), summary.gap.sum())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "event",
+        "desk",
+        "status",
+        "php"
+      ],
+      "types": [
+        "text",
+        "text",
+        "text",
+        "int"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "001",
+            "North",
+            "posted",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "002",
+            " north ",
+            "posted",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "003",
+            "North",
+            "posted",
+            "-50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "004",
+            "South",
+            "posted",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "005",
+            "South",
+            "pending",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "event",
+        "desk",
+        "status",
+        "php",
+        "posted_php"
+      ],
+      "types": [
+        "text",
+        "text",
+        "text",
+        "int",
+        "int"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "001",
+            "North",
+            "posted",
+            "300",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "002",
+            "North",
+            "posted",
+            "250",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            4
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "003",
+            "North",
+            "posted",
+            "-50",
+            "-50"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "004",
+            "South",
+            "posted",
+            "400",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "005",
+            "South",
+            "pending",
+            "100",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

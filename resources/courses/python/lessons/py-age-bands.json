@@ -1,0 +1,420 @@
+{
+  "slug": "py-age-bands",
+  "title": "Build defensible age bands with cut",
+  "topic": "Build defensible age bands with cut",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-calendar-features",
+  "goal": "Create ordered categories and check exactly where boundary ages land.",
+  "intro": "A community training team reports registrations in three bands. Age means completed years on the course start date. Adult bands start at 18 and 35. Negative ages and implausible entries must remain pending.",
+  "discussion": "Keep the continuous underlying concept separate from the reported completed years. Choose fixed edges for comparisons across cohorts. Equal-frequency bins would change meaning with the cohort. Label intervals unambiguously and test each cutoff. Grouping protects detail in summaries but loses within-band differences. Use synthetic examples and avoid unnecessary disclosure of personal data.",
+  "terms": "Binning converts a measured value into a range. A left-closed interval includes its lower boundary.",
+  "analogy": "A ticket gate changes from youth to adult on a birthday, including the birthday itself.",
+  "syntax": "cut creates a categorical column. The four edges define three intervals. right=False excludes the upper boundary and includes the lower one. Out-of-range values remain missing.",
+  "manual": "The intervals are 0 ≤ age < 18, 18 ≤ age < 35 and 35 ≤ age < 121. Ages 17, 18, 34, 35 produce counts 1, 2 and 1. The supplied −1 fails the bounds.",
+  "decision": "Should the report describe five classified participants?",
+  "summary": "Report four valid assignments and one pending review. Ask whether the negative entry is a missing code. Avoid treating it as a young child.",
+  "tip": "Default right closure moves 18 and 35 into the preceding bands. Test equality explicitly.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pd.cut",
+    "print",
+    "tolist",
+    "sum",
+    "count",
+    "loc",
+    "iloc",
+    "between",
+    "notna",
+    "isna",
+    "pd.Series"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(after[\"band\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "cut creates a categorical column. The four edges define three intervals. right=False excludes the upper boundary and includes the lower one. Out-of-range values remain missing.",
+        "Compare the two exact thresholds and the rejected entry."
+      ],
+      "output": "['0–17', '18–34', '18–34', '35–120', nan]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(after[\"band\"].count(),after[\"band\"].isna().sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "cut creates a categorical column. The four edges define three intervals. right=False excludes the upper boundary and includes the lower one. Out-of-range values remain missing.",
+        "Reconcile assigned and pending participants."
+      ],
+      "output": "4 1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Create ordered categories and check exactly where boundary ages land.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\n____\nprint(after[\"band\"].tolist())",
+      "expected": "Check your result against ['0–17', '18–34', '18–34', '35–120', nan]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Binning converts a measured value into a range. A left-closed interval includes its lower boundary.",
+        "Try pd.cut(). pd.cut(s,[0,18,35],right=False) assigns 18 to the second interval.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = ____\nprint(after[\"band\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(after[\"band\"].tolist())",
+      "result": "['0–17', '18–34', '18–34', '35–120', nan]",
+      "why": "cut creates a categorical column. The four edges define three intervals. right=False excludes the upper boundary and includes the lower one. Out-of-range values remain missing.",
+      "alternative": "Reconcile assigned and pending participants."
+    },
+    "first": {
+      "problem": "Count participants from 18 through 34 using the original ages.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Check the grouped output with a direct rule.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nprint(before[\"years\"].____(18,34).sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nprint(before[\"years\"].between(18,34).sum())",
+      "result": "2",
+      "why": "Check the grouped output with a direct rule.",
+      "alternative": "The intervals are 0 ≤ age < 18, 18 ≤ age < 35 and 35 ≤ age < 121. Ages 17, 18, 34, 35 produce counts 1, 2 and 1. The supplied −1 fails the bounds."
+    },
+    "second": {
+      "problem": "Return the ages with no supported band.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(____)",
+      "expected": "Check your result against [-1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Original values explain missing assignments.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(after.____[after[\"band\"].isna(),\"years\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(after.loc[after[\"band\"].isna(),\"years\"].tolist())",
+      "result": "[-1]",
+      "why": "Original values explain missing assignments.",
+      "alternative": "The intervals are 0 ≤ age < 18, 18 ≤ age < 35 and 35 ≤ age < 121. Ages 17, 18, 34, 35 produce counts 1, 2 and 1. The supplied −1 fails the bounds."
+    },
+    "third": {
+      "problem": "Show the band for the 35-year-old.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(____)",
+      "expected": "Check your result against 35–120. Explain what changed and what stayed the same.",
+      "hints": [
+        "The third interval begins at 35.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(after.____[3,\"band\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(after.loc[3,\"band\"])",
+      "result": "35–120",
+      "why": "The third interval begins at 35.",
+      "alternative": "The intervals are 0 ≤ age < 18, 18 ≤ age < 35 and 35 ≤ age < 121. Ages 17, 18, 34, 35 produce counts 1, 2 and 1. The supplied −1 fails the bounds."
+    },
+    "challenge": {
+      "problem": "Test whether newborn age zero is covered by the first interval.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Left inclusion protects zero.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nprint(pd.____(pd.Series([0]),[0,18],right=False).notna().iloc[0])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nprint(pd.cut(pd.Series([0]),[0,18],right=False).notna().iloc[0])",
+      "result": "True",
+      "why": "Left inclusion protects zero.",
+      "alternative": "The intervals are 0 ≤ age < 18, 18 ≤ age < 35 and 35 ≤ age < 121. Ages 17, 18, 34, 35 produce counts 1, 2 and 1. The supplied −1 fails the bounds."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Create ordered categories and check exactly where boundary ages land.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"])\nprint(after[\"band\"].tolist())",
+      "expected": "Observed ['0–17', '0–17', '18–34', '18–34', nan]. Expected ['0–17', '18–34', '18–34', '35–120', nan]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Binning converts a measured value into a range. A left-closed interval includes its lower boundary.",
+        "Try pd.cut(). pd.cut(s,[0,18,35],right=False) assigns 18 to the second interval.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\n____\nprint(after[\"band\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(after[\"band\"].tolist())",
+      "result": "['0–17', '18–34', '18–34', '35–120', nan]",
+      "why": "Default right closure moves 18 and 35 into the preceding bands. Test equality explicitly.",
+      "alternative": "cut creates a categorical column. The four edges define three intervals. right=False excludes the upper boundary and includes the lower one. Out-of-range values remain missing."
+    },
+    "business": {
+      "problem": "Should the report describe five classified participants? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Reconcile assigned and pending participants.",
+        "Try count(). s.count() gives the number of observed values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(after[\"band\"].count(),after[\"band\"].isna().sum())",
+      "result": "4 1",
+      "why": "Report four valid assignments and one pending review. Ask whether the negative entry is a missing code. Avoid treating it as a young child.",
+      "alternative": "The intervals are 0 ≤ age < 18, 18 ≤ age < 35 and 35 ≤ age < 121. Ages 17, 18, 34, 35 produce counts 1, 2 and 1. The supplied −1 fails the bounds."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-age-bands-1",
+      "lesson": "py-age-bands",
+      "topic": "Build defensible age bands with cut",
+      "prompt": "Which function creates fixed intervals?",
+      "answer": "cut",
+      "explanation": "It accepts explicit bin edges.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-age-bands-2",
+      "lesson": "py-age-bands",
+      "topic": "Build defensible age bands with cut",
+      "prompt": "How many labels accompany four increasing interval edges?",
+      "answer": "3",
+      "explanation": "Each adjacent pair needs a label.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-age-bands-3",
+      "lesson": "py-age-bands",
+      "topic": "Build defensible age bands with cut",
+      "prompt": "Does right=False include the upper edge?",
+      "answer": "No",
+      "explanation": "It includes the lower endpoint.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-age-bands-4",
+      "lesson": "py-age-bands",
+      "topic": "Build defensible age bands with cut",
+      "prompt": "Which ages share the middle band?",
+      "answer": "18 · 34",
+      "explanation": "The interval ends before 35.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "18",
+        "34",
+        "35"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "18",
+        "34"
+      ]
+    },
+    {
+      "id": "py-age-bands-5",
+      "lesson": "py-age-bands",
+      "topic": "Build defensible age bands with cut",
+      "prompt": "What becomes of minus one here?",
+      "answer": "Unassigned",
+      "explanation": "It falls below the first edge.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Unassigned",
+        "First band"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-age-bands-6",
+      "lesson": "py-age-bands",
+      "topic": "Build defensible age bands with cut",
+      "prompt": "Why retain the numeric age in protected working data?",
+      "answer": "Future regrouping",
+      "explanation": "A category loses within-band detail.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Future regrouping",
+        "Make bands wider"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-age-bands-7",
+      "lesson": "py-age-bands",
+      "topic": "Build defensible age bands with cut",
+      "prompt": "What does age measure here?",
+      "answer": "Completed years at start",
+      "explanation": "A stable reference date supports comparisons.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Completed years at start",
+        "Age whenever the report runs"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-age-bands-8",
+      "lesson": "py-age-bands",
+      "topic": "Build defensible age bands with cut",
+      "prompt": "Which threshold tests distinguish the two closure policies?",
+      "answer": "18 and 35",
+      "explanation": "Only equality exposes the policy.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "18 and 35",
+        "17 and 34"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-age-bands-trace-first",
+      "lesson": "py-age-bands",
+      "topic": "Build defensible age bands with cut",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nprint(before[\"years\"].between(18,34).sum())",
+      "answer": "2",
+      "explanation": "Check the grouped output with a direct rule.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nprint(before[\"years\"].between(18,34).sum())"
+    },
+    {
+      "id": "py-age-bands-trace-third",
+      "lesson": "py-age-bands",
+      "topic": "Build defensible age bands with cut",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(after.loc[3,\"band\"])",
+      "answer": "35–120",
+      "explanation": "The third interval begins at 35.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"years\":[17,18,34,35,-1]})\nafter = before.copy()\nafter[\"band\"] = pd.cut(before[\"years\"],bins=[0,18,35,121],labels=[\"0–17\",\"18–34\",\"35–120\"],right=False)\nprint(after.loc[3,\"band\"])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "years"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "17"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "18"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "34"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "35"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "-1"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "years",
+        "band"
+      ],
+      "types": [
+        "int64",
+        "category"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "17",
+            "0–17"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "18",
+            "18–34"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "34",
+            "18–34"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "35",
+            "35–120"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "-1",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

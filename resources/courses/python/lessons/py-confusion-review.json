@@ -1,0 +1,422 @@
+{
+  "slug": "py-confusion-review",
+  "title": "Read a churn confusion matrix",
+  "topic": "Read a churn confusion matrix",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-neighbor-choice",
+  "goal": "Count correct and incorrect alerts and connect precision and recall to business costs.",
+  "intro": "A retention desk flags members for a call. One means churn and a positive prediction triggers a call. Each held-out member appears once. Begin by labeling the two axes because swapping them reverses the interpretation of mistakes.",
+  "discussion": "Read the confusion matrix by actual row and predicted column. Correct negatives are retained members left alone. False positives use staff time on members who stayed. False negatives are churners who received no alert. Correct positives are churners identified in time for review. Choose precision for a scarce call list or recall when missing cases is especially costly. Report both and identify undefined ratios with no eligible denominator.",
+  "terms": "TP, TN, FP and FN count true positives, true negatives, false positives and false negatives. Accuracy = (TP + TN) ÷ all cases. Precision = TP ÷ (TP + FP). Recall = TP ÷ (TP + FN). F1 = 2TP ÷ (2TP + FP + FN), a harmonic balance that leaves TN out.",
+  "analogy": "A smoke alarm can ring during cooking or stay silent during a fire. Each mistake has its own cost.",
+  "syntax": "Name rows for observed status and columns for the proposed action. Read the lower-right cell as correctly flagged churn. The matrix summarizes records and changes the unit of a row.",
+  "manual": "The four cells are TN 3, FP 2, FN 1, TP 2. Accuracy = 5 ÷ 8 = 62.5%. Precision = 2 ÷ 4 = 50%. Recall = 2 ÷ 3 ≈ 66.7%. F1 = 4 ÷ 7 ≈ 0.571.",
+  "decision": "Should a four-call team trust accuracy alone?",
+  "summary": "No. Two of four alerts are false alarms and one of three churners was missed. Compare alternative cutoffs on validation data using call cost and capacity.",
+  "tip": "Transposing counts while leaving labels fixed swaps false positives and negatives. Verify marginal totals against known outcomes.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "confusion_matrix",
+    "print",
+    "tolist",
+    "round",
+    "sum",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.values.tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the table of actual and predicted class counts.",
+        "Fix the label order explicitly even when one class is absent.",
+        "Name rows for observed status and columns for the proposed action. Read the lower-right cell as correctly flagged churn. The matrix summarizes records and changes the unit of a row.",
+        "Read the first row as retained members, then the second as departures."
+      ],
+      "output": "[[3, 2], [1, 2]]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after[\"Call\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the table of actual and predicted class counts.",
+        "Fix the label order explicitly even when one class is absent.",
+        "Name rows for observed status and columns for the proposed action. Read the lower-right cell as correctly flagged churn. The matrix summarizes records and changes the unit of a row.",
+        "Count every proposed call, including those to members who stayed."
+      ],
+      "output": "4"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Count correct and incorrect alerts and connect precision and recall to business costs.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\n____\nprint(after.values.tolist())",
+      "expected": "Check your result against [[3, 2], [1, 2]]. Explain what changed and what stayed the same.",
+      "hints": [
+        "TP, TN, FP and FN count true positives, true negatives, false positives and false negatives. Accuracy = (TP + TN) ÷ all cases. Precision = TP ÷ (TP + FP). Recall = TP ÷ (TP + FN). F1 = 2TP ÷ (2TP + FP + FN), a harmonic balance that leaves TN out.",
+        "Try confusion_matrix(). confusion_matrix(y_true, y_pred, labels=[0,1]) returns a count matrix with actual classes in rows and predicted classes in columns.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = ____\nprint(after.values.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.values.tolist())",
+      "result": "[[3, 2], [1, 2]]",
+      "why": "Name rows for observed status and columns for the proposed action. Read the lower-right cell as correctly flagged churn. The matrix summarizes records and changes the unit of a row.",
+      "alternative": "Count every proposed call, including those to members who stayed."
+    },
+    "first": {
+      "problem": "Count false alarms.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Select the stayed row and call column.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.____[\"Stayed\",\"Call\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.loc[\"Stayed\",\"Call\"])",
+      "result": "2",
+      "why": "Select the stayed row and call column.",
+      "alternative": "The four cells are TN 3, FP 2, FN 1, TP 2. Accuracy = 5 ÷ 8 = 62.5%. Precision = 2 ÷ 4 = 50%. Recall = 2 ÷ 3 ≈ 66.7%. F1 = 4 ÷ 7 ≈ 0.571."
+    },
+    "second": {
+      "problem": "Compute precision among identified members.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(____)",
+      "expected": "Check your result against 0.5. Explain what changed and what stayed the same.",
+      "hints": [
+        "Divide true positives by all alerts.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.____[\"Left\",\"Call\"]/after[\"Call\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.loc[\"Left\",\"Call\"]/after[\"Call\"].sum())",
+      "result": "0.5",
+      "why": "Divide true positives by all alerts.",
+      "alternative": "The four cells are TN 3, FP 2, FN 1, TP 2. Accuracy = 5 ÷ 8 = 62.5%. Precision = 2 ÷ 4 = 50%. Recall = 2 ÷ 3 ≈ 66.7%. F1 = 4 ÷ 7 ≈ 0.571."
+    },
+    "third": {
+      "problem": "Count missed churners.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "The actual outcome is positive but the decision was quiet.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.____[\"Left\",\"Quiet\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.loc[\"Left\",\"Quiet\"])",
+      "result": "1",
+      "why": "The actual outcome is positive but the decision was quiet.",
+      "alternative": "The four cells are TN 3, FP 2, FN 1, TP 2. Accuracy = 5 ÷ 8 = 62.5%. Precision = 2 ÷ 4 = 50%. Recall = 2 ÷ 3 ≈ 66.7%. F1 = 4 ÷ 7 ≈ 0.571."
+    },
+    "challenge": {
+      "problem": "Compute F1 from the three relevant cells to three decimals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(____)",
+      "expected": "Check your result against 0.571. Explain what changed and what stayed the same.",
+      "hints": [
+        "The two marginal totals include true positives twice.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(round(2*after.____[\"Left\",\"Call\"]/(after[\"Call\"].sum()+after.loc[\"Left\"].sum()),3))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(round(2*after.loc[\"Left\",\"Call\"]/(after[\"Call\"].sum()+after.loc[\"Left\"].sum()),3))",
+      "result": "0.571",
+      "why": "The two marginal totals include true positives twice.",
+      "alternative": "The four cells are TN 3, FP 2, FN 1, TP 2. Accuracy = 5 ÷ 8 = 62.5%. Precision = 2 ÷ 4 = 50%. Recall = 2 ÷ 3 ≈ 66.7%. F1 = 4 ÷ 7 ≈ 0.571."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Count correct and incorrect alerts and connect precision and recall to business costs.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts.T,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.values.tolist())",
+      "expected": "Observed [[3, 1], [2, 2]]. Expected [[3, 2], [1, 2]]. Identify the cause and explain the business risk.",
+      "hints": [
+        "TP, TN, FP and FN count true positives, true negatives, false positives and false negatives. Accuracy = (TP + TN) ÷ all cases. Precision = TP ÷ (TP + FP). Recall = TP ÷ (TP + FN). F1 = 2TP ÷ (2TP + FP + FN), a harmonic balance that leaves TN out.",
+        "Try confusion_matrix(). confusion_matrix(y_true, y_pred, labels=[0,1]) returns a count matrix with actual classes in rows and predicted classes in columns.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\n____\nprint(after.values.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.values.tolist())",
+      "result": "[[3, 2], [1, 2]]",
+      "why": "Transposing counts while leaving labels fixed swaps false positives and negatives. Verify marginal totals against known outcomes.",
+      "alternative": "Name rows for observed status and columns for the proposed action. Read the lower-right cell as correctly flagged churn. The matrix summarizes records and changes the unit of a row."
+    },
+    "business": {
+      "problem": "Should a four-call team trust accuracy alone? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Count every proposed call, including those to members who stayed.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after[\"Call\"].sum())",
+      "result": "4",
+      "why": "No. Two of four alerts are false alarms and one of three churners was missed. Compare alternative cutoffs on validation data using call cost and capacity.",
+      "alternative": "The four cells are TN 3, FP 2, FN 1, TP 2. Accuracy = 5 ÷ 8 = 62.5%. Precision = 2 ÷ 4 = 50%. Recall = 2 ÷ 3 ≈ 66.7%. F1 = 4 ÷ 7 ≈ 0.571."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-confusion-review-1",
+      "lesson": "py-confusion-review",
+      "topic": "Read a churn confusion matrix",
+      "prompt": "What does a positive class mean here?",
+      "answer": "Churn",
+      "explanation": "One represents departure.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Churn",
+        "Renewal"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-confusion-review-2",
+      "lesson": "py-confusion-review",
+      "topic": "Read a churn confusion matrix",
+      "prompt": "Which cell records an unnecessary alert?",
+      "answer": "False positive",
+      "explanation": "A retained member is flagged.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False positive",
+        "False negative"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-confusion-review-3",
+      "lesson": "py-confusion-review",
+      "topic": "Read a churn confusion matrix",
+      "prompt": "What is the count of true negatives?",
+      "answer": "3",
+      "explanation": "Three stayers were left alone.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-confusion-review-4",
+      "lesson": "py-confusion-review",
+      "topic": "Read a churn confusion matrix",
+      "prompt": "Which quantities form the denominator of recall?",
+      "answer": "TP · FN",
+      "explanation": "Use all actual positives.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "TP",
+        "FN",
+        "FP"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "TP",
+        "FN"
+      ]
+    },
+    {
+      "id": "py-confusion-review-5",
+      "lesson": "py-confusion-review",
+      "topic": "Read a churn confusion matrix",
+      "prompt": "What fraction of alerts is correct as a percentage?",
+      "answer": "50",
+      "explanation": "Two of four are true positives.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-confusion-review-6",
+      "lesson": "py-confusion-review",
+      "topic": "Read a churn confusion matrix",
+      "prompt": "Does F1 include true negatives directly?",
+      "answer": "No",
+      "explanation": "Its formula uses true positives and both kinds of mistake.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-confusion-review-7",
+      "lesson": "py-confusion-review",
+      "topic": "Read a churn confusion matrix",
+      "prompt": "Which measure asks how many actual churners are flagged?",
+      "answer": "Recall",
+      "explanation": "Recall conditions on actual positives.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Recall",
+        "Precision"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-confusion-review-8",
+      "lesson": "py-confusion-review",
+      "topic": "Read a churn confusion matrix",
+      "prompt": "What happens to precision with zero positive predictions under the basic formula?",
+      "answer": "Undefined",
+      "explanation": "The denominator is zero.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Undefined",
+        "Automatically perfect"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-confusion-review-trace-first",
+      "lesson": "py-confusion-review",
+      "topic": "Read a churn confusion matrix",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.loc[\"Stayed\",\"Call\"])",
+      "answer": "2",
+      "explanation": "Select the stayed row and call column.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.loc[\"Stayed\",\"Call\"])"
+    },
+    {
+      "id": "py-confusion-review-trace-third",
+      "lesson": "py-confusion-review",
+      "topic": "Read a churn confusion matrix",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.loc[\"Left\",\"Quiet\"])",
+      "answer": "1",
+      "explanation": "The actual outcome is positive but the decision was quiet.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[0,0,0,0,0,1,1,1],\"alert\":[0,0,0,1,1,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import confusion_matrix\ncounts = confusion_matrix(before[\"actual\"],before[\"alert\"],labels=[0,1])\nafter = pd.DataFrame(counts,index=[\"Stayed\",\"Left\"],columns=[\"Quiet\",\"Call\"])\nprint(after.loc[\"Left\",\"Quiet\"])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "actual",
+        "alert"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "0",
+            "0"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "0",
+            "0"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "0",
+            "0"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "0",
+            "1"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "0",
+            "1"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "1",
+            "1"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "7",
+          "cells": [
+            "1",
+            "1"
+          ],
+          "duplicate": true,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "Quiet",
+        "Call"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "Stayed",
+          "cells": [
+            "3",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "Left",
+          "cells": [
+            "1",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

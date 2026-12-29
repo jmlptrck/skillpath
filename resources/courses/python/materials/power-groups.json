@@ -1,0 +1,237 @@
+{
+  "name": "power-groups",
+  "title": "Bataan cold storage load review",
+  "goal": "Compare DIANA cuts and DBSCAN neighborhoods on metered daily energy. Decide which facility needs a separate engineering review.",
+  "fields": {
+    "facility": "Synthetic warehouse code",
+    "kwh": "Verified electricity consumption on one full operating day in kilowatt hours"
+  },
+  "policy": "Meters and full-day coverage have been checked. The final warehouse handled a special shipment. Keep the observation, compare two and three DIANA groups, and use a DBSCAN radius of 4 kWh with minimum three including self. Do not use facility number in the distance calculation.",
+  "output": "[[[0, 1, 2, 3, 4, 5, 6, 7], [8]], [[0, 1, 2, 3], [4, 5, 6, 7], [8]]]\n[42.0, 92.0, 190.0]\n['W09']",
+  "question": "What happens to the highest-load site in each method? Can its energy use alone support a finding of waste? Show the intermediate membership before naming groups.",
+  "decision": "W09 is isolated at 190 kWh by the first DIANA split and labeled noise by DBSCAN. The other groups average 42 and 92 kWh. Compare W09 with other special-shipment days and check operating demand before changing storage procedures.",
+  "challenge": "Compare a radius of one with the original radius. Count core and border facilities under both choices. Request storage volume, operating hours and temperature before evaluating efficiency.",
+  "explanation": "Compute Euclidean distances once. At each split use the largest diameter, seed the highest mean dissimilarity and move only the strongest positive gain until no candidate improves. Print row positions in each successive cut, then group means in kWh. DBSCAN uses the physical radius directly. Compare membership instead of label magnitude.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"power-groups.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\nfrom sklearn.cluster import DBSCAN\nimport numpy as np\ndef diana(X, k):\n    X = np.asarray(X, dtype=float)\n    if X.ndim != 2 or not X.shape[1] or not np.isfinite(X).all():\n        raise ValueError(\"Supply a finite feature matrix\")\n    if not isinstance(k, int) or not 1 <= k <= len(X):\n        raise ValueError(\"Check the requested cluster count\")\n    D = np.linalg.norm(X[:, None, :] - X[None, :, :], axis=2)\n    groups = [list(range(len(X)))]\n    history = []\n    def diameter(g):\n        return D[np.ix_(g, g)].max()\n    def average(i, g):\n        return D[i, [j for j in g if j != i]].mean()\n    while len(groups) < k:\n        old = max((g for g in groups if len(g) > 1), key=diameter)\n        groups.remove(old)\n        start = max(old, key=lambda i: average(i, old))\n        splinter = [start]\n        old.remove(start)\n        while len(old) > 1:\n            gains = [average(i, old) - average(i, splinter) for i in old]\n            if max(gains) <= 0:\n                break\n            splinter.append(old.pop(int(np.argmax(gains))))\n        groups.extend([old, sorted(splinter)])\n        groups.sort(key=min)\n        history.append([g.copy() for g in groups])\n    labels = np.empty(len(X), dtype=int)\n    for label, group in enumerate(groups):\n        labels[group] = label\n    return labels, history\ndf = pd.read_csv(source)\nassert df.facility.is_unique and df.kwh.gt(0).all()\nX = df[[\"kwh\"]]\nlabels, history = diana(X,3)\ndensity = DBSCAN(eps=4,min_samples=3).fit_predict(X)\nprepared = [{**r,\"diana\":int(k)} for r,k in zip(raw,labels,strict=True)]\nprint(history)\nprint(df.groupby(labels).kwh.mean().sort_values().tolist())\nprint(df.loc[density==-1,\"facility\"].tolist())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "facility",
+        "kwh"
+      ],
+      "types": [
+        "text",
+        "int"
+      ],
+      "count": 9,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "W01",
+            "40"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "W02",
+            "41"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "W03",
+            "43"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "W04",
+            "44"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "W05",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "W06",
+            "91"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "W07",
+            "92"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "W08",
+            "95"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 8,
+          "cells": [
+            "W09",
+            "190"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "facility",
+        "kwh",
+        "diana"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int"
+      ],
+      "count": 9,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "W01",
+            "40",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "W02",
+            "41",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "W03",
+            "43",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "W04",
+            "44",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "W05",
+            "90",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "W06",
+            "91",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "W07",
+            "92",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "W08",
+            "95",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": 8,
+          "cells": [
+            "W09",
+            "190",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

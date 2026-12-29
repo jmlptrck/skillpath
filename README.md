@@ -41,7 +41,8 @@ This workspace is already migrated and built. On a separate existing checkout, b
 ```powershell
 composer install
 npm.cmd ci
-php artisan migrate --seed
+php artisan migrate
+php artisan course:check
 php artisan db:seed
 npm.cmd run build
 php artisan serve --host=localhost --port=8000
@@ -55,11 +56,82 @@ Open **Curriculum roadmap → Laravel Web Development**. Level 1 covers web fund
 
 For JavaScript use the supplied index.html and app.js in your practice folder. For PHP start with the command-line examples and then use the included form.html for the last three lessons. See the PHP manual on [type declarations](https://www.php.net/manual/en/language.types.declarations.php), [GET parameters](https://www.php.net/manual/en/reserved.variables.get.php), [filter_var](https://www.php.net/manual/en/function.filter-var.php) and [htmlspecialchars](https://www.php.net/manual/en/function.htmlspecialchars.php). The optional example tests execute version-controlled curriculum files on your computer. Review changes to those files before testing. The web app never executes learner submissions.
 
+Level 3 starts with [PHP classes](https://www.php.net/manual/en/language.oop5.basic.php) and moves to [SQLite queries](https://www.sqlite.org/lang_select.html) and [prepared statements](https://www.php.net/manual/en/pdo.prepare.php). Each SQL example creates a new database in memory. Keep that connection unchanged. Module 8 uses Git for Windows and a PowerShell function that creates a temporary repository per exercise. Practise [reviewing staged changes](https://git-scm.com/docs/git-diff) and [pull request preparation](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests) without publishing anything.
+
+Run `node tests/Browser/php-examples.mjs` and `powershell.exe -NoProfile -File tests/Browser/git-examples.ps1` to verify the reviewed files locally. The Git check restricts transports to local files and uses disposable repositories.
+
 Ungraded practice gives feedback one question at a time and does not grant XP. Graded attempts save a score and the questions as they appeared at submission. Use **Score history** to review past answers. Exercise drafts are private text. Run each example outside the app in a practice folder, compare with the acceptance check and mark your own work as verified.
 
 Content lives in `resources/courses/laravel`. The manifest orders the lessons and exams. Run `php artisan course:check` to validate it and `php artisan db:seed` to publish updates. The seeder preserves learner history by reusing stable identifiers. For a new checkout or an upgrade use `php artisan migrate --seed`.
 
 The browser tests use local Chrome, a temporary folder and port 8081. Stop your practice listener before testing. The first Tailwind exercise needs npm access to download packages. The installation and layout lessons follow the [Tailwind CLI guide](https://tailwindcss.com/docs/installation/tailwind-cli) and [responsive design guide](https://tailwindcss.com/docs/responsive-design). The request lessons use the [MDN HTTP overview](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview).
+
+## Python for Business Analytics
+
+Open **Curriculum roadmap → Python for Business Analytics → Introduction to Business Analytics**. Begin with the Pasig permit desk. Compare the Raw and Prepared tables, then decide whether an extra desk is worth testing. Continue through Python Fundamentals and Python Programming and Data Structures. In Level 2, work through Mathematics and Statistics on paper before checking the examples and moving to NumPy. The original three Python lessons retain their own progression.
+
+In the first lesson, find **Could one missing wait change the decision?** Predict the answer before switching between the two possible outcomes for P04. Repeat at a 60% target. Explain what changed and why measured coverage stayed the same.
+
+In Level 3, start with Pandas Fundamentals, then complete Data Understanding and Profiling. In the first worked example switch between Before, After and Both. The input CSV preserves row labels in the row_index column. Compare the source with the results, look for missing and duplicate indicators and check the new or changed cells. A changed row count can reflect the selection of a subset. Keep the original data for reconciliation.
+
+Level 4 covers cleaning, transformation and integration. Review missing values and disputed records before correcting a copy. Compare feature scales using the payment chart. For the final reconciliation, extract the whole Module 10 ZIP. The notebooks use all five tables, including three supporting CSVs. Run the order investigation before the payment exercise.
+
+In Level 5, compare route assignments and campaign costs before drawing conclusions from pooled totals. In Data Visualization, read the source table and predict the pattern before opening the explanation. Run the chart cell after its first worked example in the same notebook. The interactive sales chart includes Plotly locally. Select a branch in the legend to hide or restore it. The caption and table contain the values for keyboard and print use.
+
+The chart examples use [Matplotlib subplots](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.subplots.html), [Seaborn statistical plots](https://seaborn.pydata.org/tutorial/distributions.html) and [Plotly HTML export](https://plotly.com/python/interactive-html-export/). To refresh a reviewed chart, regenerate the figures on the development machine and inspect all changed files. The normal verifier checks static pixels and the standalone interactive file against fresh renders.
+
+In Level 6, identify what is known at prediction time. Fit the courier pipeline on training records only and evaluate the renewal cohort against a simple benchmark. In the next module, choose the bakery model and the subscription classifier on validation cases before testing. Use scikit-learn 1.7.2 for reproducibility. Consult [preprocessing pitfalls](https://scikit-learn.org/1.7/common_pitfalls.html), [cross-validation](https://scikit-learn.org/1.7/modules/cross_validation.html), [permutation importance](https://scikit-learn.org/1.7/modules/permutation_importance.html) and [evaluation metrics](https://scikit-learn.org/1.7/modules/model_evaluation.html).
+
+Module 15 compares [K-Means, DBSCAN and agglomerative clustering](https://scikit-learn.org/1.7/modules/clustering.html) with the [DIANA splinter procedure](https://stat.ethz.ch/R-manual/R-devel/library/cluster/html/diana.html). Use the pinned SciPy version to reproduce the [linkage](https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.linkage.html) heights. The DIANA lesson, energy notebook and practical reference each contain the complete small-sample algorithm. Run the separate retail, route, product and membership laboratory exams from the roadmap. Each uses a different local CSV. Submit results in the requested units to see the reference program.
+
+Finish Level 7 with Module 16 on [anomaly detection](https://scikit-learn.org/1.7/modules/outlier_detection.html). In the Batangas stock and Lucena refrigeration cases, distinguish events that need investigation from confirmed errors. Keep the raw readings and document the evidence behind each decision.
+
+Level 8 opens with Module 17. Use Marikina checkout baskets to test whether items occur together more often than expected. In the Naga demand case, choose a forecast on earlier weeks, test it on a later week and decide when to order. In Module 18, reconcile the Laguna dispatch statement and prepare the Quezon City packing model handoff. Reopen both exports and check them against the source.
+
+After the executive brief lesson, try **Laboratory exam · Visayas monthly release**. Start in an empty folder with the exam CSV. Prepare your notebook, cleaned CSV, workbook and recommendation independently. Submit ten control answers in SkillPath. Eight correct answers pass. Use the reference after submission to review your local files and reasoning. They stay on your computer.
+
+The module ZIP includes a guided notebook, independent practice, raw and prepared CSVs, requirements and setup instructions. Extract each ZIP into its own practice folder. Keep the original CSVs unchanged. Use a new empty folder for file-writing exercises that use exclusive creation. To start locally with Python 3.12, run the following commands in the extracted folder.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m jupyterlab
+```
+
+After installation only the last command is needed. The notebooks work with local files. Use **Restart Kernel and Run All Cells** before trusting results. For Colab, open the **Portable notebook with inputs** download by itself in a fresh runtime. Its setup cell restores the synthetic CSVs and stops if an existing file differs. Regular ZIP notebooks require their adjacent CSVs. Only use fictional data online. Both formats were tested locally with Python 3.12. Colab remains unverified.
+
+The toolkit on the path page includes method selection and a searchable reference with links to debugging tasks. Compare your written reasoning with the feedback. The method check is ungraded. Complete each lesson check at 80% or higher before marking that lesson complete. The Cebu ferry exam opens after Module 3 in guided study. It scores ten submitted answers including three exact expressions. It never runs your code. Review the reference program after submitting.
+
+To verify the repository materials, use a dedicated environment from the project root. Review the course files before running them locally. The build command regenerates the teaching cases from their definitions. The verifier runs trusted course examples in isolated folders, checks DataFrame snapshots and runs notebooks extracted from their ZIPs. Use the optional frames.py command only when deliberately refreshing lesson inputs and previews. Review those changes before publishing.
+
+```powershell
+$course = '.\resources\courses\python'
+$envPath = Join-Path $env:LOCALAPPDATA 'SkillPath\course-check'
+py -3.12 -m venv $envPath
+$python = Join-Path $envPath 'Scripts\python.exe'
+& $python -m pip install -r "$course\requirements.txt"
+& $python -B -X utf8 "$course\build.py"
+# & $python -B -X utf8 "$course\frames.py" --write
+# & $python -B -X utf8 "$course\figures.py" --write
+& $python -B -X utf8 "$course\verify.py"
+& $python -B -X utf8 "$course\verify.py" --notebooks --portable
+& $python -B -X utf8 "$course\audit.py"
+php artisan course:check
+npm.cmd run build
+node tests/Browser/python.mjs
+```
+
+Use `verify.py --notebooks` for a focused ZIP, notebook and laboratory run. The full verifier also runs trusted lesson programs in separate processes. The audit checks published coverage, mathematical controls, examples, exercise solutions, debugging cases, executable questions and figures.
+
+The browser check uses local Chrome, PHP on 127.0.0.1 port 8947 and a temporary SQLite file with a test account. It checks the configured test database before migrations. Use `frames.py --write --drafts` and `verify.py --lessons --drafts` for reviewed lessons outside the published manifest.
+
+For Level 4 see the Pandas guides for [missing data](https://pandas.pydata.org/docs/user_guide/missing_data.html) and [joins and reshaping](https://pandas.pydata.org/docs/user_guide/merging.html). The encoding and scaling examples use [scikit-learn 1.7 preprocessing](https://scikit-learn.org/1.7/modules/preprocessing.html). Reinstall the bundled requirements when upgrading an earlier notebook environment.
+
+Reference documentation includes [Python functions](https://docs.python.org/3.12/library/functions.html), [collections](https://docs.python.org/3.12/tutorial/datastructures.html), [CSV handling](https://docs.python.org/3.12/library/csv.html), [virtual environments](https://docs.python.org/3.12/tutorial/venv.html), [Jupyter installation](https://jupyter.org/install) and [Colab runtime behavior](https://research.google.com/colaboratory/faq.html).
+
+For Level 2 see the [Python statistics module](https://docs.python.org/3.12/library/statistics.html), [NIST guidance on skewness and kurtosis](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35b.htm), [confidence intervals](https://www.itl.nist.gov/div898/handbook/prc/section2/prc221.htm), [NumPy array basics](https://numpy.org/doc/2.3/user/absolute_beginners.html), [broadcasting](https://numpy.org/doc/2.3/user/basics.broadcasting.html) and [copies and views](https://numpy.org/doc/2.3/user/basics.copies.html). The included examples use NumPy 2.3.5.
+
+Level 3 uses pandas 2.3.3 and openpyxl 3.1.5. The live Pandas reference for [file readers](https://pandas.pydata.org/docs/user_guide/io.html), [duplicate flags](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.duplicated.html), [numeric conversion](https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html) and [combining flags](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.any.html) may show a newer release. Use the pinned libraries to reproduce the displayed types and outputs.
 
 ## Learning engine
 

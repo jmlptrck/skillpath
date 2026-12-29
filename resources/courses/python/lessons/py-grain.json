@@ -1,0 +1,397 @@
+{
+  "slug": "py-grain",
+  "title": "Find the unit of observation and test candidate keys",
+  "topic": "Find the unit of observation and test candidate keys",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-intake",
+  "goal": "Distinguish lines, orders and customers and test whether one or more fields identify a row.",
+  "intro": "A Baguio store sends three rows. Two share a receipt and the same order total. One manager calls these three transactions. Another calls them two baskets.",
+  "discussion": "Read a small set of neighboring rows alongside a real receipt layout. Ask what event creates a row and whether later corrections create new versions. A receipt can have many product lines. A receipt number plus a line number may identify each row even when neither column works alone. Check for missing keys as well as repeated combinations. A distinct key in this batch is evidence to confirm with the till owner.",
+  "analogy": "A book has one title but many numbered pages. Page 2 alone cannot identify a page across a library.",
+  "terms": "Grain means what one row represents. A candidate key is a minimal set of fields that may uniquely identify a row. A composite key uses multiple fields.",
+  "syntax": "df.duplicated(subset=[\"receipt\",\"line\"], keep=False) tests the pair together and marks every row in a repeated group.",
+  "dataframe": true,
+  "manual": "R1 appears twice with an order total of ₱300. R2 contributes ₱90. Adding every displayed total gives ₱690. Confirmed receipt totals give ₱390, a ₱300 difference.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "duplicated",
+    "len",
+    "nunique",
+    "sum",
+    "pd.Series",
+    "list",
+    "tolist",
+    "isna"
+  ],
+  "decision": "May the controller sum the displayed order_total field?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"receipt\":[\"R1\",\"R1\",\"R2\"],\"line\":[1,2,1],\"order_total\":[300,300,90]})\nafter=before.copy()\nafter[\"key_conflict\"]=before.duplicated([\"receipt\",\"line\"],keep=False)\nprint(len(before),before[\"receipt\"].nunique(),after[\"key_conflict\"].sum())",
+      "output": "3 2 0",
+      "lines": [
+        "Load Pandas.",
+        "Enter three line records with repeated receipt amounts.",
+        "Retain a separate review table.",
+        "Flag repeated combinations including first occurrences.",
+        "Compare line count, receipt count and conflict count."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nd=pd.DataFrame({\"receipt\":[\"R1\",\"R1\",\"R2\"],\"order_total\":[300,300,90]})\nprint(d[\"order_total\"].sum(),300+90)",
+      "output": "690 390",
+      "lines": [
+        "Load Pandas.",
+        "Store the repeated header amounts.",
+        "Compare a naive sum with the two confirmed till totals."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What word describes what a row represents?",
+      "id": "py-grain-1",
+      "answer": "grain",
+      "explanation": "Grain gives a record its meaning.",
+      "topic": "Find the unit of observation and test candidate keys",
+      "lesson": "py-grain",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "A receipt contains four products on separate lines. How many baskets does it represent?",
+      "id": "py-grain-2",
+      "answer": "1",
+      "explanation": "The receipt identifies one basket.",
+      "topic": "Find the unit of observation and test candidate keys",
+      "lesson": "py-grain",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "A unique generated row number proves each sale is genuine.",
+      "id": "py-grain-3",
+      "answer": "False",
+      "explanation": "A duplicate import can receive new numbers.",
+      "topic": "Find the unit of observation and test candidate keys",
+      "lesson": "py-grain",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which checks are necessary for a proposed business key?",
+      "id": "py-grain-4",
+      "answer": "Completeness · Uniqueness",
+      "explanation": "Each record needs an unambiguous identifier.",
+      "topic": "Find the unit of observation and test candidate keys",
+      "lesson": "py-grain",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Completeness",
+        "Uniqueness",
+        "High average"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Completeness",
+        "Uniqueness"
+      ]
+    },
+    {
+      "prompt": "How many R1 rows share its receipt number in the example?",
+      "id": "py-grain-5",
+      "answer": "2",
+      "explanation": "Both product lines refer to R1.",
+      "topic": "Find the unit of observation and test candidate keys",
+      "lesson": "py-grain",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What does keep=False mean for duplicated?",
+      "id": "py-grain-6",
+      "answer": "Mark every member",
+      "explanation": "It returns a Boolean mask.",
+      "topic": "Find the unit of observation and test candidate keys",
+      "lesson": "py-grain",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Mark every member",
+        "Discard every member"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which measure can usually be added across distinct item lines?",
+      "id": "py-grain-7",
+      "answer": "Extended line price",
+      "explanation": "The line amount belongs to one item row.",
+      "topic": "Find the unit of observation and test candidate keys",
+      "lesson": "py-grain",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Extended line price",
+        "Repeated invoice total"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Order 9 has totals 70 and 90 on two lines. What is the safe next action?",
+      "id": "py-grain-8",
+      "answer": "Check versions with the source",
+      "explanation": "Disagreement needs investigation.",
+      "topic": "Find the unit of observation and test candidate keys",
+      "lesson": "py-grain",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Check versions with the source",
+        "Use the first amount"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A ticket sequence restarts daily at each store. Which key is strongest for a receipt?",
+      "id": "py-grain-9",
+      "answer": "Store, day and ticket",
+      "explanation": "Both restart boundaries matter.",
+      "topic": "Find the unit of observation and test candidate keys",
+      "lesson": "py-grain",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Store, day and ticket",
+        "Ticket and price"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-grain-trace-first",
+      "lesson": "py-grain",
+      "topic": "Find the unit of observation and test candidate keys",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(pd.Series(list(\"TTUUU\")).nunique())",
+      "source": "import pandas as pd\nprint(pd.Series(list(\"TTUUU\")).nunique())",
+      "answer": "2",
+      "explanation": "A distinct ticket represents a basket here."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Distinguish lines, orders and customers and test whether one or more fields identify a row.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"receipt\":[\"R1\",\"R1\",\"R2\"],\"line\":[1,2,1],\"order_total\":[300,300,90]})\nafter=before.copy()\nafter[\"key_conflict\"]=before.duplicated([\"receipt\",\"line\"],keep=False)\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"receipt\":[\"R1\",\"R1\",\"R2\"],\"line\":[1,2,1],\"order_total\":[300,300,90]})\nafter=before.copy()\nafter[\"key_conflict\"]=before.duplicated([\"receipt\",\"line\"],keep=False)\nprint(len(before),before[\"receipt\"].nunique(),after[\"key_conflict\"].sum())",
+      "result": "3 2 0",
+      "why": "Compare line count, receipt count and conflict count.",
+      "expected": "Compare with 3 2 0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.duplicated(subset=[\"receipt\",\"line\"], keep=False) tests the pair together and marks every row in a repeated group.",
+      "hints": [
+        "Grain means what one row represents. A candidate key is a minimal set of fields that may uniquely identify a row. A composite key uses multiple fields.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"receipt\":[\"R1\",\"R1\",\"R2\"],\"line\":[1,2,1],\"order_total\":[300,300,90]})\nafter=before.____()\nafter[\"key_conflict\"]=before.duplicated([\"receipt\",\"line\"],keep=False)\nprint(len(before),before[\"receipt\"].nunique(),after[\"key_conflict\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "Count distinct tickets in T,T,U,U,U.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series(list(\"TTUUU\")).nunique())",
+      "result": "2",
+      "why": "A distinct ticket represents a basket here.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.duplicated(subset=[\"receipt\",\"line\"], keep=False) tests the pair together and marks every row in a repeated group.",
+      "hints": [
+        "A distinct ticket represents a basket here.",
+        "Use list() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series(____(\"TTUUU\")).nunique())"
+      ]
+    },
+    "second": {
+      "problem": "Test both rows A1 and A1 for repeated branch plus sequence.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"branch\":[\"A\",\"A\"],\"seq\":[1,1]})\nprint(d.duplicated([\"branch\",\"seq\"],keep=False).tolist())",
+      "result": "[True, True]",
+      "why": "Include the first appearance in review.",
+      "expected": "Compare with [True, True]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.duplicated(subset=[\"receipt\",\"line\"], keep=False) tests the pair together and marks every row in a repeated group.",
+      "hints": [
+        "Include the first appearance in review.",
+        "Use duplicated() and check the inputs against the formula.",
+        "import pandas as pd\nd=pd.DataFrame({\"branch\":[\"A\",\"A\"],\"seq\":[1,1]})\nprint(d.____([\"branch\",\"seq\"],keep=False).tolist())"
+      ]
+    },
+    "third": {
+      "problem": "Count missing IDs among A, blank and B where blank is None.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([\"A\",None,\"B\"]).isna().sum())",
+      "result": "1",
+      "why": "Unique observed values alone cannot certify a key.",
+      "expected": "Compare with 1. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.duplicated(subset=[\"receipt\",\"line\"], keep=False) tests the pair together and marks every row in a repeated group.",
+      "hints": [
+        "Unique observed values alone cannot certify a key.",
+        "Use isna() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([\"A\",None,\"B\"]).____().sum())"
+      ]
+    },
+    "challenge": {
+      "problem": "Show that branches A and B can both issue ticket 7 without conflicting on a two-part key.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"site\":[\"A\",\"B\"],\"ticket\":[7,7]})\nprint(d.duplicated([\"site\",\"ticket\"]).sum())",
+      "result": "0",
+      "why": "A local sequence can restart in another branch.",
+      "expected": "Compare with 0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.duplicated(subset=[\"receipt\",\"line\"], keep=False) tests the pair together and marks every row in a repeated group.",
+      "hints": [
+        "A local sequence can restart in another branch.",
+        "Use duplicated() and check the inputs against the formula.",
+        "import pandas as pd\nd=pd.DataFrame({\"site\":[\"A\",\"B\"],\"ticket\":[7,7]})\nprint(d.____([\"site\",\"ticket\"]).sum())"
+      ]
+    },
+    "debug": {
+      "problem": "Count invoices for [10,10,11]. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\ns=pd.Series([10,10,11])\nprint(len(s))",
+      "solution": "import pandas as pd\ns=pd.Series([10,10,11])\nprint(s.nunique())",
+      "result": "2",
+      "why": "len counts invoice lines regardless of repeated numbers.",
+      "expected": "Observed 3. Expected 2. Explain the difference.",
+      "alternative": "Check one source row by hand. df.duplicated(subset=[\"receipt\",\"line\"], keep=False) tests the pair together and marks every row in a repeated group.",
+      "hints": [
+        "df.duplicated(subset=[\"receipt\",\"line\"], keep=False) tests the pair together and marks every row in a repeated group.",
+        "Use nunique() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([10,10,11])\nprint(s.____())"
+      ]
+    },
+    "business": {
+      "problem": "May the controller sum the displayed order_total field? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"receipt\":[\"R1\",\"R1\",\"R2\"],\"order_total\":[300,300,90]})\nprint(d[\"order_total\"].sum(),300+90)",
+      "result": "690 390",
+      "why": "Use a validated one-row-per-receipt source for sales. The displayed order total repeats across product lines. Keep those lines for product analysis.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. df.duplicated(subset=[\"receipt\",\"line\"], keep=False) tests the pair together and marks every row in a repeated group.",
+      "hints": [
+        "Grain means what one row represents. A candidate key is a minimal set of fields that may uniquely identify a row. A composite key uses multiple fields.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\nd=____({\"receipt\":[\"R1\",\"R1\",\"R2\"],\"order_total\":[300,300,90]})\nprint(d[\"order_total\"].sum(),300+90)"
+      ]
+    }
+  },
+  "summary": "Use a validated one-row-per-receipt source for sales. The displayed order total repeats across product lines. Keep those lines for product analysis.",
+  "tip": "len counts invoice lines regardless of repeated numbers.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "receipt",
+        "line",
+        "order_total"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "R1",
+            "1",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "R1",
+            "2",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "R2",
+            "1",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "receipt",
+        "line",
+        "order_total",
+        "key_conflict"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "bool"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "R1",
+            "1",
+            "300",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "R1",
+            "2",
+            "300",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "R2",
+            "1",
+            "90",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

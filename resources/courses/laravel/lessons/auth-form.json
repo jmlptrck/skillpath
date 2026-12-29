@@ -1,0 +1,252 @@
+{
+  "slug": "auth-form",
+  "title": "Protect state-changing forms",
+  "topic": "Protect state-changing forms",
+  "language": "php",
+  "minutes": 45,
+  "requires": "auth-team",
+  "goal": "Inspect a generated CSRF field using an isolated session.",
+  "intro": "A logged-in clerk needs a state-changing form that carries the expected session token.",
+  "discussion": "Blade’s csrf directive renders a hidden field bound to the session. Laravel’s browser middleware checks request forgery protection on state-changing requests. Keep the middleware enabled and include the directive inside the form. The token is separate from authentication and authorization. This CLI exercise checks field presence and rotation only. It never prints a token or sends a browser request.",
+  "terms": "CSRF means cross-site request forgery. A session token links a submitted form to session state.",
+  "analogy": "A confirmation slip pairs an action with an existing visit. A supervisor still has to approve restricted work.",
+  "syntax": "Generate markup locally. Inspect its structure without printing its value.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho str_contains($field, \"_token\") ? \"present\" : \"missing\";",
+      "log": [
+        "present"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Create a temporary array-backed session with a thirty-minute lifetime.",
+        "Start the session without sending a browser cookie.",
+        "Expose the isolated session to the framework helper.",
+        "Generate markup locally. Inspect its structure without printing its value.",
+        "The field uses the framework token name."
+      ],
+      "output": "present"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho str_contains($field, \"hidden\") ? \"hidden\" : \"visible\";",
+      "log": [
+        "hidden"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Create a temporary array-backed session with a thirty-minute lifetime.",
+        "Start the session without sending a browser cookie.",
+        "Expose the isolated session to the framework helper.",
+        "Generate markup locally. Inspect its structure without printing its value.",
+        "A hidden input travels with the submitted form."
+      ],
+      "output": "hidden"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. The field uses the framework token name.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho str_contains($field, \"_token\") ? \"present\" : ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho str_contains($field, \"_token\") ? \"present\" : \"missing\";",
+      "expected": "present",
+      "why": "The field uses the framework token name.",
+      "hints": [
+        "CSRF means cross-site request forgery. A session token links a submitted form to session state.",
+        "The field uses the framework token name.",
+        "echo str_contains($field, \"_to…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A hidden input travels with the submitted form."
+    },
+    "first": {
+      "problem": "Check that a session token exists without displaying it.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho $session->has(\"_token\") ? \"set\" : \"missing\";",
+      "expected": "set",
+      "why": "A started session has the token key.",
+      "hints": [
+        "CSRF means cross-site request forgery. A session token links a submitted form to session state.",
+        "A started session has the token key.",
+        "echo $session->has(\"_tok…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A hidden input travels with the submitted form."
+    },
+    "second": {
+      "problem": "Regenerate the token and report whether the new field differs.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\n$session->regenerateToken(); echo (string) csrf_field() !== $field ? \"changed\" : \"same\";",
+      "expected": "changed",
+      "why": "The new field contains the refreshed token.",
+      "hints": [
+        "CSRF means cross-site request forgery. A session token links a submitted form to session state.",
+        "The new field contains the refreshed token.",
+        "$session->regenerateToken(); echo (string) c…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A hidden input travels with the submitted form."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho str_contains($field,\"owner\") ? \"found\" : \"missing\";",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho str_contains($field,\"_token\") ? \"found\" : \"missing\";",
+      "expected": "found",
+      "why": "A CSRF token identifies session state rather than an owner field.",
+      "hints": [
+        "CSRF means cross-site request forgery. A session token links a submitted form to session state.",
+        "A CSRF token identifies session state rather than an owner field.",
+        "echo str_contains($field,\"_t…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A hidden input travels with the submitted form."
+    },
+    "challenge": {
+      "problem": "Confirm that two fields generated during an unchanged session have matching markup without printing the token.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho (string) csrf_field() === $field ? \"consistent\" : \"different\";",
+      "expected": "consistent",
+      "why": "Both helpers read the same current token.",
+      "hints": [
+        "CSRF means cross-site request forgery. A session token links a submitted form to session state.",
+        "Both helpers read the same current token.",
+        "echo (string) csrf_field() === $f…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A hidden input travels with the submitted form."
+    }
+  },
+  "tip": "A CSRF token identifies session state rather than an owner field.",
+  "summary": "Blade’s csrf directive renders a hidden field bound to the session. The field uses the framework token name.",
+  "questions": [
+    {
+      "prompt": "Which helper returns CSRF field markup?",
+      "answer": "csrf_field",
+      "lesson": "auth-form",
+      "topic": "Protect state-changing forms",
+      "difficulty": "Easy",
+      "explanation": "The helper produces a hidden input.",
+      "format": "choice",
+      "choices": [
+        "csrf_field",
+        "view_path"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-form-1"
+    },
+    {
+      "prompt": "Which field name does the Laravel token input use?",
+      "answer": "_token",
+      "lesson": "auth-form",
+      "topic": "Protect state-changing forms",
+      "difficulty": "Easy",
+      "explanation": "Token middleware recognizes this field.",
+      "format": "choice",
+      "choices": [
+        "_token",
+        "_owner"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-form-2"
+    },
+    {
+      "prompt": "Does a valid session token prove permission to edit an invoice?",
+      "answer": "No",
+      "lesson": "auth-form",
+      "topic": "Protect state-changing forms",
+      "difficulty": "Easy",
+      "explanation": "A policy must still authorize the resource.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-form-3"
+    },
+    {
+      "prompt": "Which form action requires protection against forged browser changes?",
+      "answer": "Saving an order",
+      "lesson": "auth-form",
+      "topic": "Protect state-changing forms",
+      "difficulty": "Moderate",
+      "explanation": "Protect state-changing requests.",
+      "format": "choice",
+      "choices": [
+        "Saving an order",
+        "Reading a public menu"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-form-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho $session->has(\"_token\") ? \"set\" : \"missing\";",
+      "answer": "set",
+      "lesson": "auth-form",
+      "topic": "Protect state-changing forms",
+      "difficulty": "Moderate",
+      "explanation": "A started session has the token key.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho $session->has(\"_token\") ? \"set\" : \"missing\";",
+      "id": "auth-form-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\n$session->regenerateToken(); echo (string) csrf_field() !== $field ? \"changed\" : \"same\";",
+      "answer": "changed",
+      "lesson": "auth-form",
+      "topic": "Protect state-changing forms",
+      "difficulty": "Moderate",
+      "explanation": "The new field contains the refreshed token.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\n$session->regenerateToken(); echo (string) csrf_field() !== $field ? \"changed\" : \"same\";",
+      "id": "auth-form-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho (string) csrf_field() === $field ? \"consistent\" : \"different\";",
+      "answer": "consistent",
+      "lesson": "auth-form",
+      "topic": "Protect state-changing forms",
+      "difficulty": "Moderate",
+      "explanation": "Both helpers read the same current token.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho (string) csrf_field() === $field ? \"consistent\" : \"different\";",
+      "id": "auth-form-7"
+    },
+    {
+      "prompt": "Protect state-changing forms · Which ending gives found?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();",
+      "answer": "echo str_contains($field,\"_token\") ? \"found\" : \"missing\";",
+      "lesson": "auth-form",
+      "topic": "Protect state-changing forms",
+      "difficulty": "Hard",
+      "explanation": "A CSRF token identifies session state rather than an owner field.",
+      "format": "choice",
+      "choices": [
+        "echo str_contains($field,\"_token\") ? \"found\" : \"missing\";",
+        "echo str_contains($field,\"owner\") ? \"found\" : \"missing\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-form-8"
+    },
+    {
+      "prompt": "Supply the missing token for output present. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho str_contains($field, \"_token\") ? \"present\" : \"____\";",
+      "answer": "missing",
+      "lesson": "auth-form",
+      "topic": "Protect state-changing forms",
+      "difficulty": "Hard",
+      "explanation": "The field uses the framework token name.",
+      "format": "text",
+      "id": "auth-form-9"
+    },
+    {
+      "prompt": "Supply the missing token for output hidden. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$session=new Illuminate\\Session\\Store(\"training\",new Illuminate\\Session\\ArraySessionHandler(30));\n$session->start();\n$app->instance(\"session\",$session);\n$field=(string) csrf_field();\necho str_contains($field, \"hidden\") ? \"hidden\" : \"____\";",
+      "answer": "visible",
+      "lesson": "auth-form",
+      "topic": "Protect state-changing forms",
+      "difficulty": "Hard",
+      "explanation": "A hidden input travels with the submitted form.",
+      "format": "text",
+      "id": "auth-form-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo str_contains($field, \"_token\") ? \"present\" : \"missing\";",
+    "present"
+  ]
+}

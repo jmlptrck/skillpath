@@ -1,0 +1,405 @@
+{
+  "slug": "py-category-repair",
+  "title": "Map approved aliases without losing unknowns",
+  "topic": "Map approved aliases without losing unknowns",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-text-repair",
+  "goal": "Reconcile channel variants and quarantine an unmapped label.",
+  "intro": "An online shop reports Web and WWW separately. Sales operations confirms both mean Online and POS means Store. The feed now includes X, which nobody has defined.",
+  "discussion": "Create a versioned crosswalk from raw to approved names. Confirm whether aliases apply for this date. map highlights unknown keys by returning missing values, while replace can preserve unexpected inputs unchanged. A visible review bucket keeps revenue reconcilable but should never be marketed as a genuine channel.",
+  "terms": "A crosswalk relates source codes to approved categories. An unmapped value has no authorized destination.",
+  "analogy": "A translation glossary leaves a new term for an editor instead of guessing.",
+  "syntax": "map looks up each label. Only after confirming the four source labels are present do we treat unmatched keys as Review. A source blank would require its own reason flag.",
+  "manual": "Web and WWW contribute 90 + 60 = 150 online. POS adds 80 and X adds 40. The total stays 270 even though only 230 is allocated to real channels.",
+  "decision": "Should marketing count X as Online because that channel is largest?",
+  "summary": "Keep ₱40 under Review and request the channel definition. Assigning X to Online would overstate confirmed online sales by ₱40.",
+  "tip": "Guessing the dominant channel assigns unsupported revenue. Keep unknowns visible.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fillna",
+    "print",
+    "tolist",
+    "sum",
+    "map",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after[\"channel\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Construct a dictionary using the approved alias pairs.",
+        "map looks up each label. Only after confirming the four source labels are present do we treat unmatched keys as Review. A source blank would require its own reason flag.",
+        "Check both aliases and the review category."
+      ],
+      "output": "['Online', 'Online', 'Store', 'Review']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.loc[after[\"channel\"]==\"Online\",\"php\"].sum(),after[\"php\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Construct a dictionary using the approved alias pairs.",
+        "map looks up each label. Only after confirming the four source labels are present do we treat unmatched keys as Review. A source blank would require its own reason flag.",
+        "Confirm the online subtotal against all collected payments."
+      ],
+      "output": "150 270"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Reconcile channel variants and quarantine an unmapped label.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\n____\nprint(after[\"channel\"].tolist())",
+      "expected": "Check your result against ['Online', 'Online', 'Store', 'Review']. Explain what changed and what stayed the same.",
+      "hints": [
+        "A crosswalk relates source codes to approved categories. An unmapped value has no authorized destination.",
+        "Try fillna(). s.fillna(5) fills missing markers with 5 and returns the completed Series.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = ____\nprint(after[\"channel\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after[\"channel\"].tolist())",
+      "result": "['Online', 'Online', 'Store', 'Review']",
+      "why": "map looks up each label. Only after confirming the four source labels are present do we treat unmatched keys as Review. A source blank would require its own reason flag.",
+      "alternative": "Confirm the online subtotal against all collected payments."
+    },
+    "first": {
+      "problem": "List unmapped source labels.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(____)",
+      "expected": "Check your result against ['X']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Find the source code requiring confirmation.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.____[after[\"channel\"]==\"Review\",\"source\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.loc[after[\"channel\"]==\"Review\",\"source\"].tolist())",
+      "result": "['X']",
+      "why": "Find the source code requiring confirmation.",
+      "alternative": "Web and WWW contribute 90 + 60 = 150 online. POS adds 80 and X adds 40. The total stays 270 even though only 230 is allocated to real channels."
+    },
+    "second": {
+      "problem": "Calculate the value assigned to the Store.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(____)",
+      "expected": "Check your result against 80. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the approved label.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.____[after[\"channel\"]==\"Store\",\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.loc[after[\"channel\"]==\"Store\",\"php\"].sum())",
+      "result": "80",
+      "why": "Use the approved label.",
+      "alternative": "Web and WWW contribute 90 + 60 = 150 online. POS adds 80 and X adds 40. The total stays 270 even though only 230 is allocated to real channels."
+    },
+    "third": {
+      "problem": "Find the amount awaiting classification.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(____)",
+      "expected": "Check your result against 40. Explain what changed and what stayed the same.",
+      "hints": [
+        "Value exposure may matter more than row count.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.____[after[\"channel\"]==\"Review\",\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.loc[after[\"channel\"]==\"Review\",\"php\"].sum())",
+      "result": "40",
+      "why": "Value exposure may matter more than row count.",
+      "alternative": "Web and WWW contribute 90 + 60 = 150 online. POS adds 80 and X adds 40. The total stays 270 even though only 230 is allocated to real channels."
+    },
+    "challenge": {
+      "problem": "Compare official online revenue with the wrong policy assigning X to Online.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(____)",
+      "expected": "Check your result against 150 190. Explain what changed and what stayed the same.",
+      "hints": [
+        "The second scenario includes unverified payments.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.____[after[\"channel\"]==\"Online\",\"php\"].sum(),after.loc[after[\"channel\"]!=\"Store\",\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.loc[after[\"channel\"]==\"Online\",\"php\"].sum(),after.loc[after[\"channel\"]!=\"Store\",\"php\"].sum())",
+      "result": "150 190",
+      "why": "The second scenario includes unverified payments.",
+      "alternative": "Web and WWW contribute 90 + 60 = 150 online. POS adds 80 and X adds 40. The total stays 270 even though only 230 is allocated to real channels."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Reconcile channel variants and quarantine an unmapped label.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Online\")\nprint(after[\"channel\"].tolist())",
+      "expected": "Observed ['Online', 'Online', 'Store', 'Online']. Expected ['Online', 'Online', 'Store', 'Review']. Identify the cause and explain the business risk.",
+      "hints": [
+        "A crosswalk relates source codes to approved categories. An unmapped value has no authorized destination.",
+        "Try fillna(). s.fillna(5) fills missing markers with 5 and returns the completed Series.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\n____\nprint(after[\"channel\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after[\"channel\"].tolist())",
+      "result": "['Online', 'Online', 'Store', 'Review']",
+      "why": "Guessing the dominant channel assigns unsupported revenue. Keep unknowns visible.",
+      "alternative": "map looks up each label. Only after confirming the four source labels are present do we treat unmatched keys as Review. A source blank would require its own reason flag."
+    },
+    "business": {
+      "problem": "Should marketing count X as Online because that channel is largest? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Confirm the online subtotal against all collected payments.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.loc[after[\"channel\"]==\"Online\",\"php\"].sum(),after[\"php\"].sum())",
+      "result": "150 270",
+      "why": "Keep ₱40 under Review and request the channel definition. Assigning X to Online would overstate confirmed online sales by ₱40.",
+      "alternative": "Web and WWW contribute 90 + 60 = 150 online. POS adds 80 and X adds 40. The total stays 270 even though only 230 is allocated to real channels."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-category-repair-1",
+      "lesson": "py-category-repair",
+      "topic": "Map approved aliases without losing unknowns",
+      "prompt": "What table relates old and approved names?",
+      "answer": "crosswalk",
+      "explanation": "It records alias rules.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-category-repair-2",
+      "lesson": "py-category-repair",
+      "topic": "Map approved aliases without losing unknowns",
+      "prompt": "What source label remains undefined?",
+      "answer": "X",
+      "explanation": "It is absent from the lookup.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-category-repair-3",
+      "lesson": "py-category-repair",
+      "topic": "Map approved aliases without losing unknowns",
+      "prompt": "Does map preserve an unknown key automatically with an ordinary dictionary?",
+      "answer": "No",
+      "explanation": "It yields a missing result.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-category-repair-4",
+      "lesson": "py-category-repair",
+      "topic": "Map approved aliases without losing unknowns",
+      "prompt": "Which aliases represent Online?",
+      "answer": "Web · WWW",
+      "explanation": "Both were verified.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Web",
+        "WWW",
+        "POS"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Web",
+        "WWW"
+      ]
+    },
+    {
+      "id": "py-category-repair-5",
+      "lesson": "py-category-repair",
+      "topic": "Map approved aliases without losing unknowns",
+      "prompt": "What is confirmed online revenue in pesos?",
+      "answer": "150",
+      "explanation": "Ninety plus sixty gives 150.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-category-repair-6",
+      "lesson": "py-category-repair",
+      "topic": "Map approved aliases without losing unknowns",
+      "prompt": "What does Review represent?",
+      "answer": "Unresolved classification",
+      "explanation": "No official category was provided.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Unresolved classification",
+        "A verified channel"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-category-repair-7",
+      "lesson": "py-category-repair",
+      "topic": "Map approved aliases without losing unknowns",
+      "prompt": "Which operation can preserve unmapped strings during substitution?",
+      "answer": "replace",
+      "explanation": "Replace only changes matching entries.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "replace",
+        "mean"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-category-repair-8",
+      "lesson": "py-category-repair",
+      "topic": "Map approved aliases without losing unknowns",
+      "prompt": "What should accompany a mapping that changes each quarter?",
+      "answer": "Effective dates",
+      "explanation": "Dates protect historical meaning.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Effective dates",
+        "Only today’s labels"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-category-repair-trace-first",
+      "lesson": "py-category-repair",
+      "topic": "Map approved aliases without losing unknowns",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.loc[after[\"channel\"]==\"Review\",\"source\"].tolist())",
+      "answer": "['X']",
+      "explanation": "Find the source code requiring confirmation.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.loc[after[\"channel\"]==\"Review\",\"source\"].tolist())"
+    },
+    {
+      "id": "py-category-repair-trace-third",
+      "lesson": "py-category-repair",
+      "topic": "Map approved aliases without losing unknowns",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.loc[after[\"channel\"]==\"Review\",\"php\"].sum())",
+      "answer": "40",
+      "explanation": "Value exposure may matter more than row count.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"Web\",\"WWW\",\"POS\",\"X\"],\"php\":[90,60,80,40]})\nafter = before.copy()\nlookup = {\"Web\":\"Online\",\"WWW\":\"Online\",\"POS\":\"Store\"}\nafter[\"channel\"] = before[\"source\"].map(lookup).fillna(\"Review\")\nprint(after.loc[after[\"channel\"]==\"Review\",\"php\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "source",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Web",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "WWW",
+            "60"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "POS",
+            "80"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "X",
+            "40"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "source",
+        "php",
+        "channel"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "object"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Web",
+            "90",
+            "Online"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "WWW",
+            "60",
+            "Online"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "POS",
+            "80",
+            "Store"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "X",
+            "40",
+            "Review"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

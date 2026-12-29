@@ -1,0 +1,447 @@
+{
+  "slug": "py-report-intake",
+  "title": "Receive a file and agree on the decision",
+  "topic": "Receive a file and agree on the decision",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-kpi-contract",
+  "goal": "Turn a vague sales request into a testable brief and preserve source identifiers.",
+  "intro": "A branch lead sends a small CSV from a Laguna distributor and asks whether the North desk deserves extra operating hours. Agree to review June net posted sales by desk and compare with ₱500 per desk before requesting any staffing change. The file is an event ledger. A refund is its own event.",
+  "discussion": "Record who supplied the file, extraction time, reporting period, currency, row meaning, status definitions, revision and access restrictions. Keep the received file read-only in a dated raw folder and work with a copy. Record the original byte count and a checksum when available. The exercise uses an in-memory file so you can rehearse safely. In the project notebook read the unmodified relative CSV instead.",
+  "terms": "An intake manifest describes a delivery. A control total is an independent expected amount. A grain is the event represented by one row.",
+  "analogy": "A receiving clerk stores the original packing slip and annotates a photocopy while counting cartons.",
+  "syntax": "Read the event column as text to preserve leading zeros. Inspect blank strings explicitly under this missing-value policy. For a delivered CSV replace the stream with its relative filename and retain the original file.",
+  "manual": "The sender expects five June events. Posted entries are 300, 250, −50 and 400. One additional ₱100 entry is pending. The sender expects ₱900 posted and ₱100 pending. Keep those controls separate from the data transformation.",
+  "decision": "Is net sales alone enough to authorize longer hours?",
+  "summary": "No. Use sales for an initial screen and request demand by hour, staffing cost and contribution. Confirm the export contains June events only before quoting results.",
+  "tip": "Type inference turns numbered codes into integers. Once leading zeros disappear, matching against an external ledger can fail.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "StringIO",
+    "pd.read_csv",
+    "print",
+    "to_csv",
+    "tolist",
+    "nunique",
+    "sum",
+    "len",
+    "iloc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(after[\"event\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load an in-memory text stream to simulate a supplied file.",
+        "Write the synthetic source into memory without adding a spreadsheet row number.",
+        "Read the event column as text to preserve leading zeros. Inspect blank strings explicitly under this missing-value policy. For a delivered CSV replace the stream with its relative filename and retain the original file.",
+        "Compare identifier spelling with the source manifest."
+      ],
+      "output": "['001', '002', '003', '004', '005']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(len(after))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load an in-memory text stream to simulate a supplied file.",
+        "Write the synthetic source into memory without adding a spreadsheet row number.",
+        "Read the event column as text to preserve leading zeros. Inspect blank strings explicitly under this missing-value policy. For a delivered CSV replace the stream with its relative filename and retain the original file.",
+        "Verify the received event count against the signed handoff."
+      ],
+      "output": "5"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Turn a vague sales request into a testable brief and preserve source identifiers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\n____\nprint(after[\"event\"].tolist())",
+      "expected": "Check your result against ['001', '002', '003', '004', '005']. Explain what changed and what stayed the same.",
+      "hints": [
+        "An intake manifest describes a delivery. A control total is an independent expected amount. A grain is the event represented by one row.",
+        "Try StringIO(). StringIO('id\\n03') creates an in-memory text stream for a tiny file example.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = ____\nprint(after[\"event\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(after[\"event\"].tolist())",
+      "result": "['001', '002', '003', '004', '005']",
+      "why": "Read the event column as text to preserve leading zeros. Inspect blank strings explicitly under this missing-value policy. For a delivered CSV replace the stream with its relative filename and retain the original file.",
+      "alternative": "Verify the received event count against the signed handoff."
+    },
+    "first": {
+      "problem": "Count distinct raw desk labels.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(____)",
+      "expected": "Check your result against 3. Explain what changed and what stayed the same.",
+      "hints": [
+        "Whitespace can create a false category.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before[\"desk\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before[\"desk\"].nunique())",
+      "result": "3",
+      "why": "Whitespace can create a false category.",
+      "alternative": "The sender expects five June events. Posted entries are 300, 250, −50 and 400. One additional ₱100 entry is pending. The sender expects ₱900 posted and ₱100 pending. Keep those controls separate from the data transformation."
+    },
+    "second": {
+      "problem": "Calculate the signed total across all statuses for the intake note.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(____)",
+      "expected": "Check your result against 1000. Explain what changed and what stayed the same.",
+      "hints": [
+        "This is an intake total across both statuses.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before[\"php\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before[\"php\"].sum())",
+      "result": "1000",
+      "why": "This is an intake total across both statuses.",
+      "alternative": "The sender expects five June events. Posted entries are 300, 250, −50 and 400. One additional ₱100 entry is pending. The sender expects ₱900 posted and ₱100 pending. Keep those controls separate from the data transformation."
+    },
+    "third": {
+      "problem": "Print the first event exactly as supplied.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(____)",
+      "expected": "Check your result against 001. Explain what changed and what stayed the same.",
+      "hints": [
+        "The first two zeros belong to the identifier.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(after[\"event\"].____[0])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(after[\"event\"].iloc[0])",
+      "result": "001",
+      "why": "The first two zeros belong to the identifier.",
+      "alternative": "The sender expects five June events. Posted entries are 300, 250, −50 and 400. One additional ₱100 entry is pending. The sender expects ₱900 posted and ₱100 pending. Keep those controls separate from the data transformation."
+    },
+    "challenge": {
+      "problem": "Check that the import retained the original event codes and order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare values as text and preserve source order.",
+        "Try StringIO(). StringIO('id\\n03') creates an in-memory text stream for a tiny file example.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(after[\"event\"].____()==before[\"event\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(after[\"event\"].tolist()==before[\"event\"].tolist())",
+      "result": "True",
+      "why": "Compare values as text and preserve source order.",
+      "alternative": "The sender expects five June events. Posted entries are 300, 250, −50 and 400. One additional ₱100 entry is pending. The sender expects ₱900 posted and ₱100 pending. Keep those controls separate from the data transformation."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Turn a vague sales request into a testable brief and preserve source identifiers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source)\nprint(after[\"event\"].tolist())",
+      "expected": "Observed [1, 2, 3, 4, 5]. Expected ['001', '002', '003', '004', '005']. Identify the cause and explain the business risk.",
+      "hints": [
+        "An intake manifest describes a delivery. A control total is an independent expected amount. A grain is the event represented by one row.",
+        "Try StringIO(). StringIO('id\\n03') creates an in-memory text stream for a tiny file example.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\n____\nprint(after[\"event\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(after[\"event\"].tolist())",
+      "result": "['001', '002', '003', '004', '005']",
+      "why": "Type inference turns numbered codes into integers. Once leading zeros disappear, matching against an external ledger can fail.",
+      "alternative": "Read the event column as text to preserve leading zeros. Inspect blank strings explicitly under this missing-value policy. For a delivered CSV replace the stream with its relative filename and retain the original file."
+    },
+    "business": {
+      "problem": "Is net sales alone enough to authorize longer hours? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Verify the received event count against the signed handoff.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(len(after))",
+      "result": "5",
+      "why": "No. Use sales for an initial screen and request demand by hour, staffing cost and contribution. Confirm the export contains June events only before quoting results.",
+      "alternative": "The sender expects five June events. Posted entries are 300, 250, −50 and 400. One additional ₱100 entry is pending. The sender expects ₱900 posted and ₱100 pending. Keep those controls separate from the data transformation."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-report-intake-1",
+      "lesson": "py-report-intake",
+      "topic": "Receive a file and agree on the decision",
+      "prompt": "What does one row describe in this delivery?",
+      "answer": "One ledger event",
+      "explanation": "A sale and its refund can be different events.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "One ledger event",
+        "One unique customer"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-intake-2",
+      "lesson": "py-report-intake",
+      "topic": "Receive a file and agree on the decision",
+      "prompt": "Which field needs a text import to preserve zeros?",
+      "answer": "event",
+      "explanation": "It is a code even though every character is a digit.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-report-intake-3",
+      "lesson": "py-report-intake",
+      "topic": "Receive a file and agree on the decision",
+      "prompt": "Should the analyst edit the received file in place?",
+      "answer": "No",
+      "explanation": "Preserve original evidence for reruns.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-intake-4",
+      "lesson": "py-report-intake",
+      "topic": "Receive a file and agree on the decision",
+      "prompt": "What belongs in an intake manifest?",
+      "answer": "Extraction time · Currency",
+      "explanation": "Record how to interpret and reproduce the source.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Extraction time",
+        "Currency",
+        "A preferred conclusion"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Extraction time",
+        "Currency"
+      ]
+    },
+    {
+      "id": "py-report-intake-5",
+      "lesson": "py-report-intake",
+      "topic": "Receive a file and agree on the decision",
+      "prompt": "How many events does the sender expect?",
+      "answer": "5",
+      "explanation": "Use the supplied control at intake.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-report-intake-6",
+      "lesson": "py-report-intake",
+      "topic": "Receive a file and agree on the decision",
+      "prompt": "Is pending activity part of the posted KPI?",
+      "answer": "No",
+      "explanation": "It is reported separately until resolved.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-intake-7",
+      "lesson": "py-report-intake",
+      "topic": "Receive a file and agree on the decision",
+      "prompt": "What unit does the amount column use?",
+      "answer": "Pesos",
+      "explanation": "The brief defines Philippine pesos.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Pesos",
+        "Minutes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-intake-8",
+      "lesson": "py-report-intake",
+      "topic": "Receive a file and agree on the decision",
+      "prompt": "Which decision needs extra evidence beyond revenue?",
+      "answer": "Extending business hours",
+      "explanation": "Profit and hourly demand affect staffing.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Extending business hours",
+        "Counting supplied rows"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-intake-trace-first",
+      "lesson": "py-report-intake",
+      "topic": "Receive a file and agree on the decision",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before[\"desk\"].nunique())",
+      "answer": "3",
+      "explanation": "Whitespace can create a false category.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before[\"desk\"].nunique())"
+    },
+    {
+      "id": "py-report-intake-trace-third",
+      "lesson": "py-report-intake",
+      "topic": "Receive a file and agree on the decision",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(after[\"event\"].iloc[0])",
+      "answer": "001",
+      "explanation": "The first two zeros belong to the identifier.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nfrom io import StringIO\nsource = StringIO(before.to_csv(index=False))\nafter = pd.read_csv(source,dtype={\"event\":\"string\"},keep_default_na=False)\nprint(after[\"event\"].iloc[0])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "event",
+        "desk",
+        "status",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "001",
+            "North",
+            "posted",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "002",
+            " north ",
+            "posted",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "003",
+            "North",
+            "posted",
+            "-50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "004",
+            "South",
+            "posted",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "005",
+            "South",
+            "pending",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "event",
+        "desk",
+        "status",
+        "php"
+      ],
+      "types": [
+        "string",
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "001",
+            "North",
+            "posted",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "002",
+            " north ",
+            "posted",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "003",
+            "North",
+            "posted",
+            "-50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "004",
+            "South",
+            "posted",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "005",
+            "South",
+            "pending",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

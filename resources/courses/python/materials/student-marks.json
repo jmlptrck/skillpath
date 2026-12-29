@@ -1,0 +1,258 @@
+{
+  "name": "student-marks",
+  "title": "Taguig training center score release",
+  "goal": "Decide whether a final certificate list can be issued for this assessment session. Prepare an exceptions log for the registrar.",
+  "fields": {
+    "record": "Unique roster entry",
+    "student": "Synthetic learner key for this session",
+    "state": "tested or withdrew",
+    "score": "Exam points from 0 through 100 inclusive, required for tested learners only"
+  },
+  "policy": "The roster covers one exam with eight distinct enrollments. The registrar confirms no make-up sessions or bonus points. Zero is a valid score. Escalate any missing required or out-of-range mark before releasing the list.",
+  "output": "6 3\n['R4', 'R5']",
+  "question": "Compare raw blanks with required blanks. What fraction of tested records need intervention? Which valid score might be mistaken for missing?",
+  "decision": "Hold release. R4 needs a score and R5 exceeds the permitted maximum. Two of six tested learners need follow-up. A blanket deletion would hide the missing result and leave the impossible one. Keep R2 at zero.",
+  "challenge": "Write a second report that also flags any withdrawn learner with a recorded score. Test it by changing a working copy of R3 and verify that the source remains untouched.",
+  "explanation": "Confirm roster coverage, unique student keys and known enrollment states. Start with one review label per row. Mark withdrawals exempt. Within tested records, flag missing or impossible marks. The vertical bar combines alternative violations. Keep the original scores and attach the corresponding action.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"student-marks.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\ndf = pd.read_csv(source, dtype={\"student\":\"string\"})\nassert len(df) == df[\"student\"].nunique() == 8\nassert df[\"state\"].isin([\"tested\",\"withdrew\"]).all()\ntested = df[\"state\"] == \"tested\"\nissue = pd.Series(\"ok\", index=df.index)\nissue.loc[df[\"state\"] == \"withdrew\"] = \"exempt\"\nissue.loc[tested & df[\"score\"].isna()] = \"recover\"\nissue.loc[tested & ((df[\"score\"] < 0) | (df[\"score\"] > 100))] = \"verify\"\nprepared = [{**r, \"action\": a} for r, a in zip(raw, issue, strict=True)]\nprint(tested.sum(), df[\"score\"].isna().sum())\nprint(df.loc[issue.isin([\"recover\",\"verify\"]), \"record\"].tolist())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "record",
+        "student",
+        "state",
+        "score"
+      ],
+      "types": [
+        "text",
+        "text",
+        "text",
+        "int"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "R1",
+            "001",
+            "tested",
+            "73"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "R2",
+            "002",
+            "tested",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "R3",
+            "003",
+            "withdrew",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "R4",
+            "004",
+            "tested",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "R5",
+            "005",
+            "tested",
+            "109"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "R6",
+            "006",
+            "tested",
+            "86"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "R7",
+            "007",
+            "tested",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "R8",
+            "008",
+            "withdrew",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "record",
+        "student",
+        "state",
+        "score",
+        "action"
+      ],
+      "types": [
+        "text",
+        "text",
+        "text",
+        "int",
+        "text"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "R1",
+            "001",
+            "tested",
+            "73",
+            "ok"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "R2",
+            "002",
+            "tested",
+            "0",
+            "ok"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "R3",
+            "003",
+            "withdrew",
+            "",
+            "exempt"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "R4",
+            "004",
+            "tested",
+            "",
+            "recover"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "R5",
+            "005",
+            "tested",
+            "109",
+            "verify"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "R6",
+            "006",
+            "tested",
+            "86",
+            "ok"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "R7",
+            "007",
+            "tested",
+            "100",
+            "ok"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "R8",
+            "008",
+            "withdrew",
+            "",
+            "exempt"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,366 @@
+{
+  "slug": "py-drop-scope",
+  "title": "Use dropna only for an approved analysis subset",
+  "topic": "Use dropna only for an approved analysis subset",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-missing-rates",
+  "goal": "Construct a linked-customer view without erasing anonymous sales or changing the revenue report.",
+  "intro": "A manager sets a daily sales target of ₱700 and requests a separate list of known loyalty purchases. The store has a ₱200 verified member sale, a ₱500 guest sale and a ₱100 failed scan. Investigating the blanks established that all three payments settled.",
+  "discussion": "Keep the payments ledger whole. A customer-level report needs a real customer key, so build a second view containing only verified links and log how many receipts and pesos it omits. This strategy is simple to audit and avoids guessed identities. Its weakness is selection bias if linked buyers behave differently. Recover broken links from approved evidence when possible. For a sales report, keep unknown identities and show their contribution separately. Never replace a missing identity with the most common account. Verify nonempty IDs as well as missing markers before relying on a link.",
+  "analogy": "The guest book at an event contains only signed names. Cash collected at the door also includes people who chose not to sign.",
+  "terms": "Complete-case selection retains records observed on required fields. Selection bias arises when the retained group differs systematically from the group you intended to describe.",
+  "syntax": "In df.dropna(subset=[\"Customer_ID\"]), df is the source table, the dot selects its dropna method and parentheses call it. The named subset argument limits inspection to a list of fields. Square brackets build the list. The quoted Customer_ID is an exact column name. By default axis=0 filters rows, how=\"any\" excludes a row missing any listed field, and inplace=False returns a new DataFrame while preserving df. With multiple fields, how=\"all\" excludes only rows missing every listed field. An empty string needs its own test.",
+  "dataframe": true,
+  "manual": "The ledger is ₱200 + ₱500 + ₱100 = ₱800, beating target by ₱100. The linked view contains ₱200, which alone appears ₱500 below target. Two omitted receipts carry ₱600. Verify ₱200 + ₱600 = ₱800 before sharing either report.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "dropna",
+    "sum",
+    "len",
+    "tolist",
+    "notna",
+    "isna",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Which table supports the manager’s target decision and which supports loyalty outreach?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"Customer_ID\":[\"C9\",None,None],\"php\":[200,500,100],\"memo\":[None,\"guest\",\"reader\"]},index=[\"R1\",\"R2\",\"R3\"])\nafter=before.dropna(subset=[\"Customer_ID\"])\nprint(before[\"php\"].sum(),after[\"php\"].sum(),len(before)-len(after))",
+      "output": "800 200 2",
+      "lines": [
+        "Load Pandas.",
+        "Keep stable receipt labels and an optional memo. Only C9 is a confirmed link.",
+        "Return a separate linked subset using just the required identity field. R1 survives its missing memo.",
+        "Report both totals and the omitted receipt count."
+      ]
+    },
+    {
+      "code": "import pandas as pd\ndf=pd.DataFrame({\"Customer_ID\":[\"C9\",None,None],\"php\":[200,500,100]})\nlinked=df.dropna(subset=[\"Customer_ID\"])\nunlinked=df.loc[df[\"Customer_ID\"].isna(),\"php\"].sum()\nprint(df[\"php\"].sum()-700,linked[\"php\"].sum()-700,unlinked)",
+      "output": "100 -500 600",
+      "lines": [
+        "Load Pandas.",
+        "Keep the full settlement table.",
+        "Select a second table for linked purchases.",
+        "Independently sum excluded amounts from the original.",
+        "Compare the apparent target differences and the missing coverage."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which table determines whether the store met its sales target?",
+      "id": "py-drop-scope-1",
+      "answer": "All settled payments",
+      "explanation": "Identity is optional for settled sales.",
+      "topic": "Use dropna only for an approved analysis subset",
+      "lesson": "py-drop-scope",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "All settled payments",
+        "Only linked buyers"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which argument names the fields to check in dropna?",
+      "id": "py-drop-scope-2",
+      "answer": "subset",
+      "explanation": "It limits the required columns.",
+      "topic": "Use dropna only for an approved analysis subset",
+      "lesson": "py-drop-scope",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "The default dropna call mutates the original table.",
+      "id": "py-drop-scope-3",
+      "answer": "False",
+      "explanation": "It returns a new result by default.",
+      "topic": "Use dropna only for an approved analysis subset",
+      "lesson": "py-drop-scope",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which facts should accompany the linked report?",
+      "id": "py-drop-scope-4",
+      "answer": "Omitted receipt count · Omitted peso value",
+      "explanation": "Both describe coverage.",
+      "topic": "Use dropna only for an approved analysis subset",
+      "lesson": "py-drop-scope",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Omitted receipt count",
+        "Omitted peso value",
+        "Invented account numbers"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Omitted receipt count",
+        "Omitted peso value"
+      ]
+    },
+    {
+      "prompt": "How much does the complete ledger exceed target in pesos?",
+      "id": "py-drop-scope-5",
+      "answer": "100",
+      "explanation": "Eight hundred exceeds seven hundred by one hundred.",
+      "topic": "Use dropna only for an approved analysis subset",
+      "lesson": "py-drop-scope",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What makes R1 survive the targeted filter?",
+      "id": "py-drop-scope-6",
+      "answer": "Its Customer_ID is present",
+      "explanation": "The optional memo is outside the subset.",
+      "topic": "Use dropna only for an approved analysis subset",
+      "lesson": "py-drop-scope",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Its Customer_ID is present",
+        "Its memo is present"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which how setting keeps rows with at least one of two contact channels present?",
+      "id": "py-drop-scope-7",
+      "answer": "all",
+      "explanation": "Only an entirely missing pair is excluded.",
+      "topic": "Use dropna only for an approved analysis subset",
+      "lesson": "py-drop-scope",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Why can a linked-only average differ systematically from the store average?",
+      "id": "py-drop-scope-8",
+      "answer": "Members may shop differently",
+      "explanation": "Selection depends on who supplies an identifier.",
+      "topic": "Use dropna only for an approved analysis subset",
+      "lesson": "py-drop-scope",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Members may shop differently",
+        "The column name changes prices"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A customer code contains only a space. Will ordinary dropna necessarily exclude it?",
+      "id": "py-drop-scope-9",
+      "answer": "No",
+      "explanation": "Whitespace can be present text.",
+      "topic": "Use dropna only for an approved analysis subset",
+      "lesson": "py-drop-scope",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-drop-scope-trace-first",
+      "lesson": "py-drop-scope",
+      "topic": "Use dropna only for an approved analysis subset",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nd=pd.DataFrame({\"id\":[\"A\",None,\"B\"]})\nprint(d.dropna(subset=[\"id\"]).index.tolist())",
+      "source": "import pandas as pd\nd=pd.DataFrame({\"id\":[\"A\",None,\"B\"]})\nprint(d.dropna(subset=[\"id\"]).index.tolist())",
+      "answer": "[0, 2]",
+      "explanation": "The filtered table retains original labels by default."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Construct a linked-customer view without erasing anonymous sales or changing the revenue report.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"Customer_ID\":[\"C9\",None,None],\"php\":[200,500,100],\"memo\":[None,\"guest\",\"reader\"]},index=[\"R1\",\"R2\",\"R3\"])\nafter=before.dropna(subset=[\"Customer_ID\"])\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"Customer_ID\":[\"C9\",None,None],\"php\":[200,500,100],\"memo\":[None,\"guest\",\"reader\"]},index=[\"R1\",\"R2\",\"R3\"])\nafter=before.dropna(subset=[\"Customer_ID\"])\nprint(before[\"php\"].sum(),after[\"php\"].sum(),len(before)-len(after))",
+      "result": "800 200 2",
+      "why": "Report both totals and the omitted receipt count.",
+      "expected": "Compare with 800 200 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. In df.dropna(subset=[\"Customer_ID\"]), df is the source table, the dot selects its dropna method and parentheses call it. The named subset argument limits inspection to a list of fields. Square brackets build the list. The quoted Customer_ID is an exact column name. By default axis=0 filters rows, how=\"any\" excludes a row missing any listed field, and inplace=False returns a new DataFrame while preserving df. With multiple fields, how=\"all\" excludes only rows missing every listed field. An empty string needs its own test.",
+      "hints": [
+        "Complete-case selection retains records observed on required fields. Selection bias arises when the retained group differs systematically from the group you intended to describe.",
+        "Use dropna() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"Customer_ID\":[\"C9\",None,None],\"php\":[200,500,100],\"memo\":[None,\"guest\",\"reader\"]},index=[\"R1\",\"R2\",\"R3\"])\nafter=before.____(subset=[\"Customer_ID\"])\nprint(before[\"php\"].sum(),after[\"php\"].sum(),len(before)-len(after))"
+      ]
+    },
+    "first": {
+      "problem": "Return verified links for IDs A, absent and B. Print their original row indexes.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"id\":[\"A\",None,\"B\"]})\nprint(d.dropna(subset=[\"id\"]).index.tolist())",
+      "result": "[0, 2]",
+      "why": "The filtered table retains original labels by default.",
+      "expected": "Compare with [0, 2]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. In df.dropna(subset=[\"Customer_ID\"]), df is the source table, the dot selects its dropna method and parentheses call it. The named subset argument limits inspection to a list of fields. Square brackets build the list. The quoted Customer_ID is an exact column name. By default axis=0 filters rows, how=\"any\" excludes a row missing any listed field, and inplace=False returns a new DataFrame while preserving df. With multiple fields, how=\"all\" excludes only rows missing every listed field. An empty string needs its own test.",
+      "hints": [
+        "The filtered table retains original labels by default.",
+        "Use dropna() and check the inputs against the formula.",
+        "import pandas as pd\nd=pd.DataFrame({\"id\":[\"A\",None,\"B\"]})\nprint(d.____(subset=[\"id\"]).index.tolist())"
+      ]
+    },
+    "second": {
+      "problem": "Use a Boolean mask to select known IDs A and B around a missing entry. Print the retained list.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"id\":[\"A\",None,\"B\"]})\nprint(d.loc[d[\"id\"].notna(),\"id\"].tolist())",
+      "result": "['A', 'B']",
+      "why": "Explicit masks can also combine additional eligibility criteria.",
+      "expected": "Compare with ['A', 'B']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. In df.dropna(subset=[\"Customer_ID\"]), df is the source table, the dot selects its dropna method and parentheses call it. The named subset argument limits inspection to a list of fields. Square brackets build the list. The quoted Customer_ID is an exact column name. By default axis=0 filters rows, how=\"any\" excludes a row missing any listed field, and inplace=False returns a new DataFrame while preserving df. With multiple fields, how=\"all\" excludes only rows missing every listed field. An empty string needs its own test.",
+      "hints": [
+        "Explicit masks can also combine additional eligibility criteria.",
+        "Use notna() and check the inputs against the formula.",
+        "import pandas as pd\nd=pd.DataFrame({\"id\":[\"A\",None,\"B\"]})\nprint(d.loc[d[\"id\"].____(),\"id\"].tolist())"
+      ]
+    },
+    "third": {
+      "problem": "Show how much of a ₱900 ledger is outside a ₱360 linked view in percent.",
+      "starter": "",
+      "solution": "print(100*(900-360)/900)",
+      "result": "60.0",
+      "why": "Report omitted coverage before interpreting customer behavior.",
+      "expected": "Compare with 60.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. In df.dropna(subset=[\"Customer_ID\"]), df is the source table, the dot selects its dropna method and parentheses call it. The named subset argument limits inspection to a list of fields. Square brackets build the list. The quoted Customer_ID is an exact column name. By default axis=0 filters rows, how=\"any\" excludes a row missing any listed field, and inplace=False returns a new DataFrame while preserving df. With multiple fields, how=\"all\" excludes only rows missing every listed field. An empty string needs its own test.",
+      "hints": [
+        "Report omitted coverage before interpreting customer behavior.",
+        "Use print() and check the inputs against the formula.",
+        "____(100*(900-360)/900)"
+      ]
+    },
+    "challenge": {
+      "problem": "A follow-up log needs at least one supplied channel. Count eligible rows for email only, phone only and neither after confirming blanks are missing markers.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"email\":[\"demo\",None,None],\"phone\":[None,\"sample\",None]})\nprint(len(d.dropna(subset=[\"email\",\"phone\"],how=\"all\")))",
+      "result": "2",
+      "why": "Exclude only rows lacking both alternatives. Supplying a channel alone does not establish consent.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. In df.dropna(subset=[\"Customer_ID\"]), df is the source table, the dot selects its dropna method and parentheses call it. The named subset argument limits inspection to a list of fields. Square brackets build the list. The quoted Customer_ID is an exact column name. By default axis=0 filters rows, how=\"any\" excludes a row missing any listed field, and inplace=False returns a new DataFrame while preserving df. With multiple fields, how=\"all\" excludes only rows missing every listed field. An empty string needs its own test.",
+      "hints": [
+        "Exclude only rows lacking both alternatives. Supplying a channel alone does not establish consent.",
+        "Use dropna() and check the inputs against the formula.",
+        "import pandas as pd\nd=pd.DataFrame({\"email\":[\"demo\",None,None],\"phone\":[None,\"sample\",None]})\nprint(len(d.____(subset=[\"email\",\"phone\"],how=\"all\")))"
+      ]
+    },
+    "debug": {
+      "problem": "Retain an identified buyer with no optional note while excluding a guest with a note. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nd=pd.DataFrame({\"id\":[\"A\",None],\"note\":[None,\"guest\"]})\nprint(len(d.dropna()))",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"id\":[\"A\",None],\"note\":[None,\"guest\"]})\nprint(len(d.dropna(subset=[\"id\"])))",
+      "result": "1",
+      "why": "Default dropna checks every column, including optional notes. Specify only the confirmed required fields.",
+      "expected": "Observed 0. Expected 1. Explain the difference.",
+      "alternative": "Check one source row by hand. In df.dropna(subset=[\"Customer_ID\"]), df is the source table, the dot selects its dropna method and parentheses call it. The named subset argument limits inspection to a list of fields. Square brackets build the list. The quoted Customer_ID is an exact column name. By default axis=0 filters rows, how=\"any\" excludes a row missing any listed field, and inplace=False returns a new DataFrame while preserving df. With multiple fields, how=\"all\" excludes only rows missing every listed field. An empty string needs its own test.",
+      "hints": [
+        "In df.dropna(subset=[\"Customer_ID\"]), df is the source table, the dot selects its dropna method and parentheses call it. The named subset argument limits inspection to a list of fields. Square brackets build the list. The quoted Customer_ID is an exact column name. By default axis=0 filters rows, how=\"any\" excludes a row missing any listed field, and inplace=False returns a new DataFrame while preserving df. With multiple fields, how=\"all\" excludes only rows missing every listed field. An empty string needs its own test.",
+        "Use dropna() and check the inputs against the formula.",
+        "import pandas as pd\nd=pd.DataFrame({\"id\":[\"A\",None],\"note\":[None,\"guest\"]})\nprint(len(d.____(subset=[\"id\"])))"
+      ]
+    },
+    "business": {
+      "problem": "Which table supports the manager’s target decision and which supports loyalty outreach? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\ndf=pd.DataFrame({\"Customer_ID\":[\"C9\",None,None],\"php\":[200,500,100]})\nlinked=df.dropna(subset=[\"Customer_ID\"])\nunlinked=df.loc[df[\"Customer_ID\"].isna(),\"php\"].sum()\nprint(df[\"php\"].sum()-700,linked[\"php\"].sum()-700,unlinked)",
+      "result": "100 -500 600",
+      "why": "Use all settled payments for the ₱100 sales surplus. Use only verified linked records for customer-level analysis. Obtain separate permission for contact and investigate the failed scan.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. In df.dropna(subset=[\"Customer_ID\"]), df is the source table, the dot selects its dropna method and parentheses call it. The named subset argument limits inspection to a list of fields. Square brackets build the list. The quoted Customer_ID is an exact column name. By default axis=0 filters rows, how=\"any\" excludes a row missing any listed field, and inplace=False returns a new DataFrame while preserving df. With multiple fields, how=\"all\" excludes only rows missing every listed field. An empty string needs its own test.",
+      "hints": [
+        "Complete-case selection retains records observed on required fields. Selection bias arises when the retained group differs systematically from the group you intended to describe.",
+        "Use dropna() and check the inputs against the formula.",
+        "import pandas as pd\ndf=pd.DataFrame({\"Customer_ID\":[\"C9\",None,None],\"php\":[200,500,100]})\nlinked=df.____(subset=[\"Customer_ID\"])\nunlinked=df.loc[df[\"Customer_ID\"].isna(),\"php\"].sum()\nprint(df[\"php\"].sum()-700,linked[\"php\"].sum()-700,unlinked)"
+      ]
+    }
+  },
+  "summary": "Use all settled payments for the ₱100 sales surplus. Use only verified linked records for customer-level analysis. Obtain separate permission for contact and investigate the failed scan.",
+  "tip": "Default dropna checks every column, including optional notes. Specify only the confirmed required fields.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "Customer_ID",
+        "php",
+        "memo"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "R1",
+          "cells": [
+            "C9",
+            "200",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "R2",
+          "cells": [
+            "",
+            "500",
+            "guest"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "R3",
+          "cells": [
+            "",
+            "100",
+            "reader"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "Customer_ID",
+        "php",
+        "memo"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "object"
+      ],
+      "count": 1,
+      "rows": [
+        {
+          "index": "R1",
+          "cells": [
+            "C9",
+            "200",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

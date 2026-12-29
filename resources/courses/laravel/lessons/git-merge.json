@@ -1,0 +1,250 @@
+{
+  "slug": "git-merge",
+  "title": "Integrate a reviewed branch",
+  "topic": "Integrate a reviewed branch",
+  "language": "powershell",
+  "minutes": 45,
+  "requires": "git-branch",
+  "goal": "Recognize when a fast-forward is possible.",
+  "intro": "The menu proposal is approved and main has received no independent commits.",
+  "discussion": "A fast-forward moves the receiving branch to a descendant commit. Start on the branch that should receive the change. The --ff-only flag stops if histories diverged, allowing a deliberate review. Check the diff first and test afterward. Neither merging locally nor switching branches publishes work to GitHub.",
+  "terms": "An ancestor lies on the path back through history. Divergence means both sides gained independent commits.",
+  "analogy": "Move the approved bookmark forward along the same sequence of pages.",
+  "syntax": "Return to the destination branch before merging.",
+  "examples": [
+    {
+      "code": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit diff --name-only main prices",
+      "log": [
+        "menu.txt"
+      ],
+      "lines": [
+        "Start a separate kiosk repository with menu.txt committed on main.",
+        "Open a proposal branch.",
+        "Record the menu edit.",
+        "Advance prices.",
+        "Return to the destination branch before merging.",
+        "Inspect the proposed file difference."
+      ],
+      "output": "menu.txt"
+    },
+    {
+      "code": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit merge -q --ff-only prices; git log -1 --format=%s",
+      "log": [
+        "Add coffee"
+      ],
+      "lines": [
+        "Start a separate kiosk repository with menu.txt committed on main.",
+        "Open a proposal branch.",
+        "Record the menu edit.",
+        "Advance prices.",
+        "Return to the destination branch before merging.",
+        "Advance main and inspect its new subject."
+      ],
+      "output": "Add coffee"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Inspect the proposed file difference.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit diff --name-only main ____",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit diff --name-only main prices",
+      "expected": "menu.txt",
+      "why": "Inspect the proposed file difference.",
+      "hints": [
+        "An ancestor lies on the path back through history. Divergence means both sides gained independent commits.",
+        "Inspect the proposed file difference.",
+        "git diff --name-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Advance main and inspect its new subject."
+    },
+    "first": {
+      "problem": "Count the current commits on main before merging.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\n",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit rev-list --count main",
+      "expected": "1",
+      "why": "The destination still has only its starting commit.",
+      "hints": [
+        "An ancestor lies on the path back through history. Divergence means both sides gained independent commits.",
+        "The destination still has only its starting commit.",
+        "git rev-list…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Advance main and inspect its new subject."
+    },
+    "second": {
+      "problem": "Merge the proposal and count main commits.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\n",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit merge -q --ff-only prices; git rev-list --count main",
+      "expected": "2",
+      "why": "No extra merge commit is needed.",
+      "hints": [
+        "An ancestor lies on the path back through history. Divergence means both sides gained independent commits.",
+        "No extra merge commit is needed.",
+        "git merge -q --ff-only price…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Advance main and inspect its new subject."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\n@(git diff --name-only main prices).Count",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit merge -q --ff-only prices; @(git diff --name-only main prices).Count",
+      "expected": "0",
+      "why": "Compare after the destination has advanced.",
+      "hints": [
+        "An ancestor lies on the path back through history. Divergence means both sides gained independent commits.",
+        "Compare after the destination has advanced.",
+        "git merge -q --ff-only prices; @(git…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Advance main and inspect its new subject."
+    },
+    "challenge": {
+      "problem": "Integrate prices and count the lines now on disk.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\n",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit merge -q --ff-only prices; @(Get-Content menu.txt).Count",
+      "expected": "2",
+      "why": "The new working file includes the approved addition.",
+      "hints": [
+        "An ancestor lies on the path back through history. Divergence means both sides gained independent commits.",
+        "The new working file includes the approved addition.",
+        "git merge -q --ff-only prices;…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Advance main and inspect its new subject."
+    }
+  },
+  "tip": "Compare after the destination has advanced.",
+  "summary": "A fast-forward moves the receiving branch to a descendant commit. Inspect the proposed file difference.",
+  "questions": [
+    {
+      "prompt": "Which branch should be active to integrate prices into main?",
+      "answer": "main",
+      "lesson": "git-merge",
+      "topic": "Integrate a reviewed branch",
+      "difficulty": "Easy",
+      "explanation": "The receiving branch moves.",
+      "format": "choice",
+      "choices": [
+        "main",
+        "prices"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-merge-1"
+    },
+    {
+      "prompt": "Which merge option refuses divergence?",
+      "answer": "--ff-only",
+      "lesson": "git-merge",
+      "topic": "Integrate a reviewed branch",
+      "difficulty": "Easy",
+      "explanation": "Quiet only controls messages.",
+      "format": "choice",
+      "choices": [
+        "--ff-only",
+        "--quiet"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-merge-2"
+    },
+    {
+      "prompt": "Does a successful fast-forward require a separate merge commit?",
+      "answer": "No",
+      "lesson": "git-merge",
+      "topic": "Integrate a reviewed branch",
+      "difficulty": "Easy",
+      "explanation": "The target commit already exists.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-merge-3"
+    },
+    {
+      "prompt": "What does a file diff compare before integration?",
+      "answer": "Two trees",
+      "lesson": "git-merge",
+      "topic": "Integrate a reviewed branch",
+      "difficulty": "Moderate",
+      "explanation": "The diff reveals content changes.",
+      "format": "choice",
+      "choices": [
+        "Two trees",
+        "Only author names"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-merge-4"
+    },
+    {
+      "prompt": "Predict the exact output.\nNew-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit rev-list --count main",
+      "answer": "1",
+      "lesson": "git-merge",
+      "topic": "Integrate a reviewed branch",
+      "difficulty": "Moderate",
+      "explanation": "The destination still has only its starting commit.",
+      "format": "text",
+      "source": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit rev-list --count main",
+      "id": "git-merge-5"
+    },
+    {
+      "prompt": "Predict the exact output.\nNew-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit merge -q --ff-only prices; git rev-list --count main",
+      "answer": "2",
+      "lesson": "git-merge",
+      "topic": "Integrate a reviewed branch",
+      "difficulty": "Moderate",
+      "explanation": "No extra merge commit is needed.",
+      "format": "text",
+      "source": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit merge -q --ff-only prices; git rev-list --count main",
+      "id": "git-merge-6"
+    },
+    {
+      "prompt": "Predict the exact output.\nNew-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit merge -q --ff-only prices; @(Get-Content menu.txt).Count",
+      "answer": "2",
+      "lesson": "git-merge",
+      "topic": "Integrate a reviewed branch",
+      "difficulty": "Moderate",
+      "explanation": "The new working file includes the approved addition.",
+      "format": "text",
+      "source": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit merge -q --ff-only prices; @(Get-Content menu.txt).Count",
+      "id": "git-merge-7"
+    },
+    {
+      "prompt": "Integrate a reviewed branch · Which ending gives 0?\nNew-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main",
+      "answer": "git merge -q --ff-only prices; @(git diff --name-only main prices).Count",
+      "lesson": "git-merge",
+      "topic": "Integrate a reviewed branch",
+      "difficulty": "Hard",
+      "explanation": "Compare after the destination has advanced.",
+      "format": "choice",
+      "choices": [
+        "git merge -q --ff-only prices; @(git diff --name-only main prices).Count",
+        "@(git diff --name-only main prices).Count"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-merge-8"
+    },
+    {
+      "prompt": "Supply the missing token for output menu.txt. Keep the spelling used in the first worked example.\nNew-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit diff ____ main prices",
+      "answer": "--name-only",
+      "lesson": "git-merge",
+      "topic": "Integrate a reviewed branch",
+      "difficulty": "Hard",
+      "explanation": "Inspect the proposed file difference.",
+      "format": "text",
+      "id": "git-merge-9"
+    },
+    {
+      "prompt": "Supply the missing token for output Add coffee. Keep the spelling used in the second worked example.\nNew-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit switch -q main\ngit merge -q ____ prices; git log -1 --format=%s",
+      "answer": "--ff-only",
+      "lesson": "git-merge",
+      "topic": "Integrate a reviewed branch",
+      "difficulty": "Hard",
+      "explanation": "Advance main and inspect its new subject.",
+      "format": "text",
+      "id": "git-merge-10"
+    }
+  ],
+  "flow": [
+    "New-SkillPathPractice",
+    "git diff --name-only main prices",
+    "menu.txt"
+  ]
+}

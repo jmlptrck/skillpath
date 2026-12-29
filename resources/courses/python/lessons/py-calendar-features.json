@@ -1,0 +1,363 @@
+{
+  "slug": "py-calendar-features",
+  "title": "Extract calendar and clock features",
+  "topic": "Extract calendar and clock features",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-channel-features",
+  "goal": "Turn local order timestamps into month and hour features and measure growth between comparable periods.",
+  "intro": "A Cebu bakery records actual local checkout time. Two consecutive calendar months have certified complete totals. Operations also wants orders near midnight assigned to the correct local day.",
+  "discussion": "Confirm the timestamp zone and format before parsing. Use an explicit year and month for grouping across years. Extract hour for staffing decisions. If timestamps arrive in UTC, convert to local time first. For growth sort complete periods, retain missing periods and guard a zero base. Partial months can create fictitious declines.",
+  "terms": "A timestamp records date and time together. A period is a defined interval. Growth compares the change to the earlier value.",
+  "analogy": "Turn a clock and a calendar into two separate labels on each receipt.",
+  "syntax": "The dt accessor exposes time components. Hour is an integer from 0 to 23 and does not include minutes.",
+  "manual": "January sales are ₱400 and February sales are ₱500. Growth equals (500 − 400) ÷ 400 × 100 = 25%. The checkout at 00:15 belongs to February and hour zero.",
+  "decision": "Does 25% growth alone justify adding a midnight shift?",
+  "summary": "The totals rose, but two monthly observations cannot show sustained hourly demand. Examine many comparable dates and confirm whether the midnight posting reflects checkout time.",
+  "tip": "Minutes 45 and 15 cannot identify the staffing hour. Check a midnight example.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pd.to_datetime",
+    "strftime",
+    "print",
+    "tolist",
+    "sum",
+    "loc",
+    "max"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\nafter[\"hour\"] = stamp.dt.hour\nprint(after[\"period\"].tolist(),after[\"hour\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Read year, month, day, 24-hour clock and minute. Lowercase m is month and uppercase M is minute.",
+        "Build a year-month string to avoid merging January across years.",
+        "The dt accessor exposes time components. Hour is an integer from 0 to 23 and does not include minutes.",
+        "Check that the date boundary and clock hour agree."
+      ],
+      "output": "['2026-01', '2026-02'] [23, 0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nprint(100*(before.loc[1,\"php\"]-before.loc[0,\"php\"])/before.loc[0,\"php\"])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Divide the absolute change by the earlier positive sales total. These two rows represent all sales in verified consecutive months."
+      ],
+      "output": "25.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Turn local order timestamps into month and hour features and measure growth between comparable periods.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\n____\nprint(after[\"period\"].tolist(),after[\"hour\"].tolist())",
+      "expected": "Check your result against ['2026-01', '2026-02'] [23, 0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A timestamp records date and time together. A period is a defined interval. Growth compares the change to the earlier value.",
+        "Try pd.to_datetime(). pd.to_datetime(\"2026-05-04\",format=\"%Y-%m-%d\") returns a timestamp on May 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\nafter[\"hour\"] = ____\nprint(after[\"period\"].tolist(),after[\"hour\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\nafter[\"hour\"] = stamp.dt.hour\nprint(after[\"period\"].tolist(),after[\"hour\"].tolist())",
+      "result": "['2026-01', '2026-02'] [23, 0]",
+      "why": "The dt accessor exposes time components. Hour is an integer from 0 to 23 and does not include minutes.",
+      "alternative": "Divide the absolute change by the earlier positive sales total. These two rows represent all sales in verified consecutive months."
+    },
+    "first": {
+      "problem": "Count sales records posted during hour zero.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\nafter[\"hour\"] = stamp.dt.hour\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Zero is a valid hour.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\nafter[\"hour\"] = stamp.dt.hour\nprint((after[\"hour\"]==0).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\nafter[\"hour\"] = stamp.dt.hour\nprint((after[\"hour\"]==0).sum())",
+      "result": "1",
+      "why": "Zero is a valid hour.",
+      "alternative": "January sales are ₱400 and February sales are ₱500. Growth equals (500 − 400) ÷ 400 × 100 = 25%. The checkout at 00:15 belongs to February and hour zero."
+    },
+    "second": {
+      "problem": "Display the month with the higher sales total.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\nafter[\"hour\"] = stamp.dt.hour\nprint(____)",
+      "expected": "Check your result against ['2026-02']. Explain what changed and what stayed the same.",
+      "hints": [
+        "The sample has one aggregated sales record in each month.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\nafter[\"hour\"] = stamp.dt.hour\nprint(after.____[after[\"php\"]==after[\"php\"].max(),\"period\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\nafter[\"hour\"] = stamp.dt.hour\nprint(after.loc[after[\"php\"]==after[\"php\"].max(),\"period\"].tolist())",
+      "result": "['2026-02']",
+      "why": "The sample has one aggregated sales record in each month.",
+      "alternative": "January sales are ₱400 and February sales are ₱500. Growth equals (500 − 400) ÷ 400 × 100 = 25%. The checkout at 00:15 belongs to February and hour zero."
+    },
+    "third": {
+      "problem": "Find the change in pesos before scaling.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nprint(____)",
+      "expected": "Check your result against 100. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use later minus earlier.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nprint(before.____[1,\"php\"]-before.loc[0,\"php\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nprint(before.loc[1,\"php\"]-before.loc[0,\"php\"])",
+      "result": "100",
+      "why": "Use later minus earlier.",
+      "alternative": "January sales are ₱400 and February sales are ₱500. Growth equals (500 − 400) ÷ 400 × 100 = 25%. The checkout at 00:15 belongs to February and hour zero."
+    },
+    "challenge": {
+      "problem": "Test a growth calculation with zero prior revenue. Display undefined when the base is zero.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nprint(____)",
+      "expected": "Check your result against undefined. Explain what changed and what stayed the same.",
+      "hints": [
+        "A new operation has no percentage growth from zero.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nprint((500-0)/0 if 0 ____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nprint((500-0)/0 if 0 else \"undefined\")",
+      "result": "undefined",
+      "why": "A new operation has no percentage growth from zero.",
+      "alternative": "January sales are ₱400 and February sales are ₱500. Growth equals (500 − 400) ÷ 400 × 100 = 25%. The checkout at 00:15 belongs to February and hour zero."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Turn local order timestamps into month and hour features and measure growth between comparable periods.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\nafter[\"hour\"] = stamp.dt.minute\nprint(after[\"period\"].tolist(),after[\"hour\"].tolist())",
+      "expected": "Observed ['2026-01', '2026-02'] [45, 15]. Expected ['2026-01', '2026-02'] [23, 0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A timestamp records date and time together. A period is a defined interval. Growth compares the change to the earlier value.",
+        "Try pd.to_datetime(). pd.to_datetime(\"2026-05-04\",format=\"%Y-%m-%d\") returns a timestamp on May 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\n____\nprint(after[\"period\"].tolist(),after[\"hour\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\nafter[\"hour\"] = stamp.dt.hour\nprint(after[\"period\"].tolist(),after[\"hour\"].tolist())",
+      "result": "['2026-01', '2026-02'] [23, 0]",
+      "why": "Minutes 45 and 15 cannot identify the staffing hour. Check a midnight example.",
+      "alternative": "The dt accessor exposes time components. Hour is an integer from 0 to 23 and does not include minutes."
+    },
+    "business": {
+      "problem": "Does 25% growth alone justify adding a midnight shift? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Divide the absolute change by the earlier positive sales total. These two rows represent all sales in verified consecutive months.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nprint(100*(before.loc[1,\"php\"]-before.loc[0,\"php\"])/before.loc[0,\"php\"])",
+      "result": "25.0",
+      "why": "The totals rose, but two monthly observations cannot show sustained hourly demand. Examine many comparable dates and confirm whether the midnight posting reflects checkout time.",
+      "alternative": "January sales are ₱400 and February sales are ₱500. Growth equals (500 − 400) ÷ 400 × 100 = 25%. The checkout at 00:15 belongs to February and hour zero."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-calendar-features-1",
+      "lesson": "py-calendar-features",
+      "topic": "Extract calendar and clock features",
+      "prompt": "Which clock field distinguishes 23:45 and 00:15 for shift assignment?",
+      "answer": "hour",
+      "explanation": "Staffing intervals are hourly.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-calendar-features-2",
+      "lesson": "py-calendar-features",
+      "topic": "Extract calendar and clock features",
+      "prompt": "Which directive reads minutes?",
+      "answer": "%M",
+      "explanation": "Case distinguishes month from minute.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-calendar-features-3",
+      "lesson": "py-calendar-features",
+      "topic": "Extract calendar and clock features",
+      "prompt": "Is midnight hour 24 in this Pandas field?",
+      "answer": "No",
+      "explanation": "The hour restarts at zero.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-calendar-features-4",
+      "lesson": "py-calendar-features",
+      "topic": "Extract calendar and clock features",
+      "prompt": "What should be confirmed before a monthly comparison?",
+      "answer": "Reporting timezone · Period completeness",
+      "explanation": "Both affect period membership.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Reporting timezone",
+        "Period completeness",
+        "Font size"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Reporting timezone",
+        "Period completeness"
+      ]
+    },
+    {
+      "id": "py-calendar-features-5",
+      "lesson": "py-calendar-features",
+      "topic": "Extract calendar and clock features",
+      "prompt": "What was percentage growth from 400 to 500?",
+      "answer": "25",
+      "explanation": "One hundred over four hundred is a quarter.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-calendar-features-6",
+      "lesson": "py-calendar-features",
+      "topic": "Extract calendar and clock features",
+      "prompt": "Why include year in a monthly key?",
+      "answer": "Avoid mixing different years",
+      "explanation": "Month numbers repeat.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Avoid mixing different years",
+        "Remove all holidays"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-calendar-features-7",
+      "lesson": "py-calendar-features",
+      "topic": "Extract calendar and clock features",
+      "prompt": "Which amount is the denominator in the worked growth rate?",
+      "answer": "400",
+      "explanation": "Use the earlier total.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-calendar-features-8",
+      "lesson": "py-calendar-features",
+      "topic": "Extract calendar and clock features",
+      "prompt": "Can a partial February reliably measure full-month decline?",
+      "answer": "No",
+      "explanation": "The periods have different coverage.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-calendar-features-trace-first",
+      "lesson": "py-calendar-features",
+      "topic": "Extract calendar and clock features",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\nafter[\"hour\"] = stamp.dt.hour\nprint((after[\"hour\"]==0).sum())",
+      "answer": "1",
+      "explanation": "Zero is a valid hour.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nafter = before.copy()\nstamp = pd.to_datetime(before[\"local\"],format=\"%Y-%m-%d %H:%M\")\nafter[\"period\"] = stamp.dt.strftime(\"%Y-%m\")\nafter[\"hour\"] = stamp.dt.hour\nprint((after[\"hour\"]==0).sum())"
+    },
+    {
+      "id": "py-calendar-features-trace-third",
+      "lesson": "py-calendar-features",
+      "topic": "Extract calendar and clock features",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nprint(before.loc[1,\"php\"]-before.loc[0,\"php\"])",
+      "answer": "100",
+      "explanation": "Use later minus earlier.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"local\":[\"2026-01-31 23:45\",\"2026-02-01 00:15\"],\"php\":[400,500]})\nprint(before.loc[1,\"php\"]-before.loc[0,\"php\"])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "local",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "2026-01-31 23:45",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2026-02-01 00:15",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "local",
+        "php",
+        "period",
+        "hour"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "object",
+        "int32"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "2026-01-31 23:45",
+            "400",
+            "2026-01",
+            "23"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2026-02-01 00:15",
+            "500",
+            "2026-02",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

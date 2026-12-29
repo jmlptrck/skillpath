@@ -1,0 +1,285 @@
+{
+  "slug": "py-shape",
+  "title": "Separate skewness from tail weight",
+  "topic": "Separate skewness from tail weight",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-normal",
+  "goal": "Calculate population moment skewness and excess kurtosis without confusing them.",
+  "intro": "A kiosk has four recorded hourly interruption counts of 0, 0, 0 and 4. The mean alone hides how concentrated the disruption was.",
+  "discussion": "Skewness measures asymmetry. Cubing deviations preserves signs, so a long right tail often yields positive skewness. Kurtosis uses fourth powers to describe tail extremity relative to variance. It cannot tell you which tail caused the result. Excess kurtosis subtracts the normal reference of three. These are descriptive population moments. Sample bias corrections and software conventions can change the reported values. Four hours cannot establish a stable tail pattern.",
+  "analogy": "Imagine a balance with distance-sensitive weights. Cubes keep the direction. Fourth powers emphasize faraway observations on either side.",
+  "terms": "x is an observed count, μ is the mean, N is the record count, k is the power and mₖ is the average kth power of the centered observations. m₂ is population variance and must be positive.",
+  "syntax": "mₖ = Σ(x − μ)ᵏ/N. Skewness = m₃ / m₂^1.5. Pearson kurtosis = m₄ / m₂². Excess kurtosis = Pearson kurtosis − 3.",
+  "manual": "Mean = 4/4 = 1. Deviations are −1, −1, −1, 3. m₂ = (1 + 1 + 1 + 9)/4 = 3. m₃ = (−1 − 1 − 1 + 27)/4 = 6. Skewness = 6/√27 ≈ 1.1547. m₄ = (1 + 1 + 1 + 81)/4 = 21. Kurtosis = 21/9 ≈ 2.3333. Excess = 2.3333 − 3 ≈ −0.6667.",
+  "functions": [
+    "print",
+    "sum",
+    "len",
+    "round"
+  ],
+  "decision": "Does positive skewness require positive excess kurtosis?",
+  "examples": [
+    {
+      "code": "x = [0,0,0,4]\nd = [v-sum(x)/len(x) for v in x]\nm2 = sum(v**2 for v in d)/len(d)\nm3 = sum(v**3 for v in d)/len(d)\nprint(round(m3/m2**1.5,4))",
+      "output": "1.1547",
+      "lines": [
+        "Record interruptions by hour.",
+        "Subtract the mean from each count.",
+        "Average squared deviations.",
+        "Average cubed deviations including signs.",
+        "Divide by the cube of the population SD."
+      ]
+    },
+    {
+      "code": "d = [-1,-1,-1,3]\nm4 = sum(v**4 for v in d)/len(d)\nk = m4 / 3**2\nprint(round(k,4), round(k-3,4))",
+      "output": "2.3333 -0.6667",
+      "lines": [
+        "Start with the verified deviations.",
+        "Find the average fourth power.",
+        "Divide by squared variance.",
+        "Compare raw and excess conventions."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which moment retains the sign of a deviation?",
+      "id": "py-shape-1",
+      "answer": "Third",
+      "explanation": "An odd power preserves signs.",
+      "topic": "Separate skewness from tail weight",
+      "lesson": "py-shape",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Third",
+        "Fourth"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What is normal Pearson kurtosis?",
+      "id": "py-shape-2",
+      "answer": "3",
+      "explanation": "Excess subtracts this benchmark.",
+      "topic": "Separate skewness from tail weight",
+      "lesson": "py-shape",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Negative excess kurtosis implies negative skewness.",
+      "id": "py-shape-3",
+      "answer": "False",
+      "explanation": "They describe separate properties.",
+      "topic": "Separate skewness from tail weight",
+      "lesson": "py-shape",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which moments enter the population skewness formula?",
+      "id": "py-shape-4",
+      "answer": "Second · Third",
+      "explanation": "The third is scaled by the variance to power 1.5.",
+      "topic": "Separate skewness from tail weight",
+      "lesson": "py-shape",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Second",
+        "Third",
+        "Fourth"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Second",
+        "Third"
+      ]
+    },
+    {
+      "prompt": "What is normal excess kurtosis?",
+      "id": "py-shape-5",
+      "answer": "0",
+      "explanation": "Subtract three from three.",
+      "topic": "Separate skewness from tail weight",
+      "lesson": "py-shape",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Which sample needs caution for a tail estimate?",
+      "id": "py-shape-6",
+      "answer": "Four observations",
+      "explanation": "Small samples are sensitive to individual points.",
+      "topic": "Separate skewness from tail weight",
+      "lesson": "py-shape",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Four observations",
+        "An entire stable year with many records"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What does a large fourth power emphasize?",
+      "id": "py-shape-7",
+      "answer": "Extreme distance",
+      "explanation": "Both signs produce positive fourth powers.",
+      "topic": "Separate skewness from tail weight",
+      "lesson": "py-shape",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Extreme distance",
+        "Only positive direction"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-shape-trace-first",
+      "lesson": "py-shape",
+      "topic": "Separate skewness from tail weight",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nprint(((-2)**3+0+2**3)/3)",
+      "source": "print(((-2)**3+0+2**3)/3)",
+      "answer": "0.0",
+      "explanation": "Equal opposing cubes cancel."
+    },
+    {
+      "id": "py-shape-trace-second",
+      "lesson": "py-shape",
+      "topic": "Separate skewness from tail weight",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "prompt": "Multiplying every deviation by minus one affects which feature’s sign when skewness is nonzero?",
+      "answer": "Skewness",
+      "explanation": "Cubed deviations change sign and fourth powers do not.",
+      "choices": [
+        "Skewness",
+        "Kurtosis"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    },
+    {
+      "id": "py-shape-trace-third",
+      "lesson": "py-shape",
+      "topic": "Separate skewness from tail weight",
+      "difficulty": "Hard",
+      "format": "text",
+      "prompt": "If m4 is 12 and m2 is 2, what is excess kurtosis?",
+      "answer": "0",
+      "explanation": "Twelve divided by four gives three before subtracting three."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Calculate population moment skewness and excess kurtosis without confusing them.",
+      "starter": "x = [0,0,0,4]\nd = [v-sum(x)/len(x) for v in x]\nm2 = sum(v**2 for v in d)/len(d)\nm3 = sum(v**3 for v in d)/len(d)\nprint(____)",
+      "solution": "x = [0,0,0,4]\nd = [v-sum(x)/len(x) for v in x]\nm2 = sum(v**2 for v in d)/len(d)\nm3 = sum(v**3 for v in d)/len(d)\nprint(round(m3/m2**1.5,4))",
+      "result": "1.1547",
+      "why": "Divide by the cube of the population SD.",
+      "expected": "Compare with 1.1547. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. mₖ = Σ(x − μ)ᵏ/N. Skewness = m₃ / m₂^1.5. Pearson kurtosis = m₄ / m₂². Excess kurtosis = Pearson kurtosis − 3.",
+      "hints": [
+        "x is an observed count, μ is the mean, N is the record count, k is the power and mₖ is the average kth power of the centered observations. m₂ is population variance and must be positive.",
+        "Use sum() and check the inputs against the formula.",
+        "x = [____,0,0,4]\nd = [v-sum(x)/len(x) for v in x]\nm2 = sum(v**2 for v in d)/len(d)\nm3 = sum(v**3 for v in d)/len(d)\nprint(round(m3/m2**1.5,4))"
+      ]
+    },
+    "first": {
+      "problem": "Compute the average cube of centered values −2, 0, 2.",
+      "starter": "",
+      "solution": "print(((-2)**3+0+2**3)/3)",
+      "result": "0.0",
+      "why": "Equal opposing cubes cancel.",
+      "expected": "Compare with 0.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. mₖ = Σ(x − μ)ᵏ/N. Skewness = m₃ / m₂^1.5. Pearson kurtosis = m₄ / m₂². Excess kurtosis = Pearson kurtosis − 3.",
+      "hints": [
+        "Equal opposing cubes cancel.",
+        "Use print() and check the inputs against the formula.",
+        "print(((-____)**3+0+2**3)/3)"
+      ]
+    },
+    "second": {
+      "problem": "Convert Pearson kurtosis 4.5 to excess.",
+      "starter": "",
+      "solution": "print(4.5-3)",
+      "result": "1.5",
+      "why": "The reference value is three.",
+      "expected": "Compare with 1.5. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. mₖ = Σ(x − μ)ᵏ/N. Skewness = m₃ / m₂^1.5. Pearson kurtosis = m₄ / m₂². Excess kurtosis = Pearson kurtosis − 3.",
+      "hints": [
+        "The reference value is three.",
+        "Use print() and check the inputs against the formula.",
+        "print(____-3)"
+      ]
+    },
+    "third": {
+      "problem": "Recover the population SD from a second moment of 9.",
+      "starter": "",
+      "solution": "print(9**0.5)",
+      "result": "3.0",
+      "why": "The second central moment is variance.",
+      "expected": "Compare with 3.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. mₖ = Σ(x − μ)ᵏ/N. Skewness = m₃ / m₂^1.5. Pearson kurtosis = m₄ / m₂². Excess kurtosis = Pearson kurtosis − 3.",
+      "hints": [
+        "The second central moment is variance.",
+        "Use print() and check the inputs against the formula.",
+        "print(____**0.5)"
+      ]
+    },
+    "challenge": {
+      "problem": "Calculate excess for the equally common deviations −1 and 1.",
+      "starter": "",
+      "solution": "m4=((-1)**4+1**4)/2\nprint(m4/1**2-3)",
+      "result": "-2.0",
+      "why": "Every fourth power is one and the variance is one.",
+      "expected": "Compare with -2.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. mₖ = Σ(x − μ)ᵏ/N. Skewness = m₃ / m₂^1.5. Pearson kurtosis = m₄ / m₂². Excess kurtosis = Pearson kurtosis − 3.",
+      "hints": [
+        "Every fourth power is one and the variance is one.",
+        "Use print() and check the inputs against the formula.",
+        "m4=((-____)**4+1**4)/2\nprint(m4/1**2-3)"
+      ]
+    },
+    "debug": {
+      "problem": "Find excess kurtosis for m4 of 21 and m2 of 3 rounded to four decimals. Diagnose the faulty expression and repair it.",
+      "starter": "print(round(21/3-3,4))",
+      "solution": "print(round(21/3**2-3,4))",
+      "result": "-0.6667",
+      "why": "Divide by the square of the second moment.",
+      "expected": "Observed 4.0. Expected -0.6667. Explain the difference.",
+      "alternative": "Check by hand before rounding. mₖ = Σ(x − μ)ᵏ/N. Skewness = m₃ / m₂^1.5. Pearson kurtosis = m₄ / m₂². Excess kurtosis = Pearson kurtosis − 3.",
+      "hints": [
+        "mₖ = Σ(x − μ)ᵏ/N. Skewness = m₃ / m₂^1.5. Pearson kurtosis = m₄ / m₂². Excess kurtosis = Pearson kurtosis − 3.",
+        "Use round() and check the inputs against the formula.",
+        "print(round(____/3**2-3,4))"
+      ]
+    },
+    "business": {
+      "problem": "Does positive skewness require positive excess kurtosis? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "d = [-1,-1,-1,3]\nm4 = sum(v**4 for v in d)/len(d)\nk = m4 / 3**2\nprint(round(k,4), round(k-3,4))",
+      "result": "2.3333 -0.6667",
+      "why": "No. This observed distribution has positive skewness and negative excess. Investigate the busy hour and collect more shifts before changing coverage.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check by hand before rounding. mₖ = Σ(x − μ)ᵏ/N. Skewness = m₃ / m₂^1.5. Pearson kurtosis = m₄ / m₂². Excess kurtosis = Pearson kurtosis − 3.",
+      "hints": [
+        "x is an observed count, μ is the mean, N is the record count, k is the power and mₖ is the average kth power of the centered observations. m₂ is population variance and must be positive.",
+        "Use sum() and check the inputs against the formula.",
+        "d = [-____,-1,-1,3]\nm4 = sum(v**4 for v in d)/len(d)\nk = m4 / 3**2\nprint(round(k,4), round(k-3,4))"
+      ]
+    }
+  },
+  "summary": "No. This observed distribution has positive skewness and negative excess. Investigate the busy hour and collect more shifts before changing coverage.",
+  "tip": "Divide by the square of the second moment."
+}

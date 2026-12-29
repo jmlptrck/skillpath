@@ -1,0 +1,431 @@
+{
+  "slug": "py-quality-report",
+  "title": "Set quality rules and issue a release recommendation",
+  "topic": "Set quality rules and issue a release recommendation",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-type-audit",
+  "goal": "Turn profiling checks into a decision report with scope, counts, owners and release conditions.",
+  "intro": "A depot needs an inventory reorder list by 4 pm. Each row represents a single product at one depot today. The stock owner requires a unique SKU, complete counts and nonnegative stock on hand. Negative adjustments belong to another file.",
+  "discussion": "Write each rule and its business reason before scoring. Show affected references, eligible records, failed counts, severity, assigned owner and next check. Mark a violation for review even if a plausible explanation exists. Keep overlapping rule counts separate from the number of affected rows. Reconcile against the warehouse register and record any excluded scope. Re-run the rules on a corrected copy and document the release decision.",
+  "analogy": "A vehicle inspection sheet can list two defects on one van. The workshop needs both the defect count and the number of vans affected.",
+  "terms": "Validity checks whether a value follows a rule. Uniqueness tests the expected key. Completeness checks required observations. A release gate defines when a report can be used.",
+  "syntax": "Combine Boolean rule columns into a table. flags.sum() counts failures by rule. flags.any(axis=1) marks rows failing at least one rule.",
+  "dataframe": true,
+  "manual": "Rows A, A, B and C carry 4, missing, -1 and 6 units. Both A rows have repeated keys. One also lacks stock. B violates the nonnegative rule. Four flags affect three of four rows.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "duplicated",
+    "isna",
+    "sum",
+    "tolist",
+    "pd.Series",
+    "any",
+    "len",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Should the depot release automatic reorders for all products?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"sku\":[\"A\",\"A\",\"B\",\"C\"],\"stock\":[4,None,-1,6]})\nafter=before.copy()\nafter[\"repeat\"]=before.duplicated([\"sku\"],keep=False)\nafter[\"missing\"]=before[\"stock\"].isna()\nafter[\"negative\"]=before[\"stock\"]<0\nprint(after[[\"repeat\",\"missing\",\"negative\"]].sum().tolist())",
+      "output": "[2, 1, 1]",
+      "lines": [
+        "Load Pandas.",
+        "Create a daily stock snapshot.",
+        "Keep raw stock intact.",
+        "Check uniqueness of product codes for this one depot.",
+        "Flag required stock gaps.",
+        "Apply the depot’s signed-value rule to observed stock.",
+        "Count affected records per rule in the displayed order."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nflags=pd.DataFrame({\"repeat\":[True,True,False,False],\"missing\":[False,True,False,False],\"negative\":[False,False,True,False]})\nprint(flags.any(axis=1).sum(),len(flags))",
+      "output": "3 4",
+      "lines": [
+        "Load Pandas.",
+        "Recreate the three rule masks independently for review.",
+        "Count each affected row once and show the population size."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which quality dimension tests whether required stock is supplied?",
+      "id": "py-quality-report-1",
+      "answer": "Completeness",
+      "explanation": "A missing required field is incomplete.",
+      "topic": "Set quality rules and issue a release recommendation",
+      "lesson": "py-quality-report",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Completeness",
+        "Popularity"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What does a release gate decide?",
+      "id": "py-quality-report-2",
+      "answer": "Whether the report can be used",
+      "explanation": "It links quality to use.",
+      "topic": "Set quality rules and issue a release recommendation",
+      "lesson": "py-quality-report",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Whether the report can be used",
+        "How to format borders"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "One stock row can fail multiple rules.",
+      "id": "py-quality-report-3",
+      "answer": "True",
+      "explanation": "A repeated SKU can also lack quantity.",
+      "topic": "Set quality rules and issue a release recommendation",
+      "lesson": "py-quality-report",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "True",
+        "False"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What belongs in an actionable failure log?",
+      "id": "py-quality-report-4",
+      "answer": "Record reference · Responsible owner",
+      "explanation": "Follow-up requires traceability and accountability.",
+      "topic": "Set quality rules and issue a release recommendation",
+      "lesson": "py-quality-report",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Record reference",
+        "Responsible owner",
+        "Unrelated personal details"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Record reference",
+        "Responsible owner"
+      ]
+    },
+    {
+      "prompt": "How many flags appear in the four-row depot summary?",
+      "id": "py-quality-report-5",
+      "answer": "4",
+      "explanation": "Two repeats plus one blank and one negative.",
+      "topic": "Set quality rules and issue a release recommendation",
+      "lesson": "py-quality-report",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "How many distinct rows fail the depot rules?",
+      "id": "py-quality-report-6",
+      "answer": "3",
+      "explanation": "The second row fails two checks.",
+      "topic": "Set quality rules and issue a release recommendation",
+      "lesson": "py-quality-report",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Which axis lets any examine each row across columns?",
+      "id": "py-quality-report-7",
+      "answer": "1",
+      "explanation": "Combine rules horizontally.",
+      "topic": "Set quality rules and issue a release recommendation",
+      "lesson": "py-quality-report",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Why verify the feed before correcting a negative inventory number?",
+      "id": "py-quality-report-8",
+      "answer": "It may represent a legitimate adjustment",
+      "explanation": "Context determines validity.",
+      "topic": "Set quality rules and issue a release recommendation",
+      "lesson": "py-quality-report",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "It may represent a legitimate adjustment",
+        "Negatives always mean theft"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What should happen after inventory sends a corrected copy?",
+      "id": "py-quality-report-9",
+      "answer": "Rerun checks and reconcile",
+      "explanation": "Corrections can introduce new errors.",
+      "topic": "Set quality rules and issue a release recommendation",
+      "lesson": "py-quality-report",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Rerun checks and reconcile",
+        "Release without checking"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-quality-report-trace-first",
+      "lesson": "py-quality-report",
+      "topic": "Set quality rules and issue a release recommendation",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint((pd.Series([0,-3,8])<0).tolist())",
+      "source": "import pandas as pd\nprint((pd.Series([0,-3,8])<0).tolist())",
+      "answer": "[False, True, False]",
+      "explanation": "Zero belongs inside the permitted range."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Turn profiling checks into a decision report with scope, counts, owners and release conditions.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"sku\":[\"A\",\"A\",\"B\",\"C\"],\"stock\":[4,None,-1,6]})\nafter=before.copy()\nafter[\"repeat\"]=before.duplicated([\"sku\"],keep=False)\nafter[\"missing\"]=before[\"stock\"].isna()\nafter[\"negative\"]=before[\"stock\"]<0\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"sku\":[\"A\",\"A\",\"B\",\"C\"],\"stock\":[4,None,-1,6]})\nafter=before.copy()\nafter[\"repeat\"]=before.duplicated([\"sku\"],keep=False)\nafter[\"missing\"]=before[\"stock\"].isna()\nafter[\"negative\"]=before[\"stock\"]<0\nprint(after[[\"repeat\",\"missing\",\"negative\"]].sum().tolist())",
+      "result": "[2, 1, 1]",
+      "why": "Count affected records per rule in the displayed order.",
+      "expected": "Compare with [2, 1, 1]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Combine Boolean rule columns into a table. flags.sum() counts failures by rule. flags.any(axis=1) marks rows failing at least one rule.",
+      "hints": [
+        "Validity checks whether a value follows a rule. Uniqueness tests the expected key. Completeness checks required observations. A release gate defines when a report can be used.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"sku\":[\"A\",\"A\",\"B\",\"C\"],\"stock\":[4,None,-1,6]})\nafter=before.____()\nafter[\"repeat\"]=before.duplicated([\"sku\"],keep=False)\nafter[\"missing\"]=before[\"stock\"].isna()\nafter[\"negative\"]=before[\"stock\"]<0\nprint(after[[\"repeat\",\"missing\",\"negative\"]].sum().tolist())"
+      ]
+    },
+    "first": {
+      "problem": "Check which stock levels violate a nonnegative rule among 0, -3 and 8.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint((pd.Series([0,-3,8])<0).tolist())",
+      "result": "[False, True, False]",
+      "why": "Zero belongs inside the permitted range.",
+      "expected": "Compare with [False, True, False]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Combine Boolean rule columns into a table. flags.sum() counts failures by rule. flags.any(axis=1) marks rows failing at least one rule.",
+      "hints": [
+        "Zero belongs inside the permitted range.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\nprint((____([0,-3,8])<0).tolist())"
+      ]
+    },
+    "second": {
+      "problem": "For three failing rows in four, print the affected percentage.",
+      "starter": "",
+      "solution": "print(100*3/4)",
+      "result": "75.0",
+      "why": "Use distinct affected rows as the numerator.",
+      "expected": "Compare with 75.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Combine Boolean rule columns into a table. flags.sum() counts failures by rule. flags.any(axis=1) marks rows failing at least one rule.",
+      "hints": [
+        "Use distinct affected rows as the numerator.",
+        "Use print() and check the inputs against the formula.",
+        "____(100*3/4)"
+      ]
+    },
+    "third": {
+      "problem": "Find which SKU to review when only Y lacks a stock count among X with 2 and Y with None.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"sku\":[\"X\",\"Y\"],\"qty\":[2,None]})\nprint(d.loc[d[\"qty\"].isna(),\"sku\"].tolist())",
+      "result": "['Y']",
+      "why": "Send the owner a record reference.",
+      "expected": "Compare with ['Y']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Combine Boolean rule columns into a table. flags.sum() counts failures by rule. flags.any(axis=1) marks rows failing at least one rule.",
+      "hints": [
+        "Send the owner a record reference.",
+        "Use isna() and check the inputs against the formula.",
+        "import pandas as pd\nd=pd.DataFrame({\"sku\":[\"X\",\"Y\"],\"qty\":[2,None]})\nprint(d.loc[d[\"qty\"].____(),\"sku\"].tolist())"
+      ]
+    },
+    "challenge": {
+      "problem": "Release only if no critical flag exists in the two-record mask False, True.",
+      "starter": "",
+      "solution": "import pandas as pd\ncritical=pd.Series([False,True])\nprint(\"hold\" if critical.any() else \"release\")",
+      "result": "hold",
+      "why": "Any unresolved critical issue blocks the agreed use.",
+      "expected": "Compare with hold. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Combine Boolean rule columns into a table. flags.sum() counts failures by rule. flags.any(axis=1) marks rows failing at least one rule.",
+      "hints": [
+        "Any unresolved critical issue blocks the agreed use.",
+        "Use any() and check the inputs against the formula.",
+        "import pandas as pd\ncritical=pd.Series([False,True])\nprint(\"hold\" if critical.____() else \"release\")"
+      ]
+    },
+    "debug": {
+      "problem": "Count affected rows for one row failing two rules and another failing none. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nf=pd.DataFrame({\"a\":[True,False],\"b\":[True,False]})\nprint(f.sum().sum())",
+      "solution": "import pandas as pd\nf=pd.DataFrame({\"a\":[True,False],\"b\":[True,False]})\nprint(f.any(axis=1).sum())",
+      "result": "1",
+      "why": "Adding failures counts issues. Combine horizontally first to count records.",
+      "expected": "Observed 2. Expected 1. Explain the difference.",
+      "alternative": "Check one source row by hand. Combine Boolean rule columns into a table. flags.sum() counts failures by rule. flags.any(axis=1) marks rows failing at least one rule.",
+      "hints": [
+        "Combine Boolean rule columns into a table. flags.sum() counts failures by rule. flags.any(axis=1) marks rows failing at least one rule.",
+        "Use any() and check the inputs against the formula.",
+        "import pandas as pd\nf=pd.DataFrame({\"a\":[True,False],\"b\":[True,False]})\nprint(f.____(axis=1).sum())"
+      ]
+    },
+    "business": {
+      "problem": "Should the depot release automatic reorders for all products? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nflags=pd.DataFrame({\"repeat\":[True,True,False,False],\"missing\":[False,True,False,False],\"negative\":[False,False,True,False]})\nprint(flags.any(axis=1).sum(),len(flags))",
+      "result": "3 4",
+      "why": "Pause automatic release. Ask inventory control to resolve A and verify whether B came from the adjustments feed. Reconcile all four rows after correction and rerun the three rules.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. Combine Boolean rule columns into a table. flags.sum() counts failures by rule. flags.any(axis=1) marks rows failing at least one rule.",
+      "hints": [
+        "Validity checks whether a value follows a rule. Uniqueness tests the expected key. Completeness checks required observations. A release gate defines when a report can be used.",
+        "Use any() and check the inputs against the formula.",
+        "import pandas as pd\nflags=pd.DataFrame({\"repeat\":[True,True,False,False],\"missing\":[False,True,False,False],\"negative\":[False,False,True,False]})\nprint(flags.____(axis=1).sum(),len(flags))"
+      ]
+    }
+  },
+  "summary": "Pause automatic release. Ask inventory control to resolve A and verify whether B came from the adjustments feed. Reconcile all four rows after correction and rerun the three rules.",
+  "tip": "Adding failures counts issues. Combine horizontally first to count records.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "sku",
+        "stock"
+      ],
+      "types": [
+        "object",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "4.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "A",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "B",
+            "-1.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "C",
+            "6.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "sku",
+        "stock",
+        "repeat",
+        "missing",
+        "negative"
+      ],
+      "types": [
+        "object",
+        "float64",
+        "bool",
+        "bool",
+        "bool"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "4.0",
+            "True",
+            "False",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "A",
+            "",
+            "True",
+            "True",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "B",
+            "-1.0",
+            "False",
+            "False",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "C",
+            "6.0",
+            "False",
+            "False",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

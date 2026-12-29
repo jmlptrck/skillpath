@@ -1,0 +1,497 @@
+{
+  "slug": "py-pair-view",
+  "title": "Explore several relationships with a pair plot",
+  "topic": "Explore several relationships with a pair plot",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-heat-view",
+  "goal": "Read a grid of distributions and identify a day for follow-up.",
+  "intro": "A kiosk records visitors, completed orders and average queue minutes for six days. The lead wants to decide whether queue pressure appears alongside higher orders. The table is in day order.",
+  "discussion": "Seaborn builds a panel for each pair of numeric fields. Pick a column for the horizontal variable and a row for the vertical one. The diagonal summarizes one variable at a time. Panels mirrored around it show the same pairs with axes exchanged. Limit the grid to relevant fields and confirm possible patterns with new observations.",
+  "terms": "A diagonal runs from upper left to lower right. A marginal distribution shows a single measure by itself. A pair is two values from one record.",
+  "analogy": "A timetable repeats the same destinations across the top and down the side. Each intersection describes a particular pairing.",
+  "syntax": "Convert daily counts to orders per hundred visitors. This example assumes at most one order per visitor. Keep the original three measures for the grid and use the rate to check the interpretation.",
+  "manual": "On day five, 10 of 50 visitors ordered and the wait was 9 minutes. On day six, 12 of 60 ordered and the wait was 2 minutes. Both ordering shares equal 20%.",
+  "decision": "Should the kiosk assume that more orders always imply longer waits?",
+  "summary": "The busiest order day has a two-minute wait. Ask about extra staff or mobile ordering on that day and test the relationship across more weeks.",
+  "tip": "A pooled denominator gives a daily contribution to the period rate. To compare days use each day's visitors.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "len",
+    "nunique",
+    "iloc",
+    "loc",
+    "max",
+    "pairplot",
+    "show"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nafter = before.copy()\nafter[\"orders_pct\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(after[\"orders_pct\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Convert daily counts to orders per hundred visitors. This example assumes at most one order per visitor. Keep the original three measures for the grid and use the rate to check the interpretation.",
+        "Look for changes in conversion even when volume rises."
+      ],
+      "output": "[20.0, 20.0, 20.0, 20.0, 20.0, 20.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(before.loc[before[\"orders\"]==before[\"orders\"].max(),\"wait\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Read the vertical coordinate at the highest order count."
+      ],
+      "output": "[2]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Read a grid of distributions and identify a day for follow-up.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nafter = before.copy()\n____\nprint(after[\"orders_pct\"].tolist())",
+      "expected": "Check your result against [20.0, 20.0, 20.0, 20.0, 20.0, 20.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A diagonal runs from upper left to lower right. A marginal distribution shows a single measure by itself. A pair is two values from one record.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nafter = before.copy()\nafter[\"orders_pct\"] = ____\nprint(after[\"orders_pct\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nafter = before.copy()\nafter[\"orders_pct\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(after[\"orders_pct\"].tolist())",
+      "result": "[20.0, 20.0, 20.0, 20.0, 20.0, 20.0]",
+      "why": "Convert daily counts to orders per hundred visitors. This example assumes at most one order per visitor. Keep the original three measures for the grid and use the rate to check the interpretation.",
+      "alternative": "Read the vertical coordinate at the highest order count."
+    },
+    "first": {
+      "problem": "Count daily observations in each off-diagonal panel before overlap.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(____)",
+      "expected": "Check your result against 6. Explain what changed and what stayed the same.",
+      "hints": [
+        "A row provides one point.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(len(b____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(len(before))",
+      "result": "6",
+      "why": "A row provides one point.",
+      "alternative": "On day five, 10 of 50 visitors ordered and the wait was 9 minutes. On day six, 12 of 60 ordered and the wait was 2 minutes. Both ordering shares equal 20%."
+    },
+    "second": {
+      "problem": "Print each daily order and wait pair in source order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(____)",
+      "expected": "Check your result against [[2, 4], [4, 5], [6, 6], [8, 7], [10, 9], [12, 2]]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Keep both columns together.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(before[[\"orders\",\"wait\"]].values.____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(before[[\"orders\",\"wait\"]].values.tolist())",
+      "result": "[[2, 4], [4, 5], [6, 6], [8, 7], [10, 9], [12, 2]]",
+      "why": "Keep both columns together.",
+      "alternative": "On day five, 10 of 50 visitors ordered and the wait was 9 minutes. On day six, 12 of 60 ordered and the wait was 2 minutes. Both ordering shares equal 20%."
+    },
+    "third": {
+      "problem": "Compute the change in wait from the fifth day to the sixth.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(____)",
+      "expected": "Check your result against -7. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the original time ordering.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(before[\"wait\"].____[-1]-before[\"wait\"].iloc[-2])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(before[\"wait\"].iloc[-1]-before[\"wait\"].iloc[-2])",
+      "result": "-7",
+      "why": "Use the original time ordering.",
+      "alternative": "On day five, 10 of 50 visitors ordered and the wait was 9 minutes. On day six, 12 of 60 ordered and the wait was 2 minutes. Both ordering shares equal 20%."
+    },
+    "challenge": {
+      "problem": "Check whether conversion varied. Print the number of distinct percentages.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nafter = before.copy()\nafter[\"orders_pct\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Count distinct rates and compare with the visits-orders trend.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nafter = before.copy()\nafter[\"orders_pct\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(after[\"orders_pct\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nafter = before.copy()\nafter[\"orders_pct\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(after[\"orders_pct\"].nunique())",
+      "result": "1",
+      "why": "Count distinct rates and compare with the visits-orders trend.",
+      "alternative": "On day five, 10 of 50 visitors ordered and the wait was 9 minutes. On day six, 12 of 60 ordered and the wait was 2 minutes. Both ordering shares equal 20%."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Read a grid of distributions and identify a day for follow-up.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nafter = before.copy()\nafter[\"orders_pct\"] = 100*before[\"orders\"]/before[\"visits\"].sum()\nprint(after[\"orders_pct\"].tolist())",
+      "expected": "Observed [0.9523809523809523, 1.9047619047619047, 2.857142857142857, 3.8095238095238093, 4.761904761904762, 5.714285714285714]. Expected [20.0, 20.0, 20.0, 20.0, 20.0, 20.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A diagonal runs from upper left to lower right. A marginal distribution shows a single measure by itself. A pair is two values from one record.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nafter = before.copy()\n____\nprint(after[\"orders_pct\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nafter = before.copy()\nafter[\"orders_pct\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(after[\"orders_pct\"].tolist())",
+      "result": "[20.0, 20.0, 20.0, 20.0, 20.0, 20.0]",
+      "why": "A pooled denominator gives a daily contribution to the period rate. To compare days use each day's visitors.",
+      "alternative": "Convert daily counts to orders per hundred visitors. This example assumes at most one order per visitor. Keep the original three measures for the grid and use the rate to check the interpretation."
+    },
+    "business": {
+      "problem": "Should the kiosk assume that more orders always imply longer waits? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Read the vertical coordinate at the highest order count.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(before.loc[before[\"orders\"]==before[\"orders\"].max(),\"wait\"].tolist())",
+      "result": "[2]",
+      "why": "The busiest order day has a two-minute wait. Ask about extra staff or mobile ordering on that day and test the relationship across more weeks.",
+      "alternative": "On day five, 10 of 50 visitors ordered and the wait was 9 minutes. On day six, 12 of 60 ordered and the wait was 2 minutes. Both ordering shares equal 20%."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-pair-view-1",
+      "lesson": "py-pair-view",
+      "topic": "Explore several relationships with a pair plot",
+      "prompt": "Which panels contain histograms?",
+      "answer": "Diagonal",
+      "explanation": "The diagonal shows one measure at a time.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Diagonal",
+        "Only the bottom row"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-pair-view-2",
+      "lesson": "py-pair-view",
+      "topic": "Explore several relationships with a pair plot",
+      "prompt": "What does vars select?",
+      "answer": "Fields in the grid",
+      "explanation": "It controls the variables and their order.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Fields in the grid",
+        "The first few days"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-pair-view-3",
+      "lesson": "py-pair-view",
+      "topic": "Explore several relationships with a pair plot",
+      "prompt": "What fraction of visitors ordered on day six as a percentage?",
+      "answer": "20",
+      "explanation": "Twelve divided by sixty is one fifth.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-pair-view-4",
+      "lesson": "py-pair-view",
+      "topic": "Explore several relationships with a pair plot",
+      "prompt": "Which fields support checking a volume and delay relationship directly?",
+      "answer": "orders · wait",
+      "explanation": "Use the business measures themselves.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "orders",
+        "wait",
+        "A row ID"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "orders",
+        "wait"
+      ]
+    },
+    {
+      "id": "py-pair-view-5",
+      "lesson": "py-pair-view",
+      "topic": "Explore several relationships with a pair plot",
+      "prompt": "How many panels including diagonals does a three-variable pair plot contain?",
+      "answer": "9",
+      "explanation": "Three rows cross three columns.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-pair-view-6",
+      "lesson": "py-pair-view",
+      "topic": "Explore several relationships with a pair plot",
+      "prompt": "Does a mirrored panel supply independent evidence?",
+      "answer": "No",
+      "explanation": "The same points have reversed coordinates.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-pair-view-7",
+      "lesson": "py-pair-view",
+      "topic": "Explore several relationships with a pair plot",
+      "prompt": "What does height=2 control?",
+      "answer": "Individual panel height",
+      "explanation": "Each panel is sized in inches.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Individual panel height",
+        "Order limit"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-pair-view-8",
+      "lesson": "py-pair-view",
+      "topic": "Explore several relationships with a pair plot",
+      "prompt": "What happens to waiting time on the largest order day?",
+      "answer": "It falls to two minutes",
+      "explanation": "Inspect the rightmost point on the orders axis.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "It falls to two minutes",
+        "It peaks at nine"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-pair-view-trace-first",
+      "lesson": "py-pair-view",
+      "topic": "Explore several relationships with a pair plot",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(len(before))",
+      "answer": "6",
+      "explanation": "A row provides one point.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(len(before))"
+    },
+    {
+      "id": "py-pair-view-trace-third",
+      "lesson": "py-pair-view",
+      "topic": "Explore several relationships with a pair plot",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(before[\"wait\"].iloc[-1]-before[\"wait\"].iloc[-2])",
+      "answer": "-7",
+      "explanation": "Use the original time ordering.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40,50,60],\"orders\":[2,4,6,8,10,12],\"wait\":[4,5,6,7,9,2]})\nprint(before[\"wait\"].iloc[-1]-before[\"wait\"].iloc[-2])"
+    }
+  ],
+  "chart": {
+    "type": "static",
+    "caption": "Six days show increasing visitors and orders. The final high-order day has a short wait. Read each row against the horizontal variables and inspect the diagonal distributions.",
+    "code": "import matplotlib.pyplot as plt\nimport seaborn as sns\ngrid=sns.pairplot(before,vars=[\"visits\",\"orders\",\"wait\"],diag_kind=\"hist\",height=2,plot_kws={\"s\":35})\nfig=grid.figure\nplt.show()",
+    "lines": [
+      "Load Matplotlib’s plotting interface as plt.",
+      "Load Seaborn for a statistical chart driven by table fields.",
+      "Choose numeric fields in order. Histograms occupy the diagonal. Other panels compare pairs. Height is per panel and plot_kws forwards scatter options.",
+      "Retain the grid’s figure for export. A pair plot creates its own axes.",
+      "Display the current figure in Jupyter. Use fig.savefig with a fresh file path before show to export a static copy."
+    ]
+  },
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "visits",
+        "orders",
+        "wait"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10",
+            "2",
+            "4"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "20",
+            "4",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "30",
+            "6",
+            "6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "40",
+            "8",
+            "7"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "50",
+            "10",
+            "9"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "60",
+            "12",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "visits",
+        "orders",
+        "wait",
+        "orders_pct"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10.0",
+            "2.0",
+            "4.0",
+            "20.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "20.0",
+            "4.0",
+            "5.0",
+            "20.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "30.0",
+            "6.0",
+            "6.0",
+            "20.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "40.0",
+            "8.0",
+            "7.0",
+            "20.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "50.0",
+            "10.0",
+            "9.0",
+            "20.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "60.0",
+            "12.0",
+            "2.0",
+            "20.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

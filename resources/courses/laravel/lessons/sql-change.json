@@ -1,0 +1,246 @@
+{
+  "slug": "sql-change",
+  "title": "Update and delete with explicit scope",
+  "topic": "Update and delete with explicit scope",
+  "language": "php",
+  "minutes": 45,
+  "requires": "sql-bind",
+  "goal": "Check the affected set before a correction.",
+  "intro": "A recount confirms three Ink units. An operator nearly applies the correction to every item.",
+  "discussion": "Preview the target keys with SELECT before changing a table. UPDATE sets fields on matching rows. DELETE removes matching records. Omitting WHERE can affect every row. In a real workflow verify authorization, backup and business evidence first. Use a transaction and recheck affected counts. Here deletion is limited to an explicitly disposable test card in a fresh memory database.",
+  "terms": "A predicate limits the affected set. An affected-row count is evidence to reconcile with your preview.",
+  "analogy": "A correction slip identifies both the card number and the revised value.",
+  "syntax": "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+  "examples": [
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"UPDATE items SET qty=3 WHERE id=2\"); echo $db->query(\"SELECT qty FROM items WHERE id=2\")->fetchColumn();",
+      "log": [
+        "3"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "Replace the verified count on one identified record."
+      ],
+      "output": "3"
+    },
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->exec(\"UPDATE items SET qty=qty+1 WHERE id=1\");",
+      "log": [
+        "1"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "The returned count measures affected rows rather than final quantity."
+      ],
+      "output": "1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Replace the verified count on one identified record.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"UPDATE items SET qty=3 WHERE id=2\"); echo $db->query(\"SELECT qty FROM items WHERE ____",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"UPDATE items SET qty=3 WHERE id=2\"); echo $db->query(\"SELECT qty FROM items WHERE id=2\")->fetchColumn();",
+      "expected": "3",
+      "why": "Replace the verified count on one identified record.",
+      "hints": [
+        "A predicate limits the affected set. An affected-row count is evidence to reconcile with your preview.",
+        "Replace the verified count on one identified record.",
+        "$db->exec(\"UPDATE items SET qty=3 WHERE id=2\"); echo $db-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The returned count measures affected rows rather than final quantity."
+    },
+    "first": {
+      "problem": "Receive two Bag units and display revised stock.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"UPDATE items SET qty=qty+2 WHERE id=3\"); echo $db->query(\"SELECT qty FROM items WHERE id=3\")->fetchColumn();",
+      "expected": "7",
+      "why": "Increment the current balance.",
+      "hints": [
+        "A predicate limits the affected set. An affected-row count is evidence to reconcile with your preview.",
+        "Increment the current balance.",
+        "$db->exec(\"UPDATE items SET qty=qty+2 WHERE id=3\"); echo $d…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The returned count measures affected rows rather than final quantity."
+    },
+    "second": {
+      "problem": "Preview how many cards share the count five.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT COUNT(*) FROM items WHERE qty=5\")->fetchColumn();",
+      "expected": "2",
+      "why": "A shared measure is an unsafe row identifier.",
+      "hints": [
+        "A predicate limits the affected set. An affected-row count is evidence to reconcile with your preview.",
+        "A shared measure is an unsafe row identifier.",
+        "echo $db->query(\"SELECT COUNT(*) FRO…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The returned count measures affected rows rather than final quantity."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->exec(\"UPDATE items SET qty=6 WHERE qty=5\");",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->exec(\"UPDATE items SET qty=6 WHERE id=1\");",
+      "expected": "1",
+      "why": "Use the primary key for the approved Pen adjustment. Filtering by the old quantity touches Bag too.",
+      "hints": [
+        "A predicate limits the affected set. An affected-row count is evidence to reconcile with your preview.",
+        "Use the primary key for the approved Pen adjustment. Filtering by the old quantity touches Bag too.",
+        "echo $db->exec(\"UPDATE ite…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The returned count measures affected rows rather than final quantity."
+    },
+    "challenge": {
+      "problem": "Create a disposable test card with key 99. Remove only that card and count remaining rows.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(id,label) VALUES(99,'Test'); DELETE FROM items WHERE id=99\"); echo $db->query(\"SELECT COUNT(*) FROM items\")->fetchColumn();",
+      "expected": "4",
+      "why": "The four original records remain.",
+      "hints": [
+        "A predicate limits the affected set. An affected-row count is evidence to reconcile with your preview.",
+        "The four original records remain.",
+        "$db->exec(\"INSERT INTO items(id,label) VALUES(99,'Test'); DELETE FROM items …"
+      ],
+      "alternative": "Use the second worked example as a comparison. The returned count measures affected rows rather than final quantity."
+    }
+  },
+  "tip": "Use the primary key for the approved Pen adjustment. Filtering by the old quantity touches Bag too.",
+  "summary": "Preview the target keys with SELECT before changing a table. Replace the verified count on one identified record.",
+  "questions": [
+    {
+      "prompt": "Which statement changes existing field values?",
+      "answer": "UPDATE",
+      "lesson": "sql-change",
+      "topic": "Update and delete with explicit scope",
+      "difficulty": "Easy",
+      "explanation": "Update modifies rows already present.",
+      "format": "choice",
+      "choices": [
+        "UPDATE",
+        "INSERT"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-change-1"
+    },
+    {
+      "prompt": "What follows SET in an update?",
+      "answer": "Column assignment",
+      "lesson": "sql-change",
+      "topic": "Update and delete with explicit scope",
+      "difficulty": "Easy",
+      "explanation": "SET names the new values.",
+      "format": "choice",
+      "choices": [
+        "Column assignment",
+        "Source table name"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-change-2"
+    },
+    {
+      "prompt": "Does ordinary DELETE remove the table definition?",
+      "answer": "No",
+      "lesson": "sql-change",
+      "topic": "Update and delete with explicit scope",
+      "difficulty": "Easy",
+      "explanation": "It removes rows while preserving the schema.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-change-3"
+    },
+    {
+      "prompt": "What limits a correction to one specific item?",
+      "answer": "WHERE on its unique key",
+      "lesson": "sql-change",
+      "topic": "Update and delete with explicit scope",
+      "difficulty": "Moderate",
+      "explanation": "Sorting is not a target rule.",
+      "format": "choice",
+      "choices": [
+        "WHERE on its unique key",
+        "ORDER BY label"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-change-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"UPDATE items SET qty=qty+2 WHERE id=3\"); echo $db->query(\"SELECT qty FROM items WHERE id=3\")->fetchColumn();",
+      "answer": "7",
+      "lesson": "sql-change",
+      "topic": "Update and delete with explicit scope",
+      "difficulty": "Moderate",
+      "explanation": "Increment the current balance.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"UPDATE items SET qty=qty+2 WHERE id=3\"); echo $db->query(\"SELECT qty FROM items WHERE id=3\")->fetchColumn();",
+      "id": "sql-change-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT COUNT(*) FROM items WHERE qty=5\")->fetchColumn();",
+      "answer": "2",
+      "lesson": "sql-change",
+      "topic": "Update and delete with explicit scope",
+      "difficulty": "Moderate",
+      "explanation": "A shared measure is an unsafe row identifier.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->query(\"SELECT COUNT(*) FROM items WHERE qty=5\")->fetchColumn();",
+      "id": "sql-change-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(id,label) VALUES(99,'Test'); DELETE FROM items WHERE id=99\"); echo $db->query(\"SELECT COUNT(*) FROM items\")->fetchColumn();",
+      "answer": "4",
+      "lesson": "sql-change",
+      "topic": "Update and delete with explicit scope",
+      "difficulty": "Moderate",
+      "explanation": "The four original records remain.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"INSERT INTO items(id,label) VALUES(99,'Test'); DELETE FROM items WHERE id=99\"); echo $db->query(\"SELECT COUNT(*) FROM items\")->fetchColumn();",
+      "id": "sql-change-7"
+    },
+    {
+      "prompt": "Update and delete with explicit scope · Which ending gives 1?\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");",
+      "answer": "echo $db->exec(\"UPDATE items SET qty=6 WHERE id=1\");",
+      "lesson": "sql-change",
+      "topic": "Update and delete with explicit scope",
+      "difficulty": "Hard",
+      "explanation": "Use the primary key for the approved Pen adjustment. Filtering by the old quantity touches Bag too.",
+      "format": "choice",
+      "choices": [
+        "echo $db->exec(\"UPDATE items SET qty=6 WHERE id=1\");",
+        "echo $db->exec(\"UPDATE items SET qty=6 WHERE qty=5\");"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-change-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 3. Keep the spelling used in the first worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->exec(\"____ items SET qty=3 WHERE id=2\"); echo $db->query(\"SELECT qty FROM items WHERE id=2\")->fetchColumn();",
+      "answer": "UPDATE",
+      "lesson": "sql-change",
+      "topic": "Update and delete with explicit scope",
+      "difficulty": "Hard",
+      "explanation": "Replace the verified count on one identified record.",
+      "format": "text",
+      "id": "sql-change-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 1. Keep the spelling used in the second worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\necho $db->____(\"UPDATE items SET qty=qty+1 WHERE id=1\");",
+      "answer": "exec",
+      "lesson": "sql-change",
+      "topic": "Update and delete with explicit scope",
+      "difficulty": "Hard",
+      "explanation": "The returned count measures affected rows rather than final quantity.",
+      "format": "text",
+      "id": "sql-change-10"
+    }
+  ],
+  "flow": [
+    "Temporary SQLite database",
+    "$db->exec(\"UPDATE items SET qty=3 WHERE id=2\"); echo $db->query(\"SELECT qty FROM items WHERE id=2\")->fetchColumn();",
+    "3"
+  ]
+}

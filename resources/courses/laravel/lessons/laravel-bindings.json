@@ -1,0 +1,250 @@
+{
+  "slug": "laravel-bindings",
+  "title": "Bind a contract to an implementation",
+  "topic": "Bind a contract to an implementation",
+  "language": "php",
+  "minutes": 45,
+  "requires": "laravel-resolve",
+  "goal": "Choose a delivery provider through a container binding.",
+  "intro": "The same order screen needs different pickup arrangements by branch.",
+  "discussion": "An interface describes behavior but cannot be constructed. Register a concrete class for it in a service provider’s register method. A normal binding resolves a new instance on demand. A singleton reuses the first resolved instance for the container lifetime. Never store a learner’s current state in a long-lived shared service. Use request-scoped services for that kind of state.",
+  "terms": "A binding maps a requested type to its implementation. A singleton is a shared resolution.",
+  "analogy": "The counter asks for a courier. A branch directory specifies who will deliver.",
+  "syntax": "Associate the contract with the concrete implementation.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho app(Carrier::class)->days();",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Define a promise to return a transit time.",
+        "Provide a two-day estimate.",
+        "Associate the contract with the concrete implementation.",
+        "Resolve the contract and ask the provider for its estimate."
+      ],
+      "output": "2"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho class_basename(app(Carrier::class));",
+      "log": [
+        "LocalRide"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Define a promise to return a transit time.",
+        "Provide a two-day estimate.",
+        "Associate the contract with the concrete implementation.",
+        "Inspect which class fulfills the contract."
+      ],
+      "output": "LocalRide"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Resolve the contract and ask the provider for its estimate.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho app(Carrier::class)->days();",
+      "expected": "2",
+      "why": "Resolve the contract and ask the provider for its estimate.",
+      "hints": [
+        "A binding maps a requested type to its implementation. A singleton is a shared resolution.",
+        "Resolve the contract and ask the provider for its estimate.",
+        "echo app(Carrier…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect which class fulfills the contract."
+    },
+    "first": {
+      "problem": "Report whether the carrier has a registered binding.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho $app->bound(Carrier::class) ? \"bound\" : \"missing\";",
+      "expected": "bound",
+      "why": "bound checks the registration.",
+      "hints": [
+        "A binding maps a requested type to its implementation. A singleton is a shared resolution.",
+        "bound checks the registration.",
+        "echo $app->bound(Carrier::c…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect which class fulfills the contract."
+    },
+    "second": {
+      "problem": "Check whether ordinary carrier resolutions share identity.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho app(Carrier::class) === app(Carrier::class) ? \"same\" : \"different\";",
+      "expected": "different",
+      "why": "An ordinary bind produces new objects.",
+      "hints": [
+        "A binding maps a requested type to its implementation. A singleton is a shared resolution.",
+        "An ordinary bind produces new objects.",
+        "echo app(Carrier::class) === app(Car…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect which class fulfills the contract."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho class_basename(Carrier::class);",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho class_basename(app(Carrier::class));",
+      "expected": "LocalRide",
+      "why": "Resolving the type reveals the implementation.",
+      "hints": [
+        "A binding maps a requested type to its implementation. A singleton is a shared resolution.",
+        "Resolving the type reveals the implementation.",
+        "echo class_basename(…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect which class fulfills the contract."
+    },
+    "challenge": {
+      "problem": "Replace the binding with a singleton and compare instance identity.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\n$app->singleton(Carrier::class, LocalRide::class); echo app(Carrier::class) === app(Carrier::class) ? \"same\" : \"different\";",
+      "expected": "same",
+      "why": "One container reuses the resolved singleton.",
+      "hints": [
+        "A binding maps a requested type to its implementation. A singleton is a shared resolution.",
+        "One container reuses the resolved singleton.",
+        "$app->singleton(Carrier::class, LocalRide::class); echo app(C…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect which class fulfills the contract."
+    }
+  },
+  "tip": "Resolving the type reveals the implementation.",
+  "summary": "An interface describes behavior but cannot be constructed. Resolve the contract and ask the provider for its estimate.",
+  "questions": [
+    {
+      "prompt": "Which type cannot be instantiated directly?",
+      "answer": "Interface",
+      "lesson": "laravel-bindings",
+      "topic": "Bind a contract to an implementation",
+      "difficulty": "Easy",
+      "explanation": "An interface lacks a constructor implementation.",
+      "format": "choice",
+      "choices": [
+        "Interface",
+        "Concrete carrier"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-bindings-1"
+    },
+    {
+      "prompt": "Which registration method shares one resolution?",
+      "answer": "singleton",
+      "lesson": "laravel-bindings",
+      "topic": "Bind a contract to an implementation",
+      "difficulty": "Easy",
+      "explanation": "Singleton caches the object.",
+      "format": "choice",
+      "choices": [
+        "singleton",
+        "bind"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-bindings-2"
+    },
+    {
+      "prompt": "Which argument to bind identifies the requested contract?",
+      "answer": "First",
+      "lesson": "laravel-bindings",
+      "topic": "Bind a contract to an implementation",
+      "difficulty": "Easy",
+      "explanation": "The implementation is second.",
+      "format": "choice",
+      "choices": [
+        "First",
+        "Second"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-bindings-3"
+    },
+    {
+      "prompt": "What does bound check?",
+      "answer": "Registration",
+      "lesson": "laravel-bindings",
+      "topic": "Bind a contract to an implementation",
+      "difficulty": "Moderate",
+      "explanation": "It checks container entries.",
+      "format": "choice",
+      "choices": [
+        "Registration",
+        "Delivery duration"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-bindings-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho $app->bound(Carrier::class) ? \"bound\" : \"missing\";",
+      "answer": "bound",
+      "lesson": "laravel-bindings",
+      "topic": "Bind a contract to an implementation",
+      "difficulty": "Moderate",
+      "explanation": "bound checks the registration.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho $app->bound(Carrier::class) ? \"bound\" : \"missing\";",
+      "id": "laravel-bindings-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho app(Carrier::class) === app(Carrier::class) ? \"same\" : \"different\";",
+      "answer": "different",
+      "lesson": "laravel-bindings",
+      "topic": "Bind a contract to an implementation",
+      "difficulty": "Moderate",
+      "explanation": "An ordinary bind produces new objects.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho app(Carrier::class) === app(Carrier::class) ? \"same\" : \"different\";",
+      "id": "laravel-bindings-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\n$app->singleton(Carrier::class, LocalRide::class); echo app(Carrier::class) === app(Carrier::class) ? \"same\" : \"different\";",
+      "answer": "same",
+      "lesson": "laravel-bindings",
+      "topic": "Bind a contract to an implementation",
+      "difficulty": "Moderate",
+      "explanation": "One container reuses the resolved singleton.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\n$app->singleton(Carrier::class, LocalRide::class); echo app(Carrier::class) === app(Carrier::class) ? \"same\" : \"different\";",
+      "id": "laravel-bindings-7"
+    },
+    {
+      "prompt": "Bind a contract to an implementation · Which ending gives LocalRide?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);",
+      "answer": "echo class_basename(app(Carrier::class));",
+      "lesson": "laravel-bindings",
+      "topic": "Bind a contract to an implementation",
+      "difficulty": "Hard",
+      "explanation": "Resolving the type reveals the implementation.",
+      "format": "choice",
+      "choices": [
+        "echo class_basename(app(Carrier::class));",
+        "echo class_basename(Carrier::class);"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-bindings-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho app(Carrier::class)->____();",
+      "answer": "days",
+      "lesson": "laravel-bindings",
+      "topic": "Bind a contract to an implementation",
+      "difficulty": "Hard",
+      "explanation": "Resolve the contract and ask the provider for its estimate.",
+      "format": "text",
+      "id": "laravel-bindings-9"
+    },
+    {
+      "prompt": "Supply the missing token for output LocalRide. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\ninterface Carrier { public function days(): int; }\nclass LocalRide implements Carrier { public function days(): int { return 2; } }\n$app->bind(Carrier::class, LocalRide::class);\necho class_basename(app(____::class));",
+      "answer": "Carrier",
+      "lesson": "laravel-bindings",
+      "topic": "Bind a contract to an implementation",
+      "difficulty": "Hard",
+      "explanation": "Inspect which class fulfills the contract.",
+      "format": "text",
+      "id": "laravel-bindings-10"
+    }
+  ],
+  "flow": [
+    "require getenv(\"SKILLPATH_PRACTICE\");",
+    "echo app(Carrier::class)->days();",
+    "2"
+  ]
+}

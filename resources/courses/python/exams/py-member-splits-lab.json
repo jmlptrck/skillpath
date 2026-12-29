@@ -1,0 +1,110 @@
+{
+  "slug": "py-member-splits-lab",
+  "scope": "lab",
+  "title": "Laboratory exam · DIANA · Iloilo purchasing behavior",
+  "after": "py-diana",
+  "instructions": "Build a top-down DIANA hierarchy for customer purchase frequency over one completed quarter. Use Euclidean distance on orders and original source order for ties. Report codes in source order separated by single spaces. Use whole numbers for counts and diameters. Use Python locally. Submit ten results. Each correct result earns one point and eight points pass. Keep your code for comparison after grading.",
+  "questions": [
+    {
+      "id": "py-member-splits-lab-1",
+      "lesson": "py-diana",
+      "topic": "Divide by average dissimilarity with DIANA",
+      "format": "text",
+      "difficulty": "Easy",
+      "prompt": "What is the starting diameter for the Iloilo cohort?",
+      "answer": "16",
+      "explanation": "The range runs from one order to seventeen.",
+      "reference": "import pandas as pd\nimport numpy as np\ndef diana(X, k):\n    X = np.asarray(X, dtype=float)\n    if X.ndim != 2 or not X.shape[1] or not np.isfinite(X).all():\n        raise ValueError(\"Supply a finite feature matrix\")\n    if not isinstance(k, int) or not 1 <= k <= len(X):\n        raise ValueError(\"Check the requested cluster count\")\n    D = np.linalg.norm(X[:, None, :] - X[None, :, :], axis=2)\n    groups = [list(range(len(X)))]\n    history = []\n    def diameter(g):\n        return D[np.ix_(g, g)].max()\n    def average(i, g):\n        return D[i, [j for j in g if j != i]].mean()\n    while len(groups) < k:\n        old = max((g for g in groups if len(g) > 1), key=diameter)\n        groups.remove(old)\n        start = max(old, key=lambda i: average(i, old))\n        splinter = [start]\n        old.remove(start)\n        while len(old) > 1:\n            gains = [average(i, old) - average(i, splinter) for i in old]\n            if max(gains) <= 0:\n                break\n            splinter.append(old.pop(int(np.argmax(gains))))\n        groups.extend([old, sorted(splinter)])\n        groups.sort(key=min)\n        history.append([g.copy() for g in groups])\n    labels = np.empty(len(X), dtype=int)\n    for label, group in enumerate(groups):\n        labels[group] = label\n    return labels, history\ndf = pd.read_csv(\"member-splits.csv\")\nX = df[[\"orders\"]]\nlabels, cuts = diana(X,len(df))\ndef names(group):\n    return \" \".join(df.member.iloc[group])\nx = df.orders.to_numpy()\nD = abs(x[:,None]-x[None,:])\nprint(int(D.max()))\nprint(df.member.iloc[D.sum(axis=1).argmax()])\nprint(names(cuts[0][0]))\nprint(names(cuts[0][1]))\nprint(int(np.ptp(x[cuts[0][0]])))\nprint(int(np.ptp(x[cuts[0][1]])))\nprint(names(cuts[1][1]))\nprint(len(cuts[1][-1]))\nprint(names(cuts[2][-1]))\nprint(len(cuts))"
+    },
+    {
+      "id": "py-member-splits-lab-2",
+      "lesson": "py-diana",
+      "topic": "Divide by average dissimilarity with DIANA",
+      "format": "text",
+      "difficulty": "Easy",
+      "prompt": "Which member seeds the initial splinter?",
+      "answer": "A",
+      "explanation": "A has the greatest average distance from all other records."
+    },
+    {
+      "id": "py-member-splits-lab-3",
+      "lesson": "py-diana",
+      "topic": "Divide by average dissimilarity with DIANA",
+      "format": "text",
+      "difficulty": "Moderate",
+      "prompt": "List the members grouped with A after exactly one split, including A.",
+      "answer": "A B C",
+      "explanation": "B and C have positive gains in succession."
+    },
+    {
+      "id": "py-member-splits-lab-4",
+      "lesson": "py-diana",
+      "topic": "Divide by average dissimilarity with DIANA",
+      "format": "text",
+      "difficulty": "Moderate",
+      "prompt": "List the members grouped with F after exactly one split, including F.",
+      "answer": "D E F",
+      "explanation": "The higher frequency customers remain together."
+    },
+    {
+      "id": "py-member-splits-lab-5",
+      "lesson": "py-diana",
+      "topic": "Divide by average dissimilarity with DIANA",
+      "format": "text",
+      "difficulty": "Moderate",
+      "prompt": "What is the diameter of A's group immediately after the first split?",
+      "answer": "3",
+      "explanation": "Four minus one gives three."
+    },
+    {
+      "id": "py-member-splits-lab-6",
+      "lesson": "py-diana",
+      "topic": "Divide by average dissimilarity with DIANA",
+      "format": "text",
+      "difficulty": "Moderate",
+      "prompt": "What is the diameter of F's group immediately after the first split?",
+      "answer": "2",
+      "explanation": "Seventeen minus fifteen gives two."
+    },
+    {
+      "id": "py-member-splits-lab-7",
+      "lesson": "py-diana",
+      "topic": "Divide by average dissimilarity with DIANA",
+      "format": "text",
+      "difficulty": "Hard",
+      "prompt": "Which member first stands alone when the second split completes?",
+      "answer": "C",
+      "explanation": "The wider ABC group splits and C has the largest average gap within it."
+    },
+    {
+      "id": "py-member-splits-lab-8",
+      "lesson": "py-diana",
+      "topic": "Divide by average dissimilarity with DIANA",
+      "format": "text",
+      "difficulty": "Hard",
+      "prompt": "How many members remain with F, including F, at the three-group cut?",
+      "answer": "3",
+      "explanation": "The first two splits leave DEF intact."
+    },
+    {
+      "id": "py-member-splits-lab-9",
+      "lesson": "py-diana",
+      "topic": "Divide by average dissimilarity with DIANA",
+      "format": "text",
+      "difficulty": "Hard",
+      "prompt": "At four groups, list the members sharing F's group, including F.",
+      "answer": "E F",
+      "explanation": "Equal end gaps favor D as the next seed under source-order ties."
+    },
+    {
+      "id": "py-member-splits-lab-10",
+      "lesson": "py-diana",
+      "topic": "Divide by average dissimilarity with DIANA",
+      "format": "text",
+      "difficulty": "Hard",
+      "prompt": "How many splits take this cohort to singletons?",
+      "answer": "5",
+      "explanation": "Each division adds one group."
+    }
+  ]
+}

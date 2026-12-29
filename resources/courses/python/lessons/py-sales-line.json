@@ -1,0 +1,423 @@
+{
+  "slug": "py-sales-line",
+  "title": "Fit a simple sales regression",
+  "topic": "Fit a simple sales regression",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-ml-monitor",
+  "goal": "Estimate a sales line from one predictor and check later errors.",
+  "intro": "A print shop quotes sales in pesos from the number of booked bundles. Use three earlier bookings to fit a straight line and a later booking to check the estimate. Booked quantities are available at the planning cutoff.",
+  "discussion": "Simple linear regression predicts a numeric response using one input. Ordinary least squares selects a line that minimizes the sum of squared vertical errors. The slope is the estimated change in sales per extra bundle. The intercept is the estimate at zero bundles and may lack a business meaning outside the observed range. Verify price changes and compare against an existing quoting rule.",
+  "terms": "In ŷ = a + bx, x is the input, ŷ the prediction, a the intercept and b the slope. A residual is actual minus predicted.",
+  "analogy": "A ruler placed across penciled observations gives one estimate for every position along the page.",
+  "syntax": "Submit the same feature schema for all rows. Round peso estimates to centavos for reporting. Keep the fourth row separate when evaluating.",
+  "manual": "Training x values 1, 2, 3 average 2. Sales 150, 250, 350 average 250. Slope b = sum of paired deviations multiplied together divided by sum of squared x deviations = (100 + 0 + 100) ÷ (1 + 0 + 1) = 100. Intercept a = 250 − 100 × 2 = 50.",
+  "decision": "Should a customer be quoted the predicted sales amount as a contractual price?",
+  "summary": "The fourth booking earned ₱20 above the ₱450 prediction. Use estimates for planning. Verify the actual fee schedule for contracts and avoid extrapolating to wholesale volumes.",
+  "tip": "Single brackets provide a one-dimensional Series. The fitted model expects a table with one feature per column.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fit",
+    "round",
+    "print",
+    "tolist",
+    "abs",
+    "LinearRegression",
+    "iloc",
+    "predict",
+    "mean"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(after[\"estimate\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import ordinary least squares for numeric targets.",
+        "Learn one slope and an intercept from the three completed orders.",
+        "Submit the same feature schema for all rows. Round peso estimates to centavos for reporting. Keep the fourth row separate when evaluating.",
+        "Trace the constant step of 100 between adjacent fitted estimates."
+      ],
+      "output": "[150.0, 250.0, 350.0, 450.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(after[\"sales\"].iloc[3]-after[\"estimate\"].iloc[3])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import ordinary least squares for numeric targets.",
+        "Learn one slope and an intercept from the three completed orders.",
+        "Submit the same feature schema for all rows. Round peso estimates to centavos for reporting. Keep the fourth row separate when evaluating.",
+        "Compare the held-out receipt to the estimate."
+      ],
+      "output": "20.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Estimate a sales line from one predictor and check later errors.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\n____\nprint(after[\"estimate\"].tolist())",
+      "expected": "Check your result against [150.0, 250.0, 350.0, 450.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "In ŷ = a + bx, x is the input, ŷ the prediction, a the intercept and b the slope. A residual is actual minus predicted.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = ____\nprint(after[\"estimate\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(after[\"estimate\"].tolist())",
+      "result": "[150.0, 250.0, 350.0, 450.0]",
+      "why": "Submit the same feature schema for all rows. Round peso estimates to centavos for reporting. Keep the fourth row separate when evaluating.",
+      "alternative": "Compare the held-out receipt to the estimate."
+    },
+    "first": {
+      "problem": "Read the fitted slope to two decimal places.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(____)",
+      "expected": "Check your result against 100.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The first coefficient belongs to bundles.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(round(model.____[0],2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(round(model.coef_[0],2))",
+      "result": "100.0",
+      "why": "The first coefficient belongs to bundles.",
+      "alternative": "Training x values 1, 2, 3 average 2. Sales 150, 250, 350 average 250. Slope b = sum of paired deviations multiplied together divided by sum of squared x deviations = (100 + 0 + 100) ÷ (1 + 0 + 1) = 100. Intercept a = 250 − 100 × 2 = 50."
+    },
+    "second": {
+      "problem": "Find the learned intercept.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(____)",
+      "expected": "Check your result against 50.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Inspect the constant term of the line.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(round(model.____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(round(model.intercept_,2))",
+      "result": "50.0",
+      "why": "Inspect the constant term of the line.",
+      "alternative": "Training x values 1, 2, 3 average 2. Sales 150, 250, 350 average 250. Slope b = sum of paired deviations multiplied together divided by sum of squared x deviations = (100 + 0 + 100) ÷ (1 + 0 + 1) = 100. Intercept a = 250 − 100 × 2 = 50."
+    },
+    "third": {
+      "problem": "Calculate sales predicted for five bundles.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(____)",
+      "expected": "Check your result against [550.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Pass a one-row table with the original feature name. Five exceeds the training range.",
+        "Try predict(). model.predict(X) applies a fitted estimator to rows and returns one prediction per row for a single outcome.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(model.____(pd.DataFrame({\"bundles\":[5]})).round(2).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(model.predict(pd.DataFrame({\"bundles\":[5]})).round(2).tolist())",
+      "result": "[550.0]",
+      "why": "Pass a one-row table with the original feature name. Five exceeds the training range.",
+      "alternative": "Training x values 1, 2, 3 average 2. Sales 150, 250, 350 average 250. Slope b = sum of paired deviations multiplied together divided by sum of squared x deviations = (100 + 0 + 100) ÷ (1 + 0 + 1) = 100. Intercept a = 250 − 100 × 2 = 50."
+    },
+    "challenge": {
+      "problem": "Compare the held-out error with always predicting the training mean.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nprint(____)",
+      "expected": "Check your result against 220.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The mean ignores bundle count.",
+        "Try abs(). Use abs(number) when only size matters.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nprint(abs(before[\"sales\"].____[3]-before[\"sales\"].iloc[:3].mean()))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nprint(abs(before[\"sales\"].iloc[3]-before[\"sales\"].iloc[:3].mean()))",
+      "result": "220.0",
+      "why": "The mean ignores bundle count.",
+      "alternative": "Training x values 1, 2, 3 average 2. Sales 150, 250, 350 average 250. Slope b = sum of paired deviations multiplied together divided by sum of squared x deviations = (100 + 0 + 100) ÷ (1 + 0 + 1) = 100. Intercept a = 250 − 100 × 2 = 50."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Estimate a sales line from one predictor and check later errors.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[\"bundles\"]).round(2)\nprint(after[\"estimate\"].tolist())",
+      "expected": "Observed ValueError: Expected a 2-dimensional container but got <class 'pandas.core.series.Series'> instead. Pass a DataFrame containing a single row (i.e. single sample) or a single column (i.e. single feature) instead.. Expected [150.0, 250.0, 350.0, 450.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "In ŷ = a + bx, x is the input, ŷ the prediction, a the intercept and b the slope. A residual is actual minus predicted.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\n____\nprint(after[\"estimate\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(after[\"estimate\"].tolist())",
+      "result": "[150.0, 250.0, 350.0, 450.0]",
+      "why": "Single brackets provide a one-dimensional Series. The fitted model expects a table with one feature per column.",
+      "alternative": "Submit the same feature schema for all rows. Round peso estimates to centavos for reporting. Keep the fourth row separate when evaluating."
+    },
+    "business": {
+      "problem": "Should a customer be quoted the predicted sales amount as a contractual price? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare the held-out receipt to the estimate.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(after[\"sales\"].iloc[3]-after[\"estimate\"].iloc[3])",
+      "result": "20.0",
+      "why": "The fourth booking earned ₱20 above the ₱450 prediction. Use estimates for planning. Verify the actual fee schedule for contracts and avoid extrapolating to wholesale volumes.",
+      "alternative": "Training x values 1, 2, 3 average 2. Sales 150, 250, 350 average 250. Slope b = sum of paired deviations multiplied together divided by sum of squared x deviations = (100 + 0 + 100) ÷ (1 + 0 + 1) = 100. Intercept a = 250 − 100 × 2 = 50."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-sales-line-1",
+      "lesson": "py-sales-line",
+      "topic": "Fit a simple sales regression",
+      "prompt": "Which quantity is predicted by this line?",
+      "answer": "Sales in pesos",
+      "explanation": "The outcome is a numeric amount.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Sales in pesos",
+        "Bundle identifiers"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-sales-line-2",
+      "lesson": "py-sales-line",
+      "topic": "Fit a simple sales regression",
+      "prompt": "What is the estimated change per bundle in pesos?",
+      "answer": "100",
+      "explanation": "Adjacent fitted values differ by 100.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-sales-line-3",
+      "lesson": "py-sales-line",
+      "topic": "Fit a simple sales regression",
+      "prompt": "What does the intercept represent mathematically?",
+      "answer": "Predicted sales at zero bundles",
+      "explanation": "Set x equal to zero.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Predicted sales at zero bundles",
+        "Largest residual"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-sales-line-4",
+      "lesson": "py-sales-line",
+      "topic": "Fit a simple sales regression",
+      "prompt": "Which terms specify a fitted straight line?",
+      "answer": "Intercept · Slope",
+      "explanation": "A constant and a rate of change determine the line.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Intercept",
+        "Slope",
+        "Test receipt ID"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Intercept",
+        "Slope"
+      ]
+    },
+    {
+      "id": "py-sales-line-5",
+      "lesson": "py-sales-line",
+      "topic": "Fit a simple sales regression",
+      "prompt": "What loss does ordinary least squares minimize?",
+      "answer": "Sum of squared residuals",
+      "explanation": "Squared gaps penalize large misses.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Sum of squared residuals",
+        "Count of customers"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-sales-line-6",
+      "lesson": "py-sales-line",
+      "topic": "Fit a simple sales regression",
+      "prompt": "Is the fourth sale used to estimate the slope?",
+      "answer": "No",
+      "explanation": "Training stops before index three.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-sales-line-7",
+      "lesson": "py-sales-line",
+      "topic": "Fit a simple sales regression",
+      "prompt": "What is the fourth residual in pesos?",
+      "answer": "20",
+      "explanation": "Subtract 450 from 470.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-sales-line-8",
+      "lesson": "py-sales-line",
+      "topic": "Fit a simple sales regression",
+      "prompt": "What makes a prediction for 200 bundles risky?",
+      "answer": "It goes far outside the observed range",
+      "explanation": "Bulk pricing may behave differently.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "It goes far outside the observed range",
+        "It has three digits"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-sales-line-trace-first",
+      "lesson": "py-sales-line",
+      "topic": "Fit a simple sales regression",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(round(model.coef_[0],2))",
+      "answer": "100.0",
+      "explanation": "The first coefficient belongs to bundles.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(round(model.coef_[0],2))"
+    },
+    {
+      "id": "py-sales-line-trace-third",
+      "lesson": "py-sales-line",
+      "topic": "Fit a simple sales regression",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(model.predict(pd.DataFrame({\"bundles\":[5]})).round(2).tolist())",
+      "answer": "[550.0]",
+      "explanation": "Pass a one-row table with the original feature name. Five exceeds the training range.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"bundles\":[1,2,3,4],\"sales\":[150,250,350,470]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(before.iloc[:3][[\"bundles\"]],before[\"sales\"].iloc[:3])\nafter[\"estimate\"] = model.predict(before[[\"bundles\"]]).round(2)\nprint(model.predict(pd.DataFrame({\"bundles\":[5]})).round(2).tolist())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "bundles",
+        "sales"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3",
+            "350"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "4",
+            "470"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "bundles",
+        "sales",
+        "estimate"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1.0",
+            "150.0",
+            "150.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2.0",
+            "250.0",
+            "250.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3.0",
+            "350.0",
+            "350.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "4.0",
+            "470.0",
+            "450.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}
