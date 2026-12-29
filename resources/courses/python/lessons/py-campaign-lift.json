@@ -1,0 +1,378 @@
+{
+  "slug": "py-campaign-lift",
+  "title": "Evaluate incremental campaign contribution",
+  "topic": "Evaluate incremental campaign contribution",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-profit-bridge",
+  "goal": "Compare randomized groups and price the observed change after contact cost.",
+  "intro": "A restaurant randomly assigns 200 eligible diners to a control group or a message group. Everyone is observed for seven days including those who never open a message. Each order contributes ₱80 after variable costs and discounts. At most one order per diner is counted.",
+  "discussion": "Compare conversion by original assignment to preserve the randomized comparison. The difference in rates gives an estimate of incremental response under valid assignment and measurement. Multiply the difference by contacted population and contribution per order. Deduct the full contact expense. Small samples leave uncertainty. Check confidence intervals and unsubscribes before a rollout.",
+  "terms": "Conversion = buyers ÷ eligible people. Absolute lift = treatment rate − control rate. Net incremental contribution = lift × treatment size × unit contribution − campaign cost. Return on campaign spend = net increment ÷ campaign cost when cost is positive.",
+  "analogy": "Compare two similar planting beds, applying fertilizer to one and weighing the extra harvest against the fertilizer bill.",
+  "syntax": "Use the first row's verified control rate as benchmark. Multiply by each group size and contribution per extra order, subtract full campaign cost and round the final peso result. Use an explicit label lookup if row order is uncertain.",
+  "manual": "Control converts 10 ÷ 100 = 10%. Messages convert 14 ÷ 100 = 14%. The gap is four percentage points or 40% relative lift. Estimated extra contribution = 0.04 × 100 × 80 = ₱320. Contact costs ₱400 so net increment = −₱80.",
+  "decision": "Does a four-point conversion increase justify expansion?",
+  "summary": "Hold expansion. The observed response does not cover costs and may be noisy. Test a cheaper channel and monitor customer opt-outs.",
+  "tip": "Crediting every purchase to outreach ignores purchases that would have happened anyway. Subtract a control-based expectation.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "round",
+    "print",
+    "tolist",
+    "iloc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint(after[\"increment\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use everyone assigned to the group, including nonresponders.",
+        "Use the first row's verified control rate as benchmark. Multiply by each group size and contribution per extra order, subtract full campaign cost and round the final peso result. Use an explicit label lookup if row order is uncertain.",
+        "The control has zero difference from itself. Read the message result in pesos."
+      ],
+      "output": "[0.0, -80.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint(after[\"increment\"].iloc[1]/after[\"cost\"].iloc[1])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use everyone assigned to the group, including nonresponders.",
+        "Use the first row's verified control rate as benchmark. Multiply by each group size and contribution per extra order, subtract full campaign cost and round the final peso result. Use an explicit label lookup if row order is uncertain.",
+        "Divide by message expense only to get return as a fraction."
+      ],
+      "output": "-0.2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compare randomized groups and price the observed change after contact cost.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\n____\nprint(after[\"increment\"].tolist())",
+      "expected": "Check your result against [0.0, -80.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Conversion = buyers ÷ eligible people. Absolute lift = treatment rate − control rate. Net incremental contribution = lift × treatment size × unit contribution − campaign cost. Return on campaign spend = net increment ÷ campaign cost when cost is positive.",
+        "Try round(). Use round(number, ndigits) for a shorter display.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ____\nprint(after[\"increment\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint(after[\"increment\"].tolist())",
+      "result": "[0.0, -80.0]",
+      "why": "Use the first row's verified control rate as benchmark. Multiply by each group size and contribution per extra order, subtract full campaign cost and round the final peso result. Use an explicit label lookup if row order is uncertain.",
+      "alternative": "Divide by message expense only to get return as a fraction."
+    },
+    "first": {
+      "problem": "Print both conversion percentages rounded to whole numbers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint(____)",
+      "expected": "Check your result against [10.0, 14.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Convert rate fractions to percentages for the briefing.",
+        "Try round(). Use round(number, ndigits) for a shorter display.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint((100*after[\"rate\"]).____().tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint((100*after[\"rate\"]).round().tolist())",
+      "result": "[10.0, 14.0]",
+      "why": "Convert rate fractions to percentages for the briefing.",
+      "alternative": "Control converts 10 ÷ 100 = 10%. Messages convert 14 ÷ 100 = 14%. The gap is four percentage points or 40% relative lift. Estimated extra contribution = 0.04 × 100 × 80 = ₱320. Contact costs ₱400 so net increment = −₱80."
+    },
+    "second": {
+      "problem": "Estimate additional buyers rounded to whole diners.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint(____)",
+      "expected": "Check your result against 4. Explain what changed and what stayed the same.",
+      "hints": [
+        "Scale the absolute gap by the contacted population.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint(round((after[\"rate\"].____[1]-after[\"rate\"].iloc[0])*100))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint(round((after[\"rate\"].iloc[1]-after[\"rate\"].iloc[0])*100))",
+      "result": "4",
+      "why": "Scale the absolute gap by the contacted population.",
+      "alternative": "Control converts 10 ÷ 100 = 10%. Messages convert 14 ÷ 100 = 14%. The gap is four percentage points or 40% relative lift. Estimated extra contribution = 0.04 × 100 × 80 = ₱320. Contact costs ₱400 so net increment = −₱80."
+    },
+    "third": {
+      "problem": "Find campaign cost per eligible contacted person.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nprint(____)",
+      "expected": "Check your result against 4.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Include everyone targeted in the denominator.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nprint(before[\"cost\"].____[1]/before[\"eligible\"].iloc[1])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nprint(before[\"cost\"].iloc[1]/before[\"eligible\"].iloc[1])",
+      "result": "4.0",
+      "why": "Include everyone targeted in the denominator.",
+      "alternative": "Control converts 10 ÷ 100 = 10%. Messages convert 14 ÷ 100 = 14%. The gap is four percentage points or 40% relative lift. Estimated extra contribution = 0.04 × 100 × 80 = ₱320. Contact costs ₱400 so net increment = −₱80."
+    },
+    "challenge": {
+      "problem": "Calculate the break-even number of additional orders.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nprint(____)",
+      "expected": "Check your result against 5.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Each extra order contributes eighty pesos toward expense.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nprint(before[\"cost\"].____[1]/80)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nprint(before[\"cost\"].iloc[1]/80)",
+      "result": "5.0",
+      "why": "Each extra order contributes eighty pesos toward expense.",
+      "alternative": "Control converts 10 ÷ 100 = 10%. Messages convert 14 ÷ 100 = 14%. The gap is four percentage points or 40% relative lift. Estimated extra contribution = 0.04 × 100 × 80 = ₱320. Contact costs ₱400 so net increment = −₱80."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compare randomized groups and price the observed change after contact cost.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = before[\"buyers\"]*80-before[\"cost\"]\nprint(after[\"increment\"].tolist())",
+      "expected": "Observed [800, 720]. Expected [0.0, -80.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Conversion = buyers ÷ eligible people. Absolute lift = treatment rate − control rate. Net incremental contribution = lift × treatment size × unit contribution − campaign cost. Return on campaign spend = net increment ÷ campaign cost when cost is positive.",
+        "Try round(). Use round(number, ndigits) for a shorter display.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\n____\nprint(after[\"increment\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint(after[\"increment\"].tolist())",
+      "result": "[0.0, -80.0]",
+      "why": "Crediting every purchase to outreach ignores purchases that would have happened anyway. Subtract a control-based expectation.",
+      "alternative": "Use the first row's verified control rate as benchmark. Multiply by each group size and contribution per extra order, subtract full campaign cost and round the final peso result. Use an explicit label lookup if row order is uncertain."
+    },
+    "business": {
+      "problem": "Does a four-point conversion increase justify expansion? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Divide by message expense only to get return as a fraction.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint(after[\"increment\"].iloc[1]/after[\"cost\"].iloc[1])",
+      "result": "-0.2",
+      "why": "Hold expansion. The observed response does not cover costs and may be noisy. Test a cheaper channel and monitor customer opt-outs.",
+      "alternative": "Control converts 10 ÷ 100 = 10%. Messages convert 14 ÷ 100 = 14%. The gap is four percentage points or 40% relative lift. Estimated extra contribution = 0.04 × 100 × 80 = ₱320. Contact costs ₱400 so net increment = −₱80."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-campaign-lift-1",
+      "lesson": "py-campaign-lift",
+      "topic": "Evaluate incremental campaign contribution",
+      "prompt": "Who belongs in the conversion denominator?",
+      "answer": "All assigned diners",
+      "explanation": "Keep the randomized comparison intact.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "All assigned diners",
+        "Only buyers"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-campaign-lift-2",
+      "lesson": "py-campaign-lift",
+      "topic": "Evaluate incremental campaign contribution",
+      "prompt": "A message group converts at 14% and the control at 10%. How many percentage points separate the rates?",
+      "answer": "4",
+      "explanation": "Fourteen minus ten equals four.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-campaign-lift-3",
+      "lesson": "py-campaign-lift",
+      "topic": "Evaluate incremental campaign contribution",
+      "prompt": "Conversion rises from 10% to 14%. What is the relative lift as a percentage?",
+      "answer": "40",
+      "explanation": "Divide the change of four percentage points by the original ten, then multiply by 100. The relative increase is 40%.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-campaign-lift-4",
+      "lesson": "py-campaign-lift",
+      "topic": "Evaluate incremental campaign contribution",
+      "prompt": "Which figures enter the incremental profit calculation alongside treatment conversion, audience size and contribution per sale?",
+      "answer": "Control conversion · Campaign cost",
+      "explanation": "Control conversion estimates the baseline and the campaign cost reduces profit. The campaign identifier is only a key.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Control conversion",
+        "Campaign cost",
+        "Campaign ID"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Control conversion",
+        "Campaign cost"
+      ]
+    },
+    {
+      "id": "py-campaign-lift-5",
+      "lesson": "py-campaign-lift",
+      "topic": "Evaluate incremental campaign contribution",
+      "prompt": "Is a positive conversion gap sufficient to prove profit?",
+      "answer": "No",
+      "explanation": "Additional contribution can fall short of expense.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-campaign-lift-6",
+      "lesson": "py-campaign-lift",
+      "topic": "Evaluate incremental campaign contribution",
+      "prompt": "Four extra sales contribute ₱80 each before a ₱400 campaign cost. What is the signed net increment in pesos?",
+      "answer": "-80",
+      "explanation": "4 × 80 − 400 = −80. More sales can still leave the campaign below break-even.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-campaign-lift-7",
+      "lesson": "py-campaign-lift",
+      "topic": "Evaluate incremental campaign contribution",
+      "prompt": "Why track unsubscribes?",
+      "answer": "Detect potential customer harm",
+      "explanation": "Short-term response can hide longer-term effects.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Detect potential customer harm",
+        "Guarantee higher purchases"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-campaign-lift-8",
+      "lesson": "py-campaign-lift",
+      "topic": "Evaluate incremental campaign contribution",
+      "prompt": "A restaurant spends ₱400 to contact 100 diners. What is the cost per contact in pesos?",
+      "answer": "4",
+      "explanation": "Four hundred divided by one hundred.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-campaign-lift-trace-first",
+      "lesson": "py-campaign-lift",
+      "topic": "Evaluate incremental campaign contribution",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint((100*after[\"rate\"]).round().tolist())",
+      "answer": "[10.0, 14.0]",
+      "explanation": "Convert rate fractions to percentages for the briefing.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nafter = before.copy()\nafter[\"rate\"] = before[\"buyers\"]/before[\"eligible\"]\nafter[\"increment\"] = ((after[\"rate\"]-after[\"rate\"].iloc[0])*before[\"eligible\"]*80-before[\"cost\"]).round(2)\nprint((100*after[\"rate\"]).round().tolist())"
+    },
+    {
+      "id": "py-campaign-lift-trace-third",
+      "lesson": "py-campaign-lift",
+      "topic": "Evaluate incremental campaign contribution",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nprint(before[\"cost\"].iloc[1]/before[\"eligible\"].iloc[1])",
+      "answer": "4.0",
+      "explanation": "Include everyone targeted in the denominator.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"arm\":[\"Control\",\"Message\"],\"eligible\":[100,100],\"buyers\":[10,14],\"cost\":[0,400]})\nprint(before[\"cost\"].iloc[1]/before[\"eligible\"].iloc[1])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "arm",
+        "eligible",
+        "buyers",
+        "cost"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Control",
+            "100",
+            "10",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Message",
+            "100",
+            "14",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "arm",
+        "eligible",
+        "buyers",
+        "cost",
+        "rate",
+        "increment"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "float64",
+        "float64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Control",
+            "100",
+            "10",
+            "0",
+            "0.1",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Message",
+            "100",
+            "14",
+            "400",
+            "0.14",
+            "-80.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,434 @@
+{
+  "slug": "py-report-corrections",
+  "title": "Apply approved corrections with an audit trail",
+  "topic": "Apply approved corrections with an audit trail",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-report-profile",
+  "goal": "Normalize verified desk names and preserve signed refund events.",
+  "intro": "The Laguna owner confirms that the second event belongs to North and the negative amount is a verified partial refund. A reviewed mapping permits surrounding space removal and case normalization for the two desk names. Record both the reason and affected event.",
+  "discussion": "Write a repeatable transformation on a copy. Check the resulting vocabulary. Compare record counts, signed amounts and keys before and after. Avoid converting unknown categories to an approved value by guesswork. Use an exception list for unresolved codes. Store each decision beside its evidence and the reconciliation impact.",
+  "terms": "A change log links source key, old value, replacement, reason and approval. A reversible transformation preserves a path to the source. Signed sales include approved refunds as negative entries.",
+  "analogy": "Use transparent tracing paper over the source sheet to mark changes while keeping the underlying writing readable.",
+  "syntax": "Apply the approved space and case rule to desk names only. Check that all resulting labels match the approved domain. Title case can damage acronyms, so use an explicit mapping for more complex codes.",
+  "manual": "North's uncorrected exact labels yield 300 − 50 = ₱250. The approved mapping adds ₱250 to that category, making ₱500. All-event signed total stays ₱1,000. Erasing the refund would inflate it to ₱1,050.",
+  "decision": "Should the refund be omitted to make North clear the target?",
+  "summary": "Keep the approved refund. Report North at ₱500 once status and ledger controls are verified. Log event 002 as a desk correction with zero change to total value.",
+  "tip": "Changing case alone leaves spaces around the second desk name and still splits totals. Compare exact strings after correction.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "title",
+    "print",
+    "tolist",
+    "all",
+    "sum",
+    "strip",
+    "isin",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after[\"desk\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Apply the approved space and case rule to desk names only. Check that all resulting labels match the approved domain. Title case can damage acronyms, so use an explicit mapping for more complex codes.",
+        "Check each corrected label alongside the source."
+      ],
+      "output": "['North', 'North', 'North', 'South', 'South']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after.loc[after[\"desk\"]==\"North\",\"php\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Apply the approved space and case rule to desk names only. Check that all resulting labels match the approved domain. Title case can damage acronyms, so use an explicit mapping for more complex codes.",
+        "Verify the signed North subtotal including its refund."
+      ],
+      "output": "500"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Normalize verified desk names and preserve signed refund events.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\n____\nprint(after[\"desk\"].tolist())",
+      "expected": "Check your result against ['North', 'North', 'North', 'South', 'South']. Explain what changed and what stayed the same.",
+      "hints": [
+        "A change log links source key, old value, replacement, reason and approval. A reversible transformation preserves a path to the source. Signed sales include approved refunds as negative entries.",
+        "Try title(). series.str.title() returns text with title case applied to each entry.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = ____\nprint(after[\"desk\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after[\"desk\"].tolist())",
+      "result": "['North', 'North', 'North', 'South', 'South']",
+      "why": "Apply the approved space and case rule to desk names only. Check that all resulting labels match the approved domain. Title case can damage acronyms, so use an explicit mapping for more complex codes.",
+      "alternative": "Verify the signed North subtotal including its refund."
+    },
+    "first": {
+      "problem": "Print the changed event codes.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(____)",
+      "expected": "Check your result against ['002']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare cleaned and original names at matching indexes.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after.____[after[\"desk\"]!=before[\"desk\"],\"event\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after.loc[after[\"desk\"]!=before[\"desk\"],\"event\"].tolist())",
+      "result": "['002']",
+      "why": "Compare cleaned and original names at matching indexes.",
+      "alternative": "North's uncorrected exact labels yield 300 − 50 = ₱250. The approved mapping adds ₱250 to that category, making ₱500. All-event signed total stays ₱1,000. Erasing the refund would inflate it to ₱1,050."
+    },
+    "second": {
+      "problem": "Find the preserved negative amount.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(____)",
+      "expected": "Check your result against [-50]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Verify that the approved reversal remains signed.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after.____[after[\"php\"]<0,\"php\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after.loc[after[\"php\"]<0,\"php\"].tolist())",
+      "result": "[-50]",
+      "why": "Verify that the approved reversal remains signed.",
+      "alternative": "North's uncorrected exact labels yield 300 − 50 = ₱250. The approved mapping adds ₱250 to that category, making ₱500. All-event signed total stays ₱1,000. Erasing the refund would inflate it to ₱1,050."
+    },
+    "third": {
+      "problem": "Compute the total impact of the desk correction.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(____)",
+      "expected": "Check your result against 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Changing a category should preserve the total.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after[\"php\"].____()-before[\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after[\"php\"].sum()-before[\"php\"].sum())",
+      "result": "0",
+      "why": "Changing a category should preserve the total.",
+      "alternative": "North's uncorrected exact labels yield 300 − 50 = ₱250. The approved mapping adds ₱250 to that category, making ₱500. All-event signed total stays ₱1,000. Erasing the refund would inflate it to ₱1,050."
+    },
+    "challenge": {
+      "problem": "Test whether every corrected desk is recognized.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Apply the authorized vocabulary to all rows.",
+        "Try all(). mask.all(axis=None) tests whether every entry is true.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after[\"desk\"].____([\"North\",\"South\"]).all())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after[\"desk\"].isin([\"North\",\"South\"]).all())",
+      "result": "True",
+      "why": "Apply the authorized vocabulary to all rows.",
+      "alternative": "North's uncorrected exact labels yield 300 − 50 = ₱250. The approved mapping adds ₱250 to that category, making ₱500. All-event signed total stays ₱1,000. Erasing the refund would inflate it to ₱1,050."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Normalize verified desk names and preserve signed refund events.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.title()\nprint(after[\"desk\"].tolist())",
+      "expected": "Observed ['North', ' North ', 'North', 'South', 'South']. Expected ['North', 'North', 'North', 'South', 'South']. Identify the cause and explain the business risk.",
+      "hints": [
+        "A change log links source key, old value, replacement, reason and approval. A reversible transformation preserves a path to the source. Signed sales include approved refunds as negative entries.",
+        "Try title(). series.str.title() returns text with title case applied to each entry.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\n____\nprint(after[\"desk\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after[\"desk\"].tolist())",
+      "result": "['North', 'North', 'North', 'South', 'South']",
+      "why": "Changing case alone leaves spaces around the second desk name and still splits totals. Compare exact strings after correction.",
+      "alternative": "Apply the approved space and case rule to desk names only. Check that all resulting labels match the approved domain. Title case can damage acronyms, so use an explicit mapping for more complex codes."
+    },
+    "business": {
+      "problem": "Should the refund be omitted to make North clear the target? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Verify the signed North subtotal including its refund.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after.loc[after[\"desk\"]==\"North\",\"php\"].sum())",
+      "result": "500",
+      "why": "Keep the approved refund. Report North at ₱500 once status and ledger controls are verified. Log event 002 as a desk correction with zero change to total value.",
+      "alternative": "North's uncorrected exact labels yield 300 − 50 = ₱250. The approved mapping adds ₱250 to that category, making ₱500. All-event signed total stays ₱1,000. Erasing the refund would inflate it to ₱1,050."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-report-corrections-1",
+      "lesson": "py-report-corrections",
+      "topic": "Apply approved corrections with an audit trail",
+      "prompt": "Who approved the desk mapping in the case?",
+      "answer": "Source owner",
+      "explanation": "The business source establishes equivalence.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Source owner",
+        "Plotting library"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-corrections-2",
+      "lesson": "py-report-corrections",
+      "topic": "Apply approved corrections with an audit trail",
+      "prompt": "Which event needs its desk label corrected?",
+      "answer": "002",
+      "explanation": "Its original name has spaces.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-report-corrections-3",
+      "lesson": "py-report-corrections",
+      "topic": "Apply approved corrections with an audit trail",
+      "prompt": "Does changing case alone remove surrounding spaces?",
+      "answer": "No",
+      "explanation": "Use a separate trimming operation.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-corrections-4",
+      "lesson": "py-report-corrections",
+      "topic": "Apply approved corrections with an audit trail",
+      "prompt": "What should a correction log preserve?",
+      "answer": "Old value · Approval reason",
+      "explanation": "Reviewers need the source and reason.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Old value",
+        "Approval reason",
+        "Only the final chart"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Old value",
+        "Approval reason"
+      ]
+    },
+    {
+      "id": "py-report-corrections-5",
+      "lesson": "py-report-corrections",
+      "topic": "Apply approved corrections with an audit trail",
+      "prompt": "Which method trims outside whitespace?",
+      "answer": "strip",
+      "explanation": "It preserves internal letters.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-report-corrections-6",
+      "lesson": "py-report-corrections",
+      "topic": "Apply approved corrections with an audit trail",
+      "prompt": "How much is the signed North total after correction?",
+      "answer": "500",
+      "explanation": "Three hundred plus 250 minus 50.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-report-corrections-7",
+      "lesson": "py-report-corrections",
+      "topic": "Apply approved corrections with an audit trail",
+      "prompt": "What is the impact on all-event net pesos?",
+      "answer": "0",
+      "explanation": "No amount changes.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-report-corrections-8",
+      "lesson": "py-report-corrections",
+      "topic": "Apply approved corrections with an audit trail",
+      "prompt": "Should title case be applied blindly to product acronyms?",
+      "answer": "No",
+      "explanation": "It may alter valid codes.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-corrections-trace-first",
+      "lesson": "py-report-corrections",
+      "topic": "Apply approved corrections with an audit trail",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after.loc[after[\"desk\"]!=before[\"desk\"],\"event\"].tolist())",
+      "answer": "['002']",
+      "explanation": "Compare cleaned and original names at matching indexes.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after.loc[after[\"desk\"]!=before[\"desk\"],\"event\"].tolist())"
+    },
+    {
+      "id": "py-report-corrections-trace-third",
+      "lesson": "py-report-corrections",
+      "topic": "Apply approved corrections with an audit trail",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after[\"php\"].sum()-before[\"php\"].sum())",
+      "answer": "0",
+      "explanation": "Changing a category should preserve the total.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter[\"desk\"] = before[\"desk\"].str.strip().str.title()\nprint(after[\"php\"].sum()-before[\"php\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "event",
+        "desk",
+        "status",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "001",
+            "North",
+            "posted",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "002",
+            " north ",
+            "posted",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "003",
+            "North",
+            "posted",
+            "-50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "004",
+            "South",
+            "posted",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "005",
+            "South",
+            "pending",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "event",
+        "desk",
+        "status",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "001",
+            "North",
+            "posted",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "002",
+            "North",
+            "posted",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "003",
+            "North",
+            "posted",
+            "-50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "004",
+            "South",
+            "posted",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "005",
+            "South",
+            "pending",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

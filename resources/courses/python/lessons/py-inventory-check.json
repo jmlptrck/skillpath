@@ -1,0 +1,417 @@
+{
+  "slug": "py-inventory-check",
+  "title": "Reconcile inventory before blaming unusual activity",
+  "topic": "Reconcile inventory before blaming unusual activity",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-noise-review",
+  "goal": "Separate stock movement errors from commercial exceptions using a balance equation.",
+  "intro": "An inventory controller receives closing counts, opening stock, receipts and dispatches for three items. A large dispatch can be perfectly valid while a two-unit discrepancy can matter. Start with the physical accounting rule before trying a statistical detector.",
+  "discussion": "Match item, unit and cutoff across sources. A stock equation uses known physical constraints and can detect small impossible balances that a distribution model overlooks. Check outstanding transfers, returns, damage and count timing before adjusting records. Keep the expected balance and the observed count in separate fields.",
+  "terms": "Expected closing units equal opening plus received minus shipped. Variance here is counted closing minus expected closing, a signed inventory discrepancy. It differs from statistical variance, which measures spread.",
+  "analogy": "A drawer starts with coins, receives change and pays out cash. Count the drawer separately from the register calculation.",
+  "syntax": "Keep the signed gap to distinguish excess and shortage. Add any confirmed extra movement categories to the equation before treating a difference as unexplained.",
+  "manual": "Item A should close at 20 + 10 − 25 = 5 and does. Item B should close at 8 + 4 − 3 = 9 but has 7, giving −2. Item C should close at 6 + 2 − 4 = 4 but has 6, giving +2. Net variance is zero.",
+  "decision": "Does a zero net difference clear this warehouse?",
+  "summary": "No. B is two units short and C is two over. Compare stock cards and barcode mappings, then recount both before approving corrections.",
+  "tip": "Adding the two balances measures combined quantity. A discrepancy requires subtraction using the declared sign convention.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "abs",
+    "loc",
+    "idxmax"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after[\"gap\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use a common item unit and a complete period with no other posted movement categories.",
+        "Keep the signed gap to distinguish excess and shortage. Add any confirmed extra movement categories to the equation before treating a difference as unexplained.",
+        "Inspect the two offsetting discrepancies."
+      ],
+      "output": "[0, -2, 2]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after[\"gap\"].abs().sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use a common item unit and a complete period with no other posted movement categories.",
+        "Keep the signed gap to distinguish excess and shortage. Add any confirmed extra movement categories to the equation before treating a difference as unexplained.",
+        "Add absolute gaps to measure gross units requiring reconciliation."
+      ],
+      "output": "4"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Separate stock movement errors from commercial exceptions using a balance equation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\n____\nprint(after[\"gap\"].tolist())",
+      "expected": "Check your result against [0, -2, 2]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Expected closing units equal opening plus received minus shipped. Variance here is counted closing minus expected closing, a signed inventory discrepancy. It differs from statistical variance, which measures spread.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = ____\nprint(after[\"gap\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after[\"gap\"].tolist())",
+      "result": "[0, -2, 2]",
+      "why": "Keep the signed gap to distinguish excess and shortage. Add any confirmed extra movement categories to the equation before treating a difference as unexplained.",
+      "alternative": "Add absolute gaps to measure gross units requiring reconciliation."
+    },
+    "first": {
+      "problem": "Which SKUs need a recount?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(____)",
+      "expected": "Check your result against ['B', 'C']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Select both positive and negative differences.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after.____[after[\"gap\"]!=0,\"sku\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after.loc[after[\"gap\"]!=0,\"sku\"].tolist())",
+      "result": "['B', 'C']",
+      "why": "Select both positive and negative differences.",
+      "alternative": "Item A should close at 20 + 10 − 25 = 5 and does. Item B should close at 8 + 4 − 3 = 9 but has 7, giving −2. Item C should close at 6 + 2 − 4 = 4 but has 6, giving +2. Net variance is zero."
+    },
+    "second": {
+      "problem": "Find the net gap.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(____)",
+      "expected": "Check your result against 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Offsetting discrepancies can cancel.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after[\"gap\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after[\"gap\"].sum())",
+      "result": "0",
+      "why": "Offsetting discrepancies can cancel.",
+      "alternative": "Item A should close at 20 + 10 − 25 = 5 and does. Item B should close at 8 + 4 − 3 = 9 but has 7, giving −2. Item C should close at 6 + 2 − 4 = 4 but has 6, giving +2. Net variance is zero."
+    },
+    "third": {
+      "problem": "Calculate the expected closing total.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(____)",
+      "expected": "Check your result against 18. Explain what changed and what stayed the same.",
+      "hints": [
+        "Add expected quantities for this same-unit example.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after[\"expected\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after[\"expected\"].sum())",
+      "result": "18",
+      "why": "Add expected quantities for this same-unit example.",
+      "alternative": "Item A should close at 20 + 10 − 25 = 5 and does. Item B should close at 8 + 4 − 3 = 9 but has 7, giving −2. Item C should close at 6 + 2 − 4 = 4 but has 6, giving +2. Net variance is zero."
+    },
+    "challenge": {
+      "problem": "Report the largest dispatch and its corresponding gap as a pair.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(____)",
+      "expected": "Check your result against [np.int64(25), np.int64(0)]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Size alone need not violate an inventory rule.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after.____[after[\"shipped\"].idxmax(),[\"shipped\",\"gap\"]].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after.loc[after[\"shipped\"].idxmax(),[\"shipped\",\"gap\"]].tolist())",
+      "result": "[np.int64(25), np.int64(0)]",
+      "why": "Size alone need not violate an inventory rule.",
+      "alternative": "Item A should close at 20 + 10 − 25 = 5 and does. Item B should close at 8 + 4 − 3 = 9 but has 7, giving −2. Item C should close at 6 + 2 − 4 = 4 but has 6, giving +2. Net variance is zero."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Separate stock movement errors from commercial exceptions using a balance equation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]+after[\"expected\"]\nprint(after[\"gap\"].tolist())",
+      "expected": "Observed [10, 16, 10]. Expected [0, -2, 2]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Expected closing units equal opening plus received minus shipped. Variance here is counted closing minus expected closing, a signed inventory discrepancy. It differs from statistical variance, which measures spread.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\n____\nprint(after[\"gap\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after[\"gap\"].tolist())",
+      "result": "[0, -2, 2]",
+      "why": "Adding the two balances measures combined quantity. A discrepancy requires subtraction using the declared sign convention.",
+      "alternative": "Keep the signed gap to distinguish excess and shortage. Add any confirmed extra movement categories to the equation before treating a difference as unexplained."
+    },
+    "business": {
+      "problem": "Does a zero net difference clear this warehouse? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Add absolute gaps to measure gross units requiring reconciliation.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after[\"gap\"].abs().sum())",
+      "result": "4",
+      "why": "No. B is two units short and C is two over. Compare stock cards and barcode mappings, then recount both before approving corrections.",
+      "alternative": "Item A should close at 20 + 10 − 25 = 5 and does. Item B should close at 8 + 4 − 3 = 9 but has 7, giving −2. Item C should close at 6 + 2 − 4 = 4 but has 6, giving +2. Net variance is zero."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-inventory-check-1",
+      "lesson": "py-inventory-check",
+      "topic": "Reconcile inventory before blaming unusual activity",
+      "prompt": "Item A opens with 20 units, receives 10 and ships 25. What is the expected closing count?",
+      "answer": "5",
+      "explanation": "Twenty plus ten minus twenty-five.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-inventory-check-2",
+      "lesson": "py-inventory-check",
+      "topic": "Reconcile inventory before blaming unusual activity",
+      "prompt": "A warehouse calculates gap = counted − expected. What does a negative gap indicate?",
+      "answer": "Count below expected",
+      "explanation": "Counted is the first operand.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Count below expected",
+        "Excess stock"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-inventory-check-3",
+      "lesson": "py-inventory-check",
+      "topic": "Reconcile inventory before blaming unusual activity",
+      "prompt": "Can net zero coexist with stock discrepancies?",
+      "answer": "Yes",
+      "explanation": "Positive and negative gaps cancel.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-inventory-check-4",
+      "lesson": "py-inventory-check",
+      "topic": "Reconcile inventory before blaming unusual activity",
+      "prompt": "Which records could explain warehouse differences?",
+      "answer": "Transfer logs · Damage reports",
+      "explanation": "Transfers and damage can change physical quantities. A revised sales price changes valuation without directly moving units.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Transfer logs",
+        "Damage reports",
+        "Unit price revision alone"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Transfer logs",
+        "Damage reports"
+      ]
+    },
+    {
+      "id": "py-inventory-check-5",
+      "lesson": "py-inventory-check",
+      "topic": "Reconcile inventory before blaming unusual activity",
+      "prompt": "Items A, B and C have expected counts 5, 9 and 4, and physical counts 5, 7 and 6 respectively. Which SKU has a shortage?",
+      "answer": "B",
+      "explanation": "It is short by two.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-inventory-check-6",
+      "lesson": "py-inventory-check",
+      "topic": "Reconcile inventory before blaming unusual activity",
+      "prompt": "A, B and C have counted-minus-expected gaps of 0, −2 and +2 respectively. Which SKU records two extra units?",
+      "answer": "C",
+      "explanation": "Six counted exceeds four expected.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-inventory-check-7",
+      "lesson": "py-inventory-check",
+      "topic": "Reconcile inventory before blaming unusual activity",
+      "prompt": "Gaps are 0, −2 and +2 units. How many gross units differ?",
+      "answer": "4",
+      "explanation": "Sum the absolute gaps, 0 + 2 + 2 = 4. Netting the discrepancies to zero would hide both issues.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-inventory-check-8",
+      "lesson": "py-inventory-check",
+      "topic": "Reconcile inventory before blaming unusual activity",
+      "prompt": "Is this inventory variance the mean squared statistical deviation?",
+      "answer": "No",
+      "explanation": "It is a signed balance difference.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-inventory-check-trace-first",
+      "lesson": "py-inventory-check",
+      "topic": "Reconcile inventory before blaming unusual activity",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after.loc[after[\"gap\"]!=0,\"sku\"].tolist())",
+      "answer": "['B', 'C']",
+      "explanation": "Select both positive and negative differences.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after.loc[after[\"gap\"]!=0,\"sku\"].tolist())"
+    },
+    {
+      "id": "py-inventory-check-trace-third",
+      "lesson": "py-inventory-check",
+      "topic": "Reconcile inventory before blaming unusual activity",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after[\"expected\"].sum())",
+      "answer": "18",
+      "explanation": "Add expected quantities for this same-unit example.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"A\",\"B\",\"C\"],\"opening\":[20,8,6],\"received\":[10,4,2],\"shipped\":[25,3,4],\"counted\":[5,7,6]})\nafter = before.copy()\nafter[\"expected\"] = before[\"opening\"]+before[\"received\"]-before[\"shipped\"]\nafter[\"gap\"] = after[\"counted\"]-after[\"expected\"]\nprint(after[\"expected\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "sku",
+        "opening",
+        "received",
+        "shipped",
+        "counted"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "20",
+            "10",
+            "25",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "8",
+            "4",
+            "3",
+            "7"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "6",
+            "2",
+            "4",
+            "6"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "sku",
+        "opening",
+        "received",
+        "shipped",
+        "counted",
+        "expected",
+        "gap"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "20",
+            "10",
+            "25",
+            "5",
+            "5",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            5,
+            6
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "8",
+            "4",
+            "3",
+            "7",
+            "9",
+            "-2"
+          ],
+          "duplicate": false,
+          "changed": [
+            5,
+            6
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "6",
+            "2",
+            "4",
+            "6",
+            "4",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": [
+            5,
+            6
+          ]
+        }
+      ]
+    }
+  ]
+}

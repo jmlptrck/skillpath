@@ -1,0 +1,540 @@
+{
+  "slug": "py-isolation-review",
+  "title": "Rank unusual combinations with Isolation Forest",
+  "topic": "Rank unusual combinations with Isolation Forest",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-alert-standard",
+  "goal": "Use a seeded isolation model to prioritize a small sales investigation.",
+  "intro": "An electronics stall checks receipts by item count and total pesos. Most are small, but one includes many high-priced units. A single global limit ignores relationships between fields. The team has capacity to start with one unusual case.",
+  "discussion": "An isolation tree repeatedly selects a feature and random dividing value. Sparse records often become isolated after fewer splits. A forest averages evidence over many trees. Scikit-learn decision_function subtracts a learned offset from the sample score. Negative values are flagged and lower values are more unusual. A contamination setting influences the cutoff. It cannot estimate confirmed fraud prevalence.",
+  "terms": "A path length counts splits needed to isolate an observation. Contamination is the fraction used to set a training threshold when specified numerically. Label −1 is an alert and +1 is an inlier.",
+  "analogy": "A large box can be separated from a shelf of small boxes by one divider. Distinguishing similar small boxes takes more dividers.",
+  "syntax": "Convert negative scores to review flags while keeping the continuous values for ranking. Test another seed and use verified review outcomes before choosing a live threshold.",
+  "manual": "One split at ten units separates the 25-unit sale from all orders of one to four. For an illustrative pair of paths of lengths 1 and 3, mean depth = (1 + 3) ÷ 2 = 2. The library combines many adjusted path lengths before thresholding.",
+  "decision": "Which receipt should be investigated first?",
+  "summary": "Check the receipt at the smallest decision score against the bulk-order register. Confirm unit prices and payment. The score prioritizes review and cannot decide whether the sale is authentic.",
+  "tip": "The positive side represents ordinary cases. Check the method's sign convention before selecting a queue.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fit",
+    "decision_function",
+    "print",
+    "tolist",
+    "sum",
+    "max",
+    "all",
+    "list",
+    "IsolationForest",
+    "loc",
+    "iloc",
+    "idxmin",
+    "predict"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(after[\"review\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the tree ensemble for unsupervised isolation.",
+        "Use comparable completed receipts and exclude receipt identifiers.",
+        "Build one hundred random isolation trees and set a review cutoff using one eighth of the sample.",
+        "Store the signed decision score. Negative values sit below the fitted offset.",
+        "Convert negative scores to review flags while keeping the continuous values for ranking. Test another seed and use verified review outcomes before choosing a live threshold.",
+        "Inspect which receipts crossed the learned cutoff."
+      ],
+      "output": "[False, False, False, False, False, False, False, True]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(after.loc[after[\"score\"].idxmin(),\"receipt\"])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the tree ensemble for unsupervised isolation.",
+        "Use comparable completed receipts and exclude receipt identifiers.",
+        "Build one hundred random isolation trees and set a review cutoff using one eighth of the sample.",
+        "Store the signed decision score. Negative values sit below the fitted offset.",
+        "Convert negative scores to review flags while keeping the continuous values for ranking. Test another seed and use verified review outcomes before choosing a live threshold.",
+        "Select the lowest score for the first review."
+      ],
+      "output": "H"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Use a seeded isolation model to prioritize a small sales investigation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\n____\nprint(after[\"review\"].tolist())",
+      "expected": "Check your result against [False, False, False, False, False, False, False, True]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A path length counts splits needed to isolate an observation. Contamination is the fraction used to set a training threshold when specified numerically. Label −1 is an alert and +1 is an inlier.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = ____\nprint(after[\"review\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(after[\"review\"].tolist())",
+      "result": "[False, False, False, False, False, False, False, True]",
+      "why": "Convert negative scores to review flags while keeping the continuous values for ranking. Test another seed and use verified review outcomes before choosing a live threshold.",
+      "alternative": "Select the lowest score for the first review."
+    },
+    "first": {
+      "problem": "Count model alerts.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Sum the True values.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(after[\"review\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(after[\"review\"].sum())",
+      "result": "1",
+      "why": "Sum the True values.",
+      "alternative": "One split at ten units separates the 25-unit sale from all orders of one to four. For an illustrative pair of paths of lengths 1 and 3, mean depth = (1 + 3) ÷ 2 = 2. The library combines many adjusted path lengths before thresholding."
+    },
+    "second": {
+      "problem": "Identify the largest reviewed amount.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(____)",
+      "expected": "Check your result against 5000. Explain what changed and what stayed the same.",
+      "hints": [
+        "Measure monetary exposure separately.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(after.____[after[\"review\"],\"php\"].max())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(after.loc[after[\"review\"],\"php\"].max())",
+      "result": "5000",
+      "why": "Measure monetary exposure separately.",
+      "alternative": "One split at ten units separates the 25-unit sale from all orders of one to four. For an illustrative pair of paths of lengths 1 and 3, mean depth = (1 + 3) ÷ 2 = 2. The library combines many adjusted path lengths before thresholding."
+    },
+    "third": {
+      "problem": "Calculate the implied price per unit for receipt H.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nprint(____)",
+      "expected": "Check your result against 200.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Divide total by the matching quantity.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nprint(before[\"php\"].____[-1]/before[\"units\"].iloc[-1])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nprint(before[\"php\"].iloc[-1]/before[\"units\"].iloc[-1])",
+      "result": "200.0",
+      "why": "Divide total by the matching quantity.",
+      "alternative": "One split at ten units separates the 25-unit sale from all orders of one to four. For an illustrative pair of paths of lengths 1 and 3, mean depth = (1 + 3) ÷ 2 = 2. The library combines many adjusted path lengths before thresholding."
+    },
+    "challenge": {
+      "problem": "Check that the negative decision flags agree with predict.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare the model's negative label with each Boolean flag.",
+        "Try all(). mask.all(axis=None) tests whether every entry is true.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(((model.____(X)==-1)==after[\"review\"]).all())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(((model.predict(X)==-1)==after[\"review\"]).all())",
+      "result": "True",
+      "why": "Compare the model's negative label with each Boolean flag.",
+      "alternative": "One split at ten units separates the 25-unit sale from all orders of one to four. For an illustrative pair of paths of lengths 1 and 3, mean depth = (1 + 3) ÷ 2 = 2. The library combines many adjusted path lengths before thresholding."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Use a seeded isolation model to prioritize a small sales investigation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] > 0\nprint(after[\"review\"].tolist())",
+      "expected": "Observed [True, True, True, True, True, True, True, False]. Expected [False, False, False, False, False, False, False, True]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A path length counts splits needed to isolate an observation. Contamination is the fraction used to set a training threshold when specified numerically. Label −1 is an alert and +1 is an inlier.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\n____\nprint(after[\"review\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(after[\"review\"].tolist())",
+      "result": "[False, False, False, False, False, False, False, True]",
+      "why": "The positive side represents ordinary cases. Check the method's sign convention before selecting a queue.",
+      "alternative": "Convert negative scores to review flags while keeping the continuous values for ranking. Test another seed and use verified review outcomes before choosing a live threshold."
+    },
+    "business": {
+      "problem": "Which receipt should be investigated first? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Select the lowest score for the first review.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(after.loc[after[\"score\"].idxmin(),\"receipt\"])",
+      "result": "H",
+      "why": "Check the receipt at the smallest decision score against the bulk-order register. Confirm unit prices and payment. The score prioritizes review and cannot decide whether the sale is authentic.",
+      "alternative": "One split at ten units separates the 25-unit sale from all orders of one to four. For an illustrative pair of paths of lengths 1 and 3, mean depth = (1 + 3) ÷ 2 = 2. The library combines many adjusted path lengths before thresholding."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-isolation-review-1",
+      "lesson": "py-isolation-review",
+      "topic": "Rank unusual combinations with Isolation Forest",
+      "prompt": "Which property makes isolation efficient for unusual records?",
+      "answer": "Short isolation paths",
+      "explanation": "Sparse observations can be separated quickly.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Short isolation paths",
+        "Long customer IDs"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-isolation-review-2",
+      "lesson": "py-isolation-review",
+      "topic": "Rank unusual combinations with Isolation Forest",
+      "prompt": "Which fitted label signals an isolation alert?",
+      "answer": "-1",
+      "explanation": "The estimator uses minus one for outliers.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-isolation-review-3",
+      "lesson": "py-isolation-review",
+      "topic": "Rank unusual combinations with Isolation Forest",
+      "prompt": "Does 0.125 contamination prove one in eight customers committed fraud?",
+      "answer": "No",
+      "explanation": "The setting defines a threshold.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-isolation-review-4",
+      "lesson": "py-isolation-review",
+      "topic": "Rank unusual combinations with Isolation Forest",
+      "prompt": "What should stay out of this sales model?",
+      "answer": "Receipt ID · Later investigator verdict",
+      "explanation": "Identifiers and later evidence are unsuitable here.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Receipt ID",
+        "Later investigator verdict",
+        "Units purchased"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Receipt ID",
+        "Later investigator verdict"
+      ]
+    },
+    {
+      "id": "py-isolation-review-5",
+      "lesson": "py-isolation-review",
+      "topic": "Rank unusual combinations with Isolation Forest",
+      "prompt": "Which direction of decision score gets priority?",
+      "answer": "Lower",
+      "explanation": "Negative scores fall on the anomalous side.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Lower",
+        "Higher"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-isolation-review-6",
+      "lesson": "py-isolation-review",
+      "topic": "Rank unusual combinations with Isolation Forest",
+      "prompt": "Which parameter controls how many trees are fitted?",
+      "answer": "n_estimators",
+      "explanation": "The example uses one hundred.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-isolation-review-7",
+      "lesson": "py-isolation-review",
+      "topic": "Rank unusual combinations with Isolation Forest",
+      "prompt": "Can a verified bulk sale still be isolated?",
+      "answer": "Yes",
+      "explanation": "A real transaction can be rare.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-isolation-review-8",
+      "lesson": "py-isolation-review",
+      "topic": "Rank unusual combinations with Isolation Forest",
+      "prompt": "Receipts A through H contain 1, 2, 3, 2, 1, 4, 3 and 25 items respectively. Which receipt has 25 items?",
+      "answer": "H",
+      "explanation": "The final source row carries this count.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-isolation-review-trace-first",
+      "lesson": "py-isolation-review",
+      "topic": "Rank unusual combinations with Isolation Forest",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(after[\"review\"].sum())",
+      "answer": "1",
+      "explanation": "Sum the True values.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nafter = before.copy()\nfrom sklearn.ensemble import IsolationForest\nX = before[[\"units\",\"php\"]]\nmodel = IsolationForest(n_estimators=100,contamination=.125,random_state=7).fit(X)\nafter[\"score\"] = model.decision_function(X)\nafter[\"review\"] = after[\"score\"] < 0\nprint(after[\"review\"].sum())"
+    },
+    {
+      "id": "py-isolation-review-trace-third",
+      "lesson": "py-isolation-review",
+      "topic": "Rank unusual combinations with Isolation Forest",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nprint(before[\"php\"].iloc[-1]/before[\"units\"].iloc[-1])",
+      "answer": "200.0",
+      "explanation": "Divide total by the matching quantity.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":list(\"ABCDEFGH\"),\"units\":[1,2,3,2,1,4,3,25],\"php\":[100,240,310,190,120,390,300,5000]})\nprint(before[\"php\"].iloc[-1]/before[\"units\"].iloc[-1])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "receipt",
+        "units",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "1",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "2",
+            "240"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "3",
+            "310"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "2",
+            "190"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "E",
+            "1",
+            "120"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "F",
+            "4",
+            "390"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "G",
+            "3",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "7",
+          "cells": [
+            "H",
+            "25",
+            "5000"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "receipt",
+        "units",
+        "php",
+        "score",
+        "review"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "float64",
+        "bool"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "1",
+            "100",
+            "0.10022692987015863",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "2",
+            "240",
+            "0.15966222316603074",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "3",
+            "310",
+            "0.15862451470465067",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "2",
+            "190",
+            "0.15366281139613758",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "E",
+            "1",
+            "120",
+            "0.11510976514892379",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "F",
+            "4",
+            "390",
+            "0.034850992334579",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "6",
+          "cells": [
+            "G",
+            "3",
+            "300",
+            "0.1588000886229176",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "7",
+          "cells": [
+            "H",
+            "25",
+            "5000",
+            "-0.24395694634205278",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

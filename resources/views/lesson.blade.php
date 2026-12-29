@@ -1,5 +1,5 @@
 <x-layouts::app title="Lesson">
-    <div class="reader mx-auto max-w-3xl space-y-5" x-data="{ size: Number(localStorage.getItem('reading-size')) || 17 }"
+    <div @class(['reader mx-auto space-y-5', 'max-w-5xl' => isset($guide['frames']), 'max-w-3xl' => !isset($guide['frames'])]) x-data="{ size: Number(localStorage.getItem('reading-size')) || 17 }"
          x-bind:style="'--reading-size:' + size + 'px'" x-init="$watch('size', value => localStorage.setItem('reading-size', value))">
         <a class="text-link" href="{{ route('paths.show', ['path' => $path->slug]) }}" wire:navigate>
             <flux:icon.arrow-left class="size-4" />{{ $path->title }}

@@ -1,0 +1,254 @@
+{
+  "slug": "model-fill",
+  "title": "Control mass assignment",
+  "topic": "Control mass assignment",
+  "language": "php",
+  "minutes": 45,
+  "requires": "model-mapping",
+  "goal": "Separate user-editable properties from ownership.",
+  "intro": "A stock form should allow a product label and quantity while the application selects its owner.",
+  "discussion": "Mass assignment copies an array into an Eloquent model. Restrict allowed fields with fillable, validate values separately and assign the owner from authorized server context. An excluded field may be silently discarded under default settings or raise an exception under strict settings. The practice owner defaults to one. A fillable list is only a field boundary and cannot determine who may edit this record.",
+  "terms": "fill populates a model in memory. create also saves. Ownership comes from trusted application state.",
+  "analogy": "A clerk can write in customer boxes while an approved supervisor completes internal boxes.",
+  "syntax": "Fill two permitted attributes on a new record.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\necho $item->name;",
+      "log": [
+        "Milk"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Fill two permitted attributes on a new record.",
+        "Read the current value before saving."
+      ],
+      "output": "Milk"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\necho $item->isFillable(\"owner\") ? \"allowed\" : \"blocked\";",
+      "log": [
+        "blocked"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Fill two permitted attributes on a new record.",
+        "Inspect the mass-assignment rule for an internal field."
+      ],
+      "output": "blocked"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Read the current value before saving.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\necho ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\necho $item->name;",
+      "expected": "Milk",
+      "why": "Read the current value before saving.",
+      "hints": [
+        "fill populates a model in memory. create also saves. Ownership comes from trusted application state.",
+        "Read the current value before saving.",
+        "echo $it…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the mass-assignment rule for an internal field."
+    },
+    "first": {
+      "problem": "Count allowed fields.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\necho count($item->getFillable());",
+      "expected": "2",
+      "why": "Only name and qty are editable in bulk.",
+      "hints": [
+        "fill populates a model in memory. create also saves. Ownership comes from trusted application state.",
+        "Only name and qty are editable in bulk.",
+        "echo count($item…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the mass-assignment rule for an internal field."
+    },
+    "second": {
+      "problem": "Save and report the stored quantity.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\n$item->save(); echo $item->fresh()->qty;",
+      "expected": "3",
+      "why": "Reload after persistence to check the database value.",
+      "hints": [
+        "fill populates a model in memory. create also saves. Ownership comes from trusted application state.",
+        "Reload after persistence to check the database value.",
+        "$item->save(); echo …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the mass-assignment rule for an internal field."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\necho Good::count();",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\n$item->save(); echo Good::count();",
+      "expected": "1",
+      "why": "fill did not perform an insert. Save before counting stored records.",
+      "hints": [
+        "fill populates a model in memory. create also saves. Ownership comes from trusted application state.",
+        "fill did not perform an insert. Save before counting stored records.",
+        "$item->save(); ec…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the mass-assignment rule for an internal field."
+    },
+    "challenge": {
+      "problem": "Supply an allowed label, quantity and an unapproved owner through create. Verify the stored owner with default settings.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\n$x=Good::create([\"name\"=>\"Soda\",\"qty\"=>2,\"owner\"=>7]); echo $x->fresh()->owner;",
+      "expected": "1",
+      "why": "The mass-assignment list excludes owner and the database uses its default.",
+      "hints": [
+        "fill populates a model in memory. create also saves. Ownership comes from trusted application state.",
+        "The mass-assignment list excludes owner and the database uses its default.",
+        "$x=Good::create([\"name\"=>\"Soda\",\"qty\"=>…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the mass-assignment rule for an internal field."
+    }
+  },
+  "tip": "fill did not perform an insert. Save before counting stored records.",
+  "summary": "Mass assignment copies an array into an Eloquent model. Read the current value before saving.",
+  "questions": [
+    {
+      "prompt": "What does fill change immediately?",
+      "answer": "In-memory attributes",
+      "lesson": "model-fill",
+      "topic": "Control mass assignment",
+      "difficulty": "Easy",
+      "explanation": "Saving is separate.",
+      "format": "choice",
+      "choices": [
+        "In-memory attributes",
+        "Database schema"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-fill-1"
+    },
+    {
+      "prompt": "Which method creates and persists a model from allowed attributes?",
+      "answer": "create",
+      "lesson": "model-fill",
+      "topic": "Control mass assignment",
+      "difficulty": "Easy",
+      "explanation": "Create includes a save.",
+      "format": "choice",
+      "choices": [
+        "create",
+        "fill"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-fill-2"
+    },
+    {
+      "prompt": "Is validation replaced by a fillable list?",
+      "answer": "No",
+      "lesson": "model-fill",
+      "topic": "Control mass assignment",
+      "difficulty": "Easy",
+      "explanation": "Allowed field names say nothing about valid ranges.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-fill-3"
+    },
+    {
+      "prompt": "Which attribute should come from the signed-in context?",
+      "answer": "owner",
+      "lesson": "model-fill",
+      "topic": "Control mass assignment",
+      "difficulty": "Moderate",
+      "explanation": "Identity must be controlled on the server.",
+      "format": "choice",
+      "choices": [
+        "owner",
+        "Product description"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-fill-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\necho count($item->getFillable());",
+      "answer": "2",
+      "lesson": "model-fill",
+      "topic": "Control mass assignment",
+      "difficulty": "Moderate",
+      "explanation": "Only name and qty are editable in bulk.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\necho count($item->getFillable());",
+      "id": "model-fill-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\n$item->save(); echo $item->fresh()->qty;",
+      "answer": "3",
+      "lesson": "model-fill",
+      "topic": "Control mass assignment",
+      "difficulty": "Moderate",
+      "explanation": "Reload after persistence to check the database value.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\n$item->save(); echo $item->fresh()->qty;",
+      "id": "model-fill-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\n$x=Good::create([\"name\"=>\"Soda\",\"qty\"=>2,\"owner\"=>7]); echo $x->fresh()->owner;",
+      "answer": "1",
+      "lesson": "model-fill",
+      "topic": "Control mass assignment",
+      "difficulty": "Moderate",
+      "explanation": "The mass-assignment list excludes owner and the database uses its default.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\n$x=Good::create([\"name\"=>\"Soda\",\"qty\"=>2,\"owner\"=>7]); echo $x->fresh()->owner;",
+      "id": "model-fill-7"
+    },
+    {
+      "prompt": "Control mass assignment · Which ending gives 1?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);",
+      "answer": "$item->save(); echo Good::count();",
+      "lesson": "model-fill",
+      "topic": "Control mass assignment",
+      "difficulty": "Hard",
+      "explanation": "fill did not perform an insert. Save before counting stored records.",
+      "format": "choice",
+      "choices": [
+        "$item->save(); echo Good::count();",
+        "echo Good::count();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-fill-8"
+    },
+    {
+      "prompt": "Supply the missing token for output Milk. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\necho $item->____;",
+      "answer": "name",
+      "lesson": "model-fill",
+      "topic": "Control mass assignment",
+      "difficulty": "Hard",
+      "explanation": "Read the current value before saving.",
+      "format": "text",
+      "id": "model-fill-9"
+    },
+    {
+      "prompt": "Supply the missing token for output blocked. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$item = new Good(); $item->fill([\"name\"=>\"Milk\",\"qty\"=>3]);\necho $item->____(\"owner\") ? \"allowed\" : \"blocked\";",
+      "answer": "isFillable",
+      "lesson": "model-fill",
+      "topic": "Control mass assignment",
+      "difficulty": "Hard",
+      "explanation": "Inspect the mass-assignment rule for an internal field.",
+      "format": "text",
+      "id": "model-fill-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "echo $item->name;",
+    "Milk"
+  ]
+}

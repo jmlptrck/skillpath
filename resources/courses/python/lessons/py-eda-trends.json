@@ -1,0 +1,416 @@
+{
+  "slug": "py-eda-trends",
+  "title": "Separate a trend from a repeating pattern",
+  "topic": "Separate a trend from a repeating pattern",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-eda-mix",
+  "goal": "Compare matching weekdays before interpreting a sales swing.",
+  "intro": "A stall sees ₱200 on Sunday then ₱110 on Monday. The owner worries that a new price caused demand to collapse.",
+  "discussion": "Put the dates in order and compare like periods. A trend describes sustained movement. Seasonality is a repeated calendar pattern. Adjacent comparisons can mix them. Inspect holiday and promotion flags, record missing days and compare same-day baselines. Two pairs suggest a hypothesis but do not establish a stable weekly pattern.",
+  "terms": "A comparable period shares the business conditions relevant to the question. A seasonal effect repeats at a known interval.",
+  "analogy": "Compare rush hour with the previous rush hour before concluding traffic has changed.",
+  "syntax": "Subtract the matched baseline and divide by that positive baseline. The first week stays missing.",
+  "manual": "Sunday drops to Monday by (110 − 200) ÷ 200 = −45%. But Monday rises from 100 to 110 and Sunday rises from 200 to 220. Each matched weekday grows 10%.",
+  "decision": "Should the stall reverse its price change based on the Monday decline?",
+  "summary": "Both matched comparisons rose 10%. Collect more weeks and check promotions, availability and units sold before attributing growth to price.",
+  "tip": "A global lag pairs different weekdays. Use within-day history before interpreting movement.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "shift",
+    "print",
+    "tolist",
+    "sum",
+    "count",
+    "to_dict",
+    "groupby",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nafter = before.copy()\nprior = before.groupby(\"day\")[\"php\"].shift(1)\nafter[\"growth\"] = 100*(before[\"php\"]-prior)/prior\nprint(after[\"growth\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Shift within each weekday after checking chronological order. First occurrences lack a comparable prior week.",
+        "Subtract the matched baseline and divide by that positive baseline. The first week stays missing.",
+        "The two later values describe same-weekday changes."
+      ],
+      "output": "[nan, nan, 10.0, 10.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(100*(before.loc[2,\"php\"]-before.loc[1,\"php\"])/before.loc[1,\"php\"])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Compute the misleading Sunday-to-Monday comparison separately."
+      ],
+      "output": "-45.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compare matching weekdays before interpreting a sales swing.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nafter = before.copy()\nprior = before.groupby(\"day\")[\"php\"].shift(1)\n____\nprint(after[\"growth\"].tolist())",
+      "expected": "Check your result against [nan, nan, 10.0, 10.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A comparable period shares the business conditions relevant to the question. A seasonal effect repeats at a known interval.",
+        "Try shift(). s.shift(1) maps [2,4] to [missing,2] with the same labels.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nafter = before.copy()\nprior = before.groupby(\"day\")[\"php\"].shift(1)\nafter[\"growth\"] = ____\nprint(after[\"growth\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nafter = before.copy()\nprior = before.groupby(\"day\")[\"php\"].shift(1)\nafter[\"growth\"] = 100*(before[\"php\"]-prior)/prior\nprint(after[\"growth\"].tolist())",
+      "result": "[nan, nan, 10.0, 10.0]",
+      "why": "Subtract the matched baseline and divide by that positive baseline. The first week stays missing.",
+      "alternative": "Compute the misleading Sunday-to-Monday comparison separately."
+    },
+    "first": {
+      "problem": "Print week two’s combined receipts.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(____)",
+      "expected": "Check your result against 330. Explain what changed and what stayed the same.",
+      "hints": [
+        "Sum only the supplied trading days.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(before.____[before[\"week\"]==2,\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(before.loc[before[\"week\"]==2,\"php\"].sum())",
+      "result": "330",
+      "why": "Sum only the supplied trading days.",
+      "alternative": "Sunday drops to Monday by (110 − 200) ÷ 200 = −45%. But Monday rises from 100 to 110 and Sunday rises from 200 to 220. Each matched weekday grows 10%."
+    },
+    "second": {
+      "problem": "Calculate Sunday’s absolute increase.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(____)",
+      "expected": "Check your result against 20. Explain what changed and what stayed the same.",
+      "hints": [
+        "Match day names across weeks.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(before.____[3,\"php\"]-before.loc[1,\"php\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(before.loc[3,\"php\"]-before.loc[1,\"php\"])",
+      "result": "20",
+      "why": "Match day names across weeks.",
+      "alternative": "Sunday drops to Monday by (110 − 200) ÷ 200 = −45%. But Monday rises from 100 to 110 and Sunday rises from 200 to 220. Each matched weekday grows 10%."
+    },
+    "third": {
+      "problem": "Count supported matched comparisons.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nafter = before.copy()\nprior = before.groupby(\"day\")[\"php\"].shift(1)\nafter[\"growth\"] = 100*(before[\"php\"]-prior)/prior\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Only the second week has a prior pair.",
+        "Try count(). s.count() gives the number of observed values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nafter = before.copy()\nprior = before.groupby(\"day\")[\"php\"].shift(1)\nafter[\"growth\"] = 100*(before[\"php\"]-prior)/prior\nprint(after[\"growth\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nafter = before.copy()\nprior = before.groupby(\"day\")[\"php\"].shift(1)\nafter[\"growth\"] = 100*(before[\"php\"]-prior)/prior\nprint(after[\"growth\"].count())",
+      "result": "2",
+      "why": "Only the second week has a prior pair.",
+      "alternative": "Sunday drops to Monday by (110 − 200) ÷ 200 = −45%. But Monday rises from 100 to 110 and Sunday rises from 200 to 220. Each matched weekday grows 10%."
+    },
+    "challenge": {
+      "problem": "Compare both weeks as totals on the supplied days.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(____)",
+      "expected": "Check your result against {1: 300, 2: 330}. Explain what changed and what stayed the same.",
+      "hints": [
+        "Check coverage before extrapolating to all seven days.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(before.____(\"week\")[\"php\"].sum().to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(before.groupby(\"week\")[\"php\"].sum().to_dict())",
+      "result": "{1: 300, 2: 330}",
+      "why": "Check coverage before extrapolating to all seven days.",
+      "alternative": "Sunday drops to Monday by (110 − 200) ÷ 200 = −45%. But Monday rises from 100 to 110 and Sunday rises from 200 to 220. Each matched weekday grows 10%."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compare matching weekdays before interpreting a sales swing.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nafter = before.copy()\nprior = before.groupby(\"day\")[\"php\"].shift(1)\nafter[\"growth\"] = 100*(before[\"php\"]-before[\"php\"].shift(1))/before[\"php\"].shift(1)\nprint(after[\"growth\"].tolist())",
+      "expected": "Observed [nan, 100.0, -45.0, 100.0]. Expected [nan, nan, 10.0, 10.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A comparable period shares the business conditions relevant to the question. A seasonal effect repeats at a known interval.",
+        "Try shift(). s.shift(1) maps [2,4] to [missing,2] with the same labels.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nafter = before.copy()\nprior = before.groupby(\"day\")[\"php\"].shift(1)\n____\nprint(after[\"growth\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nafter = before.copy()\nprior = before.groupby(\"day\")[\"php\"].shift(1)\nafter[\"growth\"] = 100*(before[\"php\"]-prior)/prior\nprint(after[\"growth\"].tolist())",
+      "result": "[nan, nan, 10.0, 10.0]",
+      "why": "A global lag pairs different weekdays. Use within-day history before interpreting movement.",
+      "alternative": "Subtract the matched baseline and divide by that positive baseline. The first week stays missing."
+    },
+    "business": {
+      "problem": "Should the stall reverse its price change based on the Monday decline? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compute the misleading Sunday-to-Monday comparison separately.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(100*(before.loc[2,\"php\"]-before.loc[1,\"php\"])/before.loc[1,\"php\"])",
+      "result": "-45.0",
+      "why": "Both matched comparisons rose 10%. Collect more weeks and check promotions, availability and units sold before attributing growth to price.",
+      "alternative": "Sunday drops to Monday by (110 − 200) ÷ 200 = −45%. But Monday rises from 100 to 110 and Sunday rises from 200 to 220. Each matched weekday grows 10%."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-eda-trends-1",
+      "lesson": "py-eda-trends",
+      "topic": "Separate a trend from a repeating pattern",
+      "prompt": "Which day follows Sunday in the example?",
+      "answer": "Monday",
+      "explanation": "The later week starts with Monday.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Monday",
+        "Saturday"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-trends-2",
+      "lesson": "py-eda-trends",
+      "topic": "Separate a trend from a repeating pattern",
+      "prompt": "What repeats at a calendar interval?",
+      "answer": "Seasonality",
+      "explanation": "A calendar cycle may influence sales.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Seasonality",
+        "Random assignment"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-trends-3",
+      "lesson": "py-eda-trends",
+      "topic": "Separate a trend from a repeating pattern",
+      "prompt": "Does a single Monday drop prove lower demand caused by pricing?",
+      "answer": "No",
+      "explanation": "The day mix changed.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-trends-4",
+      "lesson": "py-eda-trends",
+      "topic": "Separate a trend from a repeating pattern",
+      "prompt": "Which comparisons preserve weekday identity?",
+      "answer": "Monday against Monday · Sunday against Sunday",
+      "explanation": "Calendar conditions are more comparable.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Monday against Monday",
+        "Sunday against Sunday",
+        "Monday against Sunday"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Monday against Monday",
+        "Sunday against Sunday"
+      ]
+    },
+    {
+      "id": "py-eda-trends-5",
+      "lesson": "py-eda-trends",
+      "topic": "Separate a trend from a repeating pattern",
+      "prompt": "Sunday sales were ₱200 and the following Monday’s sales were ₱110. Give the signed change in percent as an integer without the percent symbol.",
+      "answer": "-45",
+      "explanation": "Compute (110 − 200) ÷ 200 × 100 = −45. This compares different weekdays. Both matching weekdays can grow even when this adjacent change is negative.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-trends-6",
+      "lesson": "py-eda-trends",
+      "topic": "Separate a trend from a repeating pattern",
+      "prompt": "How much did Sunday gain in pesos?",
+      "answer": "20",
+      "explanation": "220 minus 200.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-trends-7",
+      "lesson": "py-eda-trends",
+      "topic": "Separate a trend from a repeating pattern",
+      "prompt": "Why are the first growth entries missing?",
+      "answer": "No earlier same-day baseline",
+      "explanation": "The comparison cannot yet be computed.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No earlier same-day baseline",
+        "Sales were zero"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-trends-8",
+      "lesson": "py-eda-trends",
+      "topic": "Separate a trend from a repeating pattern",
+      "prompt": "Monday sales grew from ₱100 to ₱110 and Sunday sales from ₱200 to ₱220. What percentage growth did both days share?",
+      "answer": "10",
+      "explanation": "The gains differ in pesos. Relative to each baseline they are 10 ÷ 100 and 20 ÷ 200, both 10%.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-trends-trace-first",
+      "lesson": "py-eda-trends",
+      "topic": "Separate a trend from a repeating pattern",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(before.loc[before[\"week\"]==2,\"php\"].sum())",
+      "answer": "330",
+      "explanation": "Sum only the supplied trading days.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nprint(before.loc[before[\"week\"]==2,\"php\"].sum())"
+    },
+    {
+      "id": "py-eda-trends-trace-third",
+      "lesson": "py-eda-trends",
+      "topic": "Separate a trend from a repeating pattern",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nafter = before.copy()\nprior = before.groupby(\"day\")[\"php\"].shift(1)\nafter[\"growth\"] = 100*(before[\"php\"]-prior)/prior\nprint(after[\"growth\"].count())",
+      "answer": "2",
+      "explanation": "Only the second week has a prior pair.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"week\":[1,1,2,2],\"day\":[\"Mon\",\"Sun\",\"Mon\",\"Sun\"],\"php\":[100,200,110,220]})\nafter = before.copy()\nprior = before.groupby(\"day\")[\"php\"].shift(1)\nafter[\"growth\"] = 100*(before[\"php\"]-prior)/prior\nprint(after[\"growth\"].count())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "week",
+        "day",
+        "php"
+      ],
+      "types": [
+        "int64",
+        "object",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "Mon",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "1",
+            "Sun",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "2",
+            "Mon",
+            "110"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "2",
+            "Sun",
+            "220"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "week",
+        "day",
+        "php",
+        "growth"
+      ],
+      "types": [
+        "int64",
+        "object",
+        "int64",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "Mon",
+            "100",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "1",
+            "Sun",
+            "200",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "2",
+            "Mon",
+            "110",
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "2",
+            "Sun",
+            "220",
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "slug": "routing-groups",
+  "title": "Group routes under a prefix",
+  "topic": "Group routes under a prefix",
+  "language": "php",
+  "minutes": 45,
+  "requires": "routing-names",
+  "goal": "Share a path and name prefix across related routes.",
+  "intro": "A store portal needs consistent addresses for staff pages.",
+  "discussion": "A route group shares attributes with its children. prefix adds a path segment and name prepends literal text to each child name. Include the final dot yourself. A group closure uses the same router. Apply appropriate authentication and authorization in a real portal because a staff prefix alone only changes the URL. Nested groups can also accumulate path segments.",
+  "terms": "A path prefix contributes to the URL. A name prefix contributes to the internal lookup key.",
+  "analogy": "A department directory has a common corridor and distinct room labels.",
+  "syntax": "Dispatch a simulated GET request through the local router and return its response.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/staff/sales\")->getContent();",
+      "log": [
+        "Sales"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Start a group with shared URL and name attributes.",
+        "Register the sales page within the group.",
+        "Register a second page under the same prefix.",
+        "Close the group so later routes need not share these attributes.",
+        "Rebuild the standalone lookup for dynamic names.",
+        "Dispatch a simulated GET request through the local router and return its response.",
+        "Combine the group prefix and child path."
+      ],
+      "output": "Sales"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho route(\"staff.stock\", [], false);",
+      "log": [
+        "/staff/stock"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Start a group with shared URL and name attributes.",
+        "Register the sales page within the group.",
+        "Register a second page under the same prefix.",
+        "Close the group so later routes need not share these attributes.",
+        "Rebuild the standalone lookup for dynamic names.",
+        "Dispatch a simulated GET request through the local router and return its response.",
+        "Generate the relative address from the combined name."
+      ],
+      "output": "/staff/stock"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Combine the group prefix and child path.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho ____",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/staff/sales\")->getContent();",
+      "expected": "Sales",
+      "why": "Combine the group prefix and child path.",
+      "hints": [
+        "A path prefix contributes to the URL. A name prefix contributes to the internal lookup key.",
+        "Combine the group prefix and child path.",
+        "echo $get(\"/staff/sa…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Generate the relative address from the combined name."
+    },
+    "first": {
+      "problem": "Visit the staff stock endpoint.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/staff/stock\")->getContent();",
+      "expected": "Stock",
+      "why": "Use the group path before the child path.",
+      "hints": [
+        "A path prefix contributes to the URL. A name prefix contributes to the internal lookup key.",
+        "Use the group path before the child path.",
+        "echo $get(\"/staff/st…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Generate the relative address from the combined name."
+    },
+    "second": {
+      "problem": "Print the full internal name for the current sales route.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$get(\"/staff/sales\"); echo $router->currentRouteName();",
+      "expected": "staff.sales",
+      "why": "The trailing dot connects the two name parts.",
+      "hints": [
+        "A path prefix contributes to the URL. A name prefix contributes to the internal lookup key.",
+        "The trailing dot connects the two name parts.",
+        "$get(\"/staff/sales\"); echo …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Generate the relative address from the combined name."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $router->has(\"sales\") ? \"found\" : \"missing\";",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $router->has(\"staff.sales\") ? \"found\" : \"missing\";",
+      "expected": "found",
+      "why": "Include the group’s name prefix.",
+      "hints": [
+        "A path prefix contributes to the URL. A name prefix contributes to the internal lookup key.",
+        "Include the group’s name prefix.",
+        "echo $router->has(\"staff.sa…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Generate the relative address from the combined name."
+    },
+    "challenge": {
+      "problem": "Register a public help page outside the group and show its response.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$router->get(\"help\", fn () => \"Help\"); echo $get(\"/help\")->getContent();",
+      "expected": "Help",
+      "why": "The group ended before the new registration.",
+      "hints": [
+        "A path prefix contributes to the URL. A name prefix contributes to the internal lookup key.",
+        "The group ended before the new registration.",
+        "$router->get(\"help\", fn () => \"Help\"…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Generate the relative address from the combined name."
+    }
+  },
+  "tip": "Include the group’s name prefix.",
+  "summary": "A route group shares attributes with its children. Combine the group prefix and child path.",
+  "questions": [
+    {
+      "prompt": "Which group method adds a URI segment?",
+      "answer": "prefix",
+      "lesson": "routing-groups",
+      "topic": "Group routes under a prefix",
+      "difficulty": "Easy",
+      "explanation": "Prefix modifies the path.",
+      "format": "choice",
+      "choices": [
+        "prefix",
+        "name"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-groups-1"
+    },
+    {
+      "prompt": "Which character separates staff and sales in the internal name?",
+      "answer": "Dot",
+      "lesson": "routing-groups",
+      "topic": "Group routes under a prefix",
+      "difficulty": "Easy",
+      "explanation": "The group explicitly supplies a dot.",
+      "format": "choice",
+      "choices": [
+        "Dot",
+        "Slash"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-groups-2"
+    },
+    {
+      "prompt": "Does a staff URL prefix authenticate a visitor?",
+      "answer": "No",
+      "lesson": "routing-groups",
+      "topic": "Group routes under a prefix",
+      "difficulty": "Easy",
+      "explanation": "A prefix is a naming convenience.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-groups-3"
+    },
+    {
+      "prompt": "Which PHP clause captures the router inside the closure?",
+      "answer": "use",
+      "lesson": "routing-groups",
+      "topic": "Group routes under a prefix",
+      "difficulty": "Moderate",
+      "explanation": "Use shares the outer variable.",
+      "format": "choice",
+      "choices": [
+        "use",
+        "extends"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-groups-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/staff/stock\")->getContent();",
+      "answer": "Stock",
+      "lesson": "routing-groups",
+      "topic": "Group routes under a prefix",
+      "difficulty": "Moderate",
+      "explanation": "Use the group path before the child path.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/staff/stock\")->getContent();",
+      "id": "routing-groups-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$get(\"/staff/sales\"); echo $router->currentRouteName();",
+      "answer": "staff.sales",
+      "lesson": "routing-groups",
+      "topic": "Group routes under a prefix",
+      "difficulty": "Moderate",
+      "explanation": "The trailing dot connects the two name parts.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$get(\"/staff/sales\"); echo $router->currentRouteName();",
+      "id": "routing-groups-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$router->get(\"help\", fn () => \"Help\"); echo $get(\"/help\")->getContent();",
+      "answer": "Help",
+      "lesson": "routing-groups",
+      "topic": "Group routes under a prefix",
+      "difficulty": "Moderate",
+      "explanation": "The group ended before the new registration.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$router->get(\"help\", fn () => \"Help\"); echo $get(\"/help\")->getContent();",
+      "id": "routing-groups-7"
+    },
+    {
+      "prompt": "Group routes under a prefix · Which ending gives found?\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));",
+      "answer": "echo $router->has(\"staff.sales\") ? \"found\" : \"missing\";",
+      "lesson": "routing-groups",
+      "topic": "Group routes under a prefix",
+      "difficulty": "Hard",
+      "explanation": "Include the group’s name prefix.",
+      "format": "choice",
+      "choices": [
+        "echo $router->has(\"staff.sales\") ? \"found\" : \"missing\";",
+        "echo $router->has(\"sales\") ? \"found\" : \"missing\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-groups-8"
+    },
+    {
+      "prompt": "Supply the missing token for output Sales. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/staff/____\")->getContent();",
+      "answer": "sales",
+      "lesson": "routing-groups",
+      "topic": "Group routes under a prefix",
+      "difficulty": "Hard",
+      "explanation": "Combine the group prefix and child path.",
+      "format": "text",
+      "id": "routing-groups-9"
+    },
+    {
+      "prompt": "Supply the missing token for output /staff/stock. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->prefix(\"staff\")->name(\"staff.\")->group(function () use ($router) {\n    $router->get(\"sales\", fn () => \"Sales\")->name(\"sales\");\n    $router->get(\"stock\", fn () => \"Stock\")->name(\"stock\");\n});\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho route(\"____\", [], false);",
+      "answer": "staff.stock",
+      "lesson": "routing-groups",
+      "topic": "Group routes under a prefix",
+      "difficulty": "Hard",
+      "explanation": "Generate the relative address from the combined name.",
+      "format": "text",
+      "id": "routing-groups-10"
+    }
+  ],
+  "flow": [
+    "use Illuminate\\Http\\Request;",
+    "echo $get(\"/staff/sales\")->getContent();",
+    "Sales"
+  ]
+}

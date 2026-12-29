@@ -1,0 +1,433 @@
+{
+  "name": "subscription-risk",
+  "title": "Iloilo subscription rescue desk",
+  "goal": "Compare a logistic classifier with a small forest for predicting churn. Choose by validation F1 and test how many actual churners the chosen model misses.",
+  "fields": {
+    "account": "One independent synthetic subscriber",
+    "inactive": "Days without activity at contact cutoff",
+    "tickets": "Prior unresolved support requests",
+    "churn": "No renewal within the next 30 days, 1 for churn and 0 for renewal"
+  },
+  "policy": "Every account has a completed follow-up window. Use stratified 60/20/20 partitions and a default class decision threshold. Keep account IDs only for matching. Evaluate the frozen choice on the final set once. A positive class means no renewal.",
+  "output": "360 120 120\n{'logistic': 0.759, 'forest': 0.746} logistic\n[[87, 4], [4, 25]]\n[0.933, 0.862, 0.862, 0.862]",
+  "question": "Rebuild the comparison before viewing the solution. How many accounts would be contacted? What fraction of observed nonrenewals would be missed? Decide whether the desk can handle the alerts in 40 available calls.",
+  "decision": "Logistic regression narrowly leads on validation F1. The final table shows 25 true alerts and four false alarms, so 29 calls fit the 40 slots. Four of 29 churners are missed. Pilot the policy against a comparison group before claiming saved subscriptions.",
+  "challenge": "Recompute precision and recall by hand from the four matrix cells. Propose a future validation plan for tuning a contact cutoff against available staffing. Explain why the test sample cannot be reused to select that cutoff.",
+  "explanation": "Reserve a fifth, then reserve one quarter of the remaining four fifths for validation. Fit scaling inside the logistic pipeline. Choose the largest positive-class F1 before rounding, using logistic first in a tie. Refit on development data. Read the final matrix by actual rows and predicted columns. Metrics follow in order of accuracy, precision, recall and F1.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"subscription-risk.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import accuracy_score,precision_score,recall_score,f1_score,confusion_matrix\ndf = pd.read_csv(source)\nassert df.account.is_unique and df.churn.isin([0,1]).all()\ndev,test = train_test_split(df,test_size=.2,stratify=df.churn,random_state=9)\ntrain,valid = train_test_split(dev,test_size=.25,stratify=dev.churn,random_state=15)\nfeatures = [\"inactive\",\"tickets\"]\ncandidates = {\"logistic\":Pipeline([(\"scale\",StandardScaler()),(\"classify\",LogisticRegression())]),\n              \"forest\":RandomForestClassifier(n_estimators=50,max_depth=4,random_state=11)}\nscores = {}\nfor name,model in candidates.items():\n    model.fit(train[features],train.churn)\n    scores[name] = f1_score(valid.churn,model.predict(valid[features]))\nwinner = max(scores,key=scores.get)\nmodel = candidates[winner].fit(dev[features],dev.churn)\nforecast = model.predict(test[features])\nmetrics = [accuracy_score,precision_score,recall_score,f1_score]\nprepared = [{**r,\"role\":\"train\" if i in train.index else \"validation\" if i in valid.index else \"test\"} for i,r in enumerate(raw)]\nprint(len(train),len(valid),len(test))\nprint({k:round(float(v),3) for k,v in scores.items()},winner)\nprint(confusion_matrix(test.churn,forecast,labels=[0,1]).tolist())\nprint([round(float(metric(test.churn,forecast)),3) for metric in metrics])",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "account",
+        "inactive",
+        "tickets",
+        "churn"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int",
+        "int"
+      ],
+      "count": 600,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "A0000",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "A0001",
+            "17",
+            "3",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "A0002",
+            "3",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "A0003",
+            "20",
+            "4",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "A0004",
+            "6",
+            "2",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "A0005",
+            "23",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "A0006",
+            "9",
+            "3",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "A0007",
+            "26",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 8,
+          "cells": [
+            "A0008",
+            "12",
+            "4",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 9,
+          "cells": [
+            "A0009",
+            "29",
+            "2",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 10,
+          "cells": [
+            "A0010",
+            "15",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 11,
+          "cells": [
+            "A0011",
+            "1",
+            "3",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 12,
+          "cells": [
+            "A0012",
+            "18",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 13,
+          "cells": [
+            "A0013",
+            "4",
+            "4",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 14,
+          "cells": [
+            "A0014",
+            "21",
+            "2",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "account",
+        "inactive",
+        "tickets",
+        "churn",
+        "role"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int",
+        "int",
+        "text"
+      ],
+      "count": 600,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "A0000",
+            "0",
+            "0",
+            "0",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "A0001",
+            "17",
+            "3",
+            "0",
+            "test"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "A0002",
+            "3",
+            "1",
+            "0",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "A0003",
+            "20",
+            "4",
+            "1",
+            "validation"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "A0004",
+            "6",
+            "2",
+            "0",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "A0005",
+            "23",
+            "0",
+            "0",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "A0006",
+            "9",
+            "3",
+            "0",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "A0007",
+            "26",
+            "1",
+            "0",
+            "validation"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 8,
+          "cells": [
+            "A0008",
+            "12",
+            "4",
+            "0",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 9,
+          "cells": [
+            "A0009",
+            "29",
+            "2",
+            "1",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 10,
+          "cells": [
+            "A0010",
+            "15",
+            "0",
+            "0",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 11,
+          "cells": [
+            "A0011",
+            "1",
+            "3",
+            "0",
+            "validation"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 12,
+          "cells": [
+            "A0012",
+            "18",
+            "1",
+            "0",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 13,
+          "cells": [
+            "A0013",
+            "4",
+            "4",
+            "0",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 14,
+          "cells": [
+            "A0014",
+            "21",
+            "2",
+            "0",
+            "test"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

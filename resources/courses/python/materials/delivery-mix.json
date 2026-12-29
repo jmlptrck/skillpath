@@ -1,0 +1,433 @@
+{
+  "name": "delivery-mix",
+  "title": "Cagayan de Oro delivery contract",
+  "goal": "Compare punctuality across carriers and advise the depot which provider to pilot on an even mix of easy and difficult routes.",
+  "fields": {
+    "job": "Unique delivery within the reviewed month",
+    "carrier": "Provider A or B",
+    "route": "Dispatch difficulty assigned before shipping",
+    "minutes": "Delay relative to promised time, zero means exactly on time"
+  },
+  "policy": "Both carriers use the same promised-time rule. Negative delays represent early deliveries. Verify one row per job and preserve difficult routes. The roster is a synthetic complete month and providers were not randomly assigned.",
+  "output": "{'A': 57, 'B': 69}\n{'A': 90.0, 'B': 80.0}\n{'A': 60.0, 'B': 50.0}\n{'A': 75.0, 'B': 65.0}",
+  "question": "Which carrier leads on observed counts? How do route assignments change that comparison? Name one other variable you would request before awarding the contract.",
+  "decision": "B leads pooled counts with 69 of 90. A leads both route classes and reaches 75% on an even mix versus 65% for B. Pilot A on matched work before switching. Geography and weather could still explain differences.",
+  "challenge": "Use 70% difficult and 30% easy routes. Calculate the expected punctuality for each carrier and compare the conclusion with an unadjusted ranking.",
+  "explanation": "Flag jobs at or ahead of the promise. The average of Boolean values is a rate. Keep difficulty in the pivot and verify both providers served both classes. Average the two percentages equally for the proposed 50/50 assignment.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"delivery-mix.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\ndf = pd.read_csv(source)\nassert df[\"job\"].is_unique and df[\"minutes\"].notna().all()\ndf[\"on_time\"] = df[\"minutes\"] <= 0\nrates = df.pivot_table(index=\"carrier\", columns=\"route\", values=\"on_time\", aggfunc=\"mean\")\nassert rates.notna().all().all()\nprepared = [{**r, \"on_time\": bool(v)} for r, v in zip(raw, df[\"on_time\"], strict=True)]\nprint(df.groupby(\"carrier\")[\"on_time\"].sum().to_dict())\nprint((100 * rates[\"easy\"]).round(1).to_dict())\nprint((100 * rates[\"hard\"]).round(1).to_dict())\nprint((100 * rates.mean(axis=1)).round(1).to_dict())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "job",
+        "carrier",
+        "route",
+        "minutes"
+      ],
+      "types": [
+        "text",
+        "text",
+        "text",
+        "int"
+      ],
+      "count": 180,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "Ae001",
+            "A",
+            "easy",
+            "-3"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "Ae002",
+            "A",
+            "easy",
+            "-6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "Ae003",
+            "A",
+            "easy",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "Ae004",
+            "A",
+            "easy",
+            "-3"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "Ae005",
+            "A",
+            "easy",
+            "-6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "Ae006",
+            "A",
+            "easy",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "Ae007",
+            "A",
+            "easy",
+            "-3"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "Ae008",
+            "A",
+            "easy",
+            "-6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 8,
+          "cells": [
+            "Ae009",
+            "A",
+            "easy",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 9,
+          "cells": [
+            "Ae010",
+            "A",
+            "easy",
+            "17"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 10,
+          "cells": [
+            "Ah001",
+            "A",
+            "hard",
+            "-3"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 11,
+          "cells": [
+            "Ah002",
+            "A",
+            "hard",
+            "-6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 12,
+          "cells": [
+            "Ah003",
+            "A",
+            "hard",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 13,
+          "cells": [
+            "Ah004",
+            "A",
+            "hard",
+            "-3"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 14,
+          "cells": [
+            "Ah005",
+            "A",
+            "hard",
+            "-6"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "job",
+        "carrier",
+        "route",
+        "minutes",
+        "on_time"
+      ],
+      "types": [
+        "text",
+        "text",
+        "text",
+        "int",
+        "bool"
+      ],
+      "count": 180,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "Ae001",
+            "A",
+            "easy",
+            "-3",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "Ae002",
+            "A",
+            "easy",
+            "-6",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "Ae003",
+            "A",
+            "easy",
+            "0",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "Ae004",
+            "A",
+            "easy",
+            "-3",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "Ae005",
+            "A",
+            "easy",
+            "-6",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "Ae006",
+            "A",
+            "easy",
+            "0",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "Ae007",
+            "A",
+            "easy",
+            "-3",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "Ae008",
+            "A",
+            "easy",
+            "-6",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 8,
+          "cells": [
+            "Ae009",
+            "A",
+            "easy",
+            "0",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 9,
+          "cells": [
+            "Ae010",
+            "A",
+            "easy",
+            "17",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 10,
+          "cells": [
+            "Ah001",
+            "A",
+            "hard",
+            "-3",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 11,
+          "cells": [
+            "Ah002",
+            "A",
+            "hard",
+            "-6",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 12,
+          "cells": [
+            "Ah003",
+            "A",
+            "hard",
+            "0",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 13,
+          "cells": [
+            "Ah004",
+            "A",
+            "hard",
+            "-3",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 14,
+          "cells": [
+            "Ah005",
+            "A",
+            "hard",
+            "-6",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,403 @@
+{
+  "slug": "py-missing-rates",
+  "title": "Compare missing percentages and peso exposure",
+  "topic": "Compare missing percentages and peso exposure",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-missing-audit",
+  "goal": "Calculate field, subgroup and amount coverage with clearly labeled denominators.",
+  "intro": "The bookstore now asks whether card records are reliable enough for a loyalty campaign. Counting missing IDs among all purchases treats guests as capture failures. Counting only recorded IDs hides every failure.",
+  "discussion": "Identify required links from the checkout log before dividing. Report a field-level missing percentage to describe the extract, an eligible failure percentage to measure scanner reliability and a peso-weighted share to describe business exposure. Counts are easy to explain but ignore transaction sizes. Weighting highlights costly gaps but a single large receipt may dominate. Restrict this calculation to settled, positive purchases in a single currency. Handle refunds in a separate reconciliation. When the denominator is zero, report that the rate is unavailable.",
+  "analogy": "A torn bag of coins and a torn bag of notes are two damaged bags, yet their value at risk can be very different.",
+  "terms": "A denominator is the base being compared. Exposure is the value affected by uncertainty. An eligible record is one that should carry the measured field.",
+  "syntax": "Missing percentage = 100 × missing count ÷ total count. For an eligible rate, restrict both counts to expected captures. Peso exposure = 100 × value of unresolved eligible receipts ÷ all eligible pesos.",
+  "dataframe": true,
+  "manual": "Among ₱200 card, ₱500 guest and ₱100 failed receipts, 2 ÷ 3 × 100 = 66.7% have no ID. Only two checkouts required one. The failure rate is 1 ÷ 2 × 100 = 50%. Of ₱300 in eligible payments, ₱100 ÷ ₱300 × 100 = 33.3% is unresolved.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "isin",
+    "isna",
+    "round",
+    "mean",
+    "sum",
+    "pd.Series",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Does a 66.7% blank field rate mean two thirds of attempted card scans failed?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"id\":[\"C9\",None,None],\"mode\":[\"card\",\"guest\",\"failed\"],\"php\":[200,500,100]})\nafter=before.copy()\nafter[\"required\"]=before[\"mode\"].isin([\"card\",\"failed\"])\nafter[\"gap\"]=after[\"required\"] & before[\"id\"].isna()\nprint(round(100*before[\"id\"].isna().mean(),1),100*after[\"gap\"].sum()/after[\"required\"].sum())",
+      "output": "66.7 50.0",
+      "lines": [
+        "Load Pandas.",
+        "Rebuild the three settled purchases.",
+        "Keep raw values and add flags in a copy.",
+        "Mark only checkouts expected to have a link.",
+        "Intersect eligibility with absent IDs.",
+        "Use the mean of Boolean flags for all receipts and a count ratio for the two confirmed attempts."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nd=pd.DataFrame({\"mode\":[\"card\",\"guest\",\"failed\"],\"php\":[200,500,100]})\nbase=d.loc[d[\"mode\"].isin([\"card\",\"failed\"]),\"php\"].sum()\nrisk=d.loc[d[\"mode\"]==\"failed\",\"php\"].sum()\nprint(round(100*risk/base,1) if base>0 else \"unavailable\")",
+      "output": "33.3",
+      "lines": [
+        "Load Pandas.",
+        "Use the checkout log for the same paid receipts.",
+        "Total the positive eligible amounts.",
+        "Isolate pesos awaiting an explanation.",
+        "Use one decimal place when the base is positive."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which measure quantifies the amount exposed to missing card links?",
+      "id": "py-missing-rates-1",
+      "answer": "Unresolved eligible pesos",
+      "explanation": "The value dimension needs currency.",
+      "topic": "Compare missing percentages and peso exposure",
+      "lesson": "py-missing-rates",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Unresolved eligible pesos",
+        "Total visit count"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What is the base of a percentage called?",
+      "id": "py-missing-rates-2",
+      "answer": "denominator",
+      "explanation": "It defines the population or value being compared.",
+      "topic": "Compare missing percentages and peso exposure",
+      "lesson": "py-missing-rates",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "A day without attempted scans has a measured failure rate of zero.",
+      "id": "py-missing-rates-3",
+      "answer": "False",
+      "explanation": "The rate is undefined.",
+      "topic": "Compare missing percentages and peso exposure",
+      "lesson": "py-missing-rates",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which records belong in the scanner reliability denominator?",
+      "id": "py-missing-rates-4",
+      "answer": "Successful attempts · Failed attempts",
+      "explanation": "Only attempted scans count.",
+      "topic": "Compare missing percentages and peso exposure",
+      "lesson": "py-missing-rates",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Successful attempts",
+        "Failed attempts",
+        "Confirmed guest purchases"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Successful attempts",
+        "Failed attempts"
+      ]
+    },
+    {
+      "prompt": "Cardholders paid ₱200 on a successful scan and ₱100 on a failed scan. A guest paid ₱500 without attempting a scan. What is the eligible peso base for scan reliability?",
+      "id": "py-missing-rates-5",
+      "answer": "300",
+      "explanation": "Add 200 and 100. The guest contributes to sales but had no scan to evaluate.",
+      "topic": "Compare missing percentages and peso exposure",
+      "lesson": "py-missing-rates",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Two of three receipts lack a customer ID. What percentage of all receipts is that? Round to one decimal place without a percent sign.",
+      "id": "py-missing-rates-6",
+      "answer": "66.7",
+      "explanation": "Two divided by three times 100 gives 66.7%. A scan failure rate needs its own denominator.",
+      "topic": "Compare missing percentages and peso exposure",
+      "lesson": "py-missing-rates",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Why report both pesos and counts at risk?",
+      "id": "py-missing-rates-7",
+      "answer": "Receipts vary in size",
+      "explanation": "A failure can involve a large payment.",
+      "topic": "Compare missing percentages and peso exposure",
+      "lesson": "py-missing-rates",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Receipts vary in size",
+        "The two always agree"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A terminal logs one successful and one failed scan alongside a guest purchase. What percent of attempted scans failed?",
+      "id": "py-missing-rates-8",
+      "answer": "50",
+      "explanation": "Divide one failure by two attempts. The guest purchase is outside the eligible population.",
+      "topic": "Compare missing percentages and peso exposure",
+      "lesson": "py-missing-rates",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "prompt": "Which aggregation estimates overall failure across branches of different sizes?",
+      "id": "py-missing-rates-9",
+      "answer": "Total failures divided by total attempts",
+      "explanation": "A larger branch contributes more attempts.",
+      "topic": "Compare missing percentages and peso exposure",
+      "lesson": "py-missing-rates",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Total failures divided by total attempts",
+        "Simple average of all rates"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-missing-rates-trace-first",
+      "lesson": "py-missing-rates",
+      "topic": "Compare missing percentages and peso exposure",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(100*pd.Series([\"A\",None,\"B\",\"C\"]).isna().mean())",
+      "source": "import pandas as pd\nprint(100*pd.Series([\"A\",None,\"B\",\"C\"]).isna().mean())",
+      "answer": "25.0",
+      "explanation": "The mean of a fully observed Boolean mask is its fraction True."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Calculate field, subgroup and amount coverage with clearly labeled denominators.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"id\":[\"C9\",None,None],\"mode\":[\"card\",\"guest\",\"failed\"],\"php\":[200,500,100]})\nafter=before.copy()\nafter[\"required\"]=before[\"mode\"].isin([\"card\",\"failed\"])\nafter[\"gap\"]=after[\"required\"] & before[\"id\"].isna()\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"id\":[\"C9\",None,None],\"mode\":[\"card\",\"guest\",\"failed\"],\"php\":[200,500,100]})\nafter=before.copy()\nafter[\"required\"]=before[\"mode\"].isin([\"card\",\"failed\"])\nafter[\"gap\"]=after[\"required\"] & before[\"id\"].isna()\nprint(round(100*before[\"id\"].isna().mean(),1),100*after[\"gap\"].sum()/after[\"required\"].sum())",
+      "result": "66.7 50.0",
+      "why": "Use the mean of Boolean flags for all receipts and a count ratio for the two confirmed attempts.",
+      "expected": "Compare with 66.7 50.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Missing percentage = 100 × missing count ÷ total count. For an eligible rate, restrict both counts to expected captures. Peso exposure = 100 × value of unresolved eligible receipts ÷ all eligible pesos.",
+      "hints": [
+        "A denominator is the base being compared. Exposure is the value affected by uncertainty. An eligible record is one that should carry the measured field.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"id\":[\"C9\",None,None],\"mode\":[\"card\",\"guest\",\"failed\"],\"php\":[200,500,100]})\nafter=before.____()\nafter[\"required\"]=before[\"mode\"].isin([\"card\",\"failed\"])\nafter[\"gap\"]=after[\"required\"] & before[\"id\"].isna()\nprint(round(100*before[\"id\"].isna().mean(),1),100*after[\"gap\"].sum()/after[\"required\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "For IDs A, None, B and C compute the percentage missing.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(100*pd.Series([\"A\",None,\"B\",\"C\"]).isna().mean())",
+      "result": "25.0",
+      "why": "The mean of a fully observed Boolean mask is its fraction True.",
+      "expected": "Compare with 25.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Missing percentage = 100 × missing count ÷ total count. For an eligible rate, restrict both counts to expected captures. Peso exposure = 100 × value of unresolved eligible receipts ÷ all eligible pesos.",
+      "hints": [
+        "The mean of a fully observed Boolean mask is its fraction True.",
+        "Use isna() and check the inputs against the formula.",
+        "import pandas as pd\nprint(100*pd.Series([\"A\",None,\"B\",\"C\"]).____().mean())"
+      ]
+    },
+    "second": {
+      "problem": "With one failed scan worth 400 pesos among two attempts totaling 500 pesos, compute value exposure as a percentage.",
+      "starter": "",
+      "solution": "print(100*400/500)",
+      "result": "80.0",
+      "why": "Use the same unit in numerator and denominator.",
+      "expected": "Compare with 80.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Missing percentage = 100 × missing count ÷ total count. For an eligible rate, restrict both counts to expected captures. Peso exposure = 100 × value of unresolved eligible receipts ÷ all eligible pesos.",
+      "hints": [
+        "Use the same unit in numerator and denominator.",
+        "Use print() and check the inputs against the formula.",
+        "____(100*400/500)"
+      ]
+    },
+    "third": {
+      "problem": "Handle a guest-only day with no expected scans. Display unavailable if a rate cannot be calculated.",
+      "starter": "",
+      "solution": "attempts=0\nfailed=0\nprint(100*failed/attempts if attempts else \"unavailable\")",
+      "result": "unavailable",
+      "why": "No attempts means no measured reliability.",
+      "expected": "Compare with unavailable. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Missing percentage = 100 × missing count ÷ total count. For an eligible rate, restrict both counts to expected captures. Peso exposure = 100 × value of unresolved eligible receipts ÷ all eligible pesos.",
+      "hints": [
+        "No attempts means no measured reliability.",
+        "Use print() and check the inputs against the formula.",
+        "attempts=0\nfailed=0\n____(100*failed/attempts if attempts else \"unavailable\")"
+      ]
+    },
+    "challenge": {
+      "problem": "A branch has 1 failure in 2 attempts and another has 1 in 8. Print the simple mean of branch percentages and the pooled rate.",
+      "starter": "",
+      "solution": "print((50+12.5)/2,100*(1+1)/(2+8))",
+      "result": "31.25 20.0",
+      "why": "The pooled rate gives equal weight to attempts while the simple mean weights branches equally.",
+      "expected": "Compare with 31.25 20.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Missing percentage = 100 × missing count ÷ total count. For an eligible rate, restrict both counts to expected captures. Peso exposure = 100 × value of unresolved eligible receipts ÷ all eligible pesos.",
+      "hints": [
+        "The pooled rate gives equal weight to attempts while the simple mean weights branches equally.",
+        "Use print() and check the inputs against the formula.",
+        "____((50+12.5)/2,100*(1+1)/(2+8))"
+      ]
+    },
+    "debug": {
+      "problem": "A desk had three required captures and two guests. One required capture failed. Report the failure percentage to one decimal place. Diagnose the faulty expression and repair it.",
+      "starter": "print(round(100*1/5,1))",
+      "solution": "print(round(100*1/3,1))",
+      "result": "33.3",
+      "why": "Including guests dilutes the scanner failure rate. Restrict both counts to expected captures.",
+      "expected": "Observed 20.0. Expected 33.3. Explain the difference.",
+      "alternative": "Check one source row by hand. Missing percentage = 100 × missing count ÷ total count. For an eligible rate, restrict both counts to expected captures. Peso exposure = 100 × value of unresolved eligible receipts ÷ all eligible pesos.",
+      "hints": [
+        "Missing percentage = 100 × missing count ÷ total count. For an eligible rate, restrict both counts to expected captures. Peso exposure = 100 × value of unresolved eligible receipts ÷ all eligible pesos.",
+        "Use round() and check the inputs against the formula.",
+        "print(____(100*1/3,1))"
+      ]
+    },
+    "business": {
+      "problem": "Does a 66.7% blank field rate mean two thirds of attempted card scans failed? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"mode\":[\"card\",\"guest\",\"failed\"],\"php\":[200,500,100]})\nbase=d.loc[d[\"mode\"].isin([\"card\",\"failed\"]),\"php\"].sum()\nrisk=d.loc[d[\"mode\"]==\"failed\",\"php\"].sum()\nprint(round(100*risk/base,1) if base>0 else \"unavailable\")",
+      "result": "33.3",
+      "why": "No. Half of the two expected scans failed. One third of eligible pesos remain unresolved. Investigate the incident and collect a longer observation window before judging scanner reliability.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. Missing percentage = 100 × missing count ÷ total count. For an eligible rate, restrict both counts to expected captures. Peso exposure = 100 × value of unresolved eligible receipts ÷ all eligible pesos.",
+      "hints": [
+        "A denominator is the base being compared. Exposure is the value affected by uncertainty. An eligible record is one that should carry the measured field.",
+        "Use isin() and check the inputs against the formula.",
+        "import pandas as pd\nd=pd.DataFrame({\"mode\":[\"card\",\"guest\",\"failed\"],\"php\":[200,500,100]})\nbase=d.loc[d[\"mode\"].____([\"card\",\"failed\"]),\"php\"].sum()\nrisk=d.loc[d[\"mode\"]==\"failed\",\"php\"].sum()\nprint(round(100*risk/base,1) if base>0 else \"unavailable\")"
+      ]
+    }
+  },
+  "summary": "No. Half of the two expected scans failed. One third of eligible pesos remain unresolved. Investigate the incident and collect a longer observation window before judging scanner reliability.",
+  "tip": "Including guests dilutes the scanner failure rate. Restrict both counts to expected captures.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "id",
+        "mode",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "C9",
+            "card",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "",
+            "guest",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "",
+            "failed",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "id",
+        "mode",
+        "php",
+        "required",
+        "gap"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64",
+        "bool",
+        "bool"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "C9",
+            "card",
+            "200",
+            "True",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "",
+            "guest",
+            "500",
+            "False",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "",
+            "failed",
+            "100",
+            "True",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

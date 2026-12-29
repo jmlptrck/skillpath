@@ -1,0 +1,260 @@
+{
+  "slug": "model-pivot",
+  "title": "Link products and tags through a pivot",
+  "topic": "Link products and tags through a pivot",
+  "language": "php",
+  "minutes": 45,
+  "requires": "model-eager",
+  "goal": "Model a many-to-many association without duplicating either side.",
+  "intro": "One product can belong to several categories and each category can describe several products.",
+  "discussion": "Use an intermediate table with foreign keys for both records and a unique pair constraint. belongsToMany describes the relationship. attach inserts an association, detach removes a link, and sync replaces the set with the supplied IDs. A partial selection passed to sync may unintentionally remove other links. Confirm whether the caller intended replacement or addition. This small fixture gives the pivot name and keys explicitly.",
+  "terms": "A pivot table represents links. An association is one pair of record identifiers.",
+  "analogy": "An enrollment sheet lists each student and class combination without copying the full student record.",
+  "syntax": "Give the product its first tag through the pivot.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\necho $p->tags()->value(\"label\");",
+      "log": [
+        "Sale"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Give products and tags separate primary keys.",
+        "Prevent the same tag being linked twice to one product.",
+        "Map the tag records.",
+        "Name the link table and its two keys.",
+        "Create separate records before linking them.",
+        "Give the product its first tag through the pivot.",
+        "Read the linked tag through the relationship."
+      ],
+      "output": "Sale"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n$p->tags()->attach(2); echo $p->tags()->count();",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Give products and tags separate primary keys.",
+        "Prevent the same tag being linked twice to one product.",
+        "Map the tag records.",
+        "Name the link table and its two keys.",
+        "Create separate records before linking them.",
+        "Give the product its first tag through the pivot.",
+        "Add a second link without removing the first."
+      ],
+      "output": "2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Read the linked tag through the relationship.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\necho ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\necho $p->tags()->value(\"label\");",
+      "expected": "Sale",
+      "why": "Read the linked tag through the relationship.",
+      "hints": [
+        "A pivot table represents links. An association is one pair of record identifiers.",
+        "Read the linked tag through the relationship.",
+        "echo $p->tags()-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add a second link without removing the first."
+    },
+    "first": {
+      "problem": "Remove the first association and count tag records still in the database.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n$p->tags()->detach(1); echo Tag::count();",
+      "expected": "2",
+      "why": "Removing the pivot link keeps both tag definitions.",
+      "hints": [
+        "A pivot table represents links. An association is one pair of record identifiers.",
+        "Removing the pivot link keeps both tag definitions.",
+        "$p->tags()->detach(1…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add a second link without removing the first."
+    },
+    "second": {
+      "problem": "Replace the tag set with only Food and report the remaining label.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n$p->tags()->sync([2]); echo $p->tags()->value(\"label\");",
+      "expected": "Food",
+      "why": "Sync removes associations absent from its list.",
+      "hints": [
+        "A pivot table represents links. An association is one pair of record identifiers.",
+        "Sync removes associations absent from its list.",
+        "$p->tags()->sync([2]); echo…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add a second link without removing the first."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n$p->tags()->sync([2]); echo $p->tags()->count();",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n$p->tags()->syncWithoutDetaching([2]); echo $p->tags()->count();",
+      "expected": "2",
+      "why": "For an additive request, preserve existing links.",
+      "hints": [
+        "A pivot table represents links. An association is one pair of record identifiers.",
+        "For an additive request, preserve existing links.",
+        "$p->tags()->syncWithoutDetaching…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add a second link without removing the first."
+    },
+    "challenge": {
+      "problem": "Add Food without detaching, remove Sale, then count pivot rows.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n$p->tags()->syncWithoutDetaching([2]); $p->tags()->detach(1); echo DB::table(\"product_tag\")->count();",
+      "expected": "1",
+      "why": "There is only one remaining pair.",
+      "hints": [
+        "A pivot table represents links. An association is one pair of record identifiers.",
+        "There is only one remaining pair.",
+        "$p->tags()->syncWithoutDetaching([2]); $p->tags()-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Add a second link without removing the first."
+    }
+  },
+  "tip": "For an additive request, preserve existing links.",
+  "summary": "Use an intermediate table with foreign keys for both records and a unique pair constraint. Read the linked tag through the relationship.",
+  "questions": [
+    {
+      "prompt": "Which Eloquent relationship models shared tags?",
+      "answer": "belongsToMany",
+      "lesson": "model-pivot",
+      "topic": "Link products and tags through a pivot",
+      "difficulty": "Easy",
+      "explanation": "Products and tags can both participate repeatedly.",
+      "format": "choice",
+      "choices": [
+        "belongsToMany",
+        "hasOne"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-pivot-1"
+    },
+    {
+      "prompt": "What should a pivot row identify?",
+      "answer": "One linked pair",
+      "lesson": "model-pivot",
+      "topic": "Link products and tags through a pivot",
+      "difficulty": "Easy",
+      "explanation": "It connects records on two sides.",
+      "format": "choice",
+      "choices": [
+        "One linked pair",
+        "Every product price"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-pivot-2"
+    },
+    {
+      "prompt": "Which operation removes an association while preserving the tag?",
+      "answer": "detach",
+      "lesson": "model-pivot",
+      "topic": "Link products and tags through a pivot",
+      "difficulty": "Easy",
+      "explanation": "Detach targets the linking row.",
+      "format": "choice",
+      "choices": [
+        "detach",
+        "Delete the tag model"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-pivot-3"
+    },
+    {
+      "prompt": "What protects against repeating an identical pair?",
+      "answer": "Composite uniqueness",
+      "lesson": "model-pivot",
+      "topic": "Link products and tags through a pivot",
+      "difficulty": "Moderate",
+      "explanation": "The database rejects duplicates.",
+      "format": "choice",
+      "choices": [
+        "Composite uniqueness",
+        "Sorting links"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-pivot-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n$p->tags()->detach(1); echo Tag::count();",
+      "answer": "2",
+      "lesson": "model-pivot",
+      "topic": "Link products and tags through a pivot",
+      "difficulty": "Moderate",
+      "explanation": "Removing the pivot link keeps both tag definitions.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n$p->tags()->detach(1); echo Tag::count();",
+      "id": "model-pivot-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n$p->tags()->sync([2]); echo $p->tags()->value(\"label\");",
+      "answer": "Food",
+      "lesson": "model-pivot",
+      "topic": "Link products and tags through a pivot",
+      "difficulty": "Moderate",
+      "explanation": "Sync removes associations absent from its list.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n$p->tags()->sync([2]); echo $p->tags()->value(\"label\");",
+      "id": "model-pivot-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n$p->tags()->syncWithoutDetaching([2]); $p->tags()->detach(1); echo DB::table(\"product_tag\")->count();",
+      "answer": "1",
+      "lesson": "model-pivot",
+      "topic": "Link products and tags through a pivot",
+      "difficulty": "Moderate",
+      "explanation": "There is only one remaining pair.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n$p->tags()->syncWithoutDetaching([2]); $p->tags()->detach(1); echo DB::table(\"product_tag\")->count();",
+      "id": "model-pivot-7"
+    },
+    {
+      "prompt": "Link products and tags through a pivot · Which ending gives 2?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);",
+      "answer": "$p->tags()->syncWithoutDetaching([2]); echo $p->tags()->count();",
+      "lesson": "model-pivot",
+      "topic": "Link products and tags through a pivot",
+      "difficulty": "Hard",
+      "explanation": "For an additive request, preserve existing links.",
+      "format": "choice",
+      "choices": [
+        "$p->tags()->syncWithoutDetaching([2]); echo $p->tags()->count();",
+        "$p->tags()->sync([2]); echo $p->tags()->count();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-pivot-8"
+    },
+    {
+      "prompt": "Supply the missing token for output Sale. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\necho $p->____()->value(\"label\");",
+      "answer": "tags",
+      "lesson": "model-pivot",
+      "topic": "Link products and tags through a pivot",
+      "difficulty": "Hard",
+      "explanation": "Read the linked tag through the relationship.",
+      "format": "text",
+      "id": "model-pivot-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE products(id INTEGER PRIMARY KEY)\"); DB::statement(\"CREATE TABLE tags(id INTEGER PRIMARY KEY, label TEXT)\");\nDB::statement(\"CREATE TABLE product_tag(product_id INTEGER NOT NULL REFERENCES products(id), tag_id INTEGER NOT NULL REFERENCES tags(id), UNIQUE(product_id,tag_id))\");\nclass Tag extends Model { public $timestamps=false; }\nclass Product extends Model { public $timestamps=false; public function tags(){return $this->belongsToMany(Tag::class,\"product_tag\",\"product_id\",\"tag_id\");} }\nDB::statement(\"INSERT INTO products VALUES(1)\"); DB::statement(\"INSERT INTO tags VALUES(1,'Sale'),(2,'Food')\");\n$p=Product::findOrFail(1); $p->tags()->attach(1);\n$p->tags()->attach(2); echo $p->tags()->____();",
+      "answer": "count",
+      "lesson": "model-pivot",
+      "topic": "Link products and tags through a pivot",
+      "difficulty": "Hard",
+      "explanation": "Add a second link without removing the first.",
+      "format": "text",
+      "id": "model-pivot-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "echo $p->tags()->value(\"label\");",
+    "Sale"
+  ]
+}

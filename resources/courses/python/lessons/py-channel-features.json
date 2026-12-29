@@ -1,0 +1,407 @@
+{
+  "slug": "py-channel-features",
+  "title": "Design an explicit mapping and a reusable business rule",
+  "topic": "Design an explicit mapping and a reusable business rule",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-line-economics",
+  "goal": "Translate channel codes and derive a review tier with a small custom function.",
+  "intro": "A shop ships online orders and handles pickup at the counter. An approved rule sends orders of ₱500 or more for a second packing check. Channel aliases changed last month.",
+  "discussion": "Use replace for a specific spelling correction and map to assign official names. Test for unknown codes before releasing labels. A custom function is useful when the rule has several branches or will be shared with another report. For large numeric columns use a vectorized comparison when possible. Write boundary tests for the exact threshold and decide what missing inputs mean first.",
+  "terms": "A feature is a derived measurement or category. An argument supplies a value to a function. A threshold separates decisions.",
+  "analogy": "A sorting desk checks the printed destination and applies an independent inspection sticker.",
+  "syntax": "Pass the function itself to apply. Pandas supplies each amount. Calling tier() with no argument would fail before any row was processed.",
+  "manual": "WEB and W both become Online. The ₱499 ticket remains routine. The ₱500 and ₱700 tickets enter review, so 2 of 3 need a second check.",
+  "decision": "Should an online label alone trigger the packing check?",
+  "summary": "Base review on the approved amount boundary. One online ticket qualifies and the pickup ticket qualifies too. Confirm new channel codes separately.",
+  "tip": "A strict comparison excludes the exact ₱500 case. Test the threshold and its neighbors.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "replace",
+    "map",
+    "apply",
+    "print",
+    "tolist",
+    "sum",
+    "equals",
+    "len",
+    "tier",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(after[\"check\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Change just the approved alias and preserve other codes.",
+        "Translate the normalized codes. A missing result requires review.",
+        "Define a function accepting one confirmed numeric ticket amount.",
+        "Return the chosen label, including equality at the boundary.",
+        "Pass the function itself to apply. Pandas supplies each amount. Calling tier() with no argument would fail before any row was processed.",
+        "Inspect the two values on either side of the rule."
+      ],
+      "output": "['routine', 'review', 'review']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(after.loc[after[\"check\"]==\"review\",\"channel\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Change just the approved alias and preserve other codes.",
+        "Translate the normalized codes. A missing result requires review.",
+        "Define a function accepting one confirmed numeric ticket amount.",
+        "Return the chosen label, including equality at the boundary.",
+        "Pass the function itself to apply. Pandas supplies each amount. Calling tier() with no argument would fail before any row was processed.",
+        "Check whether flagged work spans multiple channels."
+      ],
+      "output": "['Online', 'Pickup']"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Translate channel codes and derive a review tier with a small custom function.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\n____\nprint(after[\"check\"].tolist())",
+      "expected": "Check your result against ['routine', 'review', 'review']. Explain what changed and what stayed the same.",
+      "hints": [
+        "A feature is a derived measurement or category. An argument supplies a value to a function. A threshold separates decisions.",
+        "Try replace(). text.replace(old,new,count) makes literal substitutions up to count times.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = ____\nprint(after[\"check\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(after[\"check\"].tolist())",
+      "result": "['routine', 'review', 'review']",
+      "why": "Pass the function itself to apply. Pandas supplies each amount. Calling tier() with no argument would fail before any row was processed.",
+      "alternative": "Check whether flagged work spans multiple channels."
+    },
+    "first": {
+      "problem": "Count tickets in the normalized Online channel.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Two aliases share a channel.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint((after[\"channel\"]==\"Online\").____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint((after[\"channel\"]==\"Online\").sum())",
+      "result": "2",
+      "why": "Two aliases share a channel.",
+      "alternative": "WEB and W both become Online. The ₱499 ticket remains routine. The ₱500 and ₱700 tickets enter review, so 2 of 3 need a second check."
+    },
+    "second": {
+      "problem": "Check that the derived review mask matches a direct amount comparison.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Independent implementations should agree at the boundary.",
+        "Try equals(). a.equals(b) checks a table or Series against another including labels and value types.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint((after[\"check\"]==\"review\").____(before[\"php\"]>=500))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint((after[\"check\"]==\"review\").equals(before[\"php\"]>=500))",
+      "result": "True",
+      "why": "Independent implementations should agree at the boundary.",
+      "alternative": "WEB and W both become Online. The ₱499 ticket remains routine. The ₱500 and ₱700 tickets enter review, so 2 of 3 need a second check."
+    },
+    "third": {
+      "problem": "Sum the pesos subject to a second check.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(____)",
+      "expected": "Check your result against 1200. Explain what changed and what stayed the same.",
+      "hints": [
+        "Filter by the derived tier before summing.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(after.____[after[\"check\"]==\"review\",\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(after.loc[after[\"check\"]==\"review\",\"php\"].sum())",
+      "result": "1200",
+      "why": "Filter by the derived tier before summing.",
+      "alternative": "WEB and W both become Online. The ₱499 ticket remains routine. The ₱500 and ₱700 tickets enter review, so 2 of 3 need a second check."
+    },
+    "challenge": {
+      "problem": "Test the reusable rule for ₱501.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(____)",
+      "expected": "Check your result against review. Explain what changed and what stayed the same.",
+      "hints": [
+        "A value above the threshold qualifies.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(tier(501) if len(a____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(tier(501) if len(after) else \"empty\")",
+      "result": "review",
+      "why": "A value above the threshold qualifies.",
+      "alternative": "WEB and W both become Online. The ₱499 ticket remains routine. The ₱500 and ₱700 tickets enter review, so 2 of 3 need a second check."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Translate channel codes and derive a review tier with a small custom function.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(lambda amount: \"review\" if amount>500 else \"routine\")\nprint(after[\"check\"].tolist())",
+      "expected": "Observed ['routine', 'routine', 'review']. Expected ['routine', 'review', 'review']. Identify the cause and explain the business risk.",
+      "hints": [
+        "A feature is a derived measurement or category. An argument supplies a value to a function. A threshold separates decisions.",
+        "Try replace(). text.replace(old,new,count) makes literal substitutions up to count times.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\n____\nprint(after[\"check\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(after[\"check\"].tolist())",
+      "result": "['routine', 'review', 'review']",
+      "why": "A strict comparison excludes the exact ₱500 case. Test the threshold and its neighbors.",
+      "alternative": "Pass the function itself to apply. Pandas supplies each amount. Calling tier() with no argument would fail before any row was processed."
+    },
+    "business": {
+      "problem": "Should an online label alone trigger the packing check? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Check whether flagged work spans multiple channels.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(after.loc[after[\"check\"]==\"review\",\"channel\"].tolist())",
+      "result": "['Online', 'Pickup']",
+      "why": "Base review on the approved amount boundary. One online ticket qualifies and the pickup ticket qualifies too. Confirm new channel codes separately.",
+      "alternative": "WEB and W both become Online. The ₱499 ticket remains routine. The ₱500 and ₱700 tickets enter review, so 2 of 3 need a second check."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-channel-features-1",
+      "lesson": "py-channel-features",
+      "topic": "Design an explicit mapping and a reusable business rule",
+      "prompt": "Which operation changes WEB while preserving unmatched codes?",
+      "answer": "replace",
+      "explanation": "A replacement targets a known alias.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "replace",
+        "mean"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-channel-features-2",
+      "lesson": "py-channel-features",
+      "topic": "Design an explicit mapping and a reusable business rule",
+      "prompt": "In def tier(amount), what is the parameter name? Enter the exact Python identifier.",
+      "answer": "amount",
+      "explanation": "amount is the parameter in the definition. In tier(500), the argument supplied to that parameter is 500.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-channel-features-3",
+      "lesson": "py-channel-features",
+      "topic": "Design an explicit mapping and a reusable business rule",
+      "prompt": "Does ₱500 qualify for review?",
+      "answer": "Yes",
+      "explanation": "The comparator includes equality.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-channel-features-4",
+      "lesson": "py-channel-features",
+      "topic": "Design an explicit mapping and a reusable business rule",
+      "prompt": "Which channels have tickets awaiting review?",
+      "answer": "Online · Pickup",
+      "explanation": "The second and third records qualify.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Online",
+        "Pickup",
+        "Wholesale"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Online",
+        "Pickup"
+      ]
+    },
+    {
+      "id": "py-channel-features-5",
+      "lesson": "py-channel-features",
+      "topic": "Design an explicit mapping and a reusable business rule",
+      "prompt": "How many tickets remain routine?",
+      "answer": "1",
+      "explanation": "Only 499 is below the cutoff.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-channel-features-6",
+      "lesson": "py-channel-features",
+      "topic": "Design an explicit mapping and a reusable business rule",
+      "prompt": "Why pass tier without parentheses?",
+      "answer": "apply needs a callable",
+      "explanation": "The method calls the function per value.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "apply needs a callable",
+        "It converts text into numbers"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-channel-features-7",
+      "lesson": "py-channel-features",
+      "topic": "Design an explicit mapping and a reusable business rule",
+      "prompt": "For a Series mapped with an ordinary dictionary and no default, what happens to an unknown nonmissing code?",
+      "answer": "A missing result",
+      "explanation": "The unmapped result is missing. Keep a flag for unknown codes so they remain distinct from original blanks.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "A missing result",
+        "A guaranteed valid channel"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-channel-features-8",
+      "lesson": "py-channel-features",
+      "topic": "Design an explicit mapping and a reusable business rule",
+      "prompt": "Which test distinguishes greater-than from greater-or-equal?",
+      "answer": "Exactly 500",
+      "explanation": "Equality reveals the difference.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Exactly 500",
+        "Only 900"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-channel-features-trace-first",
+      "lesson": "py-channel-features",
+      "topic": "Design an explicit mapping and a reusable business rule",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint((after[\"channel\"]==\"Online\").sum())",
+      "answer": "2",
+      "explanation": "Two aliases share a channel.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint((after[\"channel\"]==\"Online\").sum())"
+    },
+    {
+      "id": "py-channel-features-trace-third",
+      "lesson": "py-channel-features",
+      "topic": "Design an explicit mapping and a reusable business rule",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(after.loc[after[\"check\"]==\"review\",\"php\"].sum())",
+      "answer": "1200",
+      "explanation": "Filter by the derived tier before summing.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"code\":[\"WEB\",\"W\",\"P\"],\"php\":[499,500,700]})\nafter = before.copy()\ncodes = before[\"code\"].replace({\"WEB\":\"W\"})\nafter[\"channel\"] = codes.map({\"W\":\"Online\",\"P\":\"Pickup\"})\ndef tier(amount):\n    return \"review\" if amount>=500 else \"routine\"\nafter[\"check\"] = before[\"php\"].apply(tier)\nprint(after.loc[after[\"check\"]==\"review\",\"php\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "code",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "WEB",
+            "499"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "W",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "P",
+            "700"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "code",
+        "php",
+        "channel",
+        "check"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "object",
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "WEB",
+            "499",
+            "Online",
+            "routine"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "W",
+            "500",
+            "Online",
+            "review"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "P",
+            "700",
+            "Pickup",
+            "review"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "slug": "oop-contracts",
+  "title": "Swap pricing rules with interfaces",
+  "topic": "Swap pricing rules with interfaces",
+  "language": "php",
+  "minutes": 45,
+  "requires": "oop-inheritance",
+  "goal": "Use one contract for several discount policies.",
+  "intro": "A checkout runs both member promotions and regular sales without knowing every campaign name.",
+  "discussion": "An interface lists operations that implementers must provide. It has no discount formula of its own. Type the caller against that contract. Each class supplies a compatible public method and the caller can use a new policy without editing the checkout. Here intdiv discards the fractional part for nonnegative whole-peso prices. Agree on rounding before using this in production.",
+  "terms": "A contract describes required behavior. Polymorphism means different implementations respond to the same call.",
+  "analogy": "Different cash registers can print on the same paper size even if their internal mechanisms differ.",
+  "syntax": "The Price parameter accepts either implementation and delegates the calculation to pay.",
+  "examples": [
+    {
+      "code": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new Half(), 91);",
+      "log": [
+        "45"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Declare the signature without an implementation.",
+        "Keep the original amount.",
+        "Use integer division for the discounted charge.",
+        "The Price parameter accepts either implementation and delegates the calculation to pay.",
+        "Divide by two and discard the remainder under the stated policy."
+      ],
+      "output": "45"
+    },
+    {
+      "code": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new Regular(), 91);",
+      "log": [
+        "91"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Declare the signature without an implementation.",
+        "Keep the original amount.",
+        "Use integer division for the discounted charge.",
+        "The Price parameter accepts either implementation and delegates the calculation to pay.",
+        "Change the policy without changing the price input."
+      ],
+      "output": "91"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Divide by two and discard the remainder under the stated policy.",
+      "starter": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new Half(), ____",
+      "solution": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new Half(), 91);",
+      "expected": "45",
+      "why": "Divide by two and discard the remainder under the stated policy.",
+      "hints": [
+        "A contract describes required behavior. Polymorphism means different implementations respond to the same call.",
+        "Divide by two and discard the remainder under the stated policy.",
+        "echo charge(ne…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Change the policy without changing the price input."
+    },
+    "first": {
+      "problem": "Measure savings on an 81-peso purchase.",
+      "starter": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\n",
+      "solution": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new Regular(), 81) - charge(new Half(), 81);",
+      "expected": "41",
+      "why": "Savings are the regular charge less the rounded discounted amount.",
+      "hints": [
+        "A contract describes required behavior. Polymorphism means different implementations respond to the same call.",
+        "Savings are the regular charge less the rounded discounted amount.",
+        "echo charge(new Regular(), 8…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Change the policy without changing the price input."
+    },
+    "second": {
+      "problem": "Total one regular purchase at 30 and one half-price purchase at 40.",
+      "starter": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\n",
+      "solution": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new Regular(), 30) + charge(new Half(), 40);",
+      "expected": "50",
+      "why": "Policies can vary between calls.",
+      "hints": [
+        "A contract describes required behavior. Polymorphism means different implementations respond to the same call.",
+        "Policies can vary between calls.",
+        "echo charge(new Regular(), 3…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Change the policy without changing the price input."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new Regular(), 60);",
+      "solution": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new Half(), 60);",
+      "expected": "30",
+      "why": "Select the promotion object when the customer qualifies.",
+      "hints": [
+        "A contract describes required behavior. Polymorphism means different implementations respond to the same call.",
+        "Select the promotion object when the customer qualifies.",
+        "echo charge(ne…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Change the policy without changing the price input."
+    },
+    "challenge": {
+      "problem": "Introduce a complimentary policy that always charges zero. Demonstrate it on 120 pesos.",
+      "starter": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\n",
+      "solution": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\nclass Free implements Price { public function pay(int $n): int { return 0; } } echo charge(new Free(), 120);",
+      "expected": "0",
+      "why": "Keep the contract and change only the implementation.",
+      "hints": [
+        "A contract describes required behavior. Polymorphism means different implementations respond to the same call.",
+        "Keep the contract and change only the implementation.",
+        "class Free implements Price { public function pay(int …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Change the policy without changing the price input."
+    }
+  },
+  "tip": "Select the promotion object when the customer qualifies.",
+  "summary": "An interface lists operations that implementers must provide. Divide by two and discard the remainder under the stated policy.",
+  "questions": [
+    {
+      "prompt": "Which declaration specifies the pay signature without a body?",
+      "answer": "interface Price",
+      "lesson": "oop-contracts",
+      "topic": "Swap pricing rules with interfaces",
+      "difficulty": "Easy",
+      "explanation": "The interface defines the required method.",
+      "format": "choice",
+      "choices": [
+        "interface Price",
+        "class Regular"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-contracts-1"
+    },
+    {
+      "prompt": "Which keyword connects Half to Price?",
+      "answer": "implements",
+      "lesson": "oop-contracts",
+      "topic": "Swap pricing rules with interfaces",
+      "difficulty": "Easy",
+      "explanation": "A class implements an interface.",
+      "format": "choice",
+      "choices": [
+        "implements",
+        "extends"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-contracts-2"
+    },
+    {
+      "prompt": "Can new Price() instantiate this interface?",
+      "answer": "No",
+      "lesson": "oop-contracts",
+      "topic": "Swap pricing rules with interfaces",
+      "difficulty": "Easy",
+      "explanation": "Instantiate a concrete policy.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-contracts-3"
+    },
+    {
+      "prompt": "What does intdiv(7, 2) return?",
+      "answer": "3",
+      "lesson": "oop-contracts",
+      "topic": "Swap pricing rules with interfaces",
+      "difficulty": "Moderate",
+      "explanation": "Fractional parts truncate toward zero.",
+      "format": "text",
+      "id": "oop-contracts-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new Regular(), 81) - charge(new Half(), 81);",
+      "answer": "41",
+      "lesson": "oop-contracts",
+      "topic": "Swap pricing rules with interfaces",
+      "difficulty": "Moderate",
+      "explanation": "Savings are the regular charge less the rounded discounted amount.",
+      "format": "text",
+      "source": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new Regular(), 81) - charge(new Half(), 81);",
+      "id": "oop-contracts-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new Regular(), 30) + charge(new Half(), 40);",
+      "answer": "50",
+      "lesson": "oop-contracts",
+      "topic": "Swap pricing rules with interfaces",
+      "difficulty": "Moderate",
+      "explanation": "Policies can vary between calls.",
+      "format": "text",
+      "source": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new Regular(), 30) + charge(new Half(), 40);",
+      "id": "oop-contracts-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\nclass Free implements Price { public function pay(int $n): int { return 0; } } echo charge(new Free(), 120);",
+      "answer": "0",
+      "lesson": "oop-contracts",
+      "topic": "Swap pricing rules with interfaces",
+      "difficulty": "Moderate",
+      "explanation": "Keep the contract and change only the implementation.",
+      "format": "text",
+      "source": "<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\nclass Free implements Price { public function pay(int $n): int { return 0; } } echo charge(new Free(), 120);",
+      "id": "oop-contracts-7"
+    },
+    {
+      "prompt": "Swap pricing rules with interfaces · Which ending gives 30?\n<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }",
+      "answer": "echo charge(new Half(), 60);",
+      "lesson": "oop-contracts",
+      "topic": "Swap pricing rules with interfaces",
+      "difficulty": "Hard",
+      "explanation": "Select the promotion object when the customer qualifies.",
+      "format": "choice",
+      "choices": [
+        "echo charge(new Half(), 60);",
+        "echo charge(new Regular(), 60);"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-contracts-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 45. Keep the spelling used in the first worked example.\n<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new ____(), 91);",
+      "answer": "Half",
+      "lesson": "oop-contracts",
+      "topic": "Swap pricing rules with interfaces",
+      "difficulty": "Hard",
+      "explanation": "Divide by two and discard the remainder under the stated policy.",
+      "format": "text",
+      "id": "oop-contracts-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 91. Keep the spelling used in the second worked example.\n<?php\ninterface Price { public function pay(int $n): int; }\nclass Regular implements Price { public function pay(int $n): int { return $n; } }\nclass Half implements Price { public function pay(int $n): int { return intdiv($n, 2); } }\nfunction charge(Price $rule, int $n): int { return $rule->pay($n); }\necho charge(new ____(), 91);",
+      "answer": "Regular",
+      "lesson": "oop-contracts",
+      "topic": "Swap pricing rules with interfaces",
+      "difficulty": "Hard",
+      "explanation": "Change the policy without changing the price input.",
+      "format": "text",
+      "id": "oop-contracts-10"
+    }
+  ],
+  "flow": [
+    "interface Price",
+    "echo charge(new Half(), 91);",
+    "45"
+  ]
+}

@@ -1,0 +1,405 @@
+{
+  "slug": "py-kpi-contract",
+  "title": "Write an auditable KPI definition",
+  "topic": "Write an auditable KPI definition",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-campaign-lift",
+  "goal": "Specify the scope, numerator, denominator and response for an operational KPI.",
+  "intro": "A logistics director wants at least 90% on-time delivery for orders due this week. The owner is the dispatch lead. All four orders in scope have reached their due time. A cancelled order is excluded under an approved rule. A missing completion scan requires review.",
+  "discussion": "Define one eligible order and count it once. Freeze a due-date cohort, measurement cutoff, data source and responsible person. Publish both performance and evidence coverage. A known late delivery and a missing scan demand different actions. Show a conservative and optimistic bound before deciding what can be concluded, then schedule a reconciliation deadline.",
+  "terms": "On-time share = confirmed on-time ÷ eligible orders for the conservative bound. Optimistic bound adds all unresolved cases to the numerator. Coverage = known outcomes ÷ eligible orders. Multiply ratios by 100 for percentages.",
+  "analogy": "Report exam results with a count of unmarked papers. The final pass rate cannot be known exactly while marks are pending.",
+  "syntax": "Track unresolved evidence separately. Validate the permitted status vocabulary before computing bounds on a new export.",
+  "manual": "Three orders qualify. One arrived on time, one was late and one lacks a scan. Lower bound = 1÷3 ≈ 33.3%. Upper bound = 2÷3 ≈ 66.7%. Coverage = 2÷3 ≈ 66.7%. Neither extreme reaches 90%.",
+  "decision": "Can dispatch wait for the missing scan before addressing performance?",
+  "summary": "Investigate the confirmed delay now. Even the optimistic bound misses the target. Assign the missing scan to operations for reconciliation and publish an updated KPI with a timestamp.",
+  "tip": "Late is a known outcome. Reclassifying it as pending misdirects the review even if the two counts happen to match.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "len",
+    "round",
+    "list",
+    "loc",
+    "mean",
+    "sum"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(after[\"pending\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Apply the signed-off exclusion rule to the entire due-date cohort.",
+        "Flag only verified successes.",
+        "Track unresolved evidence separately. Validate the permitted status vocabulary before computing bounds on a new export.",
+        "Locate the eligible order still awaiting evidence."
+      ],
+      "output": "[False, False, True]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(round(100*(after[\"confirmed\"].sum()+after[\"pending\"].sum())/len(after),1))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Apply the signed-off exclusion rule to the entire due-date cohort.",
+        "Flag only verified successes.",
+        "Track unresolved evidence separately. Validate the permitted status vocabulary before computing bounds on a new export.",
+        "Calculate the best possible percentage if every unresolved record succeeds."
+      ],
+      "output": "66.7"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Specify the scope, numerator, denominator and response for an operational KPI.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\n____\nprint(after[\"pending\"].tolist())",
+      "expected": "Check your result against [False, False, True]. Explain what changed and what stayed the same.",
+      "hints": [
+        "On-time share = confirmed on-time ÷ eligible orders for the conservative bound. Optimistic bound adds all unresolved cases to the numerator. Coverage = known outcomes ÷ eligible orders. Multiply ratios by 100 for percentages.",
+        "Try list(). Use list(items) to collect an iterable.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = ____\nprint(after[\"pending\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(after[\"pending\"].tolist())",
+      "result": "[False, False, True]",
+      "why": "Track unresolved evidence separately. Validate the permitted status vocabulary before computing bounds on a new export.",
+      "alternative": "Calculate the best possible percentage if every unresolved record succeeds."
+    },
+    "first": {
+      "problem": "Count eligible orders.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(____)",
+      "expected": "Check your result against 3. Explain what changed and what stayed the same.",
+      "hints": [
+        "Exclude only confirmed cancellations under this policy.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(len(a____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(len(after))",
+      "result": "3",
+      "why": "Exclude only confirmed cancellations under this policy.",
+      "alternative": "Three orders qualify. One arrived on time, one was late and one lacks a scan. Lower bound = 1÷3 ≈ 33.3%. Upper bound = 2÷3 ≈ 66.7%. Coverage = 2÷3 ≈ 66.7%. Neither extreme reaches 90%."
+    },
+    "second": {
+      "problem": "Find the conservative percentage to one decimal.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(____)",
+      "expected": "Check your result against 33.3. Explain what changed and what stayed the same.",
+      "hints": [
+        "Divide confirmed successes by all eligible records.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(round(100*after[\"confirmed\"].____(),1))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(round(100*after[\"confirmed\"].mean(),1))",
+      "result": "33.3",
+      "why": "Divide confirmed successes by all eligible records.",
+      "alternative": "Three orders qualify. One arrived on time, one was late and one lacks a scan. Lower bound = 1÷3 ≈ 33.3%. Upper bound = 2÷3 ≈ 66.7%. Coverage = 2÷3 ≈ 66.7%. Neither extreme reaches 90%."
+    },
+    "third": {
+      "problem": "Identify orders requiring scan reconciliation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(____)",
+      "expected": "Check your result against ['C']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Filter pending cases without mixing in confirmed failures.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(after.____[after[\"pending\"],\"order\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(after.loc[after[\"pending\"],\"order\"].tolist())",
+      "result": "['C']",
+      "why": "Filter pending cases without mixing in confirmed failures.",
+      "alternative": "Three orders qualify. One arrived on time, one was late and one lacks a scan. Lower bound = 1÷3 ≈ 33.3%. Upper bound = 2÷3 ≈ 66.7%. Coverage = 2÷3 ≈ 66.7%. Neither extreme reaches 90%."
+    },
+    "challenge": {
+      "problem": "Report coverage as a percentage to one decimal.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(____)",
+      "expected": "Check your result against 66.7. Explain what changed and what stayed the same.",
+      "hints": [
+        "Count known outcomes among eligible orders.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(round(100*(~after[\"pending\"]).____(),1))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(round(100*(~after[\"pending\"]).mean(),1))",
+      "result": "66.7",
+      "why": "Count known outcomes among eligible orders.",
+      "alternative": "Three orders qualify. One arrived on time, one was late and one lacks a scan. Lower bound = 1÷3 ≈ 33.3%. Upper bound = 2÷3 ≈ 66.7%. Coverage = 2÷3 ≈ 66.7%. Neither extreme reaches 90%."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Specify the scope, numerator, denominator and response for an operational KPI.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"late\"\nprint(after[\"pending\"].tolist())",
+      "expected": "Observed [False, True, False]. Expected [False, False, True]. Identify the cause and explain the business risk.",
+      "hints": [
+        "On-time share = confirmed on-time ÷ eligible orders for the conservative bound. Optimistic bound adds all unresolved cases to the numerator. Coverage = known outcomes ÷ eligible orders. Multiply ratios by 100 for percentages.",
+        "Try list(). Use list(items) to collect an iterable.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\n____\nprint(after[\"pending\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(after[\"pending\"].tolist())",
+      "result": "[False, False, True]",
+      "why": "Late is a known outcome. Reclassifying it as pending misdirects the review even if the two counts happen to match.",
+      "alternative": "Track unresolved evidence separately. Validate the permitted status vocabulary before computing bounds on a new export."
+    },
+    "business": {
+      "problem": "Can dispatch wait for the missing scan before addressing performance? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Calculate the best possible percentage if every unresolved record succeeds.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(round(100*(after[\"confirmed\"].sum()+after[\"pending\"].sum())/len(after),1))",
+      "result": "66.7",
+      "why": "Investigate the confirmed delay now. Even the optimistic bound misses the target. Assign the missing scan to operations for reconciliation and publish an updated KPI with a timestamp.",
+      "alternative": "Three orders qualify. One arrived on time, one was late and one lacks a scan. Lower bound = 1÷3 ≈ 33.3%. Upper bound = 2÷3 ≈ 66.7%. Coverage = 2÷3 ≈ 66.7%. Neither extreme reaches 90%."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-kpi-contract-1",
+      "lesson": "py-kpi-contract",
+      "topic": "Write an auditable KPI definition",
+      "prompt": "A weekly delivery KPI assigns follow-up to the person leading dispatch. Who owns the weekly response?",
+      "answer": "Dispatch lead",
+      "explanation": "The dispatch lead coordinates an investigation and reports back after a breach.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Dispatch lead",
+        "The analyst maintaining the chart"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-kpi-contract-2",
+      "lesson": "py-kpi-contract",
+      "topic": "Write an auditable KPI definition",
+      "prompt": "The order log shows A on time, B late, C unknown and D cancelled. How many orders were cancelled?",
+      "answer": "1",
+      "explanation": "D is excluded by the approved policy.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-kpi-contract-3",
+      "lesson": "py-kpi-contract",
+      "topic": "Write an auditable KPI definition",
+      "prompt": "The director requires at least nine in ten eligible orders to arrive on time. What is the target percentage?",
+      "answer": "90",
+      "explanation": "9 ÷ 10 × 100 = 90%. Establish the target before examining weekly results.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-kpi-contract-4",
+      "lesson": "py-kpi-contract",
+      "topic": "Write an auditable KPI definition",
+      "prompt": "Which elements belong in a KPI definition?",
+      "answer": "Eligibility rule · Measurement cutoff",
+      "explanation": "The population and observation time determine meaning.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Eligibility rule",
+        "Measurement cutoff",
+        "Random chart order"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Eligibility rule",
+        "Measurement cutoff"
+      ]
+    },
+    {
+      "id": "py-kpi-contract-5",
+      "lesson": "py-kpi-contract",
+      "topic": "Write an auditable KPI definition",
+      "prompt": "Is the late delivery unresolved?",
+      "answer": "No",
+      "explanation": "Its outcome is known.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-kpi-contract-6",
+      "lesson": "py-kpi-contract",
+      "topic": "Write an auditable KPI definition",
+      "prompt": "The order log shows A on time, B late, C unknown and D cancelled. Which order code has a missing scan?",
+      "answer": "C",
+      "explanation": "Its status is unknown.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-kpi-contract-7",
+      "lesson": "py-kpi-contract",
+      "topic": "Write an auditable KPI definition",
+      "prompt": "Of three eligible deliveries one is on time, one late and one lacks a scan. Could a successful missing scan meet a 90% on-time target?",
+      "answer": "No",
+      "explanation": "Even in the best case only 2 ÷ 3 ≈ 66.7% qualify, so the target is out of reach.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-kpi-contract-8",
+      "lesson": "py-kpi-contract",
+      "topic": "Write an auditable KPI definition",
+      "prompt": "What does evidence coverage quantify?",
+      "answer": "Share of known outcomes",
+      "explanation": "Coverage measures completeness.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Share of known outcomes",
+        "Profit per order"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-kpi-contract-trace-first",
+      "lesson": "py-kpi-contract",
+      "topic": "Write an auditable KPI definition",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(len(after))",
+      "answer": "3",
+      "explanation": "Exclude only confirmed cancellations under this policy.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(len(after))"
+    },
+    {
+      "id": "py-kpi-contract-trace-third",
+      "lesson": "py-kpi-contract",
+      "topic": "Write an auditable KPI definition",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(after.loc[after[\"pending\"],\"order\"].tolist())",
+      "answer": "['C']",
+      "explanation": "Filter pending cases without mixing in confirmed failures.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"order\":list(\"ABCD\"),\"status\":[\"on time\",\"late\",\"unknown\",\"cancelled\"]})\nafter = before.copy()\nafter = before.loc[before[\"status\"]!=\"cancelled\"].copy()\nafter[\"confirmed\"] = after[\"status\"]==\"on time\"\nafter[\"pending\"] = after[\"status\"]==\"unknown\"\nprint(after.loc[after[\"pending\"],\"order\"].tolist())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "order",
+        "status"
+      ],
+      "types": [
+        "object",
+        "object"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "on time"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "late"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "unknown"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "cancelled"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "order",
+        "status",
+        "confirmed",
+        "pending"
+      ],
+      "types": [
+        "object",
+        "object",
+        "bool",
+        "bool"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "on time",
+            "True",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "late",
+            "False",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "unknown",
+            "False",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

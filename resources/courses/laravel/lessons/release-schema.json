@@ -1,0 +1,245 @@
+{
+  "slug": "release-schema",
+  "title": "Expand a schema safely",
+  "topic": "Expand a schema safely",
+  "language": "php",
+  "minutes": 45,
+  "requires": "release-config",
+  "goal": "Add an optional column while retaining existing rows.",
+  "intro": "Older checkout workers still write receipts during rollout.",
+  "discussion": "Start with an additive migration compatible with the old release. Back up and rehearse restoration first. Inspect migrate:status, review the SQL and run migrations once through the release process. Backfill in bounded batches, deploy readers and retire obsolete columns only after old writers leave. The in-memory table lets you compare counts before and after.",
+  "terms": "A backfill populates old records. Compatibility allows two versions to coexist.",
+  "analogy": "Add a blank column to a ledger before asking clerks to fill it.",
+  "syntax": "Record the control total and append an optional note.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\necho DB::table(\"slips\")->count();",
+      "log": [
+        "1"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use Laravel's database facade.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Create one existing receipt.",
+        "Record the control total and append an optional note.",
+        "Verify the original row survived."
+      ],
+      "output": "1"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\necho DB::table(\"slips\")->whereNull(\"note\")->count();",
+      "log": [
+        "1"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use Laravel's database facade.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Create one existing receipt.",
+        "Record the control total and append an optional note.",
+        "Old records need no immediate note."
+      ],
+      "output": "1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Verify the original row survived.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\necho ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\necho DB::table(\"slips\")->count();",
+      "expected": "1",
+      "why": "Verify the original row survived.",
+      "hints": [
+        "A backfill populates old records. Compatibility allows two versions to coexist.",
+        "Verify the original row survived.",
+        "echo DB::table(\"…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Old records need no immediate note."
+    },
+    "first": {
+      "problem": "Calculate total drift after migration.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\necho DB::table(\"slips\")->sum(\"amount\")-$old;",
+      "expected": "0",
+      "why": "Compare with the saved total.",
+      "hints": [
+        "A backfill populates old records. Compatibility allows two versions to coexist.",
+        "Compare with the saved total.",
+        "echo DB::table(\"slips\"…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Old records need no immediate note."
+    },
+    "second": {
+      "problem": "Insert an old-format row and count records.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\nDB::table(\"slips\")->insert([\"amount\"=>50]); echo DB::table(\"slips\")->count();",
+      "expected": "2",
+      "why": "The optional field preserves old writes.",
+      "hints": [
+        "A backfill populates old records. Compatibility allows two versions to coexist.",
+        "The optional field preserves old writes.",
+        "DB::table(\"slips\")->insert([\"amount\"=>…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Old records need no immediate note."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\necho DB::table(\"slips\")->count(\"note\");",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\necho DB::table(\"slips\")->count();",
+      "expected": "1",
+      "why": "Counting a nullable field omits the original receipt.",
+      "hints": [
+        "A backfill populates old records. Compatibility allows two versions to coexist.",
+        "Counting a nullable field omits the original receipt.",
+        "echo DB::table(\"…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Old records need no immediate note."
+    },
+    "challenge": {
+      "problem": "Backfill just the missing notes and print the original amount.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\nDB::table(\"slips\")->whereNull(\"note\")->update([\"note\"=>\"legacy\"]); echo DB::table(\"slips\")->where(\"note\",\"legacy\")->sum(\"amount\");",
+      "expected": "400",
+      "why": "Restrict the update and reconcile the cohort.",
+      "hints": [
+        "A backfill populates old records. Compatibility allows two versions to coexist.",
+        "Restrict the update and reconcile the cohort.",
+        "DB::table(\"slips\")->whereNull(\"note\")->update([\"note\"=>\"legacy\"])…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Old records need no immediate note."
+    }
+  },
+  "tip": "Counting a nullable field omits the original receipt.",
+  "summary": "Start with an additive migration compatible with the old release. Verify the original row survived.",
+  "questions": [
+    {
+      "prompt": "Which deployment change preserves old receipt inserts?",
+      "answer": "Nullable addition",
+      "lesson": "release-schema",
+      "topic": "Expand a schema safely",
+      "difficulty": "Easy",
+      "explanation": "Old code omits the new field.",
+      "format": "choice",
+      "choices": [
+        "Nullable addition",
+        "New required field without default"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-schema-1"
+    },
+    {
+      "prompt": "Which command reports outstanding Laravel migrations?",
+      "answer": "migrate:status",
+      "lesson": "release-schema",
+      "topic": "Expand a schema safely",
+      "difficulty": "Easy",
+      "explanation": "It compares files with recorded migrations.",
+      "format": "choice",
+      "choices": [
+        "migrate:status",
+        "route:list"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-schema-2"
+    },
+    {
+      "prompt": "What is a backfill?",
+      "answer": "Populate existing records",
+      "lesson": "release-schema",
+      "topic": "Expand a schema safely",
+      "difficulty": "Easy",
+      "explanation": "Existing records predate the new column.",
+      "format": "choice",
+      "choices": [
+        "Populate existing records",
+        "Empty the table"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-schema-3"
+    },
+    {
+      "prompt": "What is the expected drift in unchanged money totals?",
+      "answer": "0",
+      "lesson": "release-schema",
+      "topic": "Expand a schema safely",
+      "difficulty": "Moderate",
+      "explanation": "No amount was modified.",
+      "format": "text",
+      "id": "release-schema-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\necho DB::table(\"slips\")->sum(\"amount\")-$old;",
+      "answer": "0",
+      "lesson": "release-schema",
+      "topic": "Expand a schema safely",
+      "difficulty": "Moderate",
+      "explanation": "Compare with the saved total.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\necho DB::table(\"slips\")->sum(\"amount\")-$old;",
+      "id": "release-schema-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\nDB::table(\"slips\")->insert([\"amount\"=>50]); echo DB::table(\"slips\")->count();",
+      "answer": "2",
+      "lesson": "release-schema",
+      "topic": "Expand a schema safely",
+      "difficulty": "Moderate",
+      "explanation": "The optional field preserves old writes.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\nDB::table(\"slips\")->insert([\"amount\"=>50]); echo DB::table(\"slips\")->count();",
+      "id": "release-schema-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\nDB::table(\"slips\")->whereNull(\"note\")->update([\"note\"=>\"legacy\"]); echo DB::table(\"slips\")->where(\"note\",\"legacy\")->sum(\"amount\");",
+      "answer": "400",
+      "lesson": "release-schema",
+      "topic": "Expand a schema safely",
+      "difficulty": "Moderate",
+      "explanation": "Restrict the update and reconcile the cohort.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\nDB::table(\"slips\")->whereNull(\"note\")->update([\"note\"=>\"legacy\"]); echo DB::table(\"slips\")->where(\"note\",\"legacy\")->sum(\"amount\");",
+      "id": "release-schema-7"
+    },
+    {
+      "prompt": "Expand a schema safely · Which ending gives 1?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");",
+      "answer": "echo DB::table(\"slips\")->count();",
+      "lesson": "release-schema",
+      "topic": "Expand a schema safely",
+      "difficulty": "Hard",
+      "explanation": "Counting a nullable field omits the original receipt.",
+      "format": "choice",
+      "choices": [
+        "echo DB::table(\"slips\")->count();",
+        "echo DB::table(\"slips\")->count(\"note\");"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-schema-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 1. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\necho DB::____(\"slips\")->count();",
+      "answer": "table",
+      "lesson": "release-schema",
+      "topic": "Expand a schema safely",
+      "difficulty": "Hard",
+      "explanation": "Verify the original row survived.",
+      "format": "text",
+      "id": "release-schema-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 1. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE slips (id INTEGER PRIMARY KEY, amount INTEGER)\"); DB::table(\"slips\")->insert([\"amount\"=>400]);\n$old=DB::table(\"slips\")->sum(\"amount\"); DB::statement(\"ALTER TABLE slips ADD COLUMN note TEXT NULL\");\necho DB::table(\"slips\")->whereNull(\"note\")->____();",
+      "answer": "count",
+      "lesson": "release-schema",
+      "topic": "Expand a schema safely",
+      "difficulty": "Hard",
+      "explanation": "Old records need no immediate note.",
+      "format": "text",
+      "id": "release-schema-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo DB::table(\"slips\")->count();",
+    "1"
+  ]
+}

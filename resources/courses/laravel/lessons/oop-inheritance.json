@@ -1,0 +1,258 @@
+{
+  "slug": "oop-inheritance",
+  "title": "Specialize a base shipping rule",
+  "topic": "Specialize a base shipping rule",
+  "language": "php",
+  "minutes": 45,
+  "requires": "oop-composition",
+  "goal": "Extend a parent and override one method.",
+  "intro": "An express shipment follows the standard shipping rules with one surcharge.",
+  "discussion": "An express shipment is a shipment, so a child type can reuse the base calculation. Overriding replaces the inherited method for calls on a child instance. Use parent:: to invoke the original calculation deliberately. Match the public contract so existing callers can substitute either type. Prefer composition when you only need an interchangeable fee.",
+  "terms": "A parent provides inherited behavior. An override specializes it. Protected members are accessible inside related classes.",
+  "analogy": "A branch follows the standard rate sheet with a local supplement.",
+  "syntax": "Calling cost on Express selects the override.",
+  "examples": [
+    {
+      "code": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho $fast->cost();",
+      "log": [
+        "75"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Introduce the base type.",
+        "Expose the amount to subclasses without making it public.",
+        "Read the standard charge.",
+        "End the parent.",
+        "Declare a specialized shipment.",
+        "Reuse the parent implementation and add a surcharge.",
+        "End the child.",
+        "Calling cost on Express selects the override.",
+        "Start with fifty and add twenty-five."
+      ],
+      "output": "75"
+    },
+    {
+      "code": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho (new Shipment())->cost();",
+      "log": [
+        "50"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Introduce the base type.",
+        "Expose the amount to subclasses without making it public.",
+        "Read the standard charge.",
+        "End the parent.",
+        "Declare a specialized shipment.",
+        "Reuse the parent implementation and add a surcharge.",
+        "End the child.",
+        "Calling cost on Express selects the override.",
+        "An ordinary shipment keeps the base rule."
+      ],
+      "output": "50"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Start with fifty and add twenty-five.",
+      "starter": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho ____",
+      "solution": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho $fast->cost();",
+      "expected": "75",
+      "why": "Start with fifty and add twenty-five.",
+      "hints": [
+        "A parent provides inherited behavior. An override specializes it. Protected members are accessible inside related classes.",
+        "Start with fifty and add twenty-five.",
+        "echo $fas…"
+      ],
+      "alternative": "Use the second worked example as a comparison. An ordinary shipment keeps the base rule."
+    },
+    "first": {
+      "problem": "Report only the surcharge by comparing two quotes.",
+      "starter": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\n",
+      "solution": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho $fast->cost() - (new Shipment())->cost();",
+      "expected": "25",
+      "why": "Subtract the standard amount.",
+      "hints": [
+        "A parent provides inherited behavior. An override specializes it. Protected members are accessible inside related classes.",
+        "Subtract the standard amount.",
+        "echo $fast->cost() - (n…"
+      ],
+      "alternative": "Use the second worked example as a comparison. An ordinary shipment keeps the base rule."
+    },
+    "second": {
+      "problem": "Charge two express trips and one standard trip.",
+      "starter": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\n",
+      "solution": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho 2 * $fast->cost() + (new Shipment())->cost();",
+      "expected": "200",
+      "why": "The multiplier applies only to express trips.",
+      "hints": [
+        "A parent provides inherited behavior. An override specializes it. Protected members are accessible inside related classes.",
+        "The multiplier applies only to express trips.",
+        "echo 2 * $fast->cost() + …"
+      ],
+      "alternative": "Use the second worked example as a comparison. An ordinary shipment keeps the base rule."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho $fast->cost() + 25;",
+      "solution": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho $fast->cost();",
+      "expected": "75",
+      "why": "The override already adds the supplement.",
+      "hints": [
+        "A parent provides inherited behavior. An override specializes it. Protected members are accessible inside related classes.",
+        "The override already adds the supplement.",
+        "echo $fas…"
+      ],
+      "alternative": "Use the second worked example as a comparison. An ordinary shipment keeps the base rule."
+    },
+    "challenge": {
+      "problem": "Define a function accepting any Shipment and print the price for Express through it.",
+      "starter": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\n",
+      "solution": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\nfunction bill(Shipment $s): int { return $s->cost(); } echo bill($fast);",
+      "expected": "75",
+      "why": "Dispatch follows the actual object passed in.",
+      "hints": [
+        "A parent provides inherited behavior. An override specializes it. Protected members are accessible inside related classes.",
+        "Dispatch follows the actual object passed in.",
+        "function bill(Shipment $s): int { re…"
+      ],
+      "alternative": "Use the second worked example as a comparison. An ordinary shipment keeps the base rule."
+    }
+  },
+  "tip": "The override already adds the supplement.",
+  "summary": "An express shipment is a shipment, so a child type can reuse the base calculation. Start with fifty and add twenty-five.",
+  "questions": [
+    {
+      "prompt": "Which keyword specializes Shipment?",
+      "answer": "extends",
+      "lesson": "oop-inheritance",
+      "topic": "Specialize a base shipping rule",
+      "difficulty": "Easy",
+      "explanation": "The parent is a class.",
+      "format": "choice",
+      "choices": [
+        "extends",
+        "implements"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-inheritance-1"
+    },
+    {
+      "prompt": "Which expression inside the override runs the inherited calculation?",
+      "answer": "parent::cost()",
+      "lesson": "oop-inheritance",
+      "topic": "Specialize a base shipping rule",
+      "difficulty": "Easy",
+      "explanation": "Calling the override again would recurse.",
+      "format": "choice",
+      "choices": [
+        "parent::cost()",
+        "$this->cost()"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-inheritance-2"
+    },
+    {
+      "prompt": "Is Express usable as a Shipment argument?",
+      "answer": "Yes",
+      "lesson": "oop-inheritance",
+      "topic": "Specialize a base shipping rule",
+      "difficulty": "Easy",
+      "explanation": "It is a subtype of Shipment.",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-inheritance-3"
+    },
+    {
+      "prompt": "Who can read the protected base field here?",
+      "answer": "The child method",
+      "lesson": "oop-inheritance",
+      "topic": "Specialize a base shipping rule",
+      "difficulty": "Moderate",
+      "explanation": "Protected includes descendants.",
+      "format": "choice",
+      "choices": [
+        "The child method",
+        "An unrelated script"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-inheritance-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho $fast->cost() - (new Shipment())->cost();",
+      "answer": "25",
+      "lesson": "oop-inheritance",
+      "topic": "Specialize a base shipping rule",
+      "difficulty": "Moderate",
+      "explanation": "Subtract the standard amount.",
+      "format": "text",
+      "source": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho $fast->cost() - (new Shipment())->cost();",
+      "id": "oop-inheritance-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho 2 * $fast->cost() + (new Shipment())->cost();",
+      "answer": "200",
+      "lesson": "oop-inheritance",
+      "topic": "Specialize a base shipping rule",
+      "difficulty": "Moderate",
+      "explanation": "The multiplier applies only to express trips.",
+      "format": "text",
+      "source": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho 2 * $fast->cost() + (new Shipment())->cost();",
+      "id": "oop-inheritance-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\nfunction bill(Shipment $s): int { return $s->cost(); } echo bill($fast);",
+      "answer": "75",
+      "lesson": "oop-inheritance",
+      "topic": "Specialize a base shipping rule",
+      "difficulty": "Moderate",
+      "explanation": "Dispatch follows the actual object passed in.",
+      "format": "text",
+      "source": "<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\nfunction bill(Shipment $s): int { return $s->cost(); } echo bill($fast);",
+      "id": "oop-inheritance-7"
+    },
+    {
+      "prompt": "Specialize a base shipping rule · Which ending gives 75?\n<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();",
+      "answer": "echo $fast->cost();",
+      "lesson": "oop-inheritance",
+      "topic": "Specialize a base shipping rule",
+      "difficulty": "Hard",
+      "explanation": "The override already adds the supplement.",
+      "format": "choice",
+      "choices": [
+        "echo $fast->cost();",
+        "echo $fast->cost() + 25;"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-inheritance-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 75. Keep the spelling used in the first worked example.\n<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho $fast->____();",
+      "answer": "cost",
+      "lesson": "oop-inheritance",
+      "topic": "Specialize a base shipping rule",
+      "difficulty": "Hard",
+      "explanation": "Start with fifty and add twenty-five.",
+      "format": "text",
+      "id": "oop-inheritance-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 50. Keep the spelling used in the second worked example.\n<?php\nclass Shipment {\n    protected int $base = 50;\n    public function cost(): int { return $this->base; }\n}\nclass Express extends Shipment {\n    public function cost(): int { return parent::cost() + 25; }\n}\n$fast = new Express();\necho (new ____())->cost();",
+      "answer": "Shipment",
+      "lesson": "oop-inheritance",
+      "topic": "Specialize a base shipping rule",
+      "difficulty": "Hard",
+      "explanation": "An ordinary shipment keeps the base rule.",
+      "format": "text",
+      "id": "oop-inheritance-10"
+    }
+  ],
+  "flow": [
+    "class Shipment",
+    "echo $fast->cost();",
+    "75"
+  ]
+}

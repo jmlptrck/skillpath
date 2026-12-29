@@ -1,0 +1,355 @@
+{
+  "slug": "py-fanout",
+  "title": "Prevent inflated totals when two child tables meet",
+  "topic": "Prevent inflated totals when two child tables meet",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-right-outer",
+  "goal": "Reconcile split payments and order lines before joining them.",
+  "intro": "An order has two lines and two installments. Joining them on order number alone appears convenient. Finance notices that the report doubled both sales and cash.",
+  "discussion": "Sketch the grain of both inputs. One line can match every payment for that order, creating a Cartesian product within the key. Count expected pairs before merging. Aggregate each side independently to one record per order, then validate a one-to-one match. Compare original totals, output totals, unique keys and coverage. Do not use arbitrary deduplication to repair this error because equal installments may both be genuine.",
+  "terms": "Fan-out is multiplication of rows through multiple matches. A control total is an independently calculated amount that must survive the join.",
+  "analogy": "Pairing two shirts with two trousers produces four outfits even though only two shirts were purchased.",
+  "syntax": "Combine the two unique summaries. Outer coverage exposes missing sides. Verify both measures against the two independent sources.",
+  "manual": "O1 has lines 60 and 40 and payments 30 and 70. Two times two gives four pairs. Raw matching repeats each line twice for 200 instead of 100. Grouped sales and payments both reconcile to 100.",
+  "decision": "Can the manager treat the extra ₱100 as growth?",
+  "summary": "Reject the inflated output and recompute at order grain. Keep line detail for product analysis and payments for cash analysis. Do not combine their individual amounts on every pair.",
+  "tip": "Each item pairs with every payment. Both measures inflate even though the join key is spelled correctly.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "sum",
+    "merge",
+    "print",
+    "len",
+    "groupby"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(len(after),after[\"line\"].sum(),after[\"paid\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Create one record per genuine installment.",
+        "Sum line amounts per order and retain the key as a column.",
+        "Independently total installments to the same grain.",
+        "Combine the two unique summaries. Outer coverage exposes missing sides. Verify both measures against the two independent sources.",
+        "Expect a single order with matching sales and receipts."
+      ],
+      "output": "1 100 100"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(before.merge(cash,on=\"order\")[\"line\"].sum(),after[\"line\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Create one record per genuine installment.",
+        "Sum line amounts per order and retain the key as a column.",
+        "Independently total installments to the same grain.",
+        "Combine the two unique summaries. Outer coverage exposes missing sides. Verify both measures against the two independent sources.",
+        "Demonstrate the naive overstatement beside the corrected total using this intentionally small example."
+      ],
+      "output": "200 100"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Reconcile split payments and order lines before joining them.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\n____\nprint(len(after),after[\"line\"].sum(),after[\"paid\"].sum())",
+      "expected": "Check your result against 1 100 100. Explain what changed and what stayed the same.",
+      "hints": [
+        "Fan-out is multiplication of rows through multiple matches. A control total is an independently calculated amount that must survive the join.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = ____\nprint(len(after),after[\"line\"].sum(),after[\"paid\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(len(after),after[\"line\"].sum(),after[\"paid\"].sum())",
+      "result": "1 100 100",
+      "why": "Combine the two unique summaries. Outer coverage exposes missing sides. Verify both measures against the two independent sources.",
+      "alternative": "Demonstrate the naive overstatement beside the corrected total using this intentionally small example."
+    },
+    "first": {
+      "problem": "Count line rows before joining.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Start from the source grain.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nprint(len(b____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nprint(len(before))",
+      "result": "2",
+      "why": "Start from the source grain.",
+      "alternative": "O1 has lines 60 and 40 and payments 30 and 70. Two times two gives four pairs. Raw matching repeats each line twice for 200 instead of 100. Grouped sales and payments both reconcile to 100."
+    },
+    "second": {
+      "problem": "Compute the number of pairs in the unsafe join.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(____)",
+      "expected": "Check your result against 4. Explain what changed and what stayed the same.",
+      "hints": [
+        "Count every combination within the shared order.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(len(before.____(cash,on=\"order\")) if len(after) else 0)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(len(before.merge(cash,on=\"order\")) if len(after) else 0)",
+      "result": "4",
+      "why": "Count every combination within the shared order.",
+      "alternative": "O1 has lines 60 and 40 and payments 30 and 70. Two times two gives four pairs. Raw matching repeats each line twice for 200 instead of 100. Grouped sales and payments both reconcile to 100."
+    },
+    "third": {
+      "problem": "Check the final line total equals the source.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare to an independently retained source.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(after[\"line\"].____()==before[\"line\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(after[\"line\"].sum()==before[\"line\"].sum())",
+      "result": "True",
+      "why": "Compare to an independently retained source.",
+      "alternative": "O1 has lines 60 and 40 and payments 30 and 70. Two times two gives four pairs. Raw matching repeats each line twice for 200 instead of 100. Grouped sales and payments both reconcile to 100."
+    },
+    "challenge": {
+      "problem": "Verify cash conservation as well as sales conservation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Separate checks prevent opposite errors from cancelling.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(after[\"paid\"].____()==cash[\"paid\"].sum() and after[\"line\"].sum()==before[\"line\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(after[\"paid\"].sum()==cash[\"paid\"].sum() and after[\"line\"].sum()==before[\"line\"].sum())",
+      "result": "True",
+      "why": "Separate checks prevent opposite errors from cancelling.",
+      "alternative": "O1 has lines 60 and 40 and payments 30 and 70. Two times two gives four pairs. Raw matching repeats each line twice for 200 instead of 100. Grouped sales and payments both reconcile to 100."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Reconcile split payments and order lines before joining them.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = before.merge(cash,on=\"order\")\nprint(len(after),after[\"line\"].sum(),after[\"paid\"].sum())",
+      "expected": "Observed 4 200 200. Expected 1 100 100. Identify the cause and explain the business risk.",
+      "hints": [
+        "Fan-out is multiplication of rows through multiple matches. A control total is an independently calculated amount that must survive the join.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\n____\nprint(len(after),after[\"line\"].sum(),after[\"paid\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(len(after),after[\"line\"].sum(),after[\"paid\"].sum())",
+      "result": "1 100 100",
+      "why": "Each item pairs with every payment. Both measures inflate even though the join key is spelled correctly.",
+      "alternative": "Combine the two unique summaries. Outer coverage exposes missing sides. Verify both measures against the two independent sources."
+    },
+    "business": {
+      "problem": "Can the manager treat the extra ₱100 as growth? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Demonstrate the naive overstatement beside the corrected total using this intentionally small example.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(before.merge(cash,on=\"order\")[\"line\"].sum(),after[\"line\"].sum())",
+      "result": "200 100",
+      "why": "Reject the inflated output and recompute at order grain. Keep line detail for product analysis and payments for cash analysis. Do not combine their individual amounts on every pair.",
+      "alternative": "O1 has lines 60 and 40 and payments 30 and 70. Two times two gives four pairs. Raw matching repeats each line twice for 200 instead of 100. Grouped sales and payments both reconcile to 100."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-fanout-1",
+      "lesson": "py-fanout",
+      "topic": "Prevent inflated totals when two child tables meet",
+      "prompt": "What is the repeated-match problem called here?",
+      "answer": "Fan-out",
+      "explanation": "Several pairs reuse each input.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Fan-out",
+        "Sampling"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-fanout-2",
+      "lesson": "py-fanout",
+      "topic": "Prevent inflated totals when two child tables meet",
+      "prompt": "How many pairs result from two lines and two installments?",
+      "answer": "4",
+      "explanation": "Multiply the matching counts.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-fanout-3",
+      "lesson": "py-fanout",
+      "topic": "Prevent inflated totals when two child tables meet",
+      "prompt": "Can two installments of equal size be legitimate?",
+      "answer": "Yes",
+      "explanation": "Payment identity matters.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-fanout-4",
+      "lesson": "py-fanout",
+      "topic": "Prevent inflated totals when two child tables meet",
+      "prompt": "What must be aggregated independently?",
+      "answer": "Line amounts · Payments",
+      "explanation": "Both are child-level measures.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Line amounts",
+        "Payments",
+        "Product spelling"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Line amounts",
+        "Payments"
+      ]
+    },
+    {
+      "id": "py-fanout-5",
+      "lesson": "py-fanout",
+      "topic": "Prevent inflated totals when two child tables meet",
+      "prompt": "An order has two item lines totaling ₱100 and two payment rows. What is the sum of the line amounts after a direct merge on order ID alone?",
+      "answer": "200",
+      "explanation": "Each line matches two payments, so the joined sales sum is 2 × 100 = 200. Aggregate both child tables to order grain first.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-fanout-6",
+      "lesson": "py-fanout",
+      "topic": "Prevent inflated totals when two child tables meet",
+      "prompt": "Which grain supports comparing funds received with order revenue?",
+      "answer": "One record per order",
+      "explanation": "The order is the common parent.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "One record per order",
+        "One row per line-payment pair"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-fanout-7",
+      "lesson": "py-fanout",
+      "topic": "Prevent inflated totals when two child tables meet",
+      "prompt": "Both the line and payment summaries have one row per order. Which long-form validate value enforces uniqueness on both sides?",
+      "answer": "one_to_one",
+      "explanation": "Use validate=\"one_to_one\" to catch repeated keys. A separate outer merge indicator can detect missing orders.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-fanout-8",
+      "lesson": "py-fanout",
+      "topic": "Prevent inflated totals when two child tables meet",
+      "prompt": "Why preserve original child tables?",
+      "answer": "Retain product and payment detail",
+      "explanation": "Aggregation loses lower-level context.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Retain product and payment detail",
+        "Make totals larger"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-fanout-trace-first",
+      "lesson": "py-fanout",
+      "topic": "Prevent inflated totals when two child tables meet",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nprint(len(before))",
+      "answer": "2",
+      "explanation": "Start from the source grain.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nprint(len(before))"
+    },
+    {
+      "id": "py-fanout-trace-third",
+      "lesson": "py-fanout",
+      "topic": "Prevent inflated totals when two child tables meet",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(after[\"line\"].sum()==before[\"line\"].sum())",
+      "answer": "True",
+      "explanation": "Compare to an independently retained source.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"line\":[60,40]})\nafter = before.copy()\ncash = pd.DataFrame({\"order\":[\"O1\",\"O1\"],\"paid\":[30,70]})\nsales = before.groupby(\"order\",as_index=False)[\"line\"].sum()\npayments = cash.groupby(\"order\",as_index=False)[\"paid\"].sum()\nafter = sales.merge(payments,on=\"order\",validate=\"one_to_one\",how=\"outer\")\nprint(after[\"line\"].sum()==before[\"line\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "order",
+        "line"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "O1",
+            "60"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "O1",
+            "40"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "order",
+        "line",
+        "paid"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 1,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "O1",
+            "100",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

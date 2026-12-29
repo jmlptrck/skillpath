@@ -17,6 +17,12 @@ class Lesson extends Model
     /** @use HasFactory<LessonFactory> */
     use HasFactory;
 
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['course' => 'boolean'];
+    }
+
     /** @return BelongsTo<LearningPath, $this> */
     public function learningPath(): BelongsTo
     {

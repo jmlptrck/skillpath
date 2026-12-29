@@ -1,0 +1,406 @@
+{
+  "slug": "py-model-policy",
+  "title": "Choose a model and action threshold",
+  "topic": "Choose a model and action threshold",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-confusion-review",
+  "goal": "Compare validation policies using missed cases, false alarms and staff capacity.",
+  "intro": "A customer service team can process four alerts per shift. A needless review costs ₱20 and a missed priority ticket costs ₱100. True alerts and correct quiet decisions carry no incremental error cost in this simplified budget. Each candidate was evaluated on the same ten validation tickets, including four urgent cases.",
+  "discussion": "Compare the full action rule, including its threshold. A lower threshold flags more tickets for a fixed score ordering, often raising recall and workload. First reject policies beyond capacity. Then minimize expected error cost among feasible options. Reserve the final test for the frozen rule. Repeat cost estimates under plausible changes to demand and staffing.",
+  "terms": "A threshold is the minimum score needed to act. Error cost = FP × false alarm cost + FN × miss cost. Workload = TP + FP. TP counts valid alerts, FP false alarms and FN missed priorities.",
+  "analogy": "A small help desk has only four callback slots. A list of six urgent-looking cases requires another triage rule.",
+  "syntax": "Multiply each type of mistake by its own peso cost and add. These are validation estimates. Keep capacity separate from cost to avoid selecting an impossible policy.",
+  "manual": "Policy A flags 2 + 1 = 3 tickets and costs 1 × 20 + 2 × 100 = ₱220. B flags 3 + 1 = 4 and costs ₱120. C flags 4 + 2 = 6 and costs ₱40 but exceeds capacity.",
+  "decision": "Which policy should proceed to a final test?",
+  "summary": "Choose B under four slots. C would save ₱80 in modeled errors if two additional slots were available. Compare that saving with the cost of providing extra coverage.",
+  "tip": "Reversing unit costs changes the meaning of the decision. Verify the budget for one policy manually.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "iloc",
+    "loc",
+    "sort_values"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after[\"cost\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Count all alerts regardless of eventual correctness.",
+        "Multiply each type of mistake by its own peso cost and add. These are validation estimates. Keep capacity separate from cost to avoid selecting an impossible policy.",
+        "Read the costs in policy order before applying the capacity condition."
+      ],
+      "output": "[220, 120, 40]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after.loc[after[\"calls\"]<=4].sort_values(\"cost\")[\"policy\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Count all alerts regardless of eventual correctness.",
+        "Multiply each type of mistake by its own peso cost and add. These are validation estimates. Keep capacity separate from cost to avoid selecting an impossible policy.",
+        "Filter feasible actions and rank them from lowest cost to highest."
+      ],
+      "output": "['B', 'A']"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compare validation policies using missed cases, false alarms and staff capacity.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\n____\nprint(after[\"cost\"].tolist())",
+      "expected": "Check your result against [220, 120, 40]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A threshold is the minimum score needed to act. Error cost = FP × false alarm cost + FN × miss cost. Workload = TP + FP. TP counts valid alerts, FP false alarms and FN missed priorities.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = ____\nprint(after[\"cost\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after[\"cost\"].tolist())",
+      "result": "[220, 120, 40]",
+      "why": "Multiply each type of mistake by its own peso cost and add. These are validation estimates. Keep capacity separate from cost to avoid selecting an impossible policy.",
+      "alternative": "Filter feasible actions and rank them from lowest cost to highest."
+    },
+    "first": {
+      "problem": "Find the total workload under C.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(____)",
+      "expected": "Check your result against 6. Explain what changed and what stayed the same.",
+      "hints": [
+        "Count all positive decisions.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after[\"calls\"].____[2])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after[\"calls\"].iloc[2])",
+      "result": "6",
+      "why": "Count all positive decisions.",
+      "alternative": "Policy A flags 2 + 1 = 3 tickets and costs 1 × 20 + 2 × 100 = ₱220. B flags 3 + 1 = 4 and costs ₱120. C flags 4 + 2 = 6 and costs ₱40 but exceeds capacity."
+    },
+    "second": {
+      "problem": "Print feasible policy names without ranking.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(____)",
+      "expected": "Check your result against ['A', 'B']. Explain what changed and what stayed the same.",
+      "hints": [
+        "An alert limit of four includes exactly four.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after.____[after[\"calls\"]<=4,\"policy\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after.loc[after[\"calls\"]<=4,\"policy\"].tolist())",
+      "result": "['A', 'B']",
+      "why": "An alert limit of four includes exactly four.",
+      "alternative": "Policy A flags 2 + 1 = 3 tickets and costs 1 × 20 + 2 × 100 = ₱220. B flags 3 + 1 = 4 and costs ₱120. C flags 4 + 2 = 6 and costs ₱40 but exceeds capacity."
+    },
+    "third": {
+      "problem": "Calculate the cost reduction from A to B.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(____)",
+      "expected": "Check your result against 100. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare two feasible candidates.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after[\"cost\"].____[0]-after[\"cost\"].iloc[1])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after[\"cost\"].iloc[0]-after[\"cost\"].iloc[1])",
+      "result": "100",
+      "why": "Compare two feasible candidates.",
+      "alternative": "Policy A flags 2 + 1 = 3 tickets and costs 1 × 20 + 2 × 100 = ₱220. B flags 3 + 1 = 4 and costs ₱120. C flags 4 + 2 = 6 and costs ₱40 but exceeds capacity."
+    },
+    "challenge": {
+      "problem": "If six slots were available, list policies in ascending error cost.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(____)",
+      "expected": "Check your result against ['C', 'B', 'A']. Explain what changed and what stayed the same.",
+      "hints": [
+        "The staffing constraint now admits every option.",
+        "Try sort_values(). df.sort_values(['qty','id'], ascending=[False,True]) ranks larger quantities first and breaks ties by increasing ID.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after.____(\"cost\")[\"policy\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after.sort_values(\"cost\")[\"policy\"].tolist())",
+      "result": "['C', 'B', 'A']",
+      "why": "The staffing constraint now admits every option.",
+      "alternative": "Policy A flags 2 + 1 = 3 tickets and costs 1 × 20 + 2 × 100 = ₱220. B flags 3 + 1 = 4 and costs ₱120. C flags 4 + 2 = 6 and costs ₱40 but exceeds capacity."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compare validation policies using missed cases, false alarms and staff capacity.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*100+before[\"fn\"]*20\nprint(after[\"cost\"].tolist())",
+      "expected": "Observed [140, 120, 200]. Expected [220, 120, 40]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A threshold is the minimum score needed to act. Error cost = FP × false alarm cost + FN × miss cost. Workload = TP + FP. TP counts valid alerts, FP false alarms and FN missed priorities.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\n____\nprint(after[\"cost\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after[\"cost\"].tolist())",
+      "result": "[220, 120, 40]",
+      "why": "Reversing unit costs changes the meaning of the decision. Verify the budget for one policy manually.",
+      "alternative": "Multiply each type of mistake by its own peso cost and add. These are validation estimates. Keep capacity separate from cost to avoid selecting an impossible policy."
+    },
+    "business": {
+      "problem": "Which policy should proceed to a final test? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Filter feasible actions and rank them from lowest cost to highest.",
+        "Try sort_values(). df.sort_values(['qty','id'], ascending=[False,True]) ranks larger quantities first and breaks ties by increasing ID.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after.loc[after[\"calls\"]<=4].sort_values(\"cost\")[\"policy\"].tolist())",
+      "result": "['B', 'A']",
+      "why": "Choose B under four slots. C would save ₱80 in modeled errors if two additional slots were available. Compare that saving with the cost of providing extra coverage.",
+      "alternative": "Policy A flags 2 + 1 = 3 tickets and costs 1 × 20 + 2 × 100 = ₱220. B flags 3 + 1 = 4 and costs ₱120. C flags 4 + 2 = 6 and costs ₱40 but exceeds capacity."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-model-policy-1",
+      "lesson": "py-model-policy",
+      "topic": "Choose a model and action threshold",
+      "prompt": "Of four urgent tickets, A flags two, B flags three and C flags four. Which policy has the fewest missed priorities? Enter its letter.",
+      "answer": "C",
+      "explanation": "Subtract the flagged priorities from four. A misses two, B misses one and C misses none. Check total workload separately.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-model-policy-2",
+      "lesson": "py-model-policy",
+      "topic": "Choose a model and action threshold",
+      "prompt": "A reviewer has 60 minutes available per shift. If each call occupies 15 minutes, how many calls can the reviewer handle?",
+      "answer": "4",
+      "explanation": "60 ÷ 15 = 4 calls. This capacity limits which alert policies the team can use.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-model-policy-3",
+      "lesson": "py-model-policy",
+      "topic": "Choose a model and action threshold",
+      "prompt": "Does the cheapest error cost alone determine a feasible action?",
+      "answer": "No",
+      "explanation": "Workload can exceed capacity.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-model-policy-4",
+      "lesson": "py-model-policy",
+      "topic": "Choose a model and action threshold",
+      "prompt": "What determines the number of alerts?",
+      "answer": "True positives · False positives",
+      "explanation": "Every alert leads to a review.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "True positives",
+        "False positives",
+        "False negatives"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "True positives",
+        "False positives"
+      ]
+    },
+    {
+      "id": "py-model-policy-5",
+      "lesson": "py-model-policy",
+      "topic": "Choose a model and action threshold",
+      "prompt": "Two missed priorities and one ₱20 false alarm cost ₱220 in total. What is the missed priority cost per case in pesos if both misses cost the same?",
+      "answer": "100",
+      "explanation": "(220 − 20) ÷ 2 = 100 pesos per false negative.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-model-policy-6",
+      "lesson": "py-model-policy",
+      "topic": "Choose a model and action threshold",
+      "prompt": "At most four calls are possible. A needs three calls costing ₱220 in modeled errors, B needs four costing ₱120, and C needs six costing ₱40. Which policy minimizes cost within capacity? Enter its letter.",
+      "answer": "B",
+      "explanation": "C exceeds the four-call limit. Among feasible policies, B costs ₱100 less than A. Check operational feasibility before ranking by cost.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-model-policy-7",
+      "lesson": "py-model-policy",
+      "topic": "Choose a model and action threshold",
+      "prompt": "Which dataset should inform threshold choices?",
+      "answer": "Validation",
+      "explanation": "Threshold selection is part of model development.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Validation",
+        "Sealed final test"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-model-policy-8",
+      "lesson": "py-model-policy",
+      "topic": "Choose a model and action threshold",
+      "prompt": "Why monitor predicted workload after rollout?",
+      "answer": "Case volume and score distributions can change",
+      "explanation": "The number crossing a threshold depends on incoming cases.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Case volume and score distributions can change",
+        "A fixed threshold fixes the count forever"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-model-policy-trace-first",
+      "lesson": "py-model-policy",
+      "topic": "Choose a model and action threshold",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after[\"calls\"].iloc[2])",
+      "answer": "6",
+      "explanation": "Count all positive decisions.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after[\"calls\"].iloc[2])"
+    },
+    {
+      "id": "py-model-policy-trace-third",
+      "lesson": "py-model-policy",
+      "topic": "Choose a model and action threshold",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after[\"cost\"].iloc[0]-after[\"cost\"].iloc[1])",
+      "answer": "100",
+      "explanation": "Compare two feasible candidates.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"policy\":[\"A\",\"B\",\"C\"],\"tp\":[2,3,4],\"fp\":[1,1,2],\"fn\":[2,1,0]})\nafter = before.copy()\nafter[\"calls\"] = before[\"tp\"]+before[\"fp\"]\nafter[\"cost\"] = before[\"fp\"]*20+before[\"fn\"]*100\nprint(after[\"cost\"].iloc[0]-after[\"cost\"].iloc[1])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "policy",
+        "tp",
+        "fp",
+        "fn"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "2",
+            "1",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "3",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "4",
+            "2",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "policy",
+        "tp",
+        "fp",
+        "fn",
+        "calls",
+        "cost"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "2",
+            "1",
+            "2",
+            "3",
+            "220"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "3",
+            "1",
+            "1",
+            "4",
+            "120"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "4",
+            "2",
+            "0",
+            "6",
+            "40"
+          ],
+          "duplicate": false,
+          "changed": [
+            4,
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

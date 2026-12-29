@@ -1,0 +1,256 @@
+{
+  "slug": "model-dirty",
+  "title": "Understand dirty state and refresh",
+  "topic": "Understand dirty state and refresh",
+  "language": "php",
+  "minutes": 45,
+  "requires": "model-query",
+  "goal": "Trace unsaved edits and reload persisted values.",
+  "intro": "A clerk changes a count but the stock report still displays the old one.",
+  "discussion": "A loaded model holds its original attributes and current working values. isDirty checks differences before saving. wasChanged describes a completed save on that instance. fresh returns a separate current copy. refresh reloads the current object and can replace unsaved edits. Decide whether you want to save, compare or discard before calling it. Other users can still change the database independently.",
+  "terms": "Dirty means changed since synchronization. A fresh read queries the database again.",
+  "analogy": "Compare a penciled correction with the official printed count before filing it.",
+  "syntax": "Change the in-memory quantity from five to eight without saving.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\necho $item->isDirty(\"qty\") ? \"edited\" : \"clean\";",
+      "log": [
+        "edited"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Change the in-memory quantity from five to eight without saving.",
+        "Detect a difference from the original value."
+      ],
+      "output": "edited"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\necho $item->fresh()->qty;",
+      "log": [
+        "5"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Change the in-memory quantity from five to eight without saving.",
+        "A second read still returns five."
+      ],
+      "output": "5"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Detect a difference from the original value.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\necho $item->isDirty(\"qty\") ? \"edited\" : ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\necho $item->isDirty(\"qty\") ? \"edited\" : \"clean\";",
+      "expected": "edited",
+      "why": "Detect a difference from the original value.",
+      "hints": [
+        "Dirty means changed since synchronization. A fresh read queries the database again.",
+        "Detect a difference from the original value.",
+        "echo $item->isDirty(\"qty…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A second read still returns five."
+    },
+    "first": {
+      "problem": "Print the unsaved change in units.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\necho $item->qty - $item->getOriginal(\"qty\");",
+      "expected": "3",
+      "why": "Compare the working and original attributes.",
+      "hints": [
+        "Dirty means changed since synchronization. A fresh read queries the database again.",
+        "Compare the working and original attributes.",
+        "echo $item->qty - $ite…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A second read still returns five."
+    },
+    "second": {
+      "problem": "Save the correction and check the changed field.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\n$item->save(); echo $item->wasChanged(\"qty\") ? \"changed\" : \"same\";",
+      "expected": "changed",
+      "why": "Inspect the successful save on the same model.",
+      "hints": [
+        "Dirty means changed since synchronization. A fresh read queries the database again.",
+        "Inspect the successful save on the same model.",
+        "$item->save(); echo $item->wasCha…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A second read still returns five."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\n$item->refresh(); echo $item->qty;",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\n$item->save(); $item->refresh(); echo $item->qty;",
+      "expected": "8",
+      "why": "Reloading before saving replaces the local edit.",
+      "hints": [
+        "Dirty means changed since synchronization. A fresh read queries the database again.",
+        "Reloading before saving replaces the local edit.",
+        "$item->save(); $item->re…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A second read still returns five."
+    },
+    "challenge": {
+      "problem": "Save, then check whether further edits are pending.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\n$item->save(); echo $item->isDirty() ? \"pending\" : \"clean\";",
+      "expected": "clean",
+      "why": "The stored and current values now agree.",
+      "hints": [
+        "Dirty means changed since synchronization. A fresh read queries the database again.",
+        "The stored and current values now agree.",
+        "$item->save(); echo $item->is…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A second read still returns five."
+    }
+  },
+  "tip": "Reloading before saving replaces the local edit.",
+  "summary": "A loaded model holds its original attributes and current working values. Detect a difference from the original value.",
+  "questions": [
+    {
+      "prompt": "What detects a pending attribute edit?",
+      "answer": "isDirty",
+      "lesson": "model-dirty",
+      "topic": "Understand dirty state and refresh",
+      "difficulty": "Easy",
+      "explanation": "Dirty state compares current to original.",
+      "format": "choice",
+      "choices": [
+        "isDirty",
+        "wasChanged"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-dirty-1"
+    },
+    {
+      "prompt": "Which method reloads the same model instance?",
+      "answer": "refresh",
+      "lesson": "model-dirty",
+      "topic": "Understand dirty state and refresh",
+      "difficulty": "Easy",
+      "explanation": "Fresh returns another instance.",
+      "format": "choice",
+      "choices": [
+        "refresh",
+        "fresh"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-dirty-2"
+    },
+    {
+      "prompt": "What retrieves the value loaded before an edit?",
+      "answer": "getOriginal",
+      "lesson": "model-dirty",
+      "topic": "Understand dirty state and refresh",
+      "difficulty": "Easy",
+      "explanation": "The original snapshot preserves it.",
+      "format": "choice",
+      "choices": [
+        "getOriginal",
+        "getTable"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-dirty-3"
+    },
+    {
+      "prompt": "Does a property assignment alone update SQLite?",
+      "answer": "No",
+      "lesson": "model-dirty",
+      "topic": "Understand dirty state and refresh",
+      "difficulty": "Moderate",
+      "explanation": "It changes the current PHP object.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-dirty-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\necho $item->qty - $item->getOriginal(\"qty\");",
+      "answer": "3",
+      "lesson": "model-dirty",
+      "topic": "Understand dirty state and refresh",
+      "difficulty": "Moderate",
+      "explanation": "Compare the working and original attributes.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\necho $item->qty - $item->getOriginal(\"qty\");",
+      "id": "model-dirty-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\n$item->save(); echo $item->wasChanged(\"qty\") ? \"changed\" : \"same\";",
+      "answer": "changed",
+      "lesson": "model-dirty",
+      "topic": "Understand dirty state and refresh",
+      "difficulty": "Moderate",
+      "explanation": "Inspect the successful save on the same model.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\n$item->save(); echo $item->wasChanged(\"qty\") ? \"changed\" : \"same\";",
+      "id": "model-dirty-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\n$item->save(); echo $item->isDirty() ? \"pending\" : \"clean\";",
+      "answer": "clean",
+      "lesson": "model-dirty",
+      "topic": "Understand dirty state and refresh",
+      "difficulty": "Moderate",
+      "explanation": "The stored and current values now agree.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\n$item->save(); echo $item->isDirty() ? \"pending\" : \"clean\";",
+      "id": "model-dirty-7"
+    },
+    {
+      "prompt": "Understand dirty state and refresh · Which ending gives 8?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;",
+      "answer": "$item->save(); $item->refresh(); echo $item->qty;",
+      "lesson": "model-dirty",
+      "topic": "Understand dirty state and refresh",
+      "difficulty": "Hard",
+      "explanation": "Reloading before saving replaces the local edit.",
+      "format": "choice",
+      "choices": [
+        "$item->save(); $item->refresh(); echo $item->qty;",
+        "$item->refresh(); echo $item->qty;"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-dirty-8"
+    },
+    {
+      "prompt": "Supply the missing token for output edited. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\necho $item->____(\"qty\") ? \"edited\" : \"clean\";",
+      "answer": "isDirty",
+      "lesson": "model-dirty",
+      "topic": "Understand dirty state and refresh",
+      "difficulty": "Hard",
+      "explanation": "Detect a difference from the original value.",
+      "format": "text",
+      "id": "model-dirty-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 5. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::findOrFail(1); $item->qty=8;\necho $item->____()->qty;",
+      "answer": "fresh",
+      "lesson": "model-dirty",
+      "topic": "Understand dirty state and refresh",
+      "difficulty": "Hard",
+      "explanation": "A second read still returns five.",
+      "format": "text",
+      "id": "model-dirty-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "echo $item->isDirty(\"qty\") ? \"edited\" : \"clean\";",
+    "edited"
+  ]
+}

@@ -1,0 +1,428 @@
+{
+  "slug": "py-noise-review",
+  "title": "Compare density noise under two radii",
+  "topic": "Compare density noise under two radii",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-local-density",
+  "goal": "Check whether DBSCAN noise status survives a plausible change of scale.",
+  "intro": "A parcel depot reviews scanned package weights. A larger shipment class is rare in this pilot sample. A density model can identify isolated records, but the assigned noise depends on measurement units and accepted variation.",
+  "discussion": "DBSCAN labels observations outside every density-connected group as minus one. Keep min_samples fixed while testing a plausible tolerance change. Stable isolation deserves follow-up. A label change suggests the review depends on parameter choice. Neither outcome replaces scale calibration or the shipment manifest.",
+  "terms": "A core requires at least min_samples records including itself within radius eps. Sensitivity analysis changes a justified assumption and compares consequences. Noise membership is a Boolean comparison to −1.",
+  "analogy": "Look for homes within a delivery radius. Extending the radius can connect a house without moving it.",
+  "syntax": "Fit a separate model with a two-kilogram tolerance and the same count requirement. Compare noise flags rather than the arbitrary cluster numbers.",
+  "manual": "Weights 10, 11 and 12 form a group at radius one and minimum three. Weight 14 has no core within one. At radius two, 12 sees 10, 11, 12 and 14 and becomes core, so 14 joins as a border. Weight 30 stays isolated.",
+  "decision": "Which shipment merits the first scale check?",
+  "summary": "Review 30 kg first because it remains isolated under both tolerances. Check the 14 kg manifest as a boundary case and keep all five records.",
+  "tip": "Zero identifies an ordinary cluster. Compare with minus one to detect noise.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "fit_predict",
+    "tolist",
+    "sum",
+    "DBSCAN",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after[\"wide\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load a density-based estimator.",
+        "Keep package weight in kilograms to match the tolerances.",
+        "Mark noise under the original one-kilogram tolerance.",
+        "Fit a separate model with a two-kilogram tolerance and the same count requirement. Compare noise flags rather than the arbitrary cluster numbers.",
+        "Read the wider-radius noise mask."
+      ],
+      "output": "[False, False, False, False, True]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after.loc[after[\"tight\"] & after[\"wide\"],\"kg\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load a density-based estimator.",
+        "Keep package weight in kilograms to match the tolerances.",
+        "Mark noise under the original one-kilogram tolerance.",
+        "Fit a separate model with a two-kilogram tolerance and the same count requirement. Compare noise flags rather than the arbitrary cluster numbers.",
+        "Keep records flagged under both defensible settings for priority review."
+      ],
+      "output": "[30]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Check whether DBSCAN noise status survives a plausible change of scale.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\n____\nprint(after[\"wide\"].tolist())",
+      "expected": "Check your result against [False, False, False, False, True]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A core requires at least min_samples records including itself within radius eps. Sensitivity analysis changes a justified assumption and compares consequences. Noise membership is a Boolean comparison to −1.",
+        "Try fit_predict(). model.fit_predict(X) fits on the supplied observations and returns a label per row.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = ____\nprint(after[\"wide\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after[\"wide\"].tolist())",
+      "result": "[False, False, False, False, True]",
+      "why": "Fit a separate model with a two-kilogram tolerance and the same count requirement. Compare noise flags rather than the arbitrary cluster numbers.",
+      "alternative": "Keep records flagged under both defensible settings for priority review."
+    },
+    "first": {
+      "problem": "Count original noise flags.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the first tolerance.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after[\"tight\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after[\"tight\"].sum())",
+      "result": "2",
+      "why": "Use the first tolerance.",
+      "alternative": "Weights 10, 11 and 12 form a group at radius one and minimum three. Weight 14 has no core within one. At radius two, 12 sees 10, 11, 12 and 14 and becomes core, so 14 joins as a border. Weight 30 stays isolated."
+    },
+    "second": {
+      "problem": "List weights where the two models disagree.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(____)",
+      "expected": "Check your result against [14]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A changed Boolean identifies a sensitive case.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after.____[after[\"tight\"]!=after[\"wide\"],\"kg\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after.loc[after[\"tight\"]!=after[\"wide\"],\"kg\"].tolist())",
+      "result": "[14]",
+      "why": "A changed Boolean identifies a sensitive case.",
+      "alternative": "Weights 10, 11 and 12 form a group at radius one and minimum three. Weight 14 has no core within one. At radius two, 12 sees 10, 11, 12 and 14 and becomes core, so 14 joins as a border. Weight 30 stays isolated."
+    },
+    "third": {
+      "problem": "Count wider-radius flags.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "The wider neighborhood admits more points.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after[\"wide\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after[\"wide\"].sum())",
+      "result": "1",
+      "why": "The wider neighborhood admits more points.",
+      "alternative": "Weights 10, 11 and 12 form a group at radius one and minimum three. Weight 14 has no core within one. At radius two, 12 sees 10, 11, 12 and 14 and becomes core, so 14 joins as a border. Weight 30 stays isolated."
+    },
+    "challenge": {
+      "problem": "What total weight remains in the original log?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(____)",
+      "expected": "Check your result against 77. Explain what changed and what stayed the same.",
+      "hints": [
+        "No screen should remove a shipment from this ledger.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after[\"kg\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after[\"kg\"].sum())",
+      "result": "77",
+      "why": "No screen should remove a shipment from this ledger.",
+      "alternative": "Weights 10, 11 and 12 form a group at radius one and minimum three. Weight 14 has no core within one. At radius two, 12 sees 10, 11, 12 and 14 and becomes core, so 14 joins as a border. Weight 30 stays isolated."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Check whether DBSCAN noise status survives a plausible change of scale.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==0\nprint(after[\"wide\"].tolist())",
+      "expected": "Observed [True, True, True, True, False]. Expected [False, False, False, False, True]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A core requires at least min_samples records including itself within radius eps. Sensitivity analysis changes a justified assumption and compares consequences. Noise membership is a Boolean comparison to −1.",
+        "Try fit_predict(). model.fit_predict(X) fits on the supplied observations and returns a label per row.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\n____\nprint(after[\"wide\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after[\"wide\"].tolist())",
+      "result": "[False, False, False, False, True]",
+      "why": "Zero identifies an ordinary cluster. Compare with minus one to detect noise.",
+      "alternative": "Fit a separate model with a two-kilogram tolerance and the same count requirement. Compare noise flags rather than the arbitrary cluster numbers."
+    },
+    "business": {
+      "problem": "Which shipment merits the first scale check? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Keep records flagged under both defensible settings for priority review.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after.loc[after[\"tight\"] & after[\"wide\"],\"kg\"].tolist())",
+      "result": "[30]",
+      "why": "Review 30 kg first because it remains isolated under both tolerances. Check the 14 kg manifest as a boundary case and keep all five records.",
+      "alternative": "Weights 10, 11 and 12 form a group at radius one and minimum three. Weight 14 has no core within one. At radius two, 12 sees 10, 11, 12 and 14 and becomes core, so 14 joins as a border. Weight 30 stays isolated."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-noise-review-1",
+      "lesson": "py-noise-review",
+      "topic": "Compare density noise under two radii",
+      "prompt": "DBSCAN compares package weights 10, 11, 12, 14 and 30 kg. Which weight has no other package within either 1 or 2 kg?",
+      "answer": "30",
+      "explanation": "Its closest neighbor is 16 kg away.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-noise-review-2",
+      "lesson": "py-noise-review",
+      "topic": "Compare density noise under two radii",
+      "prompt": "With weights 10, 11, 12, 14 and 30 kg and min_samples=3, which weight changes from noise to a border point as eps increases from 1 to 2 kg?",
+      "answer": "14",
+      "explanation": "At radius 2 the core at 12 reaches 14. The 14 kg package sees only itself and 12, too few to be core.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-noise-review-3",
+      "lesson": "py-noise-review",
+      "topic": "Compare density noise under two radii",
+      "prompt": "Is label zero a noise marker?",
+      "answer": "No",
+      "explanation": "Noise uses minus one.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-noise-review-4",
+      "lesson": "py-noise-review",
+      "topic": "Compare density noise under two radii",
+      "prompt": "What stays fixed in this sensitivity check?",
+      "answer": "Package rows · Minimum sample count",
+      "explanation": "Only one assumption changes.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Package rows",
+        "Minimum sample count",
+        "Radius"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Package rows",
+        "Minimum sample count"
+      ]
+    },
+    {
+      "id": "py-noise-review-5",
+      "lesson": "py-noise-review",
+      "topic": "Compare density noise under two radii",
+      "prompt": "What unit must eps use here?",
+      "answer": "Kilograms",
+      "explanation": "Distances use the same physical scale as the input.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Kilograms",
+        "Pesos"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-noise-review-6",
+      "lesson": "py-noise-review",
+      "topic": "Compare density noise under two radii",
+      "prompt": "With weights 10, 11, 12, 14 and 30 kg, eps=2 and min_samples=3, which core point connects 14 to the group?",
+      "answer": "12",
+      "explanation": "Its inclusive radius contains four observations.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-noise-review-7",
+      "lesson": "py-noise-review",
+      "topic": "Compare density noise under two radii",
+      "prompt": "Does persistent noise prove a defective scale?",
+      "answer": "No",
+      "explanation": "The package can be genuinely heavy.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-noise-review-8",
+      "lesson": "py-noise-review",
+      "topic": "Compare density noise under two radii",
+      "prompt": "What evidence should accompany a model flag?",
+      "answer": "Manifest and scale records",
+      "explanation": "An unusual shipment should be checked against independent source records. A distance alone cannot establish a weighing error.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Manifest and scale records",
+        "Only its distance from the nearest cluster"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-noise-review-trace-first",
+      "lesson": "py-noise-review",
+      "topic": "Compare density noise under two radii",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after[\"tight\"].sum())",
+      "answer": "2",
+      "explanation": "Use the first tolerance.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after[\"tight\"].sum())"
+    },
+    {
+      "id": "py-noise-review-trace-third",
+      "lesson": "py-noise-review",
+      "topic": "Compare density noise under two radii",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after[\"wide\"].sum())",
+      "answer": "1",
+      "explanation": "The wider neighborhood admits more points.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"kg\":[10,11,12,14,30]})\nafter = before.copy()\nfrom sklearn.cluster import DBSCAN\nX = before[[\"kg\"]]\nafter[\"tight\"] = DBSCAN(eps=1,min_samples=3).fit_predict(X)==-1\nafter[\"wide\"] = DBSCAN(eps=2,min_samples=3).fit_predict(X)==-1\nprint(after[\"wide\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "kg"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "11"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "12"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "14"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "30"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "kg",
+        "tight",
+        "wide"
+      ],
+      "types": [
+        "int64",
+        "bool",
+        "bool"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10",
+            "False",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "11",
+            "False",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "12",
+            "False",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "14",
+            "True",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "30",
+            "True",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

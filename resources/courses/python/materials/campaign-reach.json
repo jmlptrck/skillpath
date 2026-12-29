@@ -1,0 +1,433 @@
+{
+  "name": "campaign-reach",
+  "title": "Caloocan voucher campaign review",
+  "goal": "Decide whether a voucher test looks promising after outreach costs, then recommend a follow-up evaluation.",
+  "fields": {
+    "recipient": "Unique synthetic eligible shopper",
+    "arm": "Comparison group or voucher group",
+    "purchased": "At least one purchase during the complete measurement window, 1 for yes and 0 for no",
+    "contribution_php": "Contribution after variable product costs and any discount, before contact expense"
+  },
+  "policy": "Include eligible nonbuyers. All outcomes are observed. Every voucher recipient costs ₱2 to contact. The comparison group costs nothing. These constructed cohorts illustrate descriptive differences and provide no proof that assignment was random.",
+  "output": "{'comparison': 2000, 'voucher': 2000}\n{'comparison': 4.0, 'voucher': 5.0}\n{'comparison': 4800, 'voucher': 2000}",
+  "question": "What is the percentage point gap? How many additional purchases appear in the voucher group and how much additional contribution do they represent before outreach?",
+  "decision": "The voucher group has 100 buyers versus 80. Twenty additional buyers correspond to ₱1,200 more contribution before contact costs of ₱4,000. Net contribution is ₱2,800 lower. Test a cheaper channel with randomized assignment before expanding.",
+  "challenge": "Estimate the maximum contact cost per eligible voucher recipient that would break even under the observed purchase gap. State why that gap may change in another cohort.",
+  "explanation": "Check recipient uniqueness and valid outcomes. Charge all contacted recipients, including those who did not purchase. Compare the proportion buying and the sum of contribution after contact costs separately for each equally sized group.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"campaign-reach.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\ndf = pd.read_csv(source)\nassert df[\"recipient\"].is_unique and df[\"purchased\"].isin([0,1]).all()\nassert df[\"arm\"].isin([\"voucher\",\"comparison\"]).all()\nfee = (df[\"arm\"] == \"voucher\").astype(int) * 2\ndf[\"net\"] = df[\"contribution_php\"] - fee\nprepared = [{**r, \"net_php\": int(v)} for r, v in zip(raw, df[\"net\"], strict=True)]\nprint(df.groupby(\"arm\").size().to_dict())\nprint((100 * df.groupby(\"arm\")[\"purchased\"].mean()).to_dict())\nprint(df.groupby(\"arm\")[\"net\"].sum().to_dict())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "recipient",
+        "arm",
+        "purchased",
+        "contribution_php"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int"
+      ],
+      "count": 4000,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "U0000",
+            "comparison",
+            "1",
+            "60"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "U0001",
+            "voucher",
+            "1",
+            "60"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "U0002",
+            "comparison",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "U0003",
+            "voucher",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "U0004",
+            "comparison",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "U0005",
+            "voucher",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "U0006",
+            "comparison",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "U0007",
+            "voucher",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 8,
+          "cells": [
+            "U0008",
+            "comparison",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 9,
+          "cells": [
+            "U0009",
+            "voucher",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 10,
+          "cells": [
+            "U0010",
+            "comparison",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 11,
+          "cells": [
+            "U0011",
+            "voucher",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 12,
+          "cells": [
+            "U0012",
+            "comparison",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 13,
+          "cells": [
+            "U0013",
+            "voucher",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 14,
+          "cells": [
+            "U0014",
+            "comparison",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "recipient",
+        "arm",
+        "purchased",
+        "contribution_php",
+        "net_php"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int",
+        "int"
+      ],
+      "count": 4000,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "U0000",
+            "comparison",
+            "1",
+            "60",
+            "60"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "U0001",
+            "voucher",
+            "1",
+            "60",
+            "58"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "U0002",
+            "comparison",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "U0003",
+            "voucher",
+            "0",
+            "0",
+            "-2"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "U0004",
+            "comparison",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "U0005",
+            "voucher",
+            "0",
+            "0",
+            "-2"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "U0006",
+            "comparison",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "U0007",
+            "voucher",
+            "0",
+            "0",
+            "-2"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 8,
+          "cells": [
+            "U0008",
+            "comparison",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 9,
+          "cells": [
+            "U0009",
+            "voucher",
+            "0",
+            "0",
+            "-2"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 10,
+          "cells": [
+            "U0010",
+            "comparison",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 11,
+          "cells": [
+            "U0011",
+            "voucher",
+            "0",
+            "0",
+            "-2"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 12,
+          "cells": [
+            "U0012",
+            "comparison",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 13,
+          "cells": [
+            "U0013",
+            "voucher",
+            "0",
+            "0",
+            "-2"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 14,
+          "cells": [
+            "U0014",
+            "comparison",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "slug": "release-logs",
+  "title": "Investigate failures with structured logs",
+  "topic": "Investigate failures with structured logs",
+  "language": "php",
+  "minutes": 45,
+  "requires": "release-workers",
+  "goal": "Connect a failed job to a release without recording customer data.",
+  "intro": "Support reports sporadic invoice failures after a rollout.",
+  "discussion": "Log a stable event name, release and safe correlation reference. Filter by severity and group failures by version. A single event identifies a lead. Compare rates and deployments before attributing cause. Use protected channels with rotation and retention rules. The local test handler captures messages only in memory.",
+  "terms": "A correlation reference links related operations. Severity expresses urgency.",
+  "analogy": "A claim ticket connects two desks without announcing a customer's details.",
+  "syntax": "Capture a start and a failure with the same safe reference.",
+  "examples": [
+    {
+      "code": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho count($sink->getRecords());",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use the logging library and an in-memory capture handler.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Attach a test handler to the billing channel.",
+        "Capture a start and a failure with the same safe reference.",
+        "Count the captured events."
+      ],
+      "output": "2"
+    },
+    {
+      "code": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho $sink->getRecords()[1]->message;",
+      "log": [
+        "invoice_failed"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use the logging library and an in-memory capture handler.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Attach a test handler to the billing channel.",
+        "Capture a start and a failure with the same safe reference.",
+        "Read the event name from the second entry."
+      ],
+      "output": "invoice_failed"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Count the captured events.",
+      "starter": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho ____",
+      "solution": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho count($sink->getRecords());",
+      "expected": "2",
+      "why": "Count the captured events.",
+      "hints": [
+        "A correlation reference links related operations. Severity expresses urgency.",
+        "Count the captured events.",
+        "echo count($sink…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the event name from the second entry."
+    },
+    "first": {
+      "problem": "Read the release attached to the error.",
+      "starter": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\n",
+      "solution": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho $sink->getRecords()[1]->context[\"release\"];",
+      "expected": "r8",
+      "why": "Context records the build.",
+      "hints": [
+        "A correlation reference links related operations. Severity expresses urgency.",
+        "Context records the build.",
+        "echo $sink->getRecords()…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the event name from the second entry."
+    },
+    "second": {
+      "problem": "Check whether any error was captured.",
+      "starter": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\n",
+      "solution": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho (int)$sink->hasErrorRecords();",
+      "expected": "1",
+      "why": "An error is present.",
+      "hints": [
+        "A correlation reference links related operations. Severity expresses urgency.",
+        "An error is present.",
+        "echo (int)$sink->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the event name from the second entry."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho $sink->getRecords()[0]->message;",
+      "solution": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho $sink->getRecords()[1]->message;",
+      "expected": "invoice_failed",
+      "why": "The first record documents startup only.",
+      "hints": [
+        "A correlation reference links related operations. Severity expresses urgency.",
+        "The first record documents startup only.",
+        "echo $sink->getRec…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the event name from the second entry."
+    },
+    "challenge": {
+      "problem": "Verify both records share a reference.",
+      "starter": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\n",
+      "solution": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\n$r=$sink->getRecords(); echo (int)($r[0]->context[\"ref\"]===$r[1]->context[\"ref\"]);",
+      "expected": "1",
+      "why": "A matching reference links events for investigation.",
+      "hints": [
+        "A correlation reference links related operations. Severity expresses urgency.",
+        "A matching reference links events for investigation.",
+        "$r=$sink->getRecords(); echo (int)($r[0]-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the event name from the second entry."
+    }
+  },
+  "tip": "The first record documents startup only.",
+  "summary": "Log a stable event name, release and safe correlation reference. Count the captured events.",
+  "questions": [
+    {
+      "prompt": "What value links the two billing events?",
+      "answer": "Q4",
+      "lesson": "release-logs",
+      "topic": "Investigate failures with structured logs",
+      "difficulty": "Easy",
+      "explanation": "Both records share that reference.",
+      "format": "text",
+      "id": "release-logs-1"
+    },
+    {
+      "prompt": "Which class captures the test logs in memory?",
+      "answer": "TestHandler",
+      "lesson": "release-logs",
+      "topic": "Investigate failures with structured logs",
+      "difficulty": "Easy",
+      "explanation": "The handler stores records.",
+      "format": "choice",
+      "choices": [
+        "TestHandler",
+        "JsonResponse"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-logs-2"
+    },
+    {
+      "prompt": "What severity describes invoice_failed?",
+      "answer": "error",
+      "lesson": "release-logs",
+      "topic": "Investigate failures with structured logs",
+      "difficulty": "Easy",
+      "explanation": "The operation failed.",
+      "format": "choice",
+      "choices": [
+        "error",
+        "info"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-logs-3"
+    },
+    {
+      "prompt": "Should logs include user passwords for diagnosis?",
+      "answer": "No",
+      "lesson": "release-logs",
+      "topic": "Investigate failures with structured logs",
+      "difficulty": "Moderate",
+      "explanation": "Keep secrets out of log records.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-logs-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho $sink->getRecords()[1]->context[\"release\"];",
+      "answer": "r8",
+      "lesson": "release-logs",
+      "topic": "Investigate failures with structured logs",
+      "difficulty": "Moderate",
+      "explanation": "Context records the build.",
+      "format": "text",
+      "source": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho $sink->getRecords()[1]->context[\"release\"];",
+      "id": "release-logs-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho (int)$sink->hasErrorRecords();",
+      "answer": "1",
+      "lesson": "release-logs",
+      "topic": "Investigate failures with structured logs",
+      "difficulty": "Moderate",
+      "explanation": "An error is present.",
+      "format": "text",
+      "source": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho (int)$sink->hasErrorRecords();",
+      "id": "release-logs-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\n$r=$sink->getRecords(); echo (int)($r[0]->context[\"ref\"]===$r[1]->context[\"ref\"]);",
+      "answer": "1",
+      "lesson": "release-logs",
+      "topic": "Investigate failures with structured logs",
+      "difficulty": "Moderate",
+      "explanation": "A matching reference links events for investigation.",
+      "format": "text",
+      "source": "<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\n$r=$sink->getRecords(); echo (int)($r[0]->context[\"ref\"]===$r[1]->context[\"ref\"]);",
+      "id": "release-logs-7"
+    },
+    {
+      "prompt": "Investigate failures with structured logs · Which ending gives invoice_failed?\n<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);",
+      "answer": "echo $sink->getRecords()[1]->message;",
+      "lesson": "release-logs",
+      "topic": "Investigate failures with structured logs",
+      "difficulty": "Hard",
+      "explanation": "The first record documents startup only.",
+      "format": "choice",
+      "choices": [
+        "echo $sink->getRecords()[1]->message;",
+        "echo $sink->getRecords()[0]->message;"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-logs-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the first worked example.\n<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho count($sink->____());",
+      "answer": "getRecords",
+      "lesson": "release-logs",
+      "topic": "Investigate failures with structured logs",
+      "difficulty": "Hard",
+      "explanation": "Count the captured events.",
+      "format": "text",
+      "id": "release-logs-9"
+    },
+    {
+      "prompt": "Supply the missing token for output invoice_failed. Keep the spelling used in the second worked example.\n<?php\nuse Monolog\\{Logger,Handler\\TestHandler};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$sink=new TestHandler; $log=new Logger(\"billing\",[$sink]);\n$log->info(\"started\",[\"ref\"=>\"Q4\"]); $log->error(\"invoice_failed\",[\"ref\"=>\"Q4\",\"release\"=>\"r8\"]);\necho $sink->____()[1]->message;",
+      "answer": "getRecords",
+      "lesson": "release-logs",
+      "topic": "Investigate failures with structured logs",
+      "difficulty": "Hard",
+      "explanation": "Read the event name from the second entry.",
+      "format": "text",
+      "id": "release-logs-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo count($sink->getRecords());",
+    "2"
+  ]
+}

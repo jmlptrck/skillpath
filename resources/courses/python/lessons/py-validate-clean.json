@@ -1,0 +1,375 @@
+{
+  "slug": "py-validate-clean",
+  "title": "Validate a corrected table at row and total level",
+  "topic": "Validate a corrected table at row and total level",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-z-screen",
+  "goal": "Prove that only an approved cell changed and that the resulting total reconciles.",
+  "intro": "An inventory reviewer authorized changing bin A from 140 pieces to 14 after a signed recount. A second bin has 30 pieces. A third has a verified zero. Management wants evidence that no other stock moved.",
+  "discussion": "Use stable bin keys to compare before and after records. Check unique and complete keys before alignment, unchanged key coverage, nonnegative integral quantities, all required observations and the signed net adjustment. A matching total alone can hide offsetting changes. Stop release when a required condition fails and return affected keys for investigation. These checks supplement physical evidence.",
+  "terms": "A control is an independent expectation. A regression check catches damage to something that previously worked.",
+  "analogy": "Count cash in the drawer and compare each receipt too. Two incorrect charges can cancel.",
+  "syntax": "Select the verified bin on the working copy and replace only its pieces field. Check the bin key is unique before assigning. Here the supplied keys are distinct.",
+  "manual": "Original stock = 140 + 30 + 0 = 170. Authorized change = 14 − 140 = −126. Expected stock = 44. A wrong result of 14, 29, 1 would also total 44 but two additional bins changed.",
+  "decision": "Would you accept any file totaling 44?",
+  "summary": "Release only the version with A at 14 and B and C unchanged. Attach the signed slip, validation result and source version.",
+  "tip": "The total balances but C receives phantom stock and B loses a unit. Check affected bins individually.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "loc",
+    "sum",
+    "all",
+    "tolist",
+    "equals",
+    "notna",
+    "set_index"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint(after[\"pieces\"].sum(),(after[\"pieces\"]>=0).all(),after[\"pieces\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Select the verified bin on the working copy and replace only its pieces field. Check the bin key is unique before assigning. Here the supplied keys are distinct.",
+        "Compare the subtotal and the nonnegative quantity rule."
+      ],
+      "output": "44 True [14, 30, 0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint(after.loc[before[\"pieces\"]!=after[\"pieces\"],\"bin\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Select the verified bin on the working copy and replace only its pieces field. Check the bin key is unique before assigning. Here the supplied keys are distinct.",
+        "Identify every changed bin by aligned row label. This copy has the same verified row sequence."
+      ],
+      "output": "['A']"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Prove that only an approved cell changed and that the resulting total reconciles.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\n____\nprint(after[\"pieces\"].sum(),(after[\"pieces\"]>=0).all(),after[\"pieces\"].tolist())",
+      "expected": "Check your result against 44 True [14, 30, 0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A control is an independent expectation. A regression check catches damage to something that previously worked.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]= ____\nprint(after[\"pieces\"].sum(),(after[\"pieces\"]>=0).all(),after[\"pieces\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint(after[\"pieces\"].sum(),(after[\"pieces\"]>=0).all(),after[\"pieces\"].tolist())",
+      "result": "44 True [14, 30, 0]",
+      "why": "Select the verified bin on the working copy and replace only its pieces field. Check the bin key is unique before assigning. Here the supplied keys are distinct.",
+      "alternative": "Identify every changed bin by aligned row label. This copy has the same verified row sequence."
+    },
+    "first": {
+      "problem": "Check that the original bin labels appear once each and contain no blanks.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "A key requires completeness and uniqueness.",
+        "Try all(). mask.all(axis=None) tests whether every entry is true.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nprint(before[\"bin\"].is_unique and before[\"bin\"].____().all())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nprint(before[\"bin\"].is_unique and before[\"bin\"].notna().all())",
+      "result": "True",
+      "why": "A key requires completeness and uniqueness.",
+      "alternative": "Original stock = 140 + 30 + 0 = 170. Authorized change = 14 − 140 = −126. Expected stock = 44. A wrong result of 14, 29, 1 would also total 44 but two additional bins changed."
+    },
+    "second": {
+      "problem": "Compute the approved change from the two totals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint(____)",
+      "expected": "Check your result against -126. Explain what changed and what stayed the same.",
+      "hints": [
+        "Signed differences preserve adjustment direction.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint(after[\"pieces\"].____()-before[\"pieces\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint(after[\"pieces\"].sum()-before[\"pieces\"].sum())",
+      "result": "-126",
+      "why": "Signed differences preserve adjustment direction.",
+      "alternative": "Original stock = 140 + 30 + 0 = 170. Authorized change = 14 − 140 = −126. Expected stock = 44. A wrong result of 14, 29, 1 would also total 44 but two additional bins changed."
+    },
+    "third": {
+      "problem": "Count changed quantity cells.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Only the approved field should differ.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint((before[\"pieces\"]!=after[\"pieces\"]).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint((before[\"pieces\"]!=after[\"pieces\"]).sum())",
+      "result": "1",
+      "why": "Only the approved field should differ.",
+      "alternative": "Original stock = 140 + 30 + 0 = 170. Authorized change = 14 − 140 = −126. Expected stock = 44. A wrong result of 14, 29, 1 would also total 44 but two additional bins changed."
+    },
+    "challenge": {
+      "problem": "Confirm B and C match by comparing indexed quantities after excluding A from each check.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Key alignment protects against changes in row order.",
+        "Try equals(). a.equals(b) checks a table or Series against another including labels and value types.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint(before.____(\"bin\").loc[[\"B\",\"C\"],\"pieces\"].equals(after.set_index(\"bin\").loc[[\"B\",\"C\"],\"pieces\"]))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint(before.set_index(\"bin\").loc[[\"B\",\"C\"],\"pieces\"].equals(after.set_index(\"bin\").loc[[\"B\",\"C\"],\"pieces\"]))",
+      "result": "True",
+      "why": "Key alignment protects against changes in row order.",
+      "alternative": "Original stock = 140 + 30 + 0 = 170. Authorized change = 14 − 140 = −126. Expected stock = 44. A wrong result of 14, 29, 1 would also total 44 but two additional bins changed."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Prove that only an approved cell changed and that the resulting total reconciles.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter[\"pieces\"] = [14,29,1]\nprint(after[\"pieces\"].sum(),(after[\"pieces\"]>=0).all(),after[\"pieces\"].tolist())",
+      "expected": "Observed 44 True [14, 29, 1]. Expected 44 True [14, 30, 0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A control is an independent expectation. A regression check catches damage to something that previously worked.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\n____\nprint(after[\"pieces\"].sum(),(after[\"pieces\"]>=0).all(),after[\"pieces\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint(after[\"pieces\"].sum(),(after[\"pieces\"]>=0).all(),after[\"pieces\"].tolist())",
+      "result": "44 True [14, 30, 0]",
+      "why": "The total balances but C receives phantom stock and B loses a unit. Check affected bins individually.",
+      "alternative": "Select the verified bin on the working copy and replace only its pieces field. Check the bin key is unique before assigning. Here the supplied keys are distinct."
+    },
+    "business": {
+      "problem": "Would you accept any file totaling 44? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Identify every changed bin by aligned row label. This copy has the same verified row sequence.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint(after.loc[before[\"pieces\"]!=after[\"pieces\"],\"bin\"].tolist())",
+      "result": "['A']",
+      "why": "Release only the version with A at 14 and B and C unchanged. Attach the signed slip, validation result and source version.",
+      "alternative": "Original stock = 140 + 30 + 0 = 170. Authorized change = 14 − 140 = −126. Expected stock = 44. A wrong result of 14, 29, 1 would also total 44 but two additional bins changed."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-validate-clean-1",
+      "lesson": "py-validate-clean",
+      "topic": "Validate a corrected table at row and total level",
+      "prompt": "Which bin was approved for change?",
+      "answer": "A",
+      "explanation": "The signed recount concerns A only.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-validate-clean-2",
+      "lesson": "py-validate-clean",
+      "topic": "Validate a corrected table at row and total level",
+      "prompt": "What is the expected corrected stock?",
+      "answer": "44",
+      "explanation": "Subtract 126 from 170.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-validate-clean-3",
+      "lesson": "py-validate-clean",
+      "topic": "Validate a corrected table at row and total level",
+      "prompt": "Does the array 14,29,1 pass the total check?",
+      "answer": "Yes",
+      "explanation": "It sums to 44 despite unauthorized changes.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-validate-clean-4",
+      "lesson": "py-validate-clean",
+      "topic": "Validate a corrected table at row and total level",
+      "prompt": "Which two checks catch unauthorized offsetting changes?",
+      "answer": "Compare by bin · Inspect changed keys",
+      "explanation": "Both examine record identity.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Compare by bin",
+        "Inspect changed keys",
+        "Check only total"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Compare by bin",
+        "Inspect changed keys"
+      ]
+    },
+    {
+      "id": "py-validate-clean-5",
+      "lesson": "py-validate-clean",
+      "topic": "Validate a corrected table at row and total level",
+      "prompt": "What is the signed stock adjustment?",
+      "answer": "-126",
+      "explanation": "Fourteen minus 140 gives minus 126.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-validate-clean-6",
+      "lesson": "py-validate-clean",
+      "topic": "Validate a corrected table at row and total level",
+      "prompt": "Why verify C remains zero?",
+      "answer": "Zero was confirmed",
+      "explanation": "It is an actual count.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Zero was confirmed",
+        "Every gap means zero"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-validate-clean-7",
+      "lesson": "py-validate-clean",
+      "topic": "Validate a corrected table at row and total level",
+      "prompt": "The supplier sorts bins differently. How should you compare versions?",
+      "answer": "Align by unique bin",
+      "explanation": "Sort order may change.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Align by unique bin",
+        "Subtract by file position"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-validate-clean-8",
+      "lesson": "py-validate-clean",
+      "topic": "Validate a corrected table at row and total level",
+      "prompt": "What could an all-True range check hide?",
+      "answer": "A missing record",
+      "explanation": "Check population coverage separately.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "A missing record",
+        "An observed value beyond the bound"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-validate-clean-trace-first",
+      "lesson": "py-validate-clean",
+      "topic": "Validate a corrected table at row and total level",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nprint(before[\"bin\"].is_unique and before[\"bin\"].notna().all())",
+      "answer": "True",
+      "explanation": "A key requires completeness and uniqueness.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nprint(before[\"bin\"].is_unique and before[\"bin\"].notna().all())"
+    },
+    {
+      "id": "py-validate-clean-trace-third",
+      "lesson": "py-validate-clean",
+      "topic": "Validate a corrected table at row and total level",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint((before[\"pieces\"]!=after[\"pieces\"]).sum())",
+      "answer": "1",
+      "explanation": "Only the approved field should differ.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"bin\":[\"A\",\"B\",\"C\"],\"pieces\":[140,30,0]})\nafter = before.copy()\nafter.loc[after[\"bin\"]==\"A\",\"pieces\"] = 14\nprint((before[\"pieces\"]!=after[\"pieces\"]).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "bin",
+        "pieces"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "140"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "30"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "bin",
+        "pieces"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "14"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "30"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

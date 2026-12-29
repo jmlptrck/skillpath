@@ -1,0 +1,468 @@
+{
+  "name": "renewal-cohort",
+  "title": "Bacolod membership renewal review",
+  "goal": "Evaluate a proposed renewal classifier for independent members. Compare it with always forecasting the most common class and inspect the missed renewals.",
+  "fields": {
+    "member": "Synthetic member key, one row per person",
+    "visits": "Prior month visits known at renewal offer",
+    "complaints": "Open support requests at offer time",
+    "renewed": "One for renewal within 30 days, otherwise zero",
+    "receipt_sent": "Confirmation sent after renewal, recorded after the cutoff"
+  },
+  "policy": "All members have a complete outcome window. Receipt status is available only after the decision. Record it for audit and exclude it from all fitting. Each account belongs to one member. Use a 25% stratified test share and seed 19. Evaluate this fixed depth-two tree once.",
+  "output": "180 60 28\n32 49\n9 2",
+  "question": "Choose the available features and write your own comparison first. Would the group predicted to leave be a sensible starting point for a reminder trial? Which type of mistake wastes a message?",
+  "decision": "The baseline gets 32 of 60 right and the tree gets 49. Nine actual renewers would receive an unnecessary reminder and two nonrenewers would be missed. Pilot reminders with a randomized comparison. Existing renewal likelihood cannot establish whether a message causes renewal.",
+  "challenge": "Calculate accuracy for both approaches from the correct counts. Estimate the cost of the tree's mistakes if an unnecessary reminder costs ₱3 and an overlooked nonrenewal costs ₱40. Explain why targeting still needs an intervention test.",
+  "explanation": "Split whole records once, preserving the renewal proportions as closely as possible. Train a tree that makes at most two successive decisions and a constant classifier. Print sample sizes and actual renewals, then correct guesses for the baseline and tree. Finally count missed renewals and false positive forecasts in that order.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"renewal-cohort.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.dummy import DummyClassifier\ndf = pd.read_csv(source)\nassert df.member.is_unique and df.renewed.isin([0,1]).all()\ntrain,test = train_test_split(df, test_size=.25, stratify=df.renewed, random_state=19)\nassert set(train.member).isdisjoint(test.member)\nfields = [\"visits\",\"complaints\"]\nmodel = DecisionTreeClassifier(max_depth=2, random_state=19).fit(train[fields],train.renewed)\nbaseline = DummyClassifier(strategy=\"most_frequent\").fit(train[fields],train.renewed)\nforecast = model.predict(test[fields])\nprepared = [{**r, \"role\":\"test\" if i in test.index else \"train\"} for i,r in enumerate(raw)]\nprint(len(train),len(test),test.renewed.sum())\nprint((baseline.predict(test[fields])==test.renewed).sum(), (forecast==test.renewed).sum())\nprint(((forecast==0) & (test.renewed==1)).sum(), ((forecast==1) & (test.renewed==0)).sum())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "member",
+        "visits",
+        "complaints",
+        "renewed",
+        "receipt_sent"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int",
+        "int",
+        "int"
+      ],
+      "count": 240,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "M000",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "M001",
+            "7",
+            "0",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "M002",
+            "14",
+            "0",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "M003",
+            "6",
+            "0",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "M004",
+            "13",
+            "0",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "M005",
+            "5",
+            "1",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "M006",
+            "12",
+            "1",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "M007",
+            "4",
+            "1",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 8,
+          "cells": [
+            "M008",
+            "11",
+            "1",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 9,
+          "cells": [
+            "M009",
+            "3",
+            "1",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 10,
+          "cells": [
+            "M010",
+            "10",
+            "2",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 11,
+          "cells": [
+            "M011",
+            "2",
+            "2",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 12,
+          "cells": [
+            "M012",
+            "9",
+            "2",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 13,
+          "cells": [
+            "M013",
+            "1",
+            "2",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 14,
+          "cells": [
+            "M014",
+            "8",
+            "2",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "member",
+        "visits",
+        "complaints",
+        "renewed",
+        "receipt_sent",
+        "role"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int",
+        "int",
+        "int",
+        "text"
+      ],
+      "count": 240,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "M000",
+            "0",
+            "0",
+            "0",
+            "0",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "M001",
+            "7",
+            "0",
+            "1",
+            "1",
+            "test"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "M002",
+            "14",
+            "0",
+            "1",
+            "1",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "M003",
+            "6",
+            "0",
+            "1",
+            "1",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "M004",
+            "13",
+            "0",
+            "1",
+            "1",
+            "test"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "M005",
+            "5",
+            "1",
+            "1",
+            "1",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "M006",
+            "12",
+            "1",
+            "1",
+            "1",
+            "test"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "M007",
+            "4",
+            "1",
+            "0",
+            "0",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 8,
+          "cells": [
+            "M008",
+            "11",
+            "1",
+            "1",
+            "1",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 9,
+          "cells": [
+            "M009",
+            "3",
+            "1",
+            "0",
+            "0",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 10,
+          "cells": [
+            "M010",
+            "10",
+            "2",
+            "1",
+            "1",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 11,
+          "cells": [
+            "M011",
+            "2",
+            "2",
+            "0",
+            "0",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 12,
+          "cells": [
+            "M012",
+            "9",
+            "2",
+            "1",
+            "1",
+            "train"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 13,
+          "cells": [
+            "M013",
+            "1",
+            "2",
+            "0",
+            "0",
+            "test"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 14,
+          "cells": [
+            "M014",
+            "8",
+            "2",
+            "0",
+            "0",
+            "test"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

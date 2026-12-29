@@ -1,0 +1,408 @@
+{
+  "slug": "py-cluster-linkage",
+  "title": "Choose how to measure separation between groups",
+  "topic": "Choose how to measure separation between groups",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-density",
+  "goal": "Calculate single, complete, average and Ward linkage and explain the tradeoffs.",
+  "intro": "A product team has two provisional groups of stores with weekly sales volumes A = {1,3} and B = {6,10}. How far apart are the groups? A boundary comparison answers a different question from comparing every pair.",
+  "discussion": "Single linkage uses the nearest cross-group pair. It can follow long chains connected by a few points. Complete linkage uses the farthest pair and favors bounded groups but reacts to extremes. Average linkage uses the mean over all cross pairs. Ward chooses the merge that adds the least within-cluster squared dispersion. Use Euclidean inputs with Ward. Its merge cost and the plotted linkage height use different scales.",
+  "terms": "For sizes n and m and centroids u and v, Ward cost Δ = nm ÷ (n + m) × squared Euclidean distance between u and v. In SciPy the corresponding Ward height is √(2Δ).",
+  "analogy": "Measure two neighborhoods by their nearest houses, farthest houses, average cross-town journey or additional spread if combined.",
+  "syntax": "Each row represents one pair across two product groups. Use absolute differences for this single feature. Every cross pair receives equal weight under average linkage.",
+  "manual": "Cross distances are 5, 9, 3 and 7. Single = 3, complete = 9 and average = 24 ÷ 4 = 6. Means 2 and 8 give Ward cost = 2 × 2 ÷ 4 × 6² = 36 and height √72 ≈ 8.49.",
+  "decision": "Which linkage checks the worst cross-group separation?",
+  "summary": "Use complete linkage for a maximum spread concern. Investigate whether the ten-unit observation is unusual and compare with average linkage before fixing a policy.",
+  "tip": "Signed changes can be negative. A distance must remain nonnegative whichever group comes first.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "abs",
+    "print",
+    "tolist",
+    "min",
+    "mean",
+    "max"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Each row represents one pair across two product groups. Use absolute differences for this single feature. Every cross pair receives equal weight under average linkage.",
+        "Trace the four possible journeys between the two groups."
+      ],
+      "output": "[5, 9, 3, 7]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].max())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Each row represents one pair across two product groups. Use absolute differences for this single feature. Every cross pair receives equal weight under average linkage.",
+        "The farthest pair controls complete linkage."
+      ],
+      "output": "9"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Calculate single, complete, average and Ward linkage and explain the tradeoffs.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\n____\nprint(after[\"distance\"].tolist())",
+      "expected": "Check your result against [5, 9, 3, 7]. Explain what changed and what stayed the same.",
+      "hints": [
+        "For sizes n and m and centroids u and v, Ward cost Δ = nm ÷ (n + m) × squared Euclidean distance between u and v. In SciPy the corresponding Ward height is √(2Δ).",
+        "Try abs(). Use abs(number) when only size matters.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = ____\nprint(after[\"distance\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].tolist())",
+      "result": "[5, 9, 3, 7]",
+      "why": "Each row represents one pair across two product groups. Use absolute differences for this single feature. Every cross pair receives equal weight under average linkage.",
+      "alternative": "The farthest pair controls complete linkage."
+    },
+    "first": {
+      "problem": "Compute single linkage.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(____)",
+      "expected": "Check your result against 3. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the shortest crossing.",
+        "Try min(). Use min(a, b) to find the smaller limit or min(values) for a collection.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].min())",
+      "result": "3",
+      "why": "Use the shortest crossing.",
+      "alternative": "Cross distances are 5, 9, 3 and 7. Single = 3, complete = 9 and average = 24 ÷ 4 = 6. Means 2 and 8 give Ward cost = 2 × 2 ÷ 4 × 6² = 36 and height √72 ≈ 8.49."
+    },
+    "second": {
+      "problem": "Find average linkage.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(____)",
+      "expected": "Check your result against 6.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Average all cross pairs.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].mean())",
+      "result": "6.0",
+      "why": "Average all cross pairs.",
+      "alternative": "Cross distances are 5, 9, 3 and 7. Single = 3, complete = 9 and average = 24 ÷ 4 = 6. Means 2 and 8 give Ward cost = 2 × 2 ÷ 4 × 6² = 36 and height √72 ≈ 8.49."
+    },
+    "third": {
+      "problem": "Find the range of cross distances.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(____)",
+      "expected": "Check your result against 6. Explain what changed and what stayed the same.",
+      "hints": [
+        "Measure the difference between extreme linkage definitions.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].____()-after[\"distance\"].min())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].max()-after[\"distance\"].min())",
+      "result": "6",
+      "why": "Measure the difference between extreme linkage definitions.",
+      "alternative": "Cross distances are 5, 9, 3 and 7. Single = 3, complete = 9 and average = 24 ÷ 4 = 6. Means 2 and 8 give Ward cost = 2 × 2 ÷ 4 × 6² = 36 and height √72 ≈ 8.49."
+    },
+    "challenge": {
+      "problem": "Recover Ward's increase for these two equal-size groups.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nprint(____)",
+      "expected": "Check your result against 36.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Each original value occurs equally often here and the Ward size factor equals one.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nprint((before[\"right\"].____()-before[\"left\"].mean())**2)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nprint((before[\"right\"].mean()-before[\"left\"].mean())**2)",
+      "result": "36.0",
+      "why": "Each original value occurs equally often here and the Ward size factor equals one.",
+      "alternative": "Cross distances are 5, 9, 3 and 7. Single = 3, complete = 9 and average = 24 ÷ 4 = 6. Means 2 and 8 give Ward cost = 2 × 2 ÷ 4 × 6² = 36 and height √72 ≈ 8.49."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Calculate single, complete, average and Ward linkage and explain the tradeoffs.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = before[\"left\"]-before[\"right\"]\nprint(after[\"distance\"].tolist())",
+      "expected": "Observed [-5, -9, -3, -7]. Expected [5, 9, 3, 7]. Identify the cause and explain the business risk.",
+      "hints": [
+        "For sizes n and m and centroids u and v, Ward cost Δ = nm ÷ (n + m) × squared Euclidean distance between u and v. In SciPy the corresponding Ward height is √(2Δ).",
+        "Try abs(). Use abs(number) when only size matters.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\n____\nprint(after[\"distance\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].tolist())",
+      "result": "[5, 9, 3, 7]",
+      "why": "Signed changes can be negative. A distance must remain nonnegative whichever group comes first.",
+      "alternative": "Each row represents one pair across two product groups. Use absolute differences for this single feature. Every cross pair receives equal weight under average linkage."
+    },
+    "business": {
+      "problem": "Which linkage checks the worst cross-group separation? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "The farthest pair controls complete linkage.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].max())",
+      "result": "9",
+      "why": "Use complete linkage for a maximum spread concern. Investigate whether the ten-unit observation is unusual and compare with average linkage before fixing a policy.",
+      "alternative": "Cross distances are 5, 9, 3 and 7. Single = 3, complete = 9 and average = 24 ÷ 4 = 6. Means 2 and 8 give Ward cost = 2 × 2 ÷ 4 × 6² = 36 and height √72 ≈ 8.49."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-cluster-linkage-1",
+      "lesson": "py-cluster-linkage",
+      "topic": "Choose how to measure separation between groups",
+      "prompt": "Which linkage uses the closest cross pair?",
+      "answer": "Single",
+      "explanation": "The minimum defines single linkage.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Single",
+        "Complete"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-linkage-2",
+      "lesson": "py-cluster-linkage",
+      "topic": "Choose how to measure separation between groups",
+      "prompt": "Which linkage takes the maximum cross distance?",
+      "answer": "Complete",
+      "explanation": "The worst separation controls the result.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Complete",
+        "Average"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-linkage-3",
+      "lesson": "py-cluster-linkage",
+      "topic": "Choose how to measure separation between groups",
+      "prompt": "Which Ward input geometry is appropriate?",
+      "answer": "Euclidean",
+      "explanation": "Ward minimizes an increase in squared dispersion.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Euclidean",
+        "Arbitrary dissimilarity"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-linkage-4",
+      "lesson": "py-cluster-linkage",
+      "topic": "Choose how to measure separation between groups",
+      "prompt": "Which of these distances occur between the two groups [1, 3] and [6, 10] on a line?",
+      "answer": "3 · 9",
+      "explanation": "Cross distances are 6 − 1 = 5, 10 − 1 = 9, 6 − 3 = 3 and 10 − 3 = 7. Only 3 and 9 appear in the choices.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "3",
+        "9",
+        "12"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "3",
+        "9"
+      ]
+    },
+    {
+      "id": "py-cluster-linkage-5",
+      "lesson": "py-cluster-linkage",
+      "topic": "Choose how to measure separation between groups",
+      "prompt": "Can a thin bridge connect large groups under single linkage?",
+      "answer": "Yes",
+      "explanation": "Successive short gaps can create a chain.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-linkage-6",
+      "lesson": "py-cluster-linkage",
+      "topic": "Choose how to measure separation between groups",
+      "prompt": "Cross distances are 5, 9, 3 and 7. What is the average linkage distance?",
+      "answer": "6",
+      "explanation": "(5 + 9 + 3 + 7) ÷ 4 = 6. Each cross pair contributes once.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-cluster-linkage-7",
+      "lesson": "py-cluster-linkage",
+      "topic": "Choose how to measure separation between groups",
+      "prompt": "Two groups of two records each have means 2 and 8. What increase in within-group sum of squares would Ward's merge incur?",
+      "answer": "36",
+      "explanation": "Multiply the squared mean gap by the size factor. (2 × 2) ÷ (2 + 2) × (8 − 2)² = 36. The corresponding SciPy linkage height is √72.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-cluster-linkage-8",
+      "lesson": "py-cluster-linkage",
+      "topic": "Choose how to measure separation between groups",
+      "prompt": "Does Ward always choose the nearest pair of unweighted centroids?",
+      "answer": "No",
+      "explanation": "The group sizes also matter.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-linkage-trace-first",
+      "lesson": "py-cluster-linkage",
+      "topic": "Choose how to measure separation between groups",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].min())",
+      "answer": "3",
+      "explanation": "Use the shortest crossing.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].min())"
+    },
+    {
+      "id": "py-cluster-linkage-trace-third",
+      "lesson": "py-cluster-linkage",
+      "topic": "Choose how to measure separation between groups",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].max()-after[\"distance\"].min())",
+      "answer": "6",
+      "explanation": "Measure the difference between extreme linkage definitions.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"left\":[1,1,3,3],\"right\":[6,10,6,10]})\nafter = before.copy()\nafter[\"distance\"] = (before[\"left\"]-before[\"right\"]).abs()\nprint(after[\"distance\"].max()-after[\"distance\"].min())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "left",
+        "right"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "1",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3",
+            "6"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "3",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "left",
+        "right",
+        "distance"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "6",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "1",
+            "10",
+            "9"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3",
+            "6",
+            "3"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "3",
+            "10",
+            "7"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

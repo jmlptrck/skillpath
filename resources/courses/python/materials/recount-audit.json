@@ -1,0 +1,242 @@
+{
+  "name": "recount-audit",
+  "title": "Batangas spare parts recount",
+  "goal": "Compare stock movement checks with a size-based alert and give the warehouse lead a prioritized review queue.",
+  "fields": {
+    "item": "Stock card in pieces",
+    "opening": "Confirmed opening balance",
+    "received": "Receipts in the audit window",
+    "issued": "Issued pieces within the same cutoff",
+    "counted": "Physical closing count",
+    "unit_php": "Reference cost per piece in pesos"
+  },
+  "policy": "A signed requisition confirms the large issue on B01. Two counts differ from the stock cards. No correction is authorized yet. Do not net shortages against excess or mix pesos and pieces.",
+  "output": "['B01']\n0 6 1140\n['B02', 'B03']",
+  "question": "Which card has the largest movement? Which card deserves the first recount by gross peso exposure? Can a net quantity check detect offsetting gaps?",
+  "decision": "Preserve B01's authorized issue. B02 is three short at ₱300 and B03 is three over at ₱80. Review ₱900 and ₱240 respectively. The zero net piece gap hides six disputed pieces. Exposure measures the amount under review. Loss remains unconfirmed.",
+  "challenge": "Add a column for the required evidence on each flagged card. Quantify the overstatement of ending inventory if B01's issue were erased.",
+  "explanation": "Compute counted minus expected units. For contrast, screen issued quantities above the upper IQR fence. Report net pieces, gross absolute pieces and gross peso exposure separately. Sort absolute exposure and use the row labels to recover item codes.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"recount-audit.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\ndf = pd.read_csv(source)\nassert df.item.is_unique and df.unit_php.gt(0).all()\ndf[\"gap\"] = df.counted - (df.opening + df.received - df.issued)\nq1,q3 = df.issued.quantile([.25,.75])\nlarge = df.issued > q3 + 1.5*(q3-q1)\nexposure = df.gap.abs()*df.unit_php\nprepared = [{**r,\"gap_pieces\":int(g)} for r,g in zip(raw,df.gap,strict=True)]\nprint(df.loc[large,\"item\"].tolist())\nprint(df.gap.sum(),df.gap.abs().sum(),exposure.sum())\nprint(df.loc[exposure.sort_values(ascending=False).index[:2],\"item\"].tolist())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "item",
+        "opening",
+        "received",
+        "issued",
+        "counted",
+        "unit_php"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int",
+        "int",
+        "int",
+        "int"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "B01",
+            "100",
+            "50",
+            "135",
+            "15",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "B02",
+            "30",
+            "4",
+            "5",
+            "26",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "B03",
+            "40",
+            "10",
+            "7",
+            "46",
+            "80"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "B04",
+            "120",
+            "0",
+            "11",
+            "109",
+            "50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "B05",
+            "38",
+            "2",
+            "10",
+            "30",
+            "40"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "B06",
+            "50",
+            "5",
+            "12",
+            "43",
+            "70"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "item",
+        "opening",
+        "received",
+        "issued",
+        "counted",
+        "unit_php",
+        "gap_pieces"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int",
+        "int",
+        "int",
+        "int",
+        "int"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "B01",
+            "100",
+            "50",
+            "135",
+            "15",
+            "10",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            6
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "B02",
+            "30",
+            "4",
+            "5",
+            "26",
+            "300",
+            "-3"
+          ],
+          "duplicate": false,
+          "changed": [
+            6
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "B03",
+            "40",
+            "10",
+            "7",
+            "46",
+            "80",
+            "3"
+          ],
+          "duplicate": false,
+          "changed": [
+            6
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "B04",
+            "120",
+            "0",
+            "11",
+            "109",
+            "50",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            6
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "B05",
+            "38",
+            "2",
+            "10",
+            "30",
+            "40",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            6
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "B06",
+            "50",
+            "5",
+            "12",
+            "43",
+            "70",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            6
+          ]
+        }
+      ]
+    }
+  ]
+}

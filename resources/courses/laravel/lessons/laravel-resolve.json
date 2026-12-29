@@ -1,0 +1,250 @@
+{
+  "slug": "laravel-resolve",
+  "title": "Resolve classes through the container",
+  "topic": "Resolve classes through the container",
+  "language": "php",
+  "minutes": 45,
+  "requires": "laravel-config",
+  "goal": "Build a service with an automatically supplied dependency.",
+  "intro": "Every cashier manually creates a rate calculator before constructing a receipt.",
+  "discussion": "The service container can inspect a constructor and resolve concrete type hints recursively. This is useful when a class depends on another class with a clear construction path. It cannot guess which value to use for an arbitrary required scalar. Supply that explicitly or register a factory. In normal Laravel controllers request the service in the constructor and let the router resolve it.",
+  "terms": "Resolution creates or retrieves a service. Dependency injection passes collaborators into the receiver.",
+  "analogy": "A dispatcher assembles a team by matching the roles on a work order.",
+  "syntax": "Ask the container to construct Receipt and its concrete dependency.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho $slip->rate->fee;",
+      "log": [
+        "8"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Define a concrete fee provider with a default value.",
+        "Request a Rate through a promoted constructor parameter.",
+        "Ask the container to construct Receipt and its concrete dependency.",
+        "Read the nested dependency supplied at construction."
+      ],
+      "output": "8"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho class_basename($slip->rate);",
+      "log": [
+        "Rate"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Define a concrete fee provider with a default value.",
+        "Request a Rate through a promoted constructor parameter.",
+        "Ask the container to construct Receipt and its concrete dependency.",
+        "Identify the constructed collaborator."
+      ],
+      "output": "Rate"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Read the nested dependency supplied at construction.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho $slip->rate->fee;",
+      "expected": "8",
+      "why": "Read the nested dependency supplied at construction.",
+      "hints": [
+        "Resolution creates or retrieves a service. Dependency injection passes collaborators into the receiver.",
+        "Read the nested dependency supplied at construction.",
+        "echo $slip-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Identify the constructed collaborator."
+    },
+    "first": {
+      "problem": "Use the app helper to resolve Rate and add its fee to 20.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho app(Rate::class)->fee + 20;",
+      "expected": "28",
+      "why": "The helper uses the current container.",
+      "hints": [
+        "Resolution creates or retrieves a service. Dependency injection passes collaborators into the receiver.",
+        "The helper uses the current container.",
+        "echo app(Rate::c…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Identify the constructed collaborator."
+    },
+    "second": {
+      "problem": "Compare two ordinary resolutions for identical object identity.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho $slip === app(Receipt::class) ? \"same\" : \"separate\";",
+      "expected": "separate",
+      "why": "No shared binding was registered.",
+      "hints": [
+        "Resolution creates or retrieves a service. Dependency injection passes collaborators into the receiver.",
+        "No shared binding was registered.",
+        "echo $slip === app(Receipt::…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Identify the constructed collaborator."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho class_basename($slip->rate);",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho class_basename($slip);",
+      "expected": "Receipt",
+      "why": "Inspect the outer service rather than its collaborator.",
+      "hints": [
+        "Resolution creates or retrieves a service. Dependency injection passes collaborators into the receiver.",
+        "Inspect the outer service rather than its collaborator.",
+        "echo class_ba…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Identify the constructed collaborator."
+    },
+    "challenge": {
+      "problem": "Change the first resolved fee to 50 and inspect a fresh receipt’s fee.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\n$slip->rate->fee = 50; echo app(Receipt::class)->rate->fee;",
+      "expected": "8",
+      "why": "A new resolution builds a new Rate.",
+      "hints": [
+        "Resolution creates or retrieves a service. Dependency injection passes collaborators into the receiver.",
+        "A new resolution builds a new Rate.",
+        "$slip->rate->fee = 50; echo a…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Identify the constructed collaborator."
+    }
+  },
+  "tip": "Inspect the outer service rather than its collaborator.",
+  "summary": "The service container can inspect a constructor and resolve concrete type hints recursively. Read the nested dependency supplied at construction.",
+  "questions": [
+    {
+      "prompt": "Which method on the container resolves a class?",
+      "answer": "make",
+      "lesson": "laravel-resolve",
+      "topic": "Resolve classes through the container",
+      "difficulty": "Easy",
+      "explanation": "Render belongs to the view layer.",
+      "format": "choice",
+      "choices": [
+        "make",
+        "render"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-resolve-1"
+    },
+    {
+      "prompt": "What tells the container which concrete dependency Receipt needs?",
+      "answer": "Constructor type hint",
+      "lesson": "laravel-resolve",
+      "topic": "Resolve classes through the container",
+      "difficulty": "Easy",
+      "explanation": "Reflection reads the declared type.",
+      "format": "choice",
+      "choices": [
+        "Constructor type hint",
+        "Parameter spelling alone"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-resolve-2"
+    },
+    {
+      "prompt": "Does resolving a concrete class always require a manual binding?",
+      "answer": "No",
+      "lesson": "laravel-resolve",
+      "topic": "Resolve classes through the container",
+      "difficulty": "Easy",
+      "explanation": "Instantiable dependencies may be autowired.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-resolve-3"
+    },
+    {
+      "prompt": "What does Receipt::class provide?",
+      "answer": "Class name",
+      "lesson": "laravel-resolve",
+      "topic": "Resolve classes through the container",
+      "difficulty": "Moderate",
+      "explanation": "It is a string used as a lookup key.",
+      "format": "choice",
+      "choices": [
+        "Class name",
+        "Receipt instance"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-resolve-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho app(Rate::class)->fee + 20;",
+      "answer": "28",
+      "lesson": "laravel-resolve",
+      "topic": "Resolve classes through the container",
+      "difficulty": "Moderate",
+      "explanation": "The helper uses the current container.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho app(Rate::class)->fee + 20;",
+      "id": "laravel-resolve-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho $slip === app(Receipt::class) ? \"same\" : \"separate\";",
+      "answer": "separate",
+      "lesson": "laravel-resolve",
+      "topic": "Resolve classes through the container",
+      "difficulty": "Moderate",
+      "explanation": "No shared binding was registered.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho $slip === app(Receipt::class) ? \"same\" : \"separate\";",
+      "id": "laravel-resolve-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\n$slip->rate->fee = 50; echo app(Receipt::class)->rate->fee;",
+      "answer": "8",
+      "lesson": "laravel-resolve",
+      "topic": "Resolve classes through the container",
+      "difficulty": "Moderate",
+      "explanation": "A new resolution builds a new Rate.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\n$slip->rate->fee = 50; echo app(Receipt::class)->rate->fee;",
+      "id": "laravel-resolve-7"
+    },
+    {
+      "prompt": "Resolve classes through the container · Which ending gives Receipt?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);",
+      "answer": "echo class_basename($slip);",
+      "lesson": "laravel-resolve",
+      "topic": "Resolve classes through the container",
+      "difficulty": "Hard",
+      "explanation": "Inspect the outer service rather than its collaborator.",
+      "format": "choice",
+      "choices": [
+        "echo class_basename($slip);",
+        "echo class_basename($slip->rate);"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-resolve-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 8. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho $slip->rate->____;",
+      "answer": "fee",
+      "lesson": "laravel-resolve",
+      "topic": "Resolve classes through the container",
+      "difficulty": "Hard",
+      "explanation": "Read the nested dependency supplied at construction.",
+      "format": "text",
+      "id": "laravel-resolve-9"
+    },
+    {
+      "prompt": "Supply the missing token for output Rate. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Rate { public int $fee = 8; }\nclass Receipt { public function __construct(public Rate $rate) {} }\n$slip = $app->make(Receipt::class);\necho ____($slip->rate);",
+      "answer": "class_basename",
+      "lesson": "laravel-resolve",
+      "topic": "Resolve classes through the container",
+      "difficulty": "Hard",
+      "explanation": "Identify the constructed collaborator.",
+      "format": "text",
+      "id": "laravel-resolve-10"
+    }
+  ],
+  "flow": [
+    "require getenv(\"SKILLPATH_PRACTICE\");",
+    "echo $slip->rate->fee;",
+    "8"
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "slug": "model-inverse",
+  "title": "Navigate back to the owner",
+  "topic": "Navigate back to the owner",
+  "language": "php",
+  "minutes": 45,
+  "requires": "model-many",
+  "goal": "Use belongsTo to locate a sale’s store.",
+  "intro": "A receipt page needs the correct store name even when one store has multiple sales.",
+  "discussion": "A Sale belongs to a Store. The method name store implies a store_id foreign key on the current record. The default owner key is id. A property read resolves the parent model. Define an explicit foreign key for a nonstandard column. If the key is nullable, handle a missing parent before reading its name. Matching numeric IDs from unrelated tables can produce plausible but wrong labels.",
+  "terms": "The inverse relation travels from child to parent. The owner key is the referenced parent field.",
+  "analogy": "The store ID printed on a receipt tells you where to find the store record.",
+  "syntax": "Choose the second sale, which belongs to store one.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho $sale->store->name;",
+      "log": [
+        "Port"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Connect sales to stores through store_id.",
+        "Define the parent collection of sales. This small schema omits timestamps.",
+        "Define the inverse link to a single store.",
+        "Port has two sales, City has one and Hill has none.",
+        "Choose the second sale, which belongs to store one.",
+        "Follow store_id instead of the sale’s own ID."
+      ],
+      "output": "Port"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho $sale->store()->getForeignKeyName();",
+      "log": [
+        "store_id"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Connect sales to stores through store_id.",
+        "Define the parent collection of sales. This small schema omits timestamps.",
+        "Define the inverse link to a single store.",
+        "Port has two sales, City has one and Hill has none.",
+        "Choose the second sale, which belongs to store one.",
+        "Inspect the relationship’s expected foreign key."
+      ],
+      "output": "store_id"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Follow store_id instead of the sale’s own ID.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho $sale->store->name;",
+      "expected": "Port",
+      "why": "Follow store_id instead of the sale’s own ID.",
+      "hints": [
+        "The inverse relation travels from child to parent. The owner key is the referenced parent field.",
+        "Follow store_id instead of the sale’s own ID.",
+        "echo $sale->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the relationship’s expected foreign key."
+    },
+    "first": {
+      "problem": "Print the parent ID of sale two.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho $sale->store->getKey();",
+      "expected": "1",
+      "why": "The sale and store identifiers differ.",
+      "hints": [
+        "The inverse relation travels from child to parent. The owner key is the referenced parent field.",
+        "The sale and store identifiers differ.",
+        "echo $sale->st…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the relationship’s expected foreign key."
+    },
+    "second": {
+      "problem": "Look up the parent for the third sale.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho Sale::findOrFail(3)->store->name;",
+      "expected": "City",
+      "why": "The foreign key points to City.",
+      "hints": [
+        "The inverse relation travels from child to parent. The owner key is the referenced parent field.",
+        "The foreign key points to City.",
+        "echo Sale::findOrFa…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the relationship’s expected foreign key."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho Store::findOrFail($sale->id)->name;",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho Store::findOrFail($sale->store_id)->name;",
+      "expected": "Port",
+      "why": "The sale’s primary key is not the store reference.",
+      "hints": [
+        "The inverse relation travels from child to parent. The owner key is the referenced parent field.",
+        "The sale’s primary key is not the store reference.",
+        "echo Store::findOrFail(…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the relationship’s expected foreign key."
+    },
+    "challenge": {
+      "problem": "Starting from the second sale, total all receipts belonging to its parent.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho $sale->store->sales()->sum(\"php\");",
+      "expected": "80",
+      "why": "Walk up to the owner and issue a new related aggregate.",
+      "hints": [
+        "The inverse relation travels from child to parent. The owner key is the referenced parent field.",
+        "Walk up to the owner and issue a new related aggregate.",
+        "echo $sale->store->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the relationship’s expected foreign key."
+    }
+  },
+  "tip": "The sale’s primary key is not the store reference.",
+  "summary": "A Sale belongs to a Store. Follow store_id instead of the sale’s own ID.",
+  "questions": [
+    {
+      "prompt": "Which relation points from a sale to its store?",
+      "answer": "belongsTo",
+      "lesson": "model-inverse",
+      "topic": "Navigate back to the owner",
+      "difficulty": "Easy",
+      "explanation": "One foreign key selects a parent.",
+      "format": "choice",
+      "choices": [
+        "belongsTo",
+        "hasMany"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-inverse-1"
+    },
+    {
+      "prompt": "What is the default owner key here?",
+      "answer": "id",
+      "lesson": "model-inverse",
+      "topic": "Navigate back to the owner",
+      "difficulty": "Easy",
+      "explanation": "It refers to the parent’s primary key.",
+      "format": "choice",
+      "choices": [
+        "id",
+        "php"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-inverse-2"
+    },
+    {
+      "prompt": "Which method reveals a relation’s foreign key name?",
+      "answer": "getForeignKeyName",
+      "lesson": "model-inverse",
+      "topic": "Navigate back to the owner",
+      "difficulty": "Easy",
+      "explanation": "The relation contains the mapping.",
+      "format": "choice",
+      "choices": [
+        "getForeignKeyName",
+        "getTable"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-inverse-3"
+    },
+    {
+      "prompt": "Can two sales reference the same store?",
+      "answer": "Yes",
+      "lesson": "model-inverse",
+      "topic": "Navigate back to the owner",
+      "difficulty": "Moderate",
+      "explanation": "The parent can have multiple receipts.",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-inverse-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho $sale->store->getKey();",
+      "answer": "1",
+      "lesson": "model-inverse",
+      "topic": "Navigate back to the owner",
+      "difficulty": "Moderate",
+      "explanation": "The sale and store identifiers differ.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho $sale->store->getKey();",
+      "id": "model-inverse-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho Sale::findOrFail(3)->store->name;",
+      "answer": "City",
+      "lesson": "model-inverse",
+      "topic": "Navigate back to the owner",
+      "difficulty": "Moderate",
+      "explanation": "The foreign key points to City.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho Sale::findOrFail(3)->store->name;",
+      "id": "model-inverse-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho $sale->store->sales()->sum(\"php\");",
+      "answer": "80",
+      "lesson": "model-inverse",
+      "topic": "Navigate back to the owner",
+      "difficulty": "Moderate",
+      "explanation": "Walk up to the owner and issue a new related aggregate.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho $sale->store->sales()->sum(\"php\");",
+      "id": "model-inverse-7"
+    },
+    {
+      "prompt": "Navigate back to the owner · Which ending gives Port?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);",
+      "answer": "echo Store::findOrFail($sale->store_id)->name;",
+      "lesson": "model-inverse",
+      "topic": "Navigate back to the owner",
+      "difficulty": "Hard",
+      "explanation": "The sale’s primary key is not the store reference.",
+      "format": "choice",
+      "choices": [
+        "echo Store::findOrFail($sale->store_id)->name;",
+        "echo Store::findOrFail($sale->id)->name;"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-inverse-8"
+    },
+    {
+      "prompt": "Supply the missing token for output Port. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho $sale->store->____;",
+      "answer": "name",
+      "lesson": "model-inverse",
+      "topic": "Navigate back to the owner",
+      "difficulty": "Hard",
+      "explanation": "Follow store_id instead of the sale’s own ID.",
+      "format": "text",
+      "id": "model-inverse-9"
+    },
+    {
+      "prompt": "Supply the missing token for output store_id. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\n$sale=Sale::findOrFail(2);\necho $sale->store()->____();",
+      "answer": "getForeignKeyName",
+      "lesson": "model-inverse",
+      "topic": "Navigate back to the owner",
+      "difficulty": "Hard",
+      "explanation": "Inspect the relationship’s expected foreign key.",
+      "format": "text",
+      "id": "model-inverse-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "echo $sale->store->name;",
+    "Port"
+  ]
+}

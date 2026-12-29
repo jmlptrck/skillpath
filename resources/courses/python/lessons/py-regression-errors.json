@@ -1,0 +1,395 @@
+{
+  "slug": "py-regression-errors",
+  "title": "Compare MAE, MSE and RMSE",
+  "topic": "Compare MAE, MSE and RMSE",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-demand-inputs",
+  "goal": "Calculate three loss measures and choose a penalty for large misses.",
+  "intro": "A supermarket compares demand estimates against actual packs on three held-out days. A large shortage may trigger expensive emergency replenishment. Decide whether typical misses or occasional large misses matter more.",
+  "discussion": "Mean absolute error gives every additional unit of error the same weight. Mean squared error squares each miss so a large error matters disproportionately. Root mean squared error returns that squared-loss summary to the original unit. Use matched periods and product scales. Even squared losses treat shortages and surplus symmetrically, so compare an explicit cost rule when costs differ.",
+  "terms": "Let n count forecasts and e be actual minus forecast for one day. MAE = Σabs(e) ÷ n, MSE = Σe² ÷ n and RMSE = √MSE. Σ means add across days and abs means absolute value.",
+  "analogy": "A flat charge per damaged pack resembles absolute loss. A surcharge that accelerates with size resembles squared loss.",
+  "syntax": "Raise each individual error to the second power before averaging. Preserve signed errors to distinguish extra stock from lost sales.",
+  "manual": "Errors are 0, −3 and 4 packs. Absolute total = 0 + 3 + 4 = 7. MAE = 7 ÷ 3 ≈ 2.33. Squared total = 0 + 9 + 16 = 25. MSE = 25 ÷ 3 ≈ 8.33 packs squared. RMSE = √(25 ÷ 3) ≈ 2.89 packs.",
+  "decision": "Which summary should the manager show to flag the large miss?",
+  "summary": "Report RMSE alongside MAE and the four-pack shortage. If replenishment fees start at a threshold, count those events and price them directly.",
+  "tip": "Multiplying by two leaves the sign and fails to square the error. Use two asterisks for exponentiation.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "round",
+    "max",
+    "mean",
+    "root_mean_squared_error",
+    "abs"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(after[\"squared\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load the standard metric for a separate cross-check.",
+        "Compute signed residuals in matched row order.",
+        "Raise each individual error to the second power before averaging. Preserve signed errors to distinguish extra stock from lost sales.",
+        "Read the contribution from each day to the squared loss."
+      ],
+      "output": "[0, 9, 16]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(round(after[\"squared\"].mean()**0.5,2))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load the standard metric for a separate cross-check.",
+        "Compute signed residuals in matched row order.",
+        "Raise each individual error to the second power before averaging. Preserve signed errors to distinguish extra stock from lost sales.",
+        "The half power takes the square root of the mean squared error."
+      ],
+      "output": "2.89"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Calculate three loss measures and choose a penalty for large misses.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\n____\nprint(after[\"squared\"].tolist())",
+      "expected": "Check your result against [0, 9, 16]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Let n count forecasts and e be actual minus forecast for one day. MAE = Σabs(e) ÷ n, MSE = Σe² ÷ n and RMSE = √MSE. Σ means add across days and abs means absolute value.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = ____\nprint(after[\"squared\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(after[\"squared\"].tolist())",
+      "result": "[0, 9, 16]",
+      "why": "Raise each individual error to the second power before averaging. Preserve signed errors to distinguish extra stock from lost sales.",
+      "alternative": "The half power takes the square root of the mean squared error."
+    },
+    "first": {
+      "problem": "Compute MAE to two decimal places.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(____)",
+      "expected": "Check your result against 2.33. Explain what changed and what stayed the same.",
+      "hints": [
+        "Take magnitudes first.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(round(after[\"error\"].____().mean(),2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(round(after[\"error\"].abs().mean(),2))",
+      "result": "2.33",
+      "why": "Take magnitudes first.",
+      "alternative": "Errors are 0, −3 and 4 packs. Absolute total = 0 + 3 + 4 = 7. MAE = 7 ÷ 3 ≈ 2.33. Squared total = 0 + 9 + 16 = 25. MSE = 25 ÷ 3 ≈ 8.33 packs squared. RMSE = √(25 ÷ 3) ≈ 2.89 packs."
+    },
+    "second": {
+      "problem": "Find MSE to two decimal places.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(____)",
+      "expected": "Check your result against 8.33. Explain what changed and what stayed the same.",
+      "hints": [
+        "Average the squared gaps.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(round(after[\"squared\"].____(),2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(round(after[\"squared\"].mean(),2))",
+      "result": "8.33",
+      "why": "Average the squared gaps.",
+      "alternative": "Errors are 0, −3 and 4 packs. Absolute total = 0 + 3 + 4 = 7. MAE = 7 ÷ 3 ≈ 2.33. Squared total = 0 + 9 + 16 = 25. MSE = 25 ÷ 3 ≈ 8.33 packs squared. RMSE = √(25 ÷ 3) ≈ 2.89 packs."
+    },
+    "third": {
+      "problem": "Print the largest absolute miss.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(____)",
+      "expected": "Check your result against 4. Explain what changed and what stayed the same.",
+      "hints": [
+        "Find the greatest distance from zero.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(after[\"error\"].____().max())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(after[\"error\"].abs().max())",
+      "result": "4",
+      "why": "Find the greatest distance from zero.",
+      "alternative": "Errors are 0, −3 and 4 packs. Absolute total = 0 + 3 + 4 = 7. MAE = 7 ÷ 3 ≈ 2.33. Squared total = 0 + 9 + 16 = 25. MSE = 25 ÷ 3 ≈ 8.33 packs squared. RMSE = √(25 ÷ 3) ≈ 2.89 packs."
+    },
+    "challenge": {
+      "problem": "Check RMSE with scikit-learn using actuals and forecasts in matching order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(____)",
+      "expected": "Check your result against 2.89. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use root_mean_squared_error to confirm the manual value.",
+        "Try root_mean_squared_error(). root_mean_squared_error(y_true, y_pred) returns a nonnegative miss size in target units.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(round(root_mean_squared_error(a____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(round(root_mean_squared_error(after[\"actual\"],after[\"plan\"]),2))",
+      "result": "2.89",
+      "why": "Use root_mean_squared_error to confirm the manual value.",
+      "alternative": "Errors are 0, −3 and 4 packs. Absolute total = 0 + 3 + 4 = 7. MAE = 7 ÷ 3 ≈ 2.33. Squared total = 0 + 9 + 16 = 25. MSE = 25 ÷ 3 ≈ 8.33 packs squared. RMSE = √(25 ÷ 3) ≈ 2.89 packs."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Calculate three loss measures and choose a penalty for large misses.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]*2\nprint(after[\"squared\"].tolist())",
+      "expected": "Observed [0, -6, 8]. Expected [0, 9, 16]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Let n count forecasts and e be actual minus forecast for one day. MAE = Σabs(e) ÷ n, MSE = Σe² ÷ n and RMSE = √MSE. Σ means add across days and abs means absolute value.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\n____\nprint(after[\"squared\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(after[\"squared\"].tolist())",
+      "result": "[0, 9, 16]",
+      "why": "Multiplying by two leaves the sign and fails to square the error. Use two asterisks for exponentiation.",
+      "alternative": "Raise each individual error to the second power before averaging. Preserve signed errors to distinguish extra stock from lost sales."
+    },
+    "business": {
+      "problem": "Which summary should the manager show to flag the large miss? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "The half power takes the square root of the mean squared error.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(round(after[\"squared\"].mean()**0.5,2))",
+      "result": "2.89",
+      "why": "Report RMSE alongside MAE and the four-pack shortage. If replenishment fees start at a threshold, count those events and price them directly.",
+      "alternative": "Errors are 0, −3 and 4 packs. Absolute total = 0 + 3 + 4 = 7. MAE = 7 ÷ 3 ≈ 2.33. Squared total = 0 + 9 + 16 = 25. MSE = 25 ÷ 3 ≈ 8.33 packs squared. RMSE = √(25 ÷ 3) ≈ 2.89 packs."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-regression-errors-1",
+      "lesson": "py-regression-errors",
+      "topic": "Compare MAE, MSE and RMSE",
+      "prompt": "Of MAE, MSE and RMSE for pack forecasts, which is in packs squared?",
+      "answer": "MSE",
+      "explanation": "Squaring changes the unit.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-regression-errors-2",
+      "lesson": "py-regression-errors",
+      "topic": "Compare MAE, MSE and RMSE",
+      "prompt": "Which residual signals surplus under actual minus plan?",
+      "answer": "Negative",
+      "explanation": "The plan exceeds demand.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Negative",
+        "Positive"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-regression-errors-3",
+      "lesson": "py-regression-errors",
+      "topic": "Compare MAE, MSE and RMSE",
+      "prompt": "Daily forecast errors are 0, −3 and +4 packs. What is the sum of the squared errors?",
+      "answer": "25",
+      "explanation": "0² + (−3)² + 4² = 0 + 9 + 16 = 25 packs squared.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-regression-errors-4",
+      "lesson": "py-regression-errors",
+      "topic": "Compare MAE, MSE and RMSE",
+      "prompt": "Which metrics here retain pack units?",
+      "answer": "MAE · RMSE",
+      "explanation": "Absolute values and square roots retain the target scale.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "MAE",
+        "RMSE",
+        "MSE"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "MAE",
+        "RMSE"
+      ]
+    },
+    {
+      "id": "py-regression-errors-5",
+      "lesson": "py-regression-errors",
+      "topic": "Compare MAE, MSE and RMSE",
+      "prompt": "Is the square of MAE generally equal to MSE?",
+      "answer": "No",
+      "explanation": "The order of squaring and averaging matters.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-regression-errors-6",
+      "lesson": "py-regression-errors",
+      "topic": "Compare MAE, MSE and RMSE",
+      "prompt": "Day two has a plan of 15 packs and demand of 12. What is the absolute error in packs?",
+      "answer": "3",
+      "explanation": "Fifteen exceeds twelve by three.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-regression-errors-7",
+      "lesson": "py-regression-errors",
+      "topic": "Compare MAE, MSE and RMSE",
+      "prompt": "Which calculation penalizes a four-pack error sixteen times as much as a one-pack error?",
+      "answer": "Squared loss",
+      "explanation": "Four squared equals sixteen.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Squared loss",
+        "Absolute loss"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-regression-errors-8",
+      "lesson": "py-regression-errors",
+      "topic": "Compare MAE, MSE and RMSE",
+      "prompt": "What does a zero RMSE imply for all included predictions?",
+      "answer": "Every residual is zero",
+      "explanation": "Squared errors cannot cancel.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Every residual is zero",
+        "Opposite residuals cancelled"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-regression-errors-trace-first",
+      "lesson": "py-regression-errors",
+      "topic": "Compare MAE, MSE and RMSE",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(round(after[\"error\"].abs().mean(),2))",
+      "answer": "2.33",
+      "explanation": "Take magnitudes first.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(round(after[\"error\"].abs().mean(),2))"
+    },
+    {
+      "id": "py-regression-errors-trace-third",
+      "lesson": "py-regression-errors",
+      "topic": "Compare MAE, MSE and RMSE",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(after[\"error\"].abs().max())",
+      "answer": "4",
+      "explanation": "Find the greatest distance from zero.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"actual\":[10,12,18],\"plan\":[10,15,14]})\nafter = before.copy()\nfrom sklearn.metrics import root_mean_squared_error \nafter[\"error\"] = before[\"actual\"]-before[\"plan\"]\nafter[\"squared\"] = after[\"error\"]**2\nprint(after[\"error\"].abs().max())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "actual",
+        "plan"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "12",
+            "15"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "18",
+            "14"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "actual",
+        "plan",
+        "error",
+        "squared"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10",
+            "10",
+            "0",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "12",
+            "15",
+            "-3",
+            "9"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "18",
+            "14",
+            "4",
+            "16"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

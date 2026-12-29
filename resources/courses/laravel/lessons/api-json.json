@@ -1,0 +1,248 @@
+{
+  "slug": "api-json",
+  "title": "Return a creation receipt",
+  "topic": "Return a creation receipt",
+  "language": "php",
+  "minutes": 45,
+  "requires": "api-verbs",
+  "goal": "Communicate a new resource with JSON and a Location header.",
+  "intro": "A receiving app needs the new delivery number immediately after storage.",
+  "discussion": "Send success only after the transaction commits. A JSON response converts an associative array to a named object. Status 201 describes creation and Location points the client to the new member. A 204 response carries no body. Agree on field spelling and numeric types so clients can compare quantities reliably.",
+  "terms": "JSON is a data format. A header carries response metadata.",
+  "analogy": "A receipt has a number and a shelf address for later lookup.",
+  "syntax": "Model a successful write with structured data, status and headers.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho $receipt->getStatusCode();",
+      "log": [
+        "201"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import Laravel's JSON response.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Model a successful write with structured data, status and headers.",
+        "Read the creation signal."
+      ],
+      "output": "201"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho $receipt->headers->get(\"Location\");",
+      "log": [
+        "/receipts/8"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import Laravel's JSON response.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Model a successful write with structured data, status and headers.",
+        "Read the member path."
+      ],
+      "output": "/receipts/8"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Read the creation signal.",
+      "starter": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho ____",
+      "solution": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho $receipt->getStatusCode();",
+      "expected": "201",
+      "why": "Read the creation signal.",
+      "hints": [
+        "JSON is a data format. A header carries response metadata.",
+        "Read the creation signal.",
+        "echo $receipt->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the member path."
+    },
+    "first": {
+      "problem": "Read quantity using an object.",
+      "starter": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\n",
+      "solution": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho $receipt->getData()->qty;",
+      "expected": "3",
+      "why": "The default decoded object exposes named properties.",
+      "hints": [
+        "JSON is a data format. A header carries response metadata.",
+        "The default decoded object exposes named properties.",
+        "echo $receipt->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the member path."
+    },
+    "second": {
+      "problem": "Display the exact wire body.",
+      "starter": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\n",
+      "solution": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho $receipt->getContent();",
+      "expected": "{\"id\":8,\"qty\":3}",
+      "why": "The response serializes both integers without quotation marks.",
+      "hints": [
+        "JSON is a data format. A header carries response metadata.",
+        "The response serializes both integers without quotation marks.",
+        "echo $receipt-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the member path."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho $receipt->getData(true)[\"qty\"];",
+      "solution": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho $receipt->getData(true)[\"id\"];",
+      "expected": "8",
+      "why": "Decode as an array and select the identifier.",
+      "hints": [
+        "JSON is a data format. A header carries response metadata.",
+        "Decode as an array and select the identifier.",
+        "echo $receipt->ge…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the member path."
+    },
+    "challenge": {
+      "problem": "Show the field names in order separated by commas.",
+      "starter": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\n",
+      "solution": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho implode(\",\",array_keys($receipt->getData(true)));",
+      "expected": "id,qty",
+      "why": "An array lets you inspect the contract keys.",
+      "hints": [
+        "JSON is a data format. A header carries response metadata.",
+        "An array lets you inspect the contract keys.",
+        "echo implode(\",\",array_keys…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the member path."
+    }
+  },
+  "tip": "Decode as an array and select the identifier.",
+  "summary": "Send success only after the transaction commits. Read the creation signal.",
+  "questions": [
+    {
+      "prompt": "Which status announces creation?",
+      "answer": "201",
+      "lesson": "api-json",
+      "topic": "Return a creation receipt",
+      "difficulty": "Easy",
+      "explanation": "Creation can include a body.",
+      "format": "choice",
+      "choices": [
+        "201",
+        "204"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-json-1"
+    },
+    {
+      "prompt": "Which header locates a newly created receipt?",
+      "answer": "Location",
+      "lesson": "api-json",
+      "topic": "Return a creation receipt",
+      "difficulty": "Easy",
+      "explanation": "Accept describes requested response formats.",
+      "format": "choice",
+      "choices": [
+        "Location",
+        "Accept"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-json-2"
+    },
+    {
+      "prompt": "What PHP structure does getData(true) give for this JSON object?",
+      "answer": "Array",
+      "lesson": "api-json",
+      "topic": "Return a creation receipt",
+      "difficulty": "Easy",
+      "explanation": "True selects associative decoding.",
+      "format": "choice",
+      "choices": [
+        "Array",
+        "String"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-json-3"
+    },
+    {
+      "prompt": "Can a 204 receipt include a JSON body?",
+      "answer": "No",
+      "lesson": "api-json",
+      "topic": "Return a creation receipt",
+      "difficulty": "Moderate",
+      "explanation": "No content means there is no body.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-json-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho $receipt->getData()->qty;",
+      "answer": "3",
+      "lesson": "api-json",
+      "topic": "Return a creation receipt",
+      "difficulty": "Moderate",
+      "explanation": "The default decoded object exposes named properties.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho $receipt->getData()->qty;",
+      "id": "api-json-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho $receipt->getContent();",
+      "answer": "{\"id\":8,\"qty\":3}",
+      "lesson": "api-json",
+      "topic": "Return a creation receipt",
+      "difficulty": "Moderate",
+      "explanation": "The response serializes both integers without quotation marks.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho $receipt->getContent();",
+      "id": "api-json-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho implode(\",\",array_keys($receipt->getData(true)));",
+      "answer": "id,qty",
+      "lesson": "api-json",
+      "topic": "Return a creation receipt",
+      "difficulty": "Moderate",
+      "explanation": "An array lets you inspect the contract keys.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho implode(\",\",array_keys($receipt->getData(true)));",
+      "id": "api-json-7"
+    },
+    {
+      "prompt": "Return a creation receipt · Which ending gives 8?\n<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);",
+      "answer": "echo $receipt->getData(true)[\"id\"];",
+      "lesson": "api-json",
+      "topic": "Return a creation receipt",
+      "difficulty": "Hard",
+      "explanation": "Decode as an array and select the identifier.",
+      "format": "choice",
+      "choices": [
+        "echo $receipt->getData(true)[\"id\"];",
+        "echo $receipt->getData(true)[\"qty\"];"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-json-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 201. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho $receipt->____();",
+      "answer": "getStatusCode",
+      "lesson": "api-json",
+      "topic": "Return a creation receipt",
+      "difficulty": "Hard",
+      "explanation": "Read the creation signal.",
+      "format": "text",
+      "id": "api-json-9"
+    },
+    {
+      "prompt": "Supply the missing token for output /receipts/8. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Http\\JsonResponse;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$receipt=new JsonResponse([\"id\"=>8,\"qty\"=>3],201,[\"Location\"=>\"/receipts/8\"]);\necho $receipt->headers->____(\"Location\");",
+      "answer": "get",
+      "lesson": "api-json",
+      "topic": "Return a creation receipt",
+      "difficulty": "Hard",
+      "explanation": "Read the member path.",
+      "format": "text",
+      "id": "api-json-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $receipt->getStatusCode();",
+    "201"
+  ]
+}

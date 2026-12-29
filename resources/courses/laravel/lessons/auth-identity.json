@@ -1,0 +1,250 @@
+{
+  "slug": "auth-identity",
+  "title": "Identify the signed-in actor",
+  "topic": "Identify the signed-in actor",
+  "language": "php",
+  "minutes": 45,
+  "requires": "crud-cycle",
+  "goal": "Separate authentication from submitted identity data.",
+  "intro": "A delivery receipt includes a staff ID but the application also knows who signed in.",
+  "discussion": "Authentication identifies the current user. Authorization checks which action that user may take. In a real controller read the verified identity from the authenticated request under auth middleware. Laravel guards obtain identity for a request and providers retrieve user records. The practice object represents a user already identified by the server. It does not implement a login flow. SkillPath keeps its existing Fortify implementation.",
+  "terms": "An actor is the current user. A guard determines authentication. A provider retrieves identities.",
+  "analogy": "A staff badge identifies a worker. The warehouse permission list determines which rooms the worker may enter.",
+  "syntax": "Simulate a client-supplied field that differs from the current identity.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho $staff->getAuthIdentifier();",
+      "log": [
+        "7"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use an in-memory test identity. No real account is created.",
+        "Load the installed framework in the isolated practice process.",
+        "Start with a fictional clerk in team two.",
+        "Simulate a client-supplied field that differs from the current identity.",
+        "Read the authenticated user’s key."
+      ],
+      "output": "7"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho $staff->getAuthIdentifierName();",
+      "log": [
+        "id"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use an in-memory test identity. No real account is created.",
+        "Load the installed framework in the isolated practice process.",
+        "Start with a fictional clerk in team two.",
+        "Simulate a client-supplied field that differs from the current identity.",
+        "Read the attribute name used to identify this user."
+      ],
+      "output": "id"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Read the authenticated user’s key.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho ____",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho $staff->getAuthIdentifier();",
+      "expected": "7",
+      "why": "Read the authenticated user’s key.",
+      "hints": [
+        "An actor is the current user. A guard determines authentication. A provider retrieves identities.",
+        "Read the authenticated user’s key.",
+        "echo $staff->get…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the attribute name used to identify this user."
+    },
+    "first": {
+      "problem": "Print the current user’s assigned team.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho $staff->team;",
+      "expected": "2",
+      "why": "Use the verified actor’s membership in this simulation.",
+      "hints": [
+        "An actor is the current user. A guard determines authentication. A provider retrieves identities.",
+        "Use the verified actor’s membership in this simulation.",
+        "echo $sta…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the attribute name used to identify this user."
+    },
+    "second": {
+      "problem": "Detect whether the submitted ID matches the current worker.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho $staff->getAuthIdentifier() === $input[\"staff_id\"] ? \"same\" : \"different\";",
+      "expected": "different",
+      "why": "Compare the two sources without treating the client as authoritative.",
+      "hints": [
+        "An actor is the current user. A guard determines authentication. A provider retrieves identities.",
+        "Compare the two sources without treating the client as authoritative.",
+        "echo $staff->getAuthIdentifier() === $i…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the attribute name used to identify this user."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho $input[\"staff_id\"];",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho $staff->getAuthIdentifier();",
+      "expected": "7",
+      "why": "Attribute the change to the server-resolved actor.",
+      "hints": [
+        "An actor is the current user. A guard determines authentication. A provider retrieves identities.",
+        "Attribute the change to the server-resolved actor.",
+        "echo $staff->get…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the attribute name used to identify this user."
+    },
+    "challenge": {
+      "problem": "Construct a record containing the trusted staff and team numbers, then display them with a slash.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\n$record=[\"actor\"=>$staff->getAuthIdentifier(),\"team\"=>$staff->team]; echo implode(\"/\",$record);",
+      "expected": "7/2",
+      "why": "Both values derive from the authenticated context.",
+      "hints": [
+        "An actor is the current user. A guard determines authentication. A provider retrieves identities.",
+        "Both values derive from the authenticated context.",
+        "$record=[\"actor\"=>$staff->getAuthIdentifier(),\"…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the attribute name used to identify this user."
+    }
+  },
+  "tip": "Attribute the change to the server-resolved actor.",
+  "summary": "Authentication identifies the current user. Read the authenticated user’s key.",
+  "questions": [
+    {
+      "prompt": "Which question does authentication answer?",
+      "answer": "Who is signed in",
+      "lesson": "auth-identity",
+      "topic": "Identify the signed-in actor",
+      "difficulty": "Easy",
+      "explanation": "Permission is a separate decision.",
+      "format": "choice",
+      "choices": [
+        "Who is signed in",
+        "Which invoices can be approved"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-identity-1"
+    },
+    {
+      "prompt": "What determines identity for a Laravel request?",
+      "answer": "Guard",
+      "lesson": "auth-identity",
+      "topic": "Identify the signed-in actor",
+      "difficulty": "Easy",
+      "explanation": "A guard resolves the current identity.",
+      "format": "choice",
+      "choices": [
+        "Guard",
+        "Blade slot"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-identity-2"
+    },
+    {
+      "prompt": "Which method returns the account identifier?",
+      "answer": "getAuthIdentifier",
+      "lesson": "auth-identity",
+      "topic": "Identify the signed-in actor",
+      "difficulty": "Easy",
+      "explanation": "The name and stored value are different.",
+      "format": "choice",
+      "choices": [
+        "getAuthIdentifier",
+        "getAuthIdentifierName"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-identity-3"
+    },
+    {
+      "prompt": "Can a submitted user number establish authentication?",
+      "answer": "No",
+      "lesson": "auth-identity",
+      "topic": "Identify the signed-in actor",
+      "difficulty": "Moderate",
+      "explanation": "The request must already have trusted authentication.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-identity-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho $staff->team;",
+      "answer": "2",
+      "lesson": "auth-identity",
+      "topic": "Identify the signed-in actor",
+      "difficulty": "Moderate",
+      "explanation": "Use the verified actor’s membership in this simulation.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho $staff->team;",
+      "id": "auth-identity-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho $staff->getAuthIdentifier() === $input[\"staff_id\"] ? \"same\" : \"different\";",
+      "answer": "different",
+      "lesson": "auth-identity",
+      "topic": "Identify the signed-in actor",
+      "difficulty": "Moderate",
+      "explanation": "Compare the two sources without treating the client as authoritative.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho $staff->getAuthIdentifier() === $input[\"staff_id\"] ? \"same\" : \"different\";",
+      "id": "auth-identity-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\n$record=[\"actor\"=>$staff->getAuthIdentifier(),\"team\"=>$staff->team]; echo implode(\"/\",$record);",
+      "answer": "7/2",
+      "lesson": "auth-identity",
+      "topic": "Identify the signed-in actor",
+      "difficulty": "Moderate",
+      "explanation": "Both values derive from the authenticated context.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\n$record=[\"actor\"=>$staff->getAuthIdentifier(),\"team\"=>$staff->team]; echo implode(\"/\",$record);",
+      "id": "auth-identity-7"
+    },
+    {
+      "prompt": "Identify the signed-in actor · Which ending gives 7?\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];",
+      "answer": "echo $staff->getAuthIdentifier();",
+      "lesson": "auth-identity",
+      "topic": "Identify the signed-in actor",
+      "difficulty": "Hard",
+      "explanation": "Attribute the change to the server-resolved actor.",
+      "format": "choice",
+      "choices": [
+        "echo $staff->getAuthIdentifier();",
+        "echo $input[\"staff_id\"];"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-identity-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 7. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho $staff->____();",
+      "answer": "getAuthIdentifier",
+      "lesson": "auth-identity",
+      "topic": "Identify the signed-in actor",
+      "difficulty": "Hard",
+      "explanation": "Read the authenticated user’s key.",
+      "format": "text",
+      "id": "auth-identity-9"
+    },
+    {
+      "prompt": "Supply the missing token for output id. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$input=[\"staff_id\"=>12];\necho $staff->____();",
+      "answer": "getAuthIdentifierName",
+      "lesson": "auth-identity",
+      "topic": "Identify the signed-in actor",
+      "difficulty": "Hard",
+      "explanation": "Read the attribute name used to identify this user.",
+      "format": "text",
+      "id": "auth-identity-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $staff->getAuthIdentifier();",
+    "7"
+  ]
+}

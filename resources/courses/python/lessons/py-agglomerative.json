@@ -1,0 +1,431 @@
+{
+  "slug": "py-agglomerative",
+  "title": "Build a bottom-up hierarchy",
+  "topic": "Build a bottom-up hierarchy",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-cluster-linkage",
+  "goal": "Fit complete linkage and read a dendrogram cut at a business-relevant height.",
+  "intro": "A purchasing team wants a product hierarchy for four items selling 1, 2, 8 and 10 units weekly. Buyers may need broad categories now and narrower ones next quarter. Begin with each item in its own group.",
+  "discussion": "Agglomerative clustering repeatedly merges the closest available groups under a chosen linkage rule. Once joined, records stay together higher in the tree. The dendrogram places members at the leaves and merge distances on the vertical axis. Draw a horizontal cut and count the branches crossing it. The horizontal spacing of leaf names is a drawing choice. Pairwise methods can become expensive on large catalogs.",
+  "terms": "A dendrogram draws nested merges. A cut selects one level. For complete linkage d(A,B) is the maximum distance over all pairs with one product in each group.",
+  "analogy": "Combine neighboring product bins into shelves, then shelves into departments. A department retains its shelves.",
+  "syntax": "Build the merge tree and assign groups at the chosen cut. With a fixed number of clusters supply n_clusters and leave distance_threshold unset. Group numbers have no inherent order.",
+  "manual": "A and B merge at distance 1. C and D merge at 2. Between AB and CD the distances are 7, 9, 6 and 8. Complete linkage merges them at 9. A cut at 4 therefore leaves two branches.",
+  "decision": "Should the warehouse put the four products into a single reorder category?",
+  "summary": "The low-volume pair averages 1.5 units and the higher-volume pair averages nine. Pilot two review schedules while checking lead times and margin. A hierarchy alone cannot set reorder quantities.",
+  "tip": "Cutting above the last merge produces one group. Compare the cut with the height scale before choosing a policy.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "AgglomerativeClustering",
+    "fit_predict",
+    "print",
+    "tolist",
+    "nunique",
+    "sorted",
+    "iloc",
+    "sum",
+    "mean",
+    "groupby",
+    "subplots",
+    "linkage",
+    "scatter",
+    "dendrogram",
+    "axhline",
+    "ax.set",
+    "show",
+    "list"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(after[\"group\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import bottom-up hierarchical grouping.",
+        "Let a cut height of four determine the group count. Use maximum cross-pair Euclidean distance.",
+        "Build the merge tree and assign groups at the chosen cut. With a fixed number of clusters supply n_clusters and leave distance_threshold unset. Group numbers have no inherent order.",
+        "Compare memberships within the first pair and within the last pair."
+      ],
+      "output": "[1, 1, 0, 0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(sorted(after.groupby(\"group\")[\"units\"].mean().tolist()))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import bottom-up hierarchical grouping.",
+        "Let a cut height of four determine the group count. Use maximum cross-pair Euclidean distance.",
+        "Build the merge tree and assign groups at the chosen cut. With a fixed number of clusters supply n_clusters and leave distance_threshold unset. Group numbers have no inherent order.",
+        "Calculate typical demand in original units for the resulting groups."
+      ],
+      "output": "[1.5, 9.0]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Fit complete linkage and read a dendrogram cut at a business-relevant height.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\n____\nprint(after[\"group\"].tolist())",
+      "expected": "Check your result against [1, 1, 0, 0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A dendrogram draws nested merges. A cut selects one level. For complete linkage d(A,B) is the maximum distance over all pairs with one product in each group.",
+        "Try AgglomerativeClustering(). AgglomerativeClustering(n_clusters=None, distance_threshold=4, linkage=\"complete\") creates a bottom-up estimator.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = ____\nprint(after[\"group\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(after[\"group\"].tolist())",
+      "result": "[1, 1, 0, 0]",
+      "why": "Build the merge tree and assign groups at the chosen cut. With a fixed number of clusters supply n_clusters and leave distance_threshold unset. Group numbers have no inherent order.",
+      "alternative": "Calculate typical demand in original units for the resulting groups."
+    },
+    "first": {
+      "problem": "List the three merge heights.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(____)",
+      "expected": "Check your result against [1.0, 2.0, 9.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "The fitted estimator stores distances when a threshold is requested.",
+        "Try AgglomerativeClustering(). AgglomerativeClustering(n_clusters=None, distance_threshold=4, linkage=\"complete\") creates a bottom-up estimator.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(model.distances_.____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(model.distances_.tolist())",
+      "result": "[1.0, 2.0, 9.0]",
+      "why": "The fitted estimator stores distances when a threshold is requested.",
+      "alternative": "A and B merge at distance 1. C and D merge at 2. Between AB and CD the distances are 7, 9, 6 and 8. Complete linkage merges them at 9. A cut at 4 therefore leaves two branches."
+    },
+    "second": {
+      "problem": "Count distinct groups under the chosen cut.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Each surviving branch is one group.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(after[\"group\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(after[\"group\"].nunique())",
+      "result": "2",
+      "why": "Each surviving branch is one group.",
+      "alternative": "A and B merge at distance 1. C and D merge at 2. Between AB and CD the distances are 7, 9, 6 and 8. Complete linkage merges them at 9. A cut at 4 therefore leaves two branches."
+    },
+    "third": {
+      "problem": "Check whether the two slow movers stay together.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare membership directly without assuming a numeric label.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(after[\"group\"].____[0]==after[\"group\"].iloc[1])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(after[\"group\"].iloc[0]==after[\"group\"].iloc[1])",
+      "result": "True",
+      "why": "Compare membership directly without assuming a numeric label.",
+      "alternative": "A and B merge at distance 1. C and D merge at 2. Between AB and CD the distances are 7, 9, 6 and 8. Complete linkage merges them at 9. A cut at 4 therefore leaves two branches."
+    },
+    "challenge": {
+      "problem": "Print the weekly sales totals of both product groups in ascending order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(____)",
+      "expected": "Check your result against [3, 18]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Aggregate in original units after assigning labels.",
+        "Try sorted(). Use sorted(items, key=None, reverse=False) for a new ordered list.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(sorted(after.____(\"group\")[\"units\"].sum().tolist()))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(sorted(after.groupby(\"group\")[\"units\"].sum().tolist()))",
+      "result": "[3, 18]",
+      "why": "Aggregate in original units after assigning labels.",
+      "alternative": "A and B merge at distance 1. C and D merge at 2. Between AB and CD the distances are 7, 9, 6 and 8. Complete linkage merges them at 9. A cut at 4 therefore leaves two branches."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Fit complete linkage and read a dendrogram cut at a business-relevant height.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = AgglomerativeClustering(n_clusters=None,distance_threshold=11,linkage=\"complete\").fit_predict(before[[\"units\"]])\nprint(after[\"group\"].tolist())",
+      "expected": "Observed [0, 0, 0, 0]. Expected [1, 1, 0, 0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A dendrogram draws nested merges. A cut selects one level. For complete linkage d(A,B) is the maximum distance over all pairs with one product in each group.",
+        "Try AgglomerativeClustering(). AgglomerativeClustering(n_clusters=None, distance_threshold=4, linkage=\"complete\") creates a bottom-up estimator.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\n____\nprint(after[\"group\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(after[\"group\"].tolist())",
+      "result": "[1, 1, 0, 0]",
+      "why": "Cutting above the last merge produces one group. Compare the cut with the height scale before choosing a policy.",
+      "alternative": "Build the merge tree and assign groups at the chosen cut. With a fixed number of clusters supply n_clusters and leave distance_threshold unset. Group numbers have no inherent order."
+    },
+    "business": {
+      "problem": "Should the warehouse put the four products into a single reorder category? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Calculate typical demand in original units for the resulting groups.",
+        "Try sorted(). Use sorted(items, key=None, reverse=False) for a new ordered list.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(sorted(after.groupby(\"group\")[\"units\"].mean().tolist()))",
+      "result": "[1.5, 9.0]",
+      "why": "The low-volume pair averages 1.5 units and the higher-volume pair averages nine. Pilot two review schedules while checking lead times and margin. A hierarchy alone cannot set reorder quantities.",
+      "alternative": "A and B merge at distance 1. C and D merge at 2. Between AB and CD the distances are 7, 9, 6 and 8. Complete linkage merges them at 9. A cut at 4 therefore leaves two branches."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-agglomerative-1",
+      "lesson": "py-agglomerative",
+      "topic": "Build a bottom-up hierarchy",
+      "prompt": "At the beginning how many clusters exist for four products?",
+      "answer": "4",
+      "explanation": "Each item starts alone.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-agglomerative-2",
+      "lesson": "py-agglomerative",
+      "topic": "Build a bottom-up hierarchy",
+      "prompt": "What does vertical position encode in this dendrogram?",
+      "answer": "Merge distance",
+      "explanation": "Height represents the selected dissimilarity.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Merge distance",
+        "Retail price"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-agglomerative-3",
+      "lesson": "py-agglomerative",
+      "topic": "Build a bottom-up hierarchy",
+      "prompt": "Products A, B, C and D sell 1, 2, 8 and 10 packs. Which product pair merges first with Euclidean distance?",
+      "answer": "A and B",
+      "explanation": "The A to B gap is 1 pack. The C to D gap is 2 and all other pairs are farther apart.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "A and B",
+        "C and D"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-agglomerative-4",
+      "lesson": "py-agglomerative",
+      "topic": "Build a bottom-up hierarchy",
+      "prompt": "An analyst uses the largest cross-pair distance to join products and accepts only joins below 4. Which choices specify this fit?",
+      "answer": "Complete linkage · Cut at four",
+      "explanation": "The threshold determines the count.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Complete linkage",
+        "Cut at four",
+        "Fixed request for four clusters"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Complete linkage",
+        "Cut at four"
+      ]
+    },
+    {
+      "id": "py-agglomerative-5",
+      "lesson": "py-agglomerative",
+      "topic": "Build a bottom-up hierarchy",
+      "prompt": "Products sell 1, 2, 8 and 10 packs. What is the final complete-linkage join height?",
+      "answer": "9",
+      "explanation": "The two pairs join at their greatest cross distance, 10 − 1 = 9 packs.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-agglomerative-6",
+      "lesson": "py-agglomerative",
+      "topic": "Build a bottom-up hierarchy",
+      "prompt": "Can leaf order by itself establish the closest numeric pair?",
+      "answer": "No",
+      "explanation": "Read merge heights and source distances.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-agglomerative-7",
+      "lesson": "py-agglomerative",
+      "topic": "Build a bottom-up hierarchy",
+      "prompt": "Four leaves merge at heights 1, 2 and 9. Which cut interval strictly between consecutive heights yields two groups?",
+      "answer": "Between 2 and 9",
+      "explanation": "Both small pairs have formed before the final merge.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Between 2 and 9",
+        "Above 9"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-agglomerative-8",
+      "lesson": "py-agglomerative",
+      "topic": "Build a bottom-up hierarchy",
+      "prompt": "Which direction does agglomerative clustering proceed?",
+      "answer": "Bottom up",
+      "explanation": "It starts with singletons.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Bottom up",
+        "Top down"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-agglomerative-trace-first",
+      "lesson": "py-agglomerative",
+      "topic": "Build a bottom-up hierarchy",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(model.distances_.tolist())",
+      "answer": "[1.0, 2.0, 9.0]",
+      "explanation": "The fitted estimator stores distances when a threshold is requested.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(model.distances_.tolist())"
+    },
+    {
+      "id": "py-agglomerative-trace-third",
+      "lesson": "py-agglomerative",
+      "topic": "Build a bottom-up hierarchy",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(after[\"group\"].iloc[0]==after[\"group\"].iloc[1])",
+      "answer": "True",
+      "explanation": "Compare membership directly without assuming a numeric label.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[1,2,8,10]})\nafter = before.copy()\nfrom sklearn.cluster import AgglomerativeClustering\nmodel = AgglomerativeClustering(n_clusters=None,distance_threshold=4,linkage=\"complete\",metric=\"euclidean\")\nafter[\"group\"] = model.fit_predict(before[[\"units\"]])\nprint(after[\"group\"].iloc[0]==after[\"group\"].iloc[1])"
+    }
+  ],
+  "chart": {
+    "type": "static",
+    "caption": "Products at 1 and 2 merge one unit apart. Products at 8 and 10 merge two units apart. Complete linkage joins the two branches at nine. Cutting at height four gives two groups.",
+    "code": "import matplotlib.pyplot as plt\nfig, panels = plt.subplots(1,3,figsize=(11,3.5),layout=\"constrained\")\nfrom scipy.cluster.hierarchy import linkage, dendrogram\ntree = linkage(before[[\"units\"]],method=\"complete\")\npanels[0].scatter(before[\"units\"],[0]*4,color=\"#175db7\")\ndendrogram(tree,labels=list(\"ABCD\"),ax=panels[1],color_threshold=4)\npanels[1].axhline(4,color=\"black\",linestyle=\"--\")\npanels[2].scatter(before[\"units\"],[0]*4,c=after[\"group\"],cmap=\"coolwarm\",s=80)\nfor i in [0,2]:\n    panels[i].set(title=\"1 · Products\" if i==0 else \"3 · Cut\",yticks=[],xlabel=\"Units sold\",xticks=[1,2,8,10])\npanels[1].set(title=\"2 · Merges\",ylabel=\"Distance\")\nplt.show()",
+    "lines": [
+      "Load Matplotlib for the step comparison.",
+      "Create three panels for successive steps.",
+      "Load SciPy to visualize the hierarchy corresponding to the fitted method.",
+      "Compute the full complete-linkage merge history on identical inputs.",
+      "Show the original product positions before any merges.",
+      "Read joins upward. Leaves identify the four products.",
+      "Mark a horizontal cut through two branches.",
+      "Show final membership along the original scale.",
+      "Format both product maps.",
+      "Keep both product scales comparable.",
+      "A higher join means greater separation.",
+      "Display the three stages together."
+    ]
+  },
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "units"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "units",
+        "group"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "8",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "10",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

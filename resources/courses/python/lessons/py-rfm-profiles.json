@@ -1,0 +1,392 @@
+{
+  "slug": "py-rfm-profiles",
+  "title": "Build recency, frequency and monetary profiles",
+  "topic": "Build recency, frequency and monetary profiles",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-review-policy",
+  "goal": "Summarize purchases as of a fixed date and recommend a customer segment action.",
+  "intro": "A Cebu coffee roaster wants to test reorder reminders on July 1. Its June file has one row per completed order with net pesos after refunds. Use a fixed date after the last eligible sale so rerunning tomorrow produces the same profile.",
+  "discussion": "Recency counts days since the last order. Frequency counts distinct orders within the measurement window. Monetary value sums eligible spend. Low recency indicates more recent activity, while larger frequency indicates repeat purchases. Compare customers with similar opportunity to buy. These features describe historical behavior. They do not identify future profit or the effect of offering discounts.",
+  "terms": "For customer i, R is cutoff date minus most recent purchase date, F counts unique order IDs and M is the sum of net pesos. RFM segmentation groups customers by these three measurements.",
+  "analogy": "A market vendor remembers when a shopper last visited, how often they came and how much they spent.",
+  "syntax": "Subtract each last date from the common cutoff and extract whole days. Exclude future transactions before grouping on a live file. Use the same measurement window for F and M.",
+  "manual": "Shopper A last bought June 29, two days before July 1. A has two orders worth ₱150 + ₱250 = ₱400. B last bought June 10, 21 days ago, with one ₱400 order. The equal monetary totals conceal different habits.",
+  "decision": "Who might receive a win-back test if the usual reorder cycle is 14 days?",
+  "summary": "B is beyond the cycle. Compare a reminder against no reminder for comparable shoppers and monitor contribution. Check whether a first-time buyer has had enough time to reorder.",
+  "tip": "Reversing the dates makes historical recency negative. Check both date direction and any future records.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pd.to_datetime",
+    "agg",
+    "print",
+    "tolist",
+    "to_dict",
+    "groupby",
+    "loc",
+    "sum",
+    "pd.Timestamp"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after[[\"R\",\"F\",\"M\"]].values.tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Parse the ISO order dates on a working copy.",
+        "Make one profile per shopper using latest day, distinct orders and total spend.",
+        "Subtract each last date from the common cutoff and extract whole days. Exclude future transactions before grouping on a live file. Use the same measurement window for F and M.",
+        "Read each row as days, orders and net pesos."
+      ],
+      "output": "[[2, 2, 400], [21, 1, 400]]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after.loc[after[\"R\"]>14].index.tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Parse the ISO order dates on a working copy.",
+        "Make one profile per shopper using latest day, distinct orders and total spend.",
+        "Subtract each last date from the common cutoff and extract whole days. Exclude future transactions before grouping on a live file. Use the same measurement window for F and M.",
+        "Find shoppers beyond the illustrative reorder interval."
+      ],
+      "output": "['B']"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Summarize purchases as of a fixed date and recommend a customer segment action.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\n____\nprint(after[[\"R\",\"F\",\"M\"]].values.tolist())",
+      "expected": "Check your result against [[2, 2, 400], [21, 1, 400]]. Explain what changed and what stayed the same.",
+      "hints": [
+        "For customer i, R is cutoff date minus most recent purchase date, F counts unique order IDs and M is the sum of net pesos. RFM segmentation groups customers by these three measurements.",
+        "Try pd.to_datetime(). pd.to_datetime(\"2026-05-04\",format=\"%Y-%m-%d\") returns a timestamp on May 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = ____\nprint(after[[\"R\",\"F\",\"M\"]].values.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after[[\"R\",\"F\",\"M\"]].values.tolist())",
+      "result": "[[2, 2, 400], [21, 1, 400]]",
+      "why": "Subtract each last date from the common cutoff and extract whole days. Exclude future transactions before grouping on a live file. Use the same measurement window for F and M.",
+      "alternative": "Find shoppers beyond the illustrative reorder interval."
+    },
+    "first": {
+      "problem": "Recover A's order count.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the distinct order field.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after.____[\"A\",\"F\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after.loc[\"A\",\"F\"])",
+      "result": "2",
+      "why": "Use the distinct order field.",
+      "alternative": "Shopper A last bought June 29, two days before July 1. A has two orders worth ₱150 + ₱250 = ₱400. B last bought June 10, 21 days ago, with one ₱400 order. The equal monetary totals conceal different habits."
+    },
+    "second": {
+      "problem": "Compare total customer spend with original net sales.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(____)",
+      "expected": "Check your result against 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Aggregation should preserve eligible revenue.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after[\"M\"].____()-before[\"net\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after[\"M\"].sum()-before[\"net\"].sum())",
+      "result": "0",
+      "why": "Aggregation should preserve eligible revenue.",
+      "alternative": "Shopper A last bought June 29, two days before July 1. A has two orders worth ₱150 + ₱250 = ₱400. B last bought June 10, 21 days ago, with one ₱400 order. The equal monetary totals conceal different habits."
+    },
+    "third": {
+      "problem": "Read B's days since purchase.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(____)",
+      "expected": "Check your result against 21. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract June tenth from July first.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after.____[\"B\",\"R\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after.loc[\"B\",\"R\"])",
+      "result": "21",
+      "why": "Subtract June tenth from July first.",
+      "alternative": "Shopper A last bought June 29, two days before July 1. A has two orders worth ₱150 + ₱250 = ₱400. B last bought June 10, 21 days ago, with one ₱400 order. The equal monetary totals conceal different habits."
+    },
+    "challenge": {
+      "problem": "Calculate spend per completed order for each shopper.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(____)",
+      "expected": "Check your result against {'A': 200.0, 'B': 400.0}. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use each customer's own order count.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint((after[\"M\"]/after[\"F\"]).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint((after[\"M\"]/after[\"F\"]).to_dict())",
+      "result": "{'A': 200.0, 'B': 400.0}",
+      "why": "Use each customer's own order count.",
+      "alternative": "Shopper A last bought June 29, two days before July 1. A has two orders worth ₱150 + ₱250 = ₱400. B last bought June 10, 21 days ago, with one ₱400 order. The equal monetary totals conceal different habits."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Summarize purchases as of a fixed date and recommend a customer segment action.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (after[\"last\"]-pd.Timestamp(\"2025-07-01\")).dt.days\nprint(after[[\"R\",\"F\",\"M\"]].values.tolist())",
+      "expected": "Observed [[-2, 2, 400], [-21, 1, 400]]. Expected [[2, 2, 400], [21, 1, 400]]. Identify the cause and explain the business risk.",
+      "hints": [
+        "For customer i, R is cutoff date minus most recent purchase date, F counts unique order IDs and M is the sum of net pesos. RFM segmentation groups customers by these three measurements.",
+        "Try pd.to_datetime(). pd.to_datetime(\"2026-05-04\",format=\"%Y-%m-%d\") returns a timestamp on May 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\n____\nprint(after[[\"R\",\"F\",\"M\"]].values.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after[[\"R\",\"F\",\"M\"]].values.tolist())",
+      "result": "[[2, 2, 400], [21, 1, 400]]",
+      "why": "Reversing the dates makes historical recency negative. Check both date direction and any future records.",
+      "alternative": "Subtract each last date from the common cutoff and extract whole days. Exclude future transactions before grouping on a live file. Use the same measurement window for F and M."
+    },
+    "business": {
+      "problem": "Who might receive a win-back test if the usual reorder cycle is 14 days? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Find shoppers beyond the illustrative reorder interval.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after.loc[after[\"R\"]>14].index.tolist())",
+      "result": "['B']",
+      "why": "B is beyond the cycle. Compare a reminder against no reminder for comparable shoppers and monitor contribution. Check whether a first-time buyer has had enough time to reorder.",
+      "alternative": "Shopper A last bought June 29, two days before July 1. A has two orders worth ₱150 + ₱250 = ₱400. B last bought June 10, 21 days ago, with one ₱400 order. The equal monetary totals conceal different habits."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-rfm-profiles-1",
+      "lesson": "py-rfm-profiles",
+      "topic": "Build recency, frequency and monetary profiles",
+      "prompt": "Which RFM component uses elapsed days?",
+      "answer": "Recency",
+      "explanation": "It measures time since last purchase.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-rfm-profiles-2",
+      "lesson": "py-rfm-profiles",
+      "topic": "Build recency, frequency and monetary profiles",
+      "prompt": "On July 1, shopper A last bought on June 29 and shopper B on June 10 of the same year. Which shopper bought more recently? Enter the letter.",
+      "answer": "A",
+      "explanation": "A has a recency of 2 days versus 21 for B. A smaller day count means a more recent purchase.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-rfm-profiles-3",
+      "lesson": "py-rfm-profiles",
+      "topic": "Build recency, frequency and monetary profiles",
+      "prompt": "Shopper A spent ₱150 and ₱250 on two orders. B spent ₱400 on one order. What monetary total in pesos do they share?",
+      "answer": "400",
+      "explanation": "A's two sales equal B's one.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-rfm-profiles-4",
+      "lesson": "py-rfm-profiles",
+      "topic": "Build recency, frequency and monetary profiles",
+      "prompt": "Which fields define frequency in an order-line file?",
+      "answer": "Shopper key · Distinct order ID",
+      "explanation": "Count orders within each shopper.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Shopper key",
+        "Distinct order ID",
+        "Item line number alone"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Shopper key",
+        "Distinct order ID"
+      ]
+    },
+    {
+      "id": "py-rfm-profiles-5",
+      "lesson": "py-rfm-profiles",
+      "topic": "Build recency, frequency and monetary profiles",
+      "prompt": "Why freeze the analysis date?",
+      "answer": "Reproduce profiles",
+      "explanation": "A moving date changes recency.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Reproduce profiles",
+        "Guarantee repeat purchases"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-rfm-profiles-6",
+      "lesson": "py-rfm-profiles",
+      "topic": "Build recency, frequency and monetary profiles",
+      "prompt": "Does higher recency in days mean a more recent sale?",
+      "answer": "No",
+      "explanation": "More days have elapsed.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-rfm-profiles-7",
+      "lesson": "py-rfm-profiles",
+      "topic": "Build recency, frequency and monetary profiles",
+      "prompt": "An order log lists shopper keys A, B, A. How many customer profiles remain when grouped by shopper key?",
+      "answer": "2",
+      "explanation": "A and B each get one row.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-rfm-profiles-8",
+      "lesson": "py-rfm-profiles",
+      "topic": "Build recency, frequency and monetary profiles",
+      "prompt": "Should a future order enter today's profile?",
+      "answer": "No",
+      "explanation": "It was unavailable at the decision point.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-rfm-profiles-trace-first",
+      "lesson": "py-rfm-profiles",
+      "topic": "Build recency, frequency and monetary profiles",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after.loc[\"A\",\"F\"])",
+      "answer": "2",
+      "explanation": "Use the distinct order field.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after.loc[\"A\",\"F\"])"
+    },
+    {
+      "id": "py-rfm-profiles-trace-third",
+      "lesson": "py-rfm-profiles",
+      "topic": "Build recency, frequency and monetary profiles",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after.loc[\"B\",\"R\"])",
+      "answer": "21",
+      "explanation": "Subtract June tenth from July first.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"A\"],\"order\":[\"Q1\",\"Q2\",\"Q3\"],\"date\":[\"2025-06-04\",\"2025-06-10\",\"2025-06-29\"],\"net\":[150,400,250]})\nafter = before.copy()\nafter[\"date\"] = pd.to_datetime(before[\"date\"])\nafter = after.groupby(\"shopper\").agg(last=(\"date\",\"max\"),F=(\"order\",\"nunique\"),M=(\"net\",\"sum\"))\nafter[\"R\"] = (pd.Timestamp(\"2025-07-01\")-after[\"last\"]).dt.days\nprint(after.loc[\"B\",\"R\"])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "shopper",
+        "order",
+        "date",
+        "net"
+      ],
+      "types": [
+        "object",
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "Q1",
+            "2025-06-04",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "Q2",
+            "2025-06-10",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "A",
+            "Q3",
+            "2025-06-29",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "last",
+        "F",
+        "M",
+        "R"
+      ],
+      "types": [
+        "datetime64[ns]",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "A",
+          "cells": [
+            "2025-06-29 00:00:00",
+            "2",
+            "400",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "B",
+          "cells": [
+            "2025-06-10 00:00:00",
+            "1",
+            "400",
+            "21"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,385 @@
+{
+  "slug": "py-percent-text",
+  "title": "Put percentages on one scale",
+  "topic": "Put percentages on one scale",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-peso-text",
+  "goal": "Convert a mixed discount export using an explicit unit column.",
+  "intro": "A Taguig shop receives 15%, 0.20 and 5 from three systems. The last supplier documents percentage points while the middle supplier sends a fraction.",
+  "discussion": "Read the unit metadata and inspect representative rows. A percentage magnitude must be divided by 100 exactly once. A fraction already uses a base of one. Keep the original and flag unexpected units or values outside the approved discount range. Guessing from magnitude is tempting but a bare 1 could mean either one percent or the full price.",
+  "terms": "A fraction expresses a share of one. A percentage is the same share per hundred.",
+  "analogy": "Two measuring cups can show the same quantity using different scales.",
+  "syntax": "Divide each value by its aligned divisor. Validate the resulting rate against the business range before use.",
+  "manual": "15 ÷ 100 = 0.15. The fraction 0.20 remains 0.20. Five points give 0.05. Three ₱100 items therefore receive 15 + 20 + 5 = ₱40 off.",
+  "decision": "Should all numeric values be divided by 100?",
+  "summary": "Only convert the two point magnitudes. Dividing 0.20 again gives a ₱0.20 discount on ₱100 instead of ₱20.",
+  "tip": "A universal divisor shrinks rates already stored as fractions. Require an explicit scale per source.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pd.to_numeric",
+    "map",
+    "print",
+    "removesuffix",
+    "tolist",
+    "sum",
+    "all",
+    "round",
+    "between",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(after[\"rate\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Remove one terminal percent sign and parse the remaining magnitudes after confirming units.",
+        "Assign each known unit its conversion divisor. Unrecognized units stay missing.",
+        "Divide each value by its aligned divisor. Validate the resulting rate against the business range before use.",
+        "Verify that the fraction did not shrink."
+      ],
+      "output": "[0.15, 0.2, 0.05]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(round((after[\"rate\"]*100).sum(),2))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Remove one terminal percent sign and parse the remaining magnitudes after confirming units.",
+        "Assign each known unit its conversion divisor. Unrecognized units stay missing.",
+        "Divide each value by its aligned divisor. Validate the resulting rate against the business range before use.",
+        "Multiply each normalized discount by a ₱100 price and add the results."
+      ],
+      "output": "40.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Convert a mixed discount export using an explicit unit column.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\n____\nprint(after[\"rate\"].tolist())",
+      "expected": "Check your result against [0.15, 0.2, 0.05]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A fraction expresses a share of one. A percentage is the same share per hundred.",
+        "Try pd.to_numeric(). pd.to_numeric(s, errors='coerce') converts text amounts to numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = ____\nprint(after[\"rate\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(after[\"rate\"].tolist())",
+      "result": "[0.15, 0.2, 0.05]",
+      "why": "Divide each value by its aligned divisor. Validate the resulting rate against the business range before use.",
+      "alternative": "Multiply each normalized discount by a ₱100 price and add the results."
+    },
+    "first": {
+      "problem": "Print the number of rows requiring points conversion.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Read the unit label first.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nprint((before[\"unit\"]==\"points\").____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nprint((before[\"unit\"]==\"points\").sum())",
+      "result": "2",
+      "why": "Read the unit label first.",
+      "alternative": "15 ÷ 100 = 0.15. The fraction 0.20 remains 0.20. Five points give 0.05. Three ₱100 items therefore receive 15 + 20 + 5 = ₱40 off."
+    },
+    "second": {
+      "problem": "Verify every worked discount lies between zero and one inclusive.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Range checks complement unit checks.",
+        "Try all(). mask.all(axis=None) tests whether every entry is true.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(after[\"rate\"].____(0,1).all())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(after[\"rate\"].between(0,1).all())",
+      "result": "True",
+      "why": "Range checks complement unit checks.",
+      "alternative": "15 ÷ 100 = 0.15. The fraction 0.20 remains 0.20. Five points give 0.05. Three ₱100 items therefore receive 15 + 20 + 5 = ₱40 off."
+    },
+    "third": {
+      "problem": "Calculate the discounted price of a ₱250 item at the second rate.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(____)",
+      "expected": "Check your result against 200.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract the fraction from one to find the retained share.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(250*(1-after.____[1,\"rate\"]))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(250*(1-after.loc[1,\"rate\"]))",
+      "result": "200.0",
+      "why": "Subtract the fraction from one to find the retained share.",
+      "alternative": "15 ÷ 100 = 0.15. The fraction 0.20 remains 0.20. Five points give 0.05. Three ₱100 items therefore receive 15 + 20 + 5 = ₱40 off."
+    },
+    "challenge": {
+      "problem": "Compare raw 1 under the two unit conventions.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nprint(____)",
+      "expected": "Check your result against 0.01 1.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The same number can describe different shares.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nprint(1/10____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nprint(1/100,1/1)",
+      "result": "0.01 1.0",
+      "why": "The same number can describe different shares.",
+      "alternative": "15 ÷ 100 = 0.15. The fraction 0.20 remains 0.20. Five points give 0.05. Three ₱100 items therefore receive 15 + 20 + 5 = ₱40 off."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Convert a mixed discount export using an explicit unit column.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/100\nprint(after[\"rate\"].tolist())",
+      "expected": "Observed [0.15, 0.002, 0.05]. Expected [0.15, 0.2, 0.05]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A fraction expresses a share of one. A percentage is the same share per hundred.",
+        "Try pd.to_numeric(). pd.to_numeric(s, errors='coerce') converts text amounts to numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\n____\nprint(after[\"rate\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(after[\"rate\"].tolist())",
+      "result": "[0.15, 0.2, 0.05]",
+      "why": "A universal divisor shrinks rates already stored as fractions. Require an explicit scale per source.",
+      "alternative": "Divide each value by its aligned divisor. Validate the resulting rate against the business range before use."
+    },
+    "business": {
+      "problem": "Should all numeric values be divided by 100? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Multiply each normalized discount by a ₱100 price and add the results.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(round((after[\"rate\"]*100).sum(),2))",
+      "result": "40.0",
+      "why": "Only convert the two point magnitudes. Dividing 0.20 again gives a ₱0.20 discount on ₱100 instead of ₱20.",
+      "alternative": "15 ÷ 100 = 0.15. The fraction 0.20 remains 0.20. Five points give 0.05. Three ₱100 items therefore receive 15 + 20 + 5 = ₱40 off."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-percent-text-1",
+      "lesson": "py-percent-text",
+      "topic": "Put percentages on one scale",
+      "prompt": "What rate represents fifteen percent as a decimal?",
+      "answer": "0.15",
+      "explanation": "Divide the magnitude by one hundred.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-percent-text-2",
+      "lesson": "py-percent-text",
+      "topic": "Put percentages on one scale",
+      "prompt": "Which input is already a fraction?",
+      "answer": "0.20",
+      "explanation": "Its unit column confirms it.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "0.20",
+        "15%"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-percent-text-3",
+      "lesson": "py-percent-text",
+      "topic": "Put percentages on one scale",
+      "prompt": "Does a value below one prove fraction storage?",
+      "answer": "No",
+      "explanation": "A percentage can also be below one.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-percent-text-4",
+      "lesson": "py-percent-text",
+      "topic": "Put percentages on one scale",
+      "prompt": "Which inputs use the points divisor?",
+      "answer": "15% · 5",
+      "explanation": "Both are documented per hundred.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "15%",
+        "5",
+        "0.20"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "15%",
+        "5"
+      ]
+    },
+    {
+      "id": "py-percent-text-5",
+      "lesson": "py-percent-text",
+      "topic": "Put percentages on one scale",
+      "prompt": "How much discount applies to all three ₱100 items in pesos?",
+      "answer": "40",
+      "explanation": "Fifteen plus twenty plus five is forty.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-percent-text-6",
+      "lesson": "py-percent-text",
+      "topic": "Put percentages on one scale",
+      "prompt": "Which method removes a percent sign only from the end?",
+      "answer": "removesuffix",
+      "explanation": "It targets the terminal marker.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-percent-text-7",
+      "lesson": "py-percent-text",
+      "topic": "Put percentages on one scale",
+      "prompt": "What would 0.20 become under the incorrect second division?",
+      "answer": "0.002",
+      "explanation": "Divide by 100 once more.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-percent-text-8",
+      "lesson": "py-percent-text",
+      "topic": "Put percentages on one scale",
+      "prompt": "Why can an incorrect discount pass a range test?",
+      "answer": "Both 0.20 and 0.002 fall inside it",
+      "explanation": "Range alone cannot determine scale.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Both 0.20 and 0.002 fall inside it",
+        "All mistakes exceed one"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-percent-text-trace-first",
+      "lesson": "py-percent-text",
+      "topic": "Put percentages on one scale",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nprint((before[\"unit\"]==\"points\").sum())",
+      "answer": "2",
+      "explanation": "Read the unit label first.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nprint((before[\"unit\"]==\"points\").sum())"
+    },
+    {
+      "id": "py-percent-text-trace-third",
+      "lesson": "py-percent-text",
+      "topic": "Put percentages on one scale",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(250*(1-after.loc[1,\"rate\"]))",
+      "answer": "200.0",
+      "explanation": "Subtract the fraction from one to find the retained share.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"raw\":[\"15%\",\"0.20\",\"5\"],\"unit\":[\"points\",\"fraction\",\"points\"]})\nafter = before.copy()\nvalue = pd.to_numeric(before[\"raw\"].str.removesuffix(\"%\"))\nscale = before[\"unit\"].map({\"points\":100,\"fraction\":1})\nafter[\"rate\"] = value/scale\nprint(250*(1-after.loc[1,\"rate\"]))"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "raw",
+        "unit"
+      ],
+      "types": [
+        "object",
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "15%",
+            "points"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "0.20",
+            "fraction"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "5",
+            "points"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "raw",
+        "unit",
+        "rate"
+      ],
+      "types": [
+        "object",
+        "object",
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "15%",
+            "points",
+            "0.15"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "0.20",
+            "fraction",
+            "0.2"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "5",
+            "points",
+            "0.05"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

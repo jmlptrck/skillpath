@@ -1,0 +1,402 @@
+{
+  "slug": "py-customer-value",
+  "title": "Estimate a finite customer lifetime value",
+  "topic": "Estimate a finite customer lifetime value",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-retention-window",
+  "goal": "Discount expected contribution and test acquisition spending against a limited horizon.",
+  "intro": "A local subscription box earns ₱100 contribution per active month after fulfillment costs. The first month is contracted. Historical conditional renewal is 80% each month. Management considers paying ₱180 to acquire a similar member.",
+  "discussion": "Customer lifetime value estimates future contribution under explicit assumptions. This simplified three-month present value charges acquisition at signup and discounts each end-of-month contribution by 1% per month. Use contribution after avoidable costs. Align risk and discount periods, test retention sensitivity and avoid infinite extrapolation from a short history.",
+  "terms": "For month t starting at one, survival p = r raised to t−1 where r is monthly retention. Discounted value = p × c ÷ (1+d) raised to t, where c is monthly contribution and d is monthly discount. Sum the monthly values and subtract acquisition expense once.",
+  "analogy": "Compare future vouchers by what each is worth today and how likely it is to be used.",
+  "syntax": "Multiply each contribution by the probability of being active, then discount by its end-of-month timing. Keep full precision until the final total.",
+  "manual": "Expected contributions before discount are 100, 80 and 64. Divide each by 1.01, 1.0201 and 1.030301 respectively. Present values are approximately 99.01, 78.42 and 62.12. Sum using full precision then subtract ₱180 for about ₱59.55.",
+  "decision": "Should the team use this as a guaranteed acquisition allowance?",
+  "summary": "The model leaves about ₱60 after acquisition within three months. Test a lower renewal assumption and observe actual contribution before scaling. Unmodeled servicing costs can eliminate the surplus.",
+  "tip": "Discounting alone treats every customer as active forever. Apply survival probabilities to future contributions.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "round",
+    "sum",
+    "iloc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(after[\"pv\"].round(2).tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Raise the conditional retention rate to the number of prior renewal decisions.",
+        "Multiply each contribution by the probability of being active, then discount by its end-of-month timing. Keep full precision until the final total.",
+        "Read the expected present value by month."
+      ],
+      "output": "[99.01, 78.42, 62.12]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(round(after[\"pv\"].sum()-180,2))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Raise the conditional retention rate to the number of prior renewal decisions.",
+        "Multiply each contribution by the probability of being active, then discount by its end-of-month timing. Keep full precision until the final total.",
+        "Deduct the signup cost once at time zero."
+      ],
+      "output": "59.55"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Discount expected contribution and test acquisition spending against a limited horizon.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\n____\nprint(after[\"pv\"].round(2).tolist())",
+      "expected": "Check your result against [99.01, 78.42, 62.12]. Explain what changed and what stayed the same.",
+      "hints": [
+        "For month t starting at one, survival p = r raised to t−1 where r is monthly retention. Discounted value = p × c ÷ (1+d) raised to t, where c is monthly contribution and d is monthly discount. Sum the monthly values and subtract acquisition expense once.",
+        "Try round(). Use round(number, ndigits) for a shorter display.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = ____\nprint(after[\"pv\"].round(2).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(after[\"pv\"].round(2).tolist())",
+      "result": "[99.01, 78.42, 62.12]",
+      "why": "Multiply each contribution by the probability of being active, then discount by its end-of-month timing. Keep full precision until the final total.",
+      "alternative": "Deduct the signup cost once at time zero."
+    },
+    "first": {
+      "problem": "Calculate third-month survival to two decimals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(____)",
+      "expected": "Check your result against 0.64. Explain what changed and what stayed the same.",
+      "hints": [
+        "Two renewals precede month three.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(round(after[\"survival\"].____[-1],2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(round(after[\"survival\"].iloc[-1],2))",
+      "result": "0.64",
+      "why": "Two renewals precede month three.",
+      "alternative": "Expected contributions before discount are 100, 80 and 64. Divide each by 1.01, 1.0201 and 1.030301 respectively. Present values are approximately 99.01, 78.42 and 62.12. Sum using full precision then subtract ₱180 for about ₱59.55."
+    },
+    "second": {
+      "problem": "Compute the break-even acquisition amount to two decimals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(____)",
+      "expected": "Check your result against 239.55. Explain what changed and what stayed the same.",
+      "hints": [
+        "All expected contribution is available at break-even before other costs.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(round(after[\"pv\"].____(),2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(round(after[\"pv\"].sum(),2))",
+      "result": "239.55",
+      "why": "All expected contribution is available at break-even before other costs.",
+      "alternative": "Expected contributions before discount are 100, 80 and 64. Divide each by 1.01, 1.0201 and 1.030301 respectively. Present values are approximately 99.01, 78.42 and 62.12. Sum using full precision then subtract ₱180 for about ₱59.55."
+    },
+    "third": {
+      "problem": "Find undiscounted expected contribution over the three months rounded to pesos.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(____)",
+      "expected": "Check your result against 244. Explain what changed and what stayed the same.",
+      "hints": [
+        "Include survival even when omitting discount.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(round((after[\"survival\"]*after[\"contribution\"]).____()))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(round((after[\"survival\"]*after[\"contribution\"]).sum()))",
+      "result": "244",
+      "why": "Include survival even when omitting discount.",
+      "alternative": "Expected contributions before discount are 100, 80 and 64. Divide each by 1.01, 1.0201 and 1.030301 respectively. Present values are approximately 99.01, 78.42 and 62.12. Sum using full precision then subtract ₱180 for about ₱59.55."
+    },
+    "challenge": {
+      "problem": "Recompute net present value for 50 percent retention to two decimals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nprint(____)",
+      "expected": "Check your result against -7.71. Explain what changed and what stayed the same.",
+      "hints": [
+        "Replace only the renewal assumption to isolate its effect.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nprint(round(((.5**(before[\"month\"]-1))*before[\"contribution\"]/(1.01**before[\"month\"])).____()-180,2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nprint(round(((.5**(before[\"month\"]-1))*before[\"contribution\"]/(1.01**before[\"month\"])).sum()-180,2))",
+      "result": "-7.71",
+      "why": "Replace only the renewal assumption to isolate its effect.",
+      "alternative": "Expected contributions before discount are 100, 80 and 64. Divide each by 1.01, 1.0201 and 1.030301 respectively. Present values are approximately 99.01, 78.42 and 62.12. Sum using full precision then subtract ₱180 for about ₱59.55."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Discount expected contribution and test acquisition spending against a limited horizon.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"contribution\"]/(1.01**after[\"month\"])\nprint(after[\"pv\"].round(2).tolist())",
+      "expected": "Observed [99.01, 98.03, 97.06]. Expected [99.01, 78.42, 62.12]. Identify the cause and explain the business risk.",
+      "hints": [
+        "For month t starting at one, survival p = r raised to t−1 where r is monthly retention. Discounted value = p × c ÷ (1+d) raised to t, where c is monthly contribution and d is monthly discount. Sum the monthly values and subtract acquisition expense once.",
+        "Try round(). Use round(number, ndigits) for a shorter display.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\n____\nprint(after[\"pv\"].round(2).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(after[\"pv\"].round(2).tolist())",
+      "result": "[99.01, 78.42, 62.12]",
+      "why": "Discounting alone treats every customer as active forever. Apply survival probabilities to future contributions.",
+      "alternative": "Multiply each contribution by the probability of being active, then discount by its end-of-month timing. Keep full precision until the final total."
+    },
+    "business": {
+      "problem": "Should the team use this as a guaranteed acquisition allowance? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Deduct the signup cost once at time zero.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(round(after[\"pv\"].sum()-180,2))",
+      "result": "59.55",
+      "why": "The model leaves about ₱60 after acquisition within three months. Test a lower renewal assumption and observe actual contribution before scaling. Unmodeled servicing costs can eliminate the surplus.",
+      "alternative": "Expected contributions before discount are 100, 80 and 64. Divide each by 1.01, 1.0201 and 1.030301 respectively. Present values are approximately 99.01, 78.42 and 62.12. Sum using full precision then subtract ₱180 for about ₱59.55."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-customer-value-1",
+      "lesson": "py-customer-value",
+      "topic": "Estimate a finite customer lifetime value",
+      "prompt": "What should replace gross sales in this simplified value calculation?",
+      "answer": "Contribution",
+      "explanation": "Deduct relevant servicing costs.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Contribution",
+        "Account code"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-customer-value-2",
+      "lesson": "py-customer-value",
+      "topic": "Estimate a finite customer lifetime value",
+      "prompt": "With month one already contracted and monthly renewal thereafter, how many successful renewals are needed to reach month three?",
+      "answer": "2",
+      "explanation": "The first month is contracted.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-customer-value-3",
+      "lesson": "py-customer-value",
+      "topic": "Estimate a finite customer lifetime value",
+      "prompt": "A member has an upfront signup expense and recurring service costs. Should the signup expense be deducted only once when estimating value?",
+      "answer": "Yes",
+      "explanation": "It occurs at signup.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-customer-value-4",
+      "lesson": "py-customer-value",
+      "topic": "Estimate a finite customer lifetime value",
+      "prompt": "Which assumptions determine a future peso's expected present value?",
+      "answer": "Probability of activity · Discount rate",
+      "explanation": "Both affect the current estimate.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Probability of activity",
+        "Discount rate",
+        "Customer ID length"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Probability of activity",
+        "Discount rate"
+      ]
+    },
+    {
+      "id": "py-customer-value-5",
+      "lesson": "py-customer-value",
+      "topic": "Estimate a finite customer lifetime value",
+      "prompt": "A member has already committed to month one. What is the probability of activity in month one as a decimal?",
+      "answer": "1",
+      "explanation": "The member has already committed.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-customer-value-6",
+      "lesson": "py-customer-value",
+      "topic": "Estimate a finite customer lifetime value",
+      "prompt": "How does higher discounting affect positive future cash flows?",
+      "answer": "Lowers present value",
+      "explanation": "The denominator grows.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Lowers present value",
+        "Raises present value"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-customer-value-7",
+      "lesson": "py-customer-value",
+      "topic": "Estimate a finite customer lifetime value",
+      "prompt": "Does a positive expected value guarantee an individual profit?",
+      "answer": "No",
+      "explanation": "Customer outcomes differ.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-customer-value-8",
+      "lesson": "py-customer-value",
+      "topic": "Estimate a finite customer lifetime value",
+      "prompt": "A renewal probability of 0.8 is applied once per monthly invoice. Which period does the retention assumption cover?",
+      "answer": "Month",
+      "explanation": "All assumptions share monthly intervals.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Month",
+        "Year"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-customer-value-trace-first",
+      "lesson": "py-customer-value",
+      "topic": "Estimate a finite customer lifetime value",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(round(after[\"survival\"].iloc[-1],2))",
+      "answer": "0.64",
+      "explanation": "Two renewals precede month three.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(round(after[\"survival\"].iloc[-1],2))"
+    },
+    {
+      "id": "py-customer-value-trace-third",
+      "lesson": "py-customer-value",
+      "topic": "Estimate a finite customer lifetime value",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(round((after[\"survival\"]*after[\"contribution\"]).sum()))",
+      "answer": "244",
+      "explanation": "Include survival even when omitting discount.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"month\":[1,2,3],\"contribution\":[100,100,100]})\nafter = before.copy()\nafter[\"survival\"] = .8**(before[\"month\"]-1)\nafter[\"pv\"] = after[\"survival\"]*after[\"contribution\"]/(1.01**after[\"month\"])\nprint(round((after[\"survival\"]*after[\"contribution\"]).sum()))"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "month",
+        "contribution"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "month",
+        "contribution",
+        "survival",
+        "pv"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "float64",
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1.0",
+            "100.0",
+            "1.0",
+            "99.00990099009901"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2.0",
+            "100.0",
+            "0.8",
+            "78.42368395255367"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3.0",
+            "100.0",
+            "0.6400000000000001",
+            "62.11776946736925"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

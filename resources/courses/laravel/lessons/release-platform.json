@@ -1,0 +1,248 @@
+{
+  "slug": "release-platform",
+  "title": "Check the target runtime",
+  "topic": "Check the target runtime",
+  "language": "php",
+  "minutes": 45,
+  "requires": "desk-stat",
+  "goal": "Decide whether a build can run on a target host.",
+  "intro": "A staging machine has PHP but may lack the SQLite driver.",
+  "discussion": "Compare php -v and php -m with the web worker environment. Run composer check-platform-reqs on the actual target because dependency resolution on a developer laptop cannot prove production compatibility. This exercise requires PHP 8.5 for the practice project and looks for the driver used here. Distinguish course conventions from framework minimums.",
+  "terms": "A runtime executes PHP. An extension adds capabilities.",
+  "analogy": "A plug may fit while the supply voltage is wrong.",
+  "syntax": "Compare the integer version and test the SQLite driver.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho (int)$checks[\"php\"];",
+      "log": [
+        "1"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "List enabled CLI extensions.",
+        "Compare the integer version and test the SQLite driver.",
+        "Check the practice runtime floor."
+      ],
+      "output": "1"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho (int)$checks[\"pdo\"];",
+      "log": [
+        "1"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "List enabled CLI extensions.",
+        "Compare the integer version and test the SQLite driver.",
+        "Verify the required driver."
+      ],
+      "output": "1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Check the practice runtime floor.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho (int)$checks[\"php\"];",
+      "expected": "1",
+      "why": "Check the practice runtime floor.",
+      "hints": [
+        "A runtime executes PHP. An extension adds capabilities.",
+        "Check the practice runtime floor.",
+        "echo (int)$c…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Verify the required driver."
+    },
+    "first": {
+      "problem": "Check whether this is command-line PHP.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho PHP_SAPI;",
+      "expected": "cli",
+      "why": "The CLI setup rejects other interfaces.",
+      "hints": [
+        "A runtime executes PHP. An extension adds capabilities.",
+        "The CLI setup rejects other interfaces.",
+        "echo PH…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Verify the required driver."
+    },
+    "second": {
+      "problem": "Print the major framework version.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho explode(\".\",$app->version())[0];",
+      "expected": "13",
+      "why": "Read the leading version segment.",
+      "hints": [
+        "A runtime executes PHP. An extension adds capabilities.",
+        "Read the leading version segment.",
+        "echo explode(\".\",$…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Verify the required driver."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho (int)in_array(\"sqlite_driver\",$extensions,true);",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho (int)in_array(\"pdo_sqlite\",$extensions,true);",
+      "expected": "1",
+      "why": "Use the installed extension identifier.",
+      "hints": [
+        "A runtime executes PHP. An extension adds capabilities.",
+        "Use the installed extension identifier.",
+        "echo (int)in_array(\"pdo_s…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Verify the required driver."
+    },
+    "challenge": {
+      "problem": "Count failed preflight requirements.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho count(array_filter($checks,fn($ok)=>!$ok));",
+      "expected": "0",
+      "why": "Block the release when a check fails.",
+      "hints": [
+        "A runtime executes PHP. An extension adds capabilities.",
+        "Block the release when a check fails.",
+        "echo count(array_filter(…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Verify the required driver."
+    }
+  },
+  "tip": "Use the installed extension identifier.",
+  "summary": "Compare php -v and php -m with the web worker environment. Check the practice runtime floor.",
+  "questions": [
+    {
+      "prompt": "Which terminal option lists PHP modules?",
+      "answer": "-m",
+      "lesson": "release-platform",
+      "topic": "Check the target runtime",
+      "difficulty": "Easy",
+      "explanation": "The version option reports the interpreter.",
+      "format": "choice",
+      "choices": [
+        "-m",
+        "-v"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-platform-1"
+    },
+    {
+      "prompt": "What does PHP_SAPI identify?",
+      "answer": "Execution interface",
+      "lesson": "release-platform",
+      "topic": "Check the target runtime",
+      "difficulty": "Easy",
+      "explanation": "CLI and web execution may differ.",
+      "format": "choice",
+      "choices": [
+        "Execution interface",
+        "Database schema"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-platform-2"
+    },
+    {
+      "prompt": "Which extension connects PDO to SQLite?",
+      "answer": "pdo_sqlite",
+      "lesson": "release-platform",
+      "topic": "Check the target runtime",
+      "difficulty": "Easy",
+      "explanation": "Select the driver for the database.",
+      "format": "choice",
+      "choices": [
+        "pdo_sqlite",
+        "pdo_mysql"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-platform-3"
+    },
+    {
+      "prompt": "What Composer command checks installed platform requirements?",
+      "answer": "check-platform-reqs",
+      "lesson": "release-platform",
+      "topic": "Check the target runtime",
+      "difficulty": "Moderate",
+      "explanation": "It checks the target environment.",
+      "format": "choice",
+      "choices": [
+        "check-platform-reqs",
+        "update"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-platform-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho PHP_SAPI;",
+      "answer": "cli",
+      "lesson": "release-platform",
+      "topic": "Check the target runtime",
+      "difficulty": "Moderate",
+      "explanation": "The CLI setup rejects other interfaces.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho PHP_SAPI;",
+      "id": "release-platform-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho explode(\".\",$app->version())[0];",
+      "answer": "13",
+      "lesson": "release-platform",
+      "topic": "Check the target runtime",
+      "difficulty": "Moderate",
+      "explanation": "Read the leading version segment.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho explode(\".\",$app->version())[0];",
+      "id": "release-platform-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho count(array_filter($checks,fn($ok)=>!$ok));",
+      "answer": "0",
+      "lesson": "release-platform",
+      "topic": "Check the target runtime",
+      "difficulty": "Moderate",
+      "explanation": "Block the release when a check fails.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho count(array_filter($checks,fn($ok)=>!$ok));",
+      "id": "release-platform-7"
+    },
+    {
+      "prompt": "Check the target runtime · Which ending gives 1?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];",
+      "answer": "echo (int)in_array(\"pdo_sqlite\",$extensions,true);",
+      "lesson": "release-platform",
+      "topic": "Check the target runtime",
+      "difficulty": "Hard",
+      "explanation": "Use the installed extension identifier.",
+      "format": "choice",
+      "choices": [
+        "echo (int)in_array(\"pdo_sqlite\",$extensions,true);",
+        "echo (int)in_array(\"sqlite_driver\",$extensions,true);"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-platform-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 1. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho (int)$checks[\"____\"];",
+      "answer": "php",
+      "lesson": "release-platform",
+      "topic": "Check the target runtime",
+      "difficulty": "Hard",
+      "explanation": "Check the practice runtime floor.",
+      "format": "text",
+      "id": "release-platform-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 1. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$extensions=get_loaded_extensions();\n$checks=[\"php\"=>PHP_VERSION_ID>=80500,\"pdo\"=>extension_loaded(\"pdo_sqlite\")];\necho (int)$checks[\"____\"];",
+      "answer": "pdo",
+      "lesson": "release-platform",
+      "topic": "Check the target runtime",
+      "difficulty": "Hard",
+      "explanation": "Verify the required driver.",
+      "format": "text",
+      "id": "release-platform-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo (int)$checks[\"php\"];",
+    "1"
+  ]
+}

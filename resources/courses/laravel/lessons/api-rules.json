@@ -1,0 +1,246 @@
+{
+  "slug": "api-rules",
+  "title": "Validate an incoming payload",
+  "topic": "Validate an incoming payload",
+  "language": "php",
+  "minutes": 45,
+  "requires": "api-json",
+  "goal": "Reject unsafe quantities and isolate permitted fields.",
+  "intro": "An order request contains zero units and tries to set an internal approval flag.",
+  "discussion": "A validation rule checks the shape of a request. In a controller use validated input or the result of request validation and authorize the operation independently. Laravel normally sends 422 for failed validation on requests expecting JSON. The local validator exposes the errors before any write. Extra fields can exist in the original input, so persist only the approved subset.",
+  "terms": "A payload is submitted data. A rule is an acceptance condition.",
+  "analogy": "A receiving checklist copies only the fields the clerk is authorized to record.",
+  "syntax": "Create a fresh validator for an integer from one through twenty. Leave approved outside its allowed output.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho (int)$check(0)->fails();",
+      "log": [
+        "1"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Create a fresh validator for an integer from one through twenty. Leave approved outside its allowed output.",
+        "Zero falls below the lower bound."
+      ],
+      "output": "1"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho implode(\",\",array_keys($check(3)->validated()));",
+      "log": [
+        "qty"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Create a fresh validator for an integer from one through twenty. Leave approved outside its allowed output.",
+        "Only quantity passes through the successful validation result."
+      ],
+      "output": "qty"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Zero falls below the lower bound.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho (int)$check(0)->fails();",
+      "expected": "1",
+      "why": "Zero falls below the lower bound.",
+      "hints": [
+        "A payload is submitted data. A rule is an acceptance condition.",
+        "Zero falls below the lower bound.",
+        "echo (int)$che…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only quantity passes through the successful validation result."
+    },
+    "first": {
+      "problem": "Check the inclusive ceiling.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho (int)$check(20)->passes();",
+      "expected": "1",
+      "why": "Twenty is allowed.",
+      "hints": [
+        "A payload is submitted data. A rule is an acceptance condition.",
+        "Twenty is allowed.",
+        "echo (int)$chec…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only quantity passes through the successful validation result."
+    },
+    "second": {
+      "problem": "Name the rejected field for twenty-one units.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho $check(21)->errors()->keys()[0];",
+      "expected": "qty",
+      "why": "Inspect the error bag without writing anything.",
+      "hints": [
+        "A payload is submitted data. A rule is an acceptance condition.",
+        "Inspect the error bag without writing anything.",
+        "echo $check(21)->e…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only quantity passes through the successful validation result."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho (int)$check(2)->getData()[\"approved\"];",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho (int)array_key_exists(\"approved\",$check(2)->validated());",
+      "expected": "0",
+      "why": "Raw input includes an untrusted approval attribute.",
+      "hints": [
+        "A payload is submitted data. A rule is an acceptance condition.",
+        "Raw input includes an untrusted approval attribute.",
+        "echo (int)array_key_exists(\"app…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only quantity passes through the successful validation result."
+    },
+    "challenge": {
+      "problem": "Probe a fractional quantity, minimum and excessive count as one string.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\nforeach([1.5,1,21] as $n) echo (int)$check($n)->passes();",
+      "expected": "010",
+      "why": "Only one is a valid integer within bounds.",
+      "hints": [
+        "A payload is submitted data. A rule is an acceptance condition.",
+        "Only one is a valid integer within bounds.",
+        "foreach([1.5,1,21] as $n) ec…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only quantity passes through the successful validation result."
+    }
+  },
+  "tip": "Raw input includes an untrusted approval attribute.",
+  "summary": "A validation rule checks the shape of a request. Zero falls below the lower bound.",
+  "questions": [
+    {
+      "prompt": "Which response code normally reports JSON validation errors?",
+      "answer": "422",
+      "lesson": "api-rules",
+      "topic": "Validate an incoming payload",
+      "difficulty": "Easy",
+      "explanation": "The server understood the request but rejected the fields.",
+      "format": "choice",
+      "choices": [
+        "422",
+        "201"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-rules-1"
+    },
+    {
+      "prompt": "Is a validated quantity proof of permission?",
+      "answer": "No",
+      "lesson": "api-rules",
+      "topic": "Validate an incoming payload",
+      "difficulty": "Easy",
+      "explanation": "A policy checks access separately.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-rules-2"
+    },
+    {
+      "prompt": "Which rule rejects half a unit?",
+      "answer": "integer",
+      "lesson": "api-rules",
+      "topic": "Validate an incoming payload",
+      "difficulty": "Easy",
+      "explanation": "Required checks presence and nonemptiness.",
+      "format": "choice",
+      "choices": [
+        "integer",
+        "required"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-rules-3"
+    },
+    {
+      "prompt": "Where can a client find which field failed locally?",
+      "answer": "Error bag",
+      "lesson": "api-rules",
+      "topic": "Validate an incoming payload",
+      "difficulty": "Moderate",
+      "explanation": "Validation groups messages by input field.",
+      "format": "choice",
+      "choices": [
+        "Error bag",
+        "Location header"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-rules-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho (int)$check(20)->passes();",
+      "answer": "1",
+      "lesson": "api-rules",
+      "topic": "Validate an incoming payload",
+      "difficulty": "Moderate",
+      "explanation": "Twenty is allowed.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho (int)$check(20)->passes();",
+      "id": "api-rules-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho $check(21)->errors()->keys()[0];",
+      "answer": "qty",
+      "lesson": "api-rules",
+      "topic": "Validate an incoming payload",
+      "difficulty": "Moderate",
+      "explanation": "Inspect the error bag without writing anything.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho $check(21)->errors()->keys()[0];",
+      "id": "api-rules-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\nforeach([1.5,1,21] as $n) echo (int)$check($n)->passes();",
+      "answer": "010",
+      "lesson": "api-rules",
+      "topic": "Validate an incoming payload",
+      "difficulty": "Moderate",
+      "explanation": "Only one is a valid integer within bounds.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\nforeach([1.5,1,21] as $n) echo (int)$check($n)->passes();",
+      "id": "api-rules-7"
+    },
+    {
+      "prompt": "Validate an incoming payload · Which ending gives 0?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);",
+      "answer": "echo (int)array_key_exists(\"approved\",$check(2)->validated());",
+      "lesson": "api-rules",
+      "topic": "Validate an incoming payload",
+      "difficulty": "Hard",
+      "explanation": "Raw input includes an untrusted approval attribute.",
+      "format": "choice",
+      "choices": [
+        "echo (int)array_key_exists(\"approved\",$check(2)->validated());",
+        "echo (int)$check(2)->getData()[\"approved\"];"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-rules-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 1. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho (int)$check(0)->____();",
+      "answer": "fails",
+      "lesson": "api-rules",
+      "topic": "Validate an incoming payload",
+      "difficulty": "Hard",
+      "explanation": "Zero falls below the lower bound.",
+      "format": "text",
+      "id": "api-rules-9"
+    },
+    {
+      "prompt": "Supply the missing token for output qty. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$check=fn($n)=>$app[\"validator\"]->make([\"qty\"=>$n,\"approved\"=>true],[\"qty\"=>[\"required\",\"integer\",\"min:1\",\"max:20\"]]);\necho implode(\",\",array_keys($check(3)->____()));",
+      "answer": "validated",
+      "lesson": "api-rules",
+      "topic": "Validate an incoming payload",
+      "difficulty": "Hard",
+      "explanation": "Only quantity passes through the successful validation result.",
+      "format": "text",
+      "id": "api-rules-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo (int)$check(0)->fails();",
+    "1"
+  ]
+}

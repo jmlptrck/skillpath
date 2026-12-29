@@ -1,0 +1,260 @@
+{
+  "slug": "crud-events",
+  "title": "Observe model events",
+  "topic": "Observe model events",
+  "language": "php",
+  "minutes": 45,
+  "requires": "crud-race",
+  "goal": "Record which operations trigger instance events.",
+  "intro": "A bulk import changed stock without running the usual per-item update observer.",
+  "discussion": "An Eloquent instance save can dispatch creating, created, updating and updated events. Register a listener before the operation you want to observe. An update through a query builder does not hydrate individual models, so per-model updated events do not run for it. Put essential constraints in reliable write paths and the database. External notifications should wait for commit.",
+  "terms": "A listener handles an event. Hydration constructs model instances from database records.",
+  "analogy": "A checkout bell rings when the cashier uses the register. A separate bulk adjustment can bypass the bell.",
+  "syntax": "Load a model for an individual update.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n$tea->update([\"qty\"=>4]); echo $events[0];",
+      "log": [
+        "Tea"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Start a local observation list after the fixtures exist.",
+        "Capture the list by reference so an instance update can append a name.",
+        "Load a model for an individual update.",
+        "A changed instance triggers the registered listener."
+      ],
+      "output": "Tea"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\nGood::whereKey(1)->update([\"qty\"=>4]); echo count($events);",
+      "log": [
+        "0"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Start a local observation list after the fixtures exist.",
+        "Capture the list by reference so an instance update can append a name.",
+        "Load a model for an individual update.",
+        "A builder update skips individual model events."
+      ],
+      "output": "0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. A changed instance triggers the registered listener.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n$tea->update([\"qty\"=>4]); echo ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n$tea->update([\"qty\"=>4]); echo $events[0];",
+      "expected": "Tea",
+      "why": "A changed instance triggers the registered listener.",
+      "hints": [
+        "A listener handles an event. Hydration constructs model instances from database records.",
+        "A changed instance triggers the registered listener.",
+        "$tea->update([\"qty\"=>…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A builder update skips individual model events."
+    },
+    "first": {
+      "problem": "Save a changed quantity twice with distinct values and count callbacks.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n$tea->update([\"qty\"=>4]); $tea->update([\"qty\"=>3]); echo count($events);",
+      "expected": "2",
+      "why": "Each changed save emits the event once.",
+      "hints": [
+        "A listener handles an event. Hydration constructs model instances from database records.",
+        "Each changed save emits the event once.",
+        "$tea->update([\"qty\"=>4]); $tea->upda…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A builder update skips individual model events."
+    },
+    "second": {
+      "problem": "Save the loaded model with no quantity change and count updates.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n$tea->save(); echo count($events);",
+      "expected": "0",
+      "why": "This unchanged model emits no updated event.",
+      "hints": [
+        "A listener handles an event. Hydration constructs model instances from database records.",
+        "This unchanged model emits no updated event.",
+        "$tea->save(); ech…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A builder update skips individual model events."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\nGood::whereKey(1)->update([\"qty\"=>1]); echo count($events);",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n$tea->update([\"qty\"=>1]); echo count($events);",
+      "expected": "1",
+      "why": "Use an instance save when the intended observer must run.",
+      "hints": [
+        "A listener handles an event. Hydration constructs model instances from database records.",
+        "Use an instance save when the intended observer must run.",
+        "$tea->update([\"qty\"=>1]…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A builder update skips individual model events."
+    },
+    "challenge": {
+      "problem": "Update Rice then Tea as individual models and print the event order.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\nGood::findOrFail(2)->update([\"qty\"=>3]); $tea->update([\"qty\"=>6]); echo implode(\"/\", $events);",
+      "expected": "Rice/Tea",
+      "why": "The listener sees changes in execution order.",
+      "hints": [
+        "A listener handles an event. Hydration constructs model instances from database records.",
+        "The listener sees changes in execution order.",
+        "Good::findOrFail(2)->update([\"qty\"=>3]); $tea->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A builder update skips individual model events."
+    }
+  },
+  "tip": "Use an instance save when the intended observer must run.",
+  "summary": "An Eloquent instance save can dispatch creating, created, updating and updated events. A changed instance triggers the registered listener.",
+  "questions": [
+    {
+      "prompt": "Which event follows a changed existing model update?",
+      "answer": "updated",
+      "lesson": "crud-events",
+      "topic": "Observe model events",
+      "difficulty": "Easy",
+      "explanation": "The record already existed.",
+      "format": "choice",
+      "choices": [
+        "updated",
+        "creating"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-events-1"
+    },
+    {
+      "prompt": "Which PHP syntax captures the event list by reference?",
+      "answer": "&$events",
+      "lesson": "crud-events",
+      "topic": "Observe model events",
+      "difficulty": "Easy",
+      "explanation": "A shared variable lets the callback append externally.",
+      "format": "choice",
+      "choices": [
+        "&$events",
+        "$events alone"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-events-2"
+    },
+    {
+      "prompt": "Do builder mass updates emit an updated event for every affected model?",
+      "answer": "No",
+      "lesson": "crud-events",
+      "topic": "Observe model events",
+      "difficulty": "Easy",
+      "explanation": "The builder skips hydration.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-events-3"
+    },
+    {
+      "prompt": "What is a listener?",
+      "answer": "A callback responding to an event",
+      "lesson": "crud-events",
+      "topic": "Observe model events",
+      "difficulty": "Moderate",
+      "explanation": "It reacts to the registered event.",
+      "format": "choice",
+      "choices": [
+        "A callback responding to an event",
+        "A migration column"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-events-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n$tea->update([\"qty\"=>4]); $tea->update([\"qty\"=>3]); echo count($events);",
+      "answer": "2",
+      "lesson": "crud-events",
+      "topic": "Observe model events",
+      "difficulty": "Moderate",
+      "explanation": "Each changed save emits the event once.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n$tea->update([\"qty\"=>4]); $tea->update([\"qty\"=>3]); echo count($events);",
+      "id": "crud-events-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n$tea->save(); echo count($events);",
+      "answer": "0",
+      "lesson": "crud-events",
+      "topic": "Observe model events",
+      "difficulty": "Moderate",
+      "explanation": "This unchanged model emits no updated event.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n$tea->save(); echo count($events);",
+      "id": "crud-events-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\nGood::findOrFail(2)->update([\"qty\"=>3]); $tea->update([\"qty\"=>6]); echo implode(\"/\", $events);",
+      "answer": "Rice/Tea",
+      "lesson": "crud-events",
+      "topic": "Observe model events",
+      "difficulty": "Moderate",
+      "explanation": "The listener sees changes in execution order.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\nGood::findOrFail(2)->update([\"qty\"=>3]); $tea->update([\"qty\"=>6]); echo implode(\"/\", $events);",
+      "id": "crud-events-7"
+    },
+    {
+      "prompt": "Observe model events · Which ending gives 1?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);",
+      "answer": "$tea->update([\"qty\"=>1]); echo count($events);",
+      "lesson": "crud-events",
+      "topic": "Observe model events",
+      "difficulty": "Hard",
+      "explanation": "Use an instance save when the intended observer must run.",
+      "format": "choice",
+      "choices": [
+        "$tea->update([\"qty\"=>1]); echo count($events);",
+        "Good::whereKey(1)->update([\"qty\"=>1]); echo count($events);"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-events-8"
+    },
+    {
+      "prompt": "Supply the missing token for output Tea. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\n$tea->____([\"qty\"=>4]); echo $events[0];",
+      "answer": "update",
+      "lesson": "crud-events",
+      "topic": "Observe model events",
+      "difficulty": "Hard",
+      "explanation": "A changed instance triggers the registered listener.",
+      "format": "text",
+      "id": "crud-events-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 0. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$events=[];\nGood::updated(function (Good $item) use (&$events) { $events[]=$item->name; });\n$tea=Good::findOrFail(1);\nGood::whereKey(1)->____([\"qty\"=>4]); echo count($events);",
+      "answer": "update",
+      "lesson": "crud-events",
+      "topic": "Observe model events",
+      "difficulty": "Hard",
+      "explanation": "A builder update skips individual model events.",
+      "format": "text",
+      "id": "crud-events-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "$tea->update([\"qty\"=>4]); echo $events[0];",
+    "Tea"
+  ]
+}

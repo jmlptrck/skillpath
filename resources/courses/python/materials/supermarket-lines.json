@@ -1,0 +1,433 @@
+{
+  "name": "supermarket-lines",
+  "title": "Quezon City supermarket audit",
+  "goal": "Can the controller accept a settlement claim of ₱315,280 after voids?",
+  "fields": {
+    "line": "Unique till line in export order",
+    "pieces": "Units on this line",
+    "unit_php": "Selling price per piece in whole pesos",
+    "status": "posted or void, confirmed by the till journal"
+  },
+  "policy": "Voids are verified cancelled lines. Preserve them with zero settled value. Multiple purchases of identical products at the same price are expected. Do not deduplicate by quantity and price.",
+  "output": "2400 64\n324060 315280 0",
+  "question": "How much value is voided, how many lines explain the difference, and does a balanced report establish that every individual price is correct?",
+  "decision": "The 64 voids account for ₱8,780 of ₱324,060 gross line value. The settlement matches. Check a sample against shelf prices because offsetting errors can still balance.",
+  "challenge": "Reconcile posted and void subtotals by unit price. Report the group that contributes the most voided pesos.",
+  "explanation": "Build arrays from the same source sequence. After checking the allowed statuses, multiplication by True keeps the line value and multiplication by False yields zero. Pair each result with the original line and compare the net sum with the controller’s claim.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"supermarket-lines.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport numpy as np\nunits = np.array([r[\"pieces\"] for r in raw], dtype=int)\nprices = np.array([r[\"unit_php\"] for r in raw], dtype=int)\nstates = np.array([r[\"status\"] for r in raw])\nassert set(states.tolist()) == {\"posted\", \"void\"}\ngross = units * prices\nsettled = gross * (states == \"posted\")\nprepared = [{**row, \"settled_php\": int(value)} for row, value in zip(raw, settled, strict=True)]\nprint(gross.size, np.sum(states == \"void\"))\nprint(gross.sum(), settled.sum(), settled.sum() - 315280)",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "line",
+        "pieces",
+        "unit_php",
+        "status"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int",
+        "text"
+      ],
+      "count": 2400,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "T0001",
+            "3",
+            "45",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "T0002",
+            "5",
+            "65",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "T0003",
+            "2",
+            "40",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "T0004",
+            "4",
+            "60",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "T0005",
+            "1",
+            "35",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "T0006",
+            "3",
+            "55",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "T0007",
+            "5",
+            "30",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "T0008",
+            "2",
+            "50",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 8,
+          "cells": [
+            "T0009",
+            "4",
+            "25",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 9,
+          "cells": [
+            "T0010",
+            "1",
+            "45",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 10,
+          "cells": [
+            "T0011",
+            "3",
+            "65",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 11,
+          "cells": [
+            "T0012",
+            "5",
+            "40",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 12,
+          "cells": [
+            "T0013",
+            "2",
+            "60",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 13,
+          "cells": [
+            "T0014",
+            "4",
+            "35",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 14,
+          "cells": [
+            "T0015",
+            "1",
+            "55",
+            "posted"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "line",
+        "pieces",
+        "unit_php",
+        "status",
+        "settled_php"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int",
+        "text",
+        "int"
+      ],
+      "count": 2400,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "T0001",
+            "3",
+            "45",
+            "posted",
+            "135"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "T0002",
+            "5",
+            "65",
+            "posted",
+            "325"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "T0003",
+            "2",
+            "40",
+            "posted",
+            "80"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "T0004",
+            "4",
+            "60",
+            "posted",
+            "240"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "T0005",
+            "1",
+            "35",
+            "posted",
+            "35"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "T0006",
+            "3",
+            "55",
+            "posted",
+            "165"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "T0007",
+            "5",
+            "30",
+            "posted",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "T0008",
+            "2",
+            "50",
+            "posted",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 8,
+          "cells": [
+            "T0009",
+            "4",
+            "25",
+            "posted",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 9,
+          "cells": [
+            "T0010",
+            "1",
+            "45",
+            "posted",
+            "45"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 10,
+          "cells": [
+            "T0011",
+            "3",
+            "65",
+            "posted",
+            "195"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 11,
+          "cells": [
+            "T0012",
+            "5",
+            "40",
+            "posted",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 12,
+          "cells": [
+            "T0013",
+            "2",
+            "60",
+            "posted",
+            "120"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 13,
+          "cells": [
+            "T0014",
+            "4",
+            "35",
+            "posted",
+            "140"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 14,
+          "cells": [
+            "T0015",
+            "1",
+            "55",
+            "posted",
+            "55"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

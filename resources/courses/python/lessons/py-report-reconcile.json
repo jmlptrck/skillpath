@@ -1,0 +1,458 @@
+{
+  "slug": "py-report-reconcile",
+  "title": "Derive a reporting measure and reconcile totals",
+  "topic": "Derive a reporting measure and reconcile totals",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-report-join",
+  "goal": "Create a posted metric with a documented pending bridge and reconcile by desk.",
+  "intro": "The finance contact confirms that pending sales are excluded from realized June revenue. Keep the pending amount in the event-level file and show it separately. This avoids losing the status trail when a pending payment settles later.",
+  "discussion": "Check allowed status values before deriving amounts. Adding a posted contribution field makes eligibility explicit without replacing the recorded transaction. Aggregate signed values and verify a bridge from all events to posted and pending. Add subtotals by desk to ensure a mapping error is visible. Reconcile against the sender's independent control as well as internal consistency.",
+  "terms": "A reconciliation bridge explains differences between two totals. Here all-event pesos = posted contribution + pending pesos. Variance equals calculated posted minus the sender's posted control.",
+  "analogy": "Sort cash and unsigned checks into separate envelopes. Keep both envelopes while reporting cash available today.",
+  "syntax": "Keep signed amounts on posted rows. Assign zero contribution to the current metric for pending rows while preserving their actual php. This zero represents ineligibility for this metric. The recorded amount is known.",
+  "manual": "All events amount to ₱1,000. Set aside the ₱100 pending entry. Posted sales equal ₱900. North contributes ₱500 and South ₱400. Against the sender's ₱900 the difference is zero.",
+  "decision": "What should finance see beside the reported ₱900?",
+  "summary": "Show the pending ₱100 separately with event ID 005 and owner for follow-up. Report a zero reconciliation difference and retain the signed refund.",
+  "tip": "Absolute values turn a refund into an additional sale. The resulting signed reconciliation fails by twice the refund.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "all",
+    "where",
+    "print",
+    "tolist",
+    "to_dict",
+    "isin",
+    "sum",
+    "loc",
+    "abs",
+    "groupby"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after[\"posted_php\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Stop the practice calculation if an unexpected status appears. Use explicit validation with an exception in deployed jobs.",
+        "Keep signed amounts on posted rows. Assign zero contribution to the current metric for pending rows while preserving their actual php. This zero represents ineligibility for this metric. The recorded amount is known.",
+        "Verify the refund remains negative and pending contributes zero to this measure."
+      ],
+      "output": "[300, 250, -50, 400, 0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after[\"posted_php\"].sum()-900)",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Stop the practice calculation if an unexpected status appears. Use explicit validation with an exception in deployed jobs.",
+        "Keep signed amounts on posted rows. Assign zero contribution to the current metric for pending rows while preserving their actual php. This zero represents ineligibility for this metric. The recorded amount is known.",
+        "Subtract the independent posted control and investigate any nonzero result."
+      ],
+      "output": "0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Create a posted metric with a documented pending bridge and reconcile by desk.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\n____\nprint(after[\"posted_php\"].tolist())",
+      "expected": "Check your result against [300, 250, -50, 400, 0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A reconciliation bridge explains differences between two totals. Here all-event pesos = posted contribution + pending pesos. Variance equals calculated posted minus the sender's posted control.",
+        "Try all(). mask.all(axis=None) tests whether every entry is true.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = ____\nprint(after[\"posted_php\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after[\"posted_php\"].tolist())",
+      "result": "[300, 250, -50, 400, 0]",
+      "why": "Keep signed amounts on posted rows. Assign zero contribution to the current metric for pending rows while preserving their actual php. This zero represents ineligibility for this metric. The recorded amount is known.",
+      "alternative": "Subtract the independent posted control and investigate any nonzero result."
+    },
+    "first": {
+      "problem": "Print posted sales by desk.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(____)",
+      "expected": "Check your result against {'North': 500, 'South': 400}. Explain what changed and what stayed the same.",
+      "hints": [
+        "Sum the derived measure within desk.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after.____(\"desk\")[\"posted_php\"].sum().to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after.groupby(\"desk\")[\"posted_php\"].sum().to_dict())",
+      "result": "{'North': 500, 'South': 400}",
+      "why": "Sum the derived measure within desk.",
+      "alternative": "All events amount to ₱1,000. Set aside the ₱100 pending entry. Posted sales equal ₱900. North contributes ₱500 and South ₱400. Against the sender's ₱900 the difference is zero."
+    },
+    "second": {
+      "problem": "List pending event codes.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(____)",
+      "expected": "Check your result against ['005']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Select the unresolved status.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before.____[before[\"status\"]==\"pending\",\"event\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before.loc[before[\"status\"]==\"pending\",\"event\"].tolist())",
+      "result": "['005']",
+      "why": "Select the unresolved status.",
+      "alternative": "All events amount to ₱1,000. Set aside the ₱100 pending entry. Posted sales equal ₱900. North contributes ₱500 and South ₱400. Against the sender's ₱900 the difference is zero."
+    },
+    "third": {
+      "problem": "Compute the all-event minus posted difference.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(____)",
+      "expected": "Check your result against 100. Explain what changed and what stayed the same.",
+      "hints": [
+        "The difference should be the pending amount.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after[\"php\"].____()-after[\"posted_php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after[\"php\"].sum()-after[\"posted_php\"].sum())",
+      "result": "100",
+      "why": "The difference should be the pending amount.",
+      "alternative": "All events amount to ₱1,000. Set aside the ₱100 pending entry. Posted sales equal ₱900. North contributes ₱500 and South ₱400. Against the sender's ₱900 the difference is zero."
+    },
+    "challenge": {
+      "problem": "Quantify the posted overstatement caused by treating every refund as positive.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(____)",
+      "expected": "Check your result against 100. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare signed and absolute totals without editing either source.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after[\"posted_php\"].____().sum()-after[\"posted_php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after[\"posted_php\"].abs().sum()-after[\"posted_php\"].sum())",
+      "result": "100",
+      "why": "Compare signed and absolute totals without editing either source.",
+      "alternative": "All events amount to ₱1,000. Set aside the ₱100 pending entry. Posted sales equal ₱900. North contributes ₱500 and South ₱400. Against the sender's ₱900 the difference is zero."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Create a posted metric with a documented pending bridge and reconcile by desk.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].abs().where(before[\"status\"]==\"posted\",0)\nprint(after[\"posted_php\"].tolist())",
+      "expected": "Observed [300, 250, 50, 400, 0]. Expected [300, 250, -50, 400, 0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A reconciliation bridge explains differences between two totals. Here all-event pesos = posted contribution + pending pesos. Variance equals calculated posted minus the sender's posted control.",
+        "Try all(). mask.all(axis=None) tests whether every entry is true.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\n____\nprint(after[\"posted_php\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after[\"posted_php\"].tolist())",
+      "result": "[300, 250, -50, 400, 0]",
+      "why": "Absolute values turn a refund into an additional sale. The resulting signed reconciliation fails by twice the refund.",
+      "alternative": "Keep signed amounts on posted rows. Assign zero contribution to the current metric for pending rows while preserving their actual php. This zero represents ineligibility for this metric. The recorded amount is known."
+    },
+    "business": {
+      "problem": "What should finance see beside the reported ₱900? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Subtract the independent posted control and investigate any nonzero result.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after[\"posted_php\"].sum()-900)",
+      "result": "0",
+      "why": "Show the pending ₱100 separately with event ID 005 and owner for follow-up. Report a zero reconciliation difference and retain the signed refund.",
+      "alternative": "All events amount to ₱1,000. Set aside the ₱100 pending entry. Posted sales equal ₱900. North contributes ₱500 and South ₱400. Against the sender's ₱900 the difference is zero."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-report-reconcile-1",
+      "lesson": "py-report-reconcile",
+      "topic": "Derive a reporting measure and reconcile totals",
+      "prompt": "What is the verified posted amount?",
+      "answer": "900",
+      "explanation": "One thousand less one hundred pending.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-report-reconcile-2",
+      "lesson": "py-report-reconcile",
+      "topic": "Derive a reporting measure and reconcile totals",
+      "prompt": "Why is posted_php zero for the last row?",
+      "answer": "Outside the posted metric",
+      "explanation": "Eligibility differs from transaction value.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Outside the posted metric",
+        "The source amount disappeared"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-reconcile-3",
+      "lesson": "py-report-reconcile",
+      "topic": "Derive a reporting measure and reconcile totals",
+      "prompt": "What reconciles the two totals?",
+      "answer": "Pending amount",
+      "explanation": "The one pending sale explains the difference.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Pending amount",
+        "A currency conversion"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-reconcile-4",
+      "lesson": "py-report-reconcile",
+      "topic": "Derive a reporting measure and reconcile totals",
+      "prompt": "Which records stay in the audit table?",
+      "answer": "Refund event · Pending payment",
+      "explanation": "Preserve all real source events.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Refund event",
+        "Pending payment",
+        "Fabricated balancing entry"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Refund event",
+        "Pending payment"
+      ]
+    },
+    {
+      "id": "py-report-reconcile-5",
+      "lesson": "py-report-reconcile",
+      "topic": "Derive a reporting measure and reconcile totals",
+      "prompt": "Which desk carries the pending payment?",
+      "answer": "South",
+      "explanation": "The last event belongs to South.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "South",
+        "North"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-reconcile-6",
+      "lesson": "py-report-reconcile",
+      "topic": "Derive a reporting measure and reconcile totals",
+      "prompt": "What is the sender-control variance after correct processing?",
+      "answer": "0",
+      "explanation": "The independent and calculated posted sums agree.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-report-reconcile-7",
+      "lesson": "py-report-reconcile",
+      "topic": "Derive a reporting measure and reconcile totals",
+      "prompt": "Does converting all signed amounts to positive preserve revenue?",
+      "answer": "No",
+      "explanation": "A refund changes direction.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-reconcile-8",
+      "lesson": "py-report-reconcile",
+      "topic": "Derive a reporting measure and reconcile totals",
+      "prompt": "Which method retains values where a condition holds and substitutes elsewhere?",
+      "answer": "where",
+      "explanation": "Pass the condition and alternative.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-report-reconcile-trace-first",
+      "lesson": "py-report-reconcile",
+      "topic": "Derive a reporting measure and reconcile totals",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after.groupby(\"desk\")[\"posted_php\"].sum().to_dict())",
+      "answer": "{'North': 500, 'South': 400}",
+      "explanation": "Sum the derived measure within desk.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after.groupby(\"desk\")[\"posted_php\"].sum().to_dict())"
+    },
+    {
+      "id": "py-report-reconcile-trace-third",
+      "lesson": "py-report-reconcile",
+      "topic": "Derive a reporting measure and reconcile totals",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after[\"php\"].sum()-after[\"posted_php\"].sum())",
+      "answer": "100",
+      "explanation": "The difference should be the pending amount.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\"]*3+[\"South\"]*2,\"status\":[\"posted\"]*4+[\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nassert before[\"status\"].isin([\"posted\",\"pending\"]).all()\nafter[\"posted_php\"] = before[\"php\"].where(before[\"status\"]==\"posted\",0)\nprint(after[\"php\"].sum()-after[\"posted_php\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "event",
+        "desk",
+        "status",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "001",
+            "North",
+            "posted",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "002",
+            "North",
+            "posted",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "003",
+            "North",
+            "posted",
+            "-50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "004",
+            "South",
+            "posted",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "005",
+            "South",
+            "pending",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "event",
+        "desk",
+        "status",
+        "php",
+        "posted_php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "001",
+            "North",
+            "posted",
+            "300",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "002",
+            "North",
+            "posted",
+            "250",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "003",
+            "North",
+            "posted",
+            "-50",
+            "-50"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "004",
+            "South",
+            "posted",
+            "400",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "005",
+            "South",
+            "pending",
+            "100",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

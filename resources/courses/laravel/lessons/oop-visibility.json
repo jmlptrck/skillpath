@@ -1,0 +1,260 @@
+{
+  "slug": "oop-visibility",
+  "title": "Protect stock with visibility",
+  "topic": "Protect stock with visibility",
+  "language": "php",
+  "minutes": 45,
+  "requires": "oop-construction",
+  "goal": "Control changes through a public method.",
+  "intro": "The warehouse accepts reservations that exceed its stock.",
+  "discussion": "Keep the count private and expose a small public interface. A method inside the class can inspect private fields. External callers ask to reserve units and receive a boolean result. Reject zero, negative and excessive requests before mutation. A read method lets a report inspect the remaining quantity without granting write access.",
+  "terms": "Private limits access to the declaring class. An invariant is a rule that must remain true.",
+  "analogy": "A teller checks a withdrawal before opening the cash drawer.",
+  "syntax": "Call take to request a change and count to inspect the result.",
+  "examples": [
+    {
+      "code": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(3); echo $bin->count();",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Define the stock holder.",
+        "Keep the stored count behind the class boundary.",
+        "Accept a quantity and report success.",
+        "Reject both invalid boundaries before subtracting.",
+        "Reduce stock once and confirm success.",
+        "End the reservation method.",
+        "Expose a read-only view of the count.",
+        "Finish the type.",
+        "Call take to request a change and count to inspect the result.",
+        "A valid reservation reduces five to two."
+      ],
+      "output": "2"
+    },
+    {
+      "code": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\necho $bin->take(7) ? \"sold\" : \"short\";",
+      "log": [
+        "short"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Define the stock holder.",
+        "Keep the stored count behind the class boundary.",
+        "Accept a quantity and report success.",
+        "Reject both invalid boundaries before subtracting.",
+        "Reduce stock once and confirm success.",
+        "End the reservation method.",
+        "Expose a read-only view of the count.",
+        "Finish the type.",
+        "Call take to request a change and count to inspect the result.",
+        "The ternary expression selects the failure message."
+      ],
+      "output": "short"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. A valid reservation reduces five to two.",
+      "starter": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(3); echo ____",
+      "solution": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(3); echo $bin->count();",
+      "expected": "2",
+      "why": "A valid reservation reduces five to two.",
+      "hints": [
+        "Private limits access to the declaring class. An invariant is a rule that must remain true.",
+        "A valid reservation reduces five to two.",
+        "$bin->take(3); ec…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The ternary expression selects the failure message."
+    },
+    "first": {
+      "problem": "Take the exact balance and report stock.",
+      "starter": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n",
+      "solution": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(5); echo $bin->count();",
+      "expected": "0",
+      "why": "Equality is allowed by the upper boundary.",
+      "hints": [
+        "Private limits access to the declaring class. An invariant is a rule that must remain true.",
+        "Equality is allowed by the upper boundary.",
+        "$bin->take(5); ec…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The ternary expression selects the failure message."
+    },
+    "second": {
+      "problem": "Request negative two and inspect the count.",
+      "starter": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n",
+      "solution": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(-2); echo $bin->count();",
+      "expected": "5",
+      "why": "The guard protects against accidentally adding units.",
+      "hints": [
+        "Private limits access to the declaring class. An invariant is a rule that must remain true.",
+        "The guard protects against accidentally adding units.",
+        "$bin->take(-2); e…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The ternary expression selects the failure message."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(6); echo \"sold\";",
+      "solution": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\necho $bin->take(6) ? \"sold\" : \"declined\";",
+      "expected": "declined",
+      "why": "A sale message must depend on the result of take.",
+      "hints": [
+        "Private limits access to the declaring class. An invariant is a rule that must remain true.",
+        "A sale message must depend on the result of take.",
+        "echo $bin->take(6) ?…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The ternary expression selects the failure message."
+    },
+    "challenge": {
+      "problem": "Attempt two reservations of three and report what remains.",
+      "starter": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n",
+      "solution": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(3); $bin->take(3); echo $bin->count();",
+      "expected": "2",
+      "why": "The second request exceeds the new balance.",
+      "hints": [
+        "Private limits access to the declaring class. An invariant is a rule that must remain true.",
+        "The second request exceeds the new balance.",
+        "$bin->take(3); $bin->tak…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The ternary expression selects the failure message."
+    }
+  },
+  "tip": "A sale message must depend on the result of take.",
+  "summary": "Keep the count private and expose a small public interface. A valid reservation reduces five to two.",
+  "questions": [
+    {
+      "prompt": "Which modifier hides left from outside callers?",
+      "answer": "private",
+      "lesson": "oop-visibility",
+      "topic": "Protect stock with visibility",
+      "difficulty": "Easy",
+      "explanation": "Only the declaring class may directly read this field.",
+      "format": "choice",
+      "choices": [
+        "private",
+        "public"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-visibility-1"
+    },
+    {
+      "prompt": "What type does the reservation method return?",
+      "answer": "bool",
+      "lesson": "oop-visibility",
+      "topic": "Protect stock with visibility",
+      "difficulty": "Easy",
+      "explanation": "A reservation succeeds or fails.",
+      "format": "choice",
+      "choices": [
+        "bool",
+        "int"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-visibility-2"
+    },
+    {
+      "prompt": "Can an external caller directly assign the private count?",
+      "answer": "No",
+      "lesson": "oop-visibility",
+      "topic": "Protect stock with visibility",
+      "difficulty": "Easy",
+      "explanation": "Call the public interface.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-visibility-3"
+    },
+    {
+      "prompt": "Which reservation amount is invalid even with plenty of stock?",
+      "answer": "Zero",
+      "lesson": "oop-visibility",
+      "topic": "Protect stock with visibility",
+      "difficulty": "Moderate",
+      "explanation": "The lower bound is one.",
+      "format": "choice",
+      "choices": [
+        "Zero",
+        "One"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-visibility-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(5); echo $bin->count();",
+      "answer": "0",
+      "lesson": "oop-visibility",
+      "topic": "Protect stock with visibility",
+      "difficulty": "Moderate",
+      "explanation": "Equality is allowed by the upper boundary.",
+      "format": "text",
+      "source": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(5); echo $bin->count();",
+      "id": "oop-visibility-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(-2); echo $bin->count();",
+      "answer": "5",
+      "lesson": "oop-visibility",
+      "topic": "Protect stock with visibility",
+      "difficulty": "Moderate",
+      "explanation": "The guard protects against accidentally adding units.",
+      "format": "text",
+      "source": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(-2); echo $bin->count();",
+      "id": "oop-visibility-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(3); $bin->take(3); echo $bin->count();",
+      "answer": "2",
+      "lesson": "oop-visibility",
+      "topic": "Protect stock with visibility",
+      "difficulty": "Moderate",
+      "explanation": "The second request exceeds the new balance.",
+      "format": "text",
+      "source": "<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(3); $bin->take(3); echo $bin->count();",
+      "id": "oop-visibility-7"
+    },
+    {
+      "prompt": "Protect stock with visibility · Which ending gives declined?\n<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();",
+      "answer": "echo $bin->take(6) ? \"sold\" : \"declined\";",
+      "lesson": "oop-visibility",
+      "topic": "Protect stock with visibility",
+      "difficulty": "Hard",
+      "explanation": "A sale message must depend on the result of take.",
+      "format": "choice",
+      "choices": [
+        "echo $bin->take(6) ? \"sold\" : \"declined\";",
+        "$bin->take(6); echo \"sold\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-visibility-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the first worked example.\n<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\n$bin->take(3); echo $bin->____();",
+      "answer": "count",
+      "lesson": "oop-visibility",
+      "topic": "Protect stock with visibility",
+      "difficulty": "Hard",
+      "explanation": "A valid reservation reduces five to two.",
+      "format": "text",
+      "id": "oop-visibility-9"
+    },
+    {
+      "prompt": "Supply the missing token for output short. Keep the spelling used in the second worked example.\n<?php\nclass Bin {\n    private int $left = 5;\n    public function take(int $n): bool {\n        if ($n < 1 or $n > $this->left) return false;\n        $this->left -= $n; return true;\n    }\n    public function count(): int { return $this->left; }\n}\n$bin = new Bin();\necho $bin->____(7) ? \"sold\" : \"short\";",
+      "answer": "take",
+      "lesson": "oop-visibility",
+      "topic": "Protect stock with visibility",
+      "difficulty": "Hard",
+      "explanation": "The ternary expression selects the failure message.",
+      "format": "text",
+      "id": "oop-visibility-10"
+    }
+  ],
+  "flow": [
+    "class Bin",
+    "$bin->take(3); echo $bin->count();",
+    "2"
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "slug": "py-stack-batches",
+  "title": "Combine comparable exports with concat",
+  "topic": "Combine comparable exports with concat",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-feature-contract",
+  "goal": "Append ticket batches and check row identity, columns and total value.",
+  "intro": "A Quezon City outlet sends morning and afternoon ticket files with identical fields. Both start their row index at zero. The supervisor needs one daily register.",
+  "discussion": "Confirm that a row means the same thing in both deliveries, units agree and export periods do not overlap. Append rows with concat. Pandas aligns columns by name even if their order differs. A misspelled heading may become a separate column. Keep batch provenance and compare the union of ticket IDs against the till register. A fresh row index cannot prove event uniqueness.",
+  "terms": "Concatenation stacks compatible blocks. Provenance identifies which delivery supplied a row.",
+  "analogy": "Bind two numbered receipt pads into a daybook while keeping their original receipt numbers.",
+  "syntax": "Pass a list of tables. The default axis stacks rows. ignore_index assigns fresh positions. Names align amounts to amounts even if column order differs.",
+  "manual": "Two morning rows worth 90 and 110 plus one afternoon row worth 150 give three tickets totaling 350. Appending the morning batch twice would overstate revenue by 200.",
+  "decision": "May the controller rely on consecutive output indexes as a duplicate check?",
+  "summary": "Check the business ticket IDs, period boundaries and ₱350 control. Resetting the index simplifies lookup but can hide overlapping source positions.",
+  "tip": "A repeated batch gets new indexes but duplicates the morning transactions. Reconcile business IDs.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pd.concat",
+    "print",
+    "tolist",
+    "sum",
+    "len",
+    "set",
+    "loc",
+    "duplicated"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(after[\"ticket\"].tolist(),after[\"php\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Represent the afternoon export with the same field names in reverse order.",
+        "Pass a list of tables. The default axis stacks rows. ignore_index assigns fresh positions. Names align amounts to amounts even if column order differs.",
+        "Compare ticket coverage and total pesos to the register."
+      ],
+      "output": "['T1', 'T2', 'T3'] 350"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(after[\"ticket\"].is_unique,len(before)+len(later)==len(after))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Represent the afternoon export with the same field names in reverse order.",
+        "Pass a list of tables. The default axis stacks rows. ignore_index assigns fresh positions. Names align amounts to amounts even if column order differs.",
+        "Check unique business keys as well as the expected number of rows."
+      ],
+      "output": "True True"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Append ticket batches and check row identity, columns and total value.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\n____\nprint(after[\"ticket\"].tolist(),after[\"php\"].sum())",
+      "expected": "Check your result against ['T1', 'T2', 'T3'] 350. Explain what changed and what stayed the same.",
+      "hints": [
+        "Concatenation stacks compatible blocks. Provenance identifies which delivery supplied a row.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = ____\nprint(after[\"ticket\"].tolist(),after[\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(after[\"ticket\"].tolist(),after[\"php\"].sum())",
+      "result": "['T1', 'T2', 'T3'] 350",
+      "why": "Pass a list of tables. The default axis stacks rows. ignore_index assigns fresh positions. Names align amounts to amounts even if column order differs.",
+      "alternative": "Check unique business keys as well as the expected number of rows."
+    },
+    "first": {
+      "problem": "Report the original morning subtotal.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nprint(____)",
+      "expected": "Check your result against 200. Explain what changed and what stayed the same.",
+      "hints": [
+        "Calculate a control before stacking.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nprint(before[\"php\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nprint(before[\"php\"].sum())",
+      "result": "200",
+      "why": "Calculate a control before stacking.",
+      "alternative": "Two morning rows worth 90 and 110 plus one afternoon row worth 150 give three tickets totaling 350. Appending the morning batch twice would overstate revenue by 200."
+    },
+    "second": {
+      "problem": "Print repeated ticket labels in the final table.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(____)",
+      "expected": "Check your result against []. Explain what changed and what stayed the same.",
+      "hints": [
+        "A clean result should have an empty review queue.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(after.____[after.duplicated(\"ticket\",keep=False),\"ticket\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(after.loc[after.duplicated(\"ticket\",keep=False),\"ticket\"].tolist())",
+      "result": "[]",
+      "why": "A clean result should have an empty review queue.",
+      "alternative": "Two morning rows worth 90 and 110 plus one afternoon row worth 150 give three tickets totaling 350. Appending the morning batch twice would overstate revenue by 200."
+    },
+    "third": {
+      "problem": "Count the combined rows.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(____)",
+      "expected": "Check your result against 3. Explain what changed and what stayed the same.",
+      "hints": [
+        "The morning and afternoon counts add.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(len(a____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(len(after))",
+      "result": "3",
+      "why": "The morning and afternoon counts add.",
+      "alternative": "Two morning rows worth 90 and 110 plus one afternoon row worth 150 give three tickets totaling 350. Appending the morning batch twice would overstate revenue by 200."
+    },
+    "challenge": {
+      "problem": "Check whether the afternoon export has the same field names disregarding order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Set equality catches spelling differences.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(set(before.columns)==set(later.c____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(set(before.columns)==set(later.columns) if len(after) else False)",
+      "result": "True",
+      "why": "Set equality catches spelling differences.",
+      "alternative": "Two morning rows worth 90 and 110 plus one afternoon row worth 150 give three tickets totaling 350. Appending the morning batch twice would overstate revenue by 200."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Append ticket batches and check row identity, columns and total value.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later,before],ignore_index=True)\nprint(after[\"ticket\"].tolist(),after[\"php\"].sum())",
+      "expected": "Observed ['T1', 'T2', 'T3', 'T1', 'T2'] 550. Expected ['T1', 'T2', 'T3'] 350. Identify the cause and explain the business risk.",
+      "hints": [
+        "Concatenation stacks compatible blocks. Provenance identifies which delivery supplied a row.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\n____\nprint(after[\"ticket\"].tolist(),after[\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(after[\"ticket\"].tolist(),after[\"php\"].sum())",
+      "result": "['T1', 'T2', 'T3'] 350",
+      "why": "A repeated batch gets new indexes but duplicates the morning transactions. Reconcile business IDs.",
+      "alternative": "Pass a list of tables. The default axis stacks rows. ignore_index assigns fresh positions. Names align amounts to amounts even if column order differs."
+    },
+    "business": {
+      "problem": "May the controller rely on consecutive output indexes as a duplicate check? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Check unique business keys as well as the expected number of rows.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(after[\"ticket\"].is_unique,len(before)+len(later)==len(after))",
+      "result": "True True",
+      "why": "Check the business ticket IDs, period boundaries and ₱350 control. Resetting the index simplifies lookup but can hide overlapping source positions.",
+      "alternative": "Two morning rows worth 90 and 110 plus one afternoon row worth 150 give three tickets totaling 350. Appending the morning batch twice would overstate revenue by 200."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-stack-batches-1",
+      "lesson": "py-stack-batches",
+      "topic": "Combine comparable exports with concat",
+      "prompt": "Which Pandas function appends comparable batches?",
+      "answer": "concat",
+      "explanation": "The function accepts a list of inputs.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-stack-batches-2",
+      "lesson": "py-stack-batches",
+      "topic": "Combine comparable exports with concat",
+      "prompt": "What axis builds a longer table by default?",
+      "answer": "0",
+      "explanation": "The row axis grows.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-stack-batches-3",
+      "lesson": "py-stack-batches",
+      "topic": "Combine comparable exports with concat",
+      "prompt": "Does a fresh numeric index certify distinct business events?",
+      "answer": "No",
+      "explanation": "Repeated ticket IDs can hide behind new positions.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-stack-batches-4",
+      "lesson": "py-stack-batches",
+      "topic": "Combine comparable exports with concat",
+      "prompt": "Which controls detect an overlapping upload?",
+      "answer": "Repeated ticket numbers · Unexpected total",
+      "explanation": "Repeated keys and a total larger than independent controls are clues. Matching field names alone are expected for compatible batches.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Repeated ticket numbers",
+        "Unexpected total",
+        "Same column names"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Repeated ticket numbers",
+        "Unexpected total"
+      ]
+    },
+    {
+      "id": "py-stack-batches-5",
+      "lesson": "py-stack-batches",
+      "topic": "Combine comparable exports with concat",
+      "prompt": "What is the afternoon ticket code?",
+      "answer": "T3",
+      "explanation": "It is the only later record.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-stack-batches-6",
+      "lesson": "py-stack-batches",
+      "topic": "Combine comparable exports with concat",
+      "prompt": "Why does reversed column order work here?",
+      "answer": "Names align",
+      "explanation": "Both headings are identical across deliveries.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Names align",
+        "Every cell is numeric"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-stack-batches-7",
+      "lesson": "py-stack-batches",
+      "topic": "Combine comparable exports with concat",
+      "prompt": "What is the verified daily value?",
+      "answer": "350",
+      "explanation": "Add 90, 110 and 150.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-stack-batches-8",
+      "lesson": "py-stack-batches",
+      "topic": "Combine comparable exports with concat",
+      "prompt": "A supplier renames php to pesos in one batch. What risk follows?",
+      "answer": "Two amount fields with gaps",
+      "explanation": "Column names control alignment.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Two amount fields with gaps",
+        "Automatic currency conversion"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-stack-batches-trace-first",
+      "lesson": "py-stack-batches",
+      "topic": "Combine comparable exports with concat",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nprint(before[\"php\"].sum())",
+      "answer": "200",
+      "explanation": "Calculate a control before stacking.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nprint(before[\"php\"].sum())"
+    },
+    {
+      "id": "py-stack-batches-trace-third",
+      "lesson": "py-stack-batches",
+      "topic": "Combine comparable exports with concat",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(len(after))",
+      "answer": "3",
+      "explanation": "The morning and afternoon counts add.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"T1\",\"T2\"],\"php\":[90,110]})\nafter = before.copy()\nlater = pd.DataFrame({\"php\":[150],\"ticket\":[\"T3\"]})\nafter = pd.concat([before,later],ignore_index=True)\nprint(len(after))"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "ticket",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "T1",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "T2",
+            "110"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "ticket",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "T1",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "T2",
+            "110"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "T3",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

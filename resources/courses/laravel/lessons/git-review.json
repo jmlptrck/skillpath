@@ -1,0 +1,248 @@
+{
+  "slug": "git-review",
+  "title": "Prepare a GitHub pull request and test the change",
+  "topic": "Prepare a GitHub pull request and test the change",
+  "language": "powershell",
+  "minutes": 45,
+  "requires": "git-remote",
+  "goal": "Choose a base, review a diff and record evidence for the reviewer.",
+  "intro": "A teammate needs enough context to approve a menu change without guessing its impact.",
+  "discussion": "GitHub hosts repositories and pull request discussions. With permission on a real project, publish a feature branch, choose Compare and pull request, select the receiving base and the proposed head, describe the problem and attach test evidence. Review Files changed, request review, address comments and wait for required checks. The local simulation below uses a three-dot diff from the shared ancestor. No account or upload is needed. In a PHP app also run php -l on changed scripts and the project tests.",
+  "terms": "Base is the destination branch. Head carries the proposal. Continuous integration runs configured checks on revisions.",
+  "analogy": "A purchase request names the recipient, lists changes and includes the evidence for approval.",
+  "syntax": "Record the change for review.",
+  "examples": [
+    {
+      "code": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit diff --name-only main...prices",
+      "log": [
+        "menu.txt"
+      ],
+      "lines": [
+        "Start a separate kiosk repository with menu.txt committed on main.",
+        "The proposed head is prices. The review base is main.",
+        "Prepare the requested addition.",
+        "Record the change for review.",
+        "Compare changes introduced on the proposed side since the common ancestor."
+      ],
+      "output": "menu.txt"
+    },
+    {
+      "code": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit log --format=%s main..prices",
+      "log": [
+        "Add coffee"
+      ],
+      "lines": [
+        "Start a separate kiosk repository with menu.txt committed on main.",
+        "The proposed head is prices. The review base is main.",
+        "Prepare the requested addition.",
+        "Record the change for review.",
+        "List the subject available for a review description."
+      ],
+      "output": "Add coffee"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Compare changes introduced on the proposed side since the common ancestor.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit diff --name-only ____",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit diff --name-only main...prices",
+      "expected": "menu.txt",
+      "why": "Compare changes introduced on the proposed side since the common ancestor.",
+      "hints": [
+        "Base is the destination branch. Head carries the proposal. Continuous integration runs configured checks on revisions.",
+        "Compare changes introduced on the proposed side since the common ancestor.",
+        "git diff --name-o…"
+      ],
+      "alternative": "Use the second worked example as a comparison. List the subject available for a review description."
+    },
+    "first": {
+      "problem": "Check that Coffee appears exactly once in the proposed menu.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n@(Get-Content menu.txt | Where-Object { $_ -eq \"Coffee\" }).Count",
+      "expected": "1",
+      "why": "Check a business requirement instead of relying on a clean diff.",
+      "hints": [
+        "Base is the destination branch. Head carries the proposal. Continuous integration runs configured checks on revisions.",
+        "Check a business requirement instead of relying on a clean diff.",
+        "@(Get-Content menu.txt | Where-O…"
+      ],
+      "alternative": "Use the second worked example as a comparison. List the subject available for a review description."
+    },
+    "second": {
+      "problem": "Check whether new edits remain outside the recorded proposal.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n@(git status --porcelain).Count",
+      "expected": "0",
+      "why": "A clean status shows the reviewed checkout matches the recorded proposal.",
+      "hints": [
+        "Base is the destination branch. Head carries the proposal. Continuous integration runs configured checks on revisions.",
+        "A clean status shows the reviewed checkout matches the recorded proposal.",
+        "@(git status --…"
+      ],
+      "alternative": "Use the second worked example as a comparison. List the subject available for a review description."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n@(git diff --name-only prices...main).Count",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n@(git diff --name-only main...prices).Count",
+      "expected": "1",
+      "why": "The right side of the three-dot diff is the proposed head.",
+      "hints": [
+        "Base is the destination branch. Head carries the proposal. Continuous integration runs configured checks on revisions.",
+        "The right side of the three-dot diff is the proposed head.",
+        "@(git diff --name-onl…"
+      ],
+      "alternative": "Use the second worked example as a comparison. List the subject available for a review description."
+    },
+    "challenge": {
+      "problem": "Confirm that the proposal adds exactly one menu line relative to main.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n@(git show prices:menu.txt).Count - @(git show main:menu.txt).Count",
+      "expected": "1",
+      "why": "Subtract baseline length from proposed length and check the actual label too.",
+      "hints": [
+        "Base is the destination branch. Head carries the proposal. Continuous integration runs configured checks on revisions.",
+        "Subtract baseline length from proposed length and check the actual label too.",
+        "@(git show prices:menu.txt).Count…"
+      ],
+      "alternative": "Use the second worked example as a comparison. List the subject available for a review description."
+    }
+  },
+  "tip": "The right side of the three-dot diff is the proposed head.",
+  "summary": "GitHub hosts repositories and pull request discussions. Compare changes introduced on the proposed side since the common ancestor.",
+  "questions": [
+    {
+      "prompt": "Which GitHub pull request branch receives the proposed change?",
+      "answer": "Base",
+      "lesson": "git-review",
+      "topic": "Prepare a GitHub pull request and test the change",
+      "difficulty": "Easy",
+      "explanation": "The base is the integration target.",
+      "format": "choice",
+      "choices": [
+        "Base",
+        "Head"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-review-1"
+    },
+    {
+      "prompt": "Which tab helps inspect the actual pull request patch?",
+      "answer": "Files changed",
+      "lesson": "git-review",
+      "topic": "Prepare a GitHub pull request and test the change",
+      "difficulty": "Easy",
+      "explanation": "Review the altered lines.",
+      "format": "choice",
+      "choices": [
+        "Files changed",
+        "Issues list"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-review-2"
+    },
+    {
+      "prompt": "Do passing automated checks guarantee correct menu prices?",
+      "answer": "No",
+      "lesson": "git-review",
+      "topic": "Prepare a GitHub pull request and test the change",
+      "difficulty": "Easy",
+      "explanation": "Business expectations require review too.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-review-3"
+    },
+    {
+      "prompt": "What does CI stand for in development?",
+      "answer": "Continuous integration",
+      "lesson": "git-review",
+      "topic": "Prepare a GitHub pull request and test the change",
+      "difficulty": "Moderate",
+      "explanation": "A configured workflow checks revisions.",
+      "format": "choice",
+      "choices": [
+        "Continuous integration",
+        "Customer invoice"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-review-4"
+    },
+    {
+      "prompt": "Predict the exact output.\nNew-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n@(Get-Content menu.txt | Where-Object { $_ -eq \"Coffee\" }).Count",
+      "answer": "1",
+      "lesson": "git-review",
+      "topic": "Prepare a GitHub pull request and test the change",
+      "difficulty": "Moderate",
+      "explanation": "Check a business requirement instead of relying on a clean diff.",
+      "format": "text",
+      "source": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n@(Get-Content menu.txt | Where-Object { $_ -eq \"Coffee\" }).Count",
+      "id": "git-review-5"
+    },
+    {
+      "prompt": "Predict the exact output.\nNew-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n@(git status --porcelain).Count",
+      "answer": "0",
+      "lesson": "git-review",
+      "topic": "Prepare a GitHub pull request and test the change",
+      "difficulty": "Moderate",
+      "explanation": "A clean status shows the reviewed checkout matches the recorded proposal.",
+      "format": "text",
+      "source": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n@(git status --porcelain).Count",
+      "id": "git-review-6"
+    },
+    {
+      "prompt": "Predict the exact output.\nNew-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n@(git show prices:menu.txt).Count - @(git show main:menu.txt).Count",
+      "answer": "1",
+      "lesson": "git-review",
+      "topic": "Prepare a GitHub pull request and test the change",
+      "difficulty": "Moderate",
+      "explanation": "Subtract baseline length from proposed length and check the actual label too.",
+      "format": "text",
+      "source": "New-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\n@(git show prices:menu.txt).Count - @(git show main:menu.txt).Count",
+      "id": "git-review-7"
+    },
+    {
+      "prompt": "Prepare a GitHub pull request and test the change · Which ending gives 1?\nNew-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"",
+      "answer": "@(git diff --name-only main...prices).Count",
+      "lesson": "git-review",
+      "topic": "Prepare a GitHub pull request and test the change",
+      "difficulty": "Hard",
+      "explanation": "The right side of the three-dot diff is the proposed head.",
+      "format": "choice",
+      "choices": [
+        "@(git diff --name-only main...prices).Count",
+        "@(git diff --name-only prices...main).Count"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-review-8"
+    },
+    {
+      "prompt": "Supply the missing token for output menu.txt. Keep the spelling used in the first worked example.\nNew-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit diff --name-only main...____",
+      "answer": "prices",
+      "lesson": "git-review",
+      "topic": "Prepare a GitHub pull request and test the change",
+      "difficulty": "Hard",
+      "explanation": "Compare changes introduced on the proposed side since the common ancestor.",
+      "format": "text",
+      "id": "git-review-9"
+    },
+    {
+      "prompt": "Supply the missing token for output Add coffee. Keep the spelling used in the second worked example.\nNew-SkillPathPractice\ngit switch -q -c prices\nAdd-Content -Encoding ascii menu.txt Coffee\ngit add -- menu.txt; git commit -q -m \"Add coffee\"\ngit ____ --format=%s main..prices",
+      "answer": "log",
+      "lesson": "git-review",
+      "topic": "Prepare a GitHub pull request and test the change",
+      "difficulty": "Hard",
+      "explanation": "List the subject available for a review description.",
+      "format": "text",
+      "id": "git-review-10"
+    }
+  ],
+  "flow": [
+    "New-SkillPathPractice",
+    "git diff --name-only main...prices",
+    "menu.txt"
+  ]
+}

@@ -1,0 +1,363 @@
+{
+  "slug": "py-eda-brief",
+  "title": "Translate exploration into a testable recommendation",
+  "topic": "Translate exploration into a testable recommendation",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-eda-exceptions",
+  "goal": "Write an evidence-based decision brief with a control, uncertainty and next measurement.",
+  "intro": "Two storefronts test a faster checkout layout. One gets more visitors but fewer purchases per visitor. The operator wants to roll out the layout nationally.",
+  "discussion": "Start with the operator’s choice. Summarize both the absolute count and rate difference, name the denominator and distinguish exploratory association from an intervention effect. Inspect exposure, customer mix and measurement timing. Propose a reversible test with a primary metric and a guardrail. Specify when to review results and what evidence would reverse the recommendation.",
+  "terms": "Conversion is purchases divided by eligible visits. A guardrail is a second measure that limits harmful tradeoffs.",
+  "analogy": "A trial menu can increase orders while slowing service. Check both before adopting it everywhere.",
+  "syntax": "Use each store’s own eligible visits as the base. The result is a percentage, so subtraction gives percentage points.",
+  "manual": "Original store converts 30 of 100 visits, or 30%. New layout converts 48 of 200, or 24%. The new store has 18 more purchases but conversion is six percentage points lower.",
+  "decision": "Should the chain adopt the layout nationally today?",
+  "summary": "Defer rollout. Test the layouts across matched shifts with random assignment, compare purchases per eligible visitor and monitor wait times. Reassess once the planned sample is complete.",
+  "tip": "Dividing by chain traffic understates store rates. Match each numerator to its own exposure.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "round",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nafter = before.copy()\nafter[\"conversion\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(after[\"conversion\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use each store’s own eligible visits as the base. The result is a percentage, so subtraction gives percentage points.",
+        "Compare the two observed conversion rates."
+      ],
+      "output": "[30.0, 24.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nafter = before.copy()\nafter[\"conversion\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(after.loc[1,\"orders\"]-after.loc[0,\"orders\"],after.loc[1,\"conversion\"]-after.loc[0,\"conversion\"])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use each store’s own eligible visits as the base. The result is a percentage, so subtraction gives percentage points.",
+        "Report signed changes in purchases and percentage points separately."
+      ],
+      "output": "18 -6.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Write an evidence-based decision brief with a control, uncertainty and next measurement.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nafter = before.copy()\n____\nprint(after[\"conversion\"].tolist())",
+      "expected": "Check your result against [30.0, 24.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Conversion is purchases divided by eligible visits. A guardrail is a second measure that limits harmful tradeoffs.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nafter = before.copy()\nafter[\"conversion\"] = ____\nprint(after[\"conversion\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nafter = before.copy()\nafter[\"conversion\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(after[\"conversion\"].tolist())",
+      "result": "[30.0, 24.0]",
+      "why": "Use each store’s own eligible visits as the base. The result is a percentage, so subtraction gives percentage points.",
+      "alternative": "Report signed changes in purchases and percentage points separately."
+    },
+    "first": {
+      "problem": "Calculate total visitors in this comparison.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nprint(____)",
+      "expected": "Check your result against 300. Explain what changed and what stayed the same.",
+      "hints": [
+        "The two stores have distinct eligible visits.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nprint(before[\"visits\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nprint(before[\"visits\"].sum())",
+      "result": "300",
+      "why": "The two stores have distinct eligible visits.",
+      "alternative": "Original store converts 30 of 100 visits, or 30%. New layout converts 48 of 200, or 24%. The new store has 18 more purchases but conversion is six percentage points lower."
+    },
+    "second": {
+      "problem": "Calculate chain conversion across the two stores as a percentage.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nprint(____)",
+      "expected": "Check your result against 26.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Sum numerators and denominators separately.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nprint(100*before[\"orders\"].____()/before[\"visits\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nprint(100*before[\"orders\"].sum()/before[\"visits\"].sum())",
+      "result": "26.0",
+      "why": "Sum numerators and denominators separately.",
+      "alternative": "Original store converts 30 of 100 visits, or 30%. New layout converts 48 of 200, or 24%. The new store has 18 more purchases but conversion is six percentage points lower."
+    },
+    "third": {
+      "problem": "Estimate purchases at the new store if it matched the original 30 percent rate.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nprint(____)",
+      "expected": "Check your result against 60.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the new exposure with the comparison rate.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nprint(before.____[1,\"visits\"]*0.30)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nprint(before.loc[1,\"visits\"]*0.30)",
+      "result": "60.0",
+      "why": "Use the new exposure with the comparison rate.",
+      "alternative": "Original store converts 30 of 100 visits, or 30%. New layout converts 48 of 200, or 24%. The new store has 18 more purchases but conversion is six percentage points lower."
+    },
+    "challenge": {
+      "problem": "Calculate relative conversion change as a signed percentage rounded to one decimal place.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nafter = before.copy()\nafter[\"conversion\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(____)",
+      "expected": "Check your result against -20.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Relative change uses the original rate as the denominator.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nafter = before.copy()\nafter[\"conversion\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(round(100*(after.____[1,\"conversion\"]/after.loc[0,\"conversion\"]-1),1))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nafter = before.copy()\nafter[\"conversion\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(round(100*(after.loc[1,\"conversion\"]/after.loc[0,\"conversion\"]-1),1))",
+      "result": "-20.0",
+      "why": "Relative change uses the original rate as the denominator.",
+      "alternative": "Original store converts 30 of 100 visits, or 30%. New layout converts 48 of 200, or 24%. The new store has 18 more purchases but conversion is six percentage points lower."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Write an evidence-based decision brief with a control, uncertainty and next measurement.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nafter = before.copy()\nafter[\"conversion\"] = 100*before[\"orders\"]/before[\"visits\"].sum()\nprint(after[\"conversion\"].tolist())",
+      "expected": "Observed [10.0, 16.0]. Expected [30.0, 24.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Conversion is purchases divided by eligible visits. A guardrail is a second measure that limits harmful tradeoffs.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nafter = before.copy()\n____\nprint(after[\"conversion\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nafter = before.copy()\nafter[\"conversion\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(after[\"conversion\"].tolist())",
+      "result": "[30.0, 24.0]",
+      "why": "Dividing by chain traffic understates store rates. Match each numerator to its own exposure.",
+      "alternative": "Use each store’s own eligible visits as the base. The result is a percentage, so subtraction gives percentage points."
+    },
+    "business": {
+      "problem": "Should the chain adopt the layout nationally today? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Report signed changes in purchases and percentage points separately.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nafter = before.copy()\nafter[\"conversion\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nafter = before.copy()\nafter[\"conversion\"] = 100*before[\"orders\"]/before[\"visits\"]\nprint(after.loc[1,\"orders\"]-after.loc[0,\"orders\"],after.loc[1,\"conversion\"]-after.loc[0,\"conversion\"])",
+      "result": "18 -6.0",
+      "why": "Defer rollout. Test the layouts across matched shifts with random assignment, compare purchases per eligible visitor and monitor wait times. Reassess once the planned sample is complete.",
+      "alternative": "Original store converts 30 of 100 visits, or 30%. New layout converts 48 of 200, or 24%. The new store has 18 more purchases but conversion is six percentage points lower."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-eda-brief-1",
+      "lesson": "py-eda-brief",
+      "topic": "Translate exploration into a testable recommendation",
+      "prompt": "Which layout had more purchases?",
+      "answer": "New",
+      "explanation": "Forty-eight exceeds thirty.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "New",
+        "Original"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-brief-2",
+      "lesson": "py-eda-brief",
+      "topic": "Translate exploration into a testable recommendation",
+      "prompt": "What is the original store’s conversion percent?",
+      "answer": "30",
+      "explanation": "Thirty orders from one hundred visits.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-brief-3",
+      "lesson": "py-eda-brief",
+      "topic": "Translate exploration into a testable recommendation",
+      "prompt": "Does the busier store prove the layout increased sales?",
+      "answer": "No",
+      "explanation": "Traffic and customer mix may differ.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-brief-4",
+      "lesson": "py-eda-brief",
+      "topic": "Translate exploration into a testable recommendation",
+      "prompt": "A shop will pilot a new checkout layout. Which two measures test sales performance and a possible service delay?",
+      "answer": "Conversion · Waiting time",
+      "explanation": "Conversion captures purchases per visitor. Waiting time guards against increasing sales at an unacceptable service cost.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Conversion",
+        "Waiting time",
+        "Number of letters in the new layout name"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Conversion",
+        "Waiting time"
+      ]
+    },
+    {
+      "id": "py-eda-brief-5",
+      "lesson": "py-eda-brief",
+      "topic": "Translate exploration into a testable recommendation",
+      "prompt": "What is the new conversion percentage?",
+      "answer": "24",
+      "explanation": "Forty-eight divided by two hundred gives 24 percent.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-brief-6",
+      "lesson": "py-eda-brief",
+      "topic": "Translate exploration into a testable recommendation",
+      "prompt": "How many more orders does the new store record?",
+      "answer": "18",
+      "explanation": "Subtract the original count from 48.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-brief-7",
+      "lesson": "py-eda-brief",
+      "topic": "Translate exploration into a testable recommendation",
+      "prompt": "The new layout converted 24% of visits and the original converted 30%. Give new minus original in signed percentage points.",
+      "answer": "-6",
+      "explanation": "Subtract 30 from 24 to get −6 points. Relative to the original rate, this is a 20% decrease.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-brief-8",
+      "lesson": "py-eda-brief",
+      "topic": "Translate exploration into a testable recommendation",
+      "prompt": "What makes a proposal testable?",
+      "answer": "A stated metric and comparison plan",
+      "explanation": "The decision depends on a measurable outcome.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "A stated metric and comparison plan",
+        "A confident adjective"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-brief-trace-first",
+      "lesson": "py-eda-brief",
+      "topic": "Translate exploration into a testable recommendation",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nprint(before[\"visits\"].sum())",
+      "answer": "300",
+      "explanation": "The two stores have distinct eligible visits.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nprint(before[\"visits\"].sum())"
+    },
+    {
+      "id": "py-eda-brief-trace-third",
+      "lesson": "py-eda-brief",
+      "topic": "Translate exploration into a testable recommendation",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nprint(before.loc[1,\"visits\"]*0.30)",
+      "answer": "60.0",
+      "explanation": "Use the new exposure with the comparison rate.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"layout\":[\"original\",\"new\"],\"visits\":[100,200],\"orders\":[30,48]})\nprint(before.loc[1,\"visits\"]*0.30)"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "layout",
+        "visits",
+        "orders"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "original",
+            "100",
+            "30"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "new",
+            "200",
+            "48"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "layout",
+        "visits",
+        "orders",
+        "conversion"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "original",
+            "100",
+            "30",
+            "30.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "new",
+            "200",
+            "48",
+            "24.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

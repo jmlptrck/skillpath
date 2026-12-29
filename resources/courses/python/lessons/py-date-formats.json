@@ -1,0 +1,379 @@
+{
+  "slug": "py-date-formats",
+  "title": "Resolve competing date conventions",
+  "topic": "Resolve competing date conventions",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-unit-repair",
+  "goal": "Parse each supplier’s date convention and verify which month receives the sale.",
+  "intro": "Two stores export 04/05/2026. The local contract specifies day then month. The partner contract specifies month then day. Both strings are valid under either rule.",
+  "discussion": "Ask for the format specification and a dated reference receipt. Group rows by verified source before parsing. Explicit formats make accidental swaps visible when a component is out of range. Guessing from the first row may appear successful and still move revenue across months. Preserve the original string and flag sources without a documented format.",
+  "terms": "A format directive tells the parser which part is day, month or year. Ambiguity means more than one interpretation is valid.",
+  "analogy": "Two offices can write the same address components in different orders. Read their labels first.",
+  "syntax": "Combine two mutually exclusive parsed Series by label. A source outside both rules remains missing and requires investigation.",
+  "manual": "Local 04/05 means May 4 and contributes ₱600 to May. Partner 04/05 means April 5 and contributes ₱200 to April. A single day-first rule would overstate May by ₱200.",
+  "decision": "Does the same overall total validate these monthly reports?",
+  "summary": "Reconcile to reference receipts by source and month. Both interpretations sum to ₱800 but only one assigns the ₱200 payment to April.",
+  "tip": "A single format silently sends both payments into May. Validate month allocation independently.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pd.to_datetime",
+    "fillna",
+    "print",
+    "where",
+    "tolist",
+    "sum",
+    "nunique",
+    "max",
+    "min",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(after[\"sold\"].dt.month.tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Identify the local records in this verified two-source delivery.",
+        "Mask other records, then read day, month and four-digit year.",
+        "Apply the alternative order only to partner rows.",
+        "Combine two mutually exclusive parsed Series by label. A source outside both rules remains missing and requires investigation.",
+        "The dt accessor extracts calendar components from datetime values."
+      ],
+      "output": "[5, 4]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(after.loc[after[\"sold\"].dt.month==5,\"php\"].sum(),after[\"php\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Identify the local records in this verified two-source delivery.",
+        "Mask other records, then read day, month and four-digit year.",
+        "Apply the alternative order only to partner rows.",
+        "Combine two mutually exclusive parsed Series by label. A source outside both rules remains missing and requires investigation.",
+        "Compare the May result against the complete two-month total."
+      ],
+      "output": "600 800"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Parse each supplier’s date convention and verify which month receives the sale.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\n____\nprint(after[\"sold\"].dt.month.tolist())",
+      "expected": "Check your result against [5, 4]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A format directive tells the parser which part is day, month or year. Ambiguity means more than one interpretation is valid.",
+        "Try pd.to_datetime(). pd.to_datetime(\"2026-05-04\",format=\"%Y-%m-%d\") returns a timestamp on May 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = ____\nprint(after[\"sold\"].dt.month.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(after[\"sold\"].dt.month.tolist())",
+      "result": "[5, 4]",
+      "why": "Combine two mutually exclusive parsed Series by label. A source outside both rules remains missing and requires investigation.",
+      "alternative": "Compare the May result against the complete two-month total."
+    },
+    "first": {
+      "problem": "Print the day of month for each interpreted date.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(____)",
+      "expected": "Check your result against [4, 5]. Explain what changed and what stayed the same.",
+      "hints": [
+        "The same token contains two different day numbers.",
+        "Try pd.to_datetime(). pd.to_datetime(\"2026-05-04\",format=\"%Y-%m-%d\") returns a timestamp on May 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(after[\"sold\"].dt.day.____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(after[\"sold\"].dt.day.tolist())",
+      "result": "[4, 5]",
+      "why": "The same token contains two different day numbers.",
+      "alternative": "Local 04/05 means May 4 and contributes ₱600 to May. Partner 04/05 means April 5 and contributes ₱200 to April. A single day-first rule would overstate May by ₱200."
+    },
+    "second": {
+      "problem": "Calculate the total assigned to April.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(____)",
+      "expected": "Check your result against 200. Explain what changed and what stayed the same.",
+      "hints": [
+        "Match the month after parsing.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(after.____[after[\"sold\"].dt.month==4,\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(after.loc[after[\"sold\"].dt.month==4,\"php\"].sum())",
+      "result": "200",
+      "why": "Match the month after parsing.",
+      "alternative": "Local 04/05 means May 4 and contributes ₱600 to May. Partner 04/05 means April 5 and contributes ₱200 to April. A single day-first rule would overstate May by ₱200."
+    },
+    "third": {
+      "problem": "Count distinct raw date strings.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "The identical spelling hides two dates.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nprint(before[\"date\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nprint(before[\"date\"].nunique())",
+      "result": "1",
+      "why": "The identical spelling hides two dates.",
+      "alternative": "Local 04/05 means May 4 and contributes ₱600 to May. Partner 04/05 means April 5 and contributes ₱200 to April. A single day-first rule would overstate May by ₱200."
+    },
+    "challenge": {
+      "problem": "Find elapsed days from the earliest to latest sale.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(____)",
+      "expected": "Check your result against 29. Explain what changed and what stayed the same.",
+      "hints": [
+        "Datetime subtraction gives an interval.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint((after[\"sold\"].____()-after[\"sold\"].min()).days)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint((after[\"sold\"].max()-after[\"sold\"].min()).days)",
+      "result": "29",
+      "why": "Datetime subtraction gives an interval.",
+      "alternative": "Local 04/05 means May 4 and contributes ₱600 to May. Partner 04/05 means April 5 and contributes ₱200 to April. A single day-first rule would overstate May by ₱200."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Parse each supplier’s date convention and verify which month receives the sale.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = pd.to_datetime(before[\"date\"],format=\"%d/%m/%Y\")\nprint(after[\"sold\"].dt.month.tolist())",
+      "expected": "Observed [5, 5]. Expected [5, 4]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A format directive tells the parser which part is day, month or year. Ambiguity means more than one interpretation is valid.",
+        "Try pd.to_datetime(). pd.to_datetime(\"2026-05-04\",format=\"%Y-%m-%d\") returns a timestamp on May 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\n____\nprint(after[\"sold\"].dt.month.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(after[\"sold\"].dt.month.tolist())",
+      "result": "[5, 4]",
+      "why": "A single format silently sends both payments into May. Validate month allocation independently.",
+      "alternative": "Combine two mutually exclusive parsed Series by label. A source outside both rules remains missing and requires investigation."
+    },
+    "business": {
+      "problem": "Does the same overall total validate these monthly reports? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare the May result against the complete two-month total.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(after.loc[after[\"sold\"].dt.month==5,\"php\"].sum(),after[\"php\"].sum())",
+      "result": "600 800",
+      "why": "Reconcile to reference receipts by source and month. Both interpretations sum to ₱800 but only one assigns the ₱200 payment to April.",
+      "alternative": "Local 04/05 means May 4 and contributes ₱600 to May. Partner 04/05 means April 5 and contributes ₱200 to April. A single day-first rule would overstate May by ₱200."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-date-formats-1",
+      "lesson": "py-date-formats",
+      "topic": "Resolve competing date conventions",
+      "prompt": "Which directive identifies the day of month?",
+      "answer": "%d",
+      "explanation": "The local format begins with day.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-date-formats-2",
+      "lesson": "py-date-formats",
+      "topic": "Resolve competing date conventions",
+      "prompt": "Which month receives the partner sale?",
+      "answer": "April",
+      "explanation": "The first component is month for the partner.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "April",
+        "May"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-date-formats-3",
+      "lesson": "py-date-formats",
+      "topic": "Resolve competing date conventions",
+      "prompt": "Can a successful parse hide an incorrect calendar date?",
+      "answer": "Yes",
+      "explanation": "Both orders can be valid.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-date-formats-4",
+      "lesson": "py-date-formats",
+      "topic": "Resolve competing date conventions",
+      "prompt": "What supports a format choice?",
+      "answer": "Source agreement · Known receipt date",
+      "explanation": "Metadata and an independent event anchor the choice.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Source agreement",
+        "Known receipt date",
+        "File size"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Source agreement",
+        "Known receipt date"
+      ]
+    },
+    {
+      "id": "py-date-formats-5",
+      "lesson": "py-date-formats",
+      "topic": "Resolve competing date conventions",
+      "prompt": "A partner uses month/day, so its ₱200 receipt dated 04/05 belongs to April. If it is read as day/month, by how many pesos is May overstated?",
+      "answer": "200",
+      "explanation": "The mistaken reading moves the entire ₱200 from April 5 to May 4. The annual total still balances.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-date-formats-6",
+      "lesson": "py-date-formats",
+      "topic": "Resolve competing date conventions",
+      "prompt": "What does %Y describe?",
+      "answer": "Four-digit year",
+      "explanation": "The year is 2026.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Four-digit year",
+        "Week number"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-date-formats-7",
+      "lesson": "py-date-formats",
+      "topic": "Resolve competing date conventions",
+      "prompt": "Which accessor extracts a datetime Series month?",
+      "answer": "dt",
+      "explanation": "Use dt.month on datetime values.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "dt",
+        "str"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-date-formats-8",
+      "lesson": "py-date-formats",
+      "topic": "Resolve competing date conventions",
+      "prompt": "How many distinct interpreted sale dates exist here?",
+      "answer": "2",
+      "explanation": "April 5 and May 4 differ.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-date-formats-trace-first",
+      "lesson": "py-date-formats",
+      "topic": "Resolve competing date conventions",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(after[\"sold\"].dt.day.tolist())",
+      "answer": "[4, 5]",
+      "explanation": "The same token contains two different day numbers.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nafter = before.copy()\nlocal = before[\"source\"]==\"local\"\ndmy = pd.to_datetime(before[\"date\"].where(local),format=\"%d/%m/%Y\")\nmdy = pd.to_datetime(before[\"date\"].where(before[\"source\"]==\"partner\"),format=\"%m/%d/%Y\")\nafter[\"sold\"] = dmy.fillna(mdy)\nprint(after[\"sold\"].dt.day.tolist())"
+    },
+    {
+      "id": "py-date-formats-trace-third",
+      "lesson": "py-date-formats",
+      "topic": "Resolve competing date conventions",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nprint(before[\"date\"].nunique())",
+      "answer": "1",
+      "explanation": "The identical spelling hides two dates.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"source\":[\"local\",\"partner\"],\"date\":[\"04/05/2026\",\"04/05/2026\"],\"php\":[600,200]})\nprint(before[\"date\"].nunique())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "source",
+        "date",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "local",
+            "04/05/2026",
+            "600"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "partner",
+            "04/05/2026",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "source",
+        "date",
+        "php",
+        "sold"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64",
+        "datetime64[ns]"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "local",
+            "04/05/2026",
+            "600",
+            "2026-05-04 00:00:00"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "partner",
+            "04/05/2026",
+            "200",
+            "2026-04-05 00:00:00"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

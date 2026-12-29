@@ -1,0 +1,248 @@
+{
+  "slug": "laravel-request",
+  "title": "Read an HTTP request",
+  "topic": "Read an HTTP request",
+  "language": "php",
+  "minutes": 45,
+  "requires": "laravel-providers",
+  "goal": "Distinguish the URL path, method and input fields.",
+  "intro": "A stock page accepts a filter in the address and a quantity in a form.",
+  "discussion": "HTTP requests have a method, path, headers and optional data. In a controller Laravel can inject the current Request. For a repeatable exercise use Request::create to simulate one. query reads the URL parameters. input can combine submitted fields with the query string. Keep business validation separate from extraction. Never trust a quantity simply because the browser supplied it.",
+  "terms": "A query string follows the question mark. A request body can carry submitted form data.",
+  "analogy": "A parcel label describes the destination while the contents carry the order.",
+  "syntax": "Create a form submission with a city in the URL and quantity in the body.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho $r->method();",
+      "log": [
+        "POST"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Create a form submission with a city in the URL and quantity in the body.",
+        "Read the HTTP method."
+      ],
+      "output": "POST"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho $r->query(\"city\");",
+      "log": [
+        "Cebu"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Create a form submission with a city in the URL and quantity in the body.",
+        "Look up the query parameter by name."
+      ],
+      "output": "Cebu"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Read the HTTP method.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho ____",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho $r->method();",
+      "expected": "POST",
+      "why": "Read the HTTP method.",
+      "hints": [
+        "A query string follows the question mark. A request body can carry submitted form data.",
+        "Read the HTTP method.",
+        "echo $r->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Look up the query parameter by name."
+    },
+    "first": {
+      "problem": "Print the path without a leading slash.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho $r->path();",
+      "expected": "stock",
+      "why": "path normalizes the URL path.",
+      "hints": [
+        "A query string follows the question mark. A request body can carry submitted form data.",
+        "path normalizes the URL path.",
+        "echo $r-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Look up the query parameter by name."
+    },
+    "second": {
+      "problem": "Read the body quantity and display its PHP type.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho gettype($r->input(\"qty\"));",
+      "expected": "string",
+      "why": "The simulated field arrived as text.",
+      "hints": [
+        "A query string follows the question mark. A request body can carry submitted form data.",
+        "The simulated field arrived as text.",
+        "echo gettype($r…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Look up the query parameter by name."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho $r->query(\"qty\", \"none\");",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho $r->input(\"qty\", \"none\");",
+      "expected": "3",
+      "why": "The quantity belongs to the submitted fields rather than the URL.",
+      "hints": [
+        "A query string follows the question mark. A request body can carry submitted form data.",
+        "The quantity belongs to the submitted fields rather than the URL.",
+        "echo $r->input(…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Look up the query parameter by name."
+    },
+    "challenge": {
+      "problem": "Check the path against stock and print the city only for a match.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho $r->is(\"stock\") ? $r->query(\"city\") : \"other\";",
+      "expected": "Cebu",
+      "why": "Use a path test to select the output.",
+      "hints": [
+        "A query string follows the question mark. A request body can carry submitted form data.",
+        "Use a path test to select the output.",
+        "echo $r->is(\"stock\") ? $r…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Look up the query parameter by name."
+    }
+  },
+  "tip": "The quantity belongs to the submitted fields rather than the URL.",
+  "summary": "HTTP requests have a method, path, headers and optional data. Read the HTTP method.",
+  "questions": [
+    {
+      "prompt": "Which method reads URL parameters only?",
+      "answer": "query",
+      "lesson": "laravel-request",
+      "topic": "Read an HTTP request",
+      "difficulty": "Easy",
+      "explanation": "Input can also read submitted fields.",
+      "format": "choice",
+      "choices": [
+        "query",
+        "input"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-request-1"
+    },
+    {
+      "prompt": "Which Request factory simulates a request?",
+      "answer": "create",
+      "lesson": "laravel-request",
+      "topic": "Read an HTTP request",
+      "difficulty": "Easy",
+      "explanation": "Create constructs an input for local testing.",
+      "format": "choice",
+      "choices": [
+        "create",
+        "all"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-request-2"
+    },
+    {
+      "prompt": "Does extracting a quantity validate its business range?",
+      "answer": "No",
+      "lesson": "laravel-request",
+      "topic": "Read an HTTP request",
+      "difficulty": "Easy",
+      "explanation": "Extraction only retrieves the value.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-request-3"
+    },
+    {
+      "prompt": "Which HTTP method was used to submit this stock form?",
+      "answer": "POST",
+      "lesson": "laravel-request",
+      "topic": "Read an HTTP request",
+      "difficulty": "Moderate",
+      "explanation": "The factory call sets the method explicitly.",
+      "format": "choice",
+      "choices": [
+        "POST",
+        "GET"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-request-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho $r->path();",
+      "answer": "stock",
+      "lesson": "laravel-request",
+      "topic": "Read an HTTP request",
+      "difficulty": "Moderate",
+      "explanation": "path normalizes the URL path.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho $r->path();",
+      "id": "laravel-request-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho gettype($r->input(\"qty\"));",
+      "answer": "string",
+      "lesson": "laravel-request",
+      "topic": "Read an HTTP request",
+      "difficulty": "Moderate",
+      "explanation": "The simulated field arrived as text.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho gettype($r->input(\"qty\"));",
+      "id": "laravel-request-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho $r->is(\"stock\") ? $r->query(\"city\") : \"other\";",
+      "answer": "Cebu",
+      "lesson": "laravel-request",
+      "topic": "Read an HTTP request",
+      "difficulty": "Moderate",
+      "explanation": "Use a path test to select the output.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho $r->is(\"stock\") ? $r->query(\"city\") : \"other\";",
+      "id": "laravel-request-7"
+    },
+    {
+      "prompt": "Read an HTTP request · Which ending gives 3?\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);",
+      "answer": "echo $r->input(\"qty\", \"none\");",
+      "lesson": "laravel-request",
+      "topic": "Read an HTTP request",
+      "difficulty": "Hard",
+      "explanation": "The quantity belongs to the submitted fields rather than the URL.",
+      "format": "choice",
+      "choices": [
+        "echo $r->input(\"qty\", \"none\");",
+        "echo $r->query(\"qty\", \"none\");"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-request-8"
+    },
+    {
+      "prompt": "Supply the missing token for output POST. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho $r->____();",
+      "answer": "method",
+      "lesson": "laravel-request",
+      "topic": "Read an HTTP request",
+      "difficulty": "Hard",
+      "explanation": "Read the HTTP method.",
+      "format": "text",
+      "id": "laravel-request-9"
+    },
+    {
+      "prompt": "Supply the missing token for output Cebu. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$r = Request::create(\"/stock?city=Cebu\", \"POST\", [\"qty\" => \"3\"]);\necho $r->____(\"city\");",
+      "answer": "query",
+      "lesson": "laravel-request",
+      "topic": "Read an HTTP request",
+      "difficulty": "Hard",
+      "explanation": "Look up the query parameter by name.",
+      "format": "text",
+      "id": "laravel-request-10"
+    }
+  ],
+  "flow": [
+    "use Illuminate\\Http\\Request;",
+    "echo $r->method();",
+    "POST"
+  ]
+}

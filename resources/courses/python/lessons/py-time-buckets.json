@@ -1,0 +1,372 @@
+{
+  "slug": "py-time-buckets",
+  "title": "Resample sales and reconcile daily totals",
+  "topic": "Resample sales and reconcile daily totals",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-rolling-load",
+  "goal": "Aggregate timestamps into calendar days without silently treating missing days as zero.",
+  "intro": "A delivery platform supplies timestamped receipts in local Manila time. It has no records for February 2. Operations has yet to confirm whether the outlet closed or an upload failed.",
+  "discussion": "Parse dates, verify time zone, index by timestamp and sort. Resample creates calendar buckets. Choose sum for flow measures such as sales and an end-of-period snapshot for balances. A day without a recorded receipt is ambiguous. Use min_count to expose empty buckets and ask for the trading calendar before converting a gap into zero. Reconcile amounts and count known periods.",
+  "terms": "Resampling changes temporal grain. A flow accumulates over a period while a stock describes a point in time.",
+  "analogy": "Emptying each day’s receipt envelope into a weekly envelope makes sense. Adding daily bank balances would count the same money repeatedly.",
+  "syntax": "D forms local calendar days. A sum requires one observed value, so an empty bucket stays unknown. The result index labels days instead of receipts.",
+  "manual": "Two February 1 receipts of 90 and 110 give 200. February 2 is unconfirmed. February 3 adds 150. The known total is 350. Dividing by two observed days gives 175, while a confirmed closed day would yield 350 ÷ 3 ≈ 116.67 per calendar day.",
+  "decision": "Should operations report ₱175 as the three-day daily average?",
+  "summary": "Label ₱175 as an observed-day mean. Request the missing day’s register. A closed day and a failed upload require different treatments.",
+  "tip": "The default sum can assign zero to an empty bucket without evidence of closure. Require an observed value.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pd.to_datetime",
+    "sort_index",
+    "sum",
+    "print",
+    "tolist",
+    "round",
+    "mean",
+    "set_index",
+    "resample",
+    "iloc",
+    "isna",
+    "fillna"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Interpret timestamps after confirming all are in the same local time zone.",
+        "Move timestamps to the row index and order them chronologically.",
+        "D forms local calendar days. A sum requires one observed value, so an empty bucket stays unknown. The result index labels days instead of receipts.",
+        "Read the daily flow from February 1 to February 3."
+      ],
+      "output": "[200.0, nan, 150.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].sum(),after[\"php\"].mean())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Interpret timestamps after confirming all are in the same local time zone.",
+        "Move timestamps to the row index and order them chronologically.",
+        "D forms local calendar days. A sum requires one observed value, so an empty bucket stays unknown. The result index labels days instead of receipts.",
+        "Report known revenue and the mean across recorded days."
+      ],
+      "output": "350.0 175.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Aggregate timestamps into calendar days without silently treating missing days as zero.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\n____\nprint(after[\"php\"].tolist())",
+      "expected": "Check your result against [200.0, nan, 150.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Resampling changes temporal grain. A flow accumulates over a period while a stock describes a point in time.",
+        "Try pd.to_datetime(). pd.to_datetime(\"2026-05-04\",format=\"%Y-%m-%d\") returns a timestamp on May 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = ____\nprint(after[\"php\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].tolist())",
+      "result": "[200.0, nan, 150.0]",
+      "why": "D forms local calendar days. A sum requires one observed value, so an empty bucket stays unknown. The result index labels days instead of receipts.",
+      "alternative": "Report known revenue and the mean across recorded days."
+    },
+    "first": {
+      "problem": "Count the missing daily totals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "The calendar contains a day with no receipts.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].____().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].isna().sum())",
+      "result": "1",
+      "why": "The calendar contains a day with no receipts.",
+      "alternative": "Two February 1 receipts of 90 and 110 give 200. February 2 is unconfirmed. February 3 adds 150. The known total is 350. Dividing by two observed days gives 175, while a confirmed closed day would yield 350 ÷ 3 ≈ 116.67 per calendar day."
+    },
+    "second": {
+      "problem": "Check the known sum against the receipt register.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "Every supplied receipt must belong to one bucket.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].____()==before[\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].sum()==before[\"php\"].sum())",
+      "result": "True",
+      "why": "Every supplied receipt must belong to one bucket.",
+      "alternative": "Two February 1 receipts of 90 and 110 give 200. February 2 is unconfirmed. February 3 adds 150. The known total is 350. Dividing by two observed days gives 175, while a confirmed closed day would yield 350 ÷ 3 ≈ 116.67 per calendar day."
+    },
+    "third": {
+      "problem": "Compute the first day’s combined sales.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(____)",
+      "expected": "Check your result against 200.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the earliest sorted day.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].____[0])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].iloc[0])",
+      "result": "200.0",
+      "why": "Use the earliest sorted day.",
+      "alternative": "Two February 1 receipts of 90 and 110 give 200. February 2 is unconfirmed. February 3 adds 150. The known total is 350. Dividing by two observed days gives 175, while a confirmed closed day would yield 350 ÷ 3 ≈ 116.67 per calendar day."
+    },
+    "challenge": {
+      "problem": "Calculate a three-calendar-day average under the explicit closure scenario.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(____)",
+      "expected": "Check your result against 116.67. Explain what changed and what stayed the same.",
+      "hints": [
+        "Only the hypothetical closure licenses a zero replacement.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(round(after[\"php\"].____(0).mean(),2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(round(after[\"php\"].fillna(0).mean(),2))",
+      "result": "116.67",
+      "why": "Only the hypothetical closure licenses a zero replacement.",
+      "alternative": "Two February 1 receipts of 90 and 110 give 200. February 2 is unconfirmed. February 3 adds 150. The known total is 350. Dividing by two observed days gives 175, while a confirmed closed day would yield 350 ÷ 3 ≈ 116.67 per calendar day."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Aggregate timestamps into calendar days without silently treating missing days as zero.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum()\nprint(after[\"php\"].tolist())",
+      "expected": "Observed [200, 0, 150]. Expected [200.0, nan, 150.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Resampling changes temporal grain. A flow accumulates over a period while a stock describes a point in time.",
+        "Try pd.to_datetime(). pd.to_datetime(\"2026-05-04\",format=\"%Y-%m-%d\") returns a timestamp on May 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\n____\nprint(after[\"php\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].tolist())",
+      "result": "[200.0, nan, 150.0]",
+      "why": "The default sum can assign zero to an empty bucket without evidence of closure. Require an observed value.",
+      "alternative": "D forms local calendar days. A sum requires one observed value, so an empty bucket stays unknown. The result index labels days instead of receipts."
+    },
+    "business": {
+      "problem": "Should operations report ₱175 as the three-day daily average? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Report known revenue and the mean across recorded days.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].sum(),after[\"php\"].mean())",
+      "result": "350.0 175.0",
+      "why": "Label ₱175 as an observed-day mean. Request the missing day’s register. A closed day and a failed upload require different treatments.",
+      "alternative": "Two February 1 receipts of 90 and 110 give 200. February 2 is unconfirmed. February 3 adds 150. The known total is 350. Dividing by two observed days gives 175, while a confirmed closed day would yield 350 ÷ 3 ≈ 116.67 per calendar day."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-time-buckets-1",
+      "lesson": "py-time-buckets",
+      "topic": "Resample sales and reconcile daily totals",
+      "prompt": "Which operation changes receipt timestamps into daily buckets?",
+      "answer": "resample",
+      "explanation": "It groups a time index by frequency.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-time-buckets-2",
+      "lesson": "py-time-buckets",
+      "topic": "Resample sales and reconcile daily totals",
+      "prompt": "What frequency string means a calendar day here?",
+      "answer": "D",
+      "explanation": "Each bucket corresponds to one day.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-time-buckets-3",
+      "lesson": "py-time-buckets",
+      "topic": "Resample sales and reconcile daily totals",
+      "prompt": "Can an absent daily upload prove a closure?",
+      "answer": "No",
+      "explanation": "An extraction failure is possible.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-time-buckets-4",
+      "lesson": "py-time-buckets",
+      "topic": "Resample sales and reconcile daily totals",
+      "prompt": "Which measures may be summed as flows across days?",
+      "answer": "Paid ticket revenue · Units sold",
+      "explanation": "Each measures new activity.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Paid ticket revenue",
+        "Units sold",
+        "Closing bank balance"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Paid ticket revenue",
+        "Units sold"
+      ]
+    },
+    {
+      "id": "py-time-buckets-5",
+      "lesson": "py-time-buckets",
+      "topic": "Resample sales and reconcile daily totals",
+      "prompt": "How much is recorded on February 1?",
+      "answer": "200",
+      "explanation": "Ninety plus 110 equals 200.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-time-buckets-6",
+      "lesson": "py-time-buckets",
+      "topic": "Resample sales and reconcile daily totals",
+      "prompt": "How many days have measured sales?",
+      "answer": "2",
+      "explanation": "The middle day is unknown.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-time-buckets-7",
+      "lesson": "py-time-buckets",
+      "topic": "Resample sales and reconcile daily totals",
+      "prompt": "Which sum parameter protects the empty bucket?",
+      "answer": "min_count",
+      "explanation": "A minimum of one rejects an empty sum.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-time-buckets-8",
+      "lesson": "py-time-buckets",
+      "topic": "Resample sales and reconcile daily totals",
+      "prompt": "Why check the source timezone before resampling?",
+      "answer": "Midnight boundaries determine bucket membership",
+      "explanation": "Different zones shift day assignments.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Midnight boundaries determine bucket membership",
+        "All receipts have the same price"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-time-buckets-trace-first",
+      "lesson": "py-time-buckets",
+      "topic": "Resample sales and reconcile daily totals",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].isna().sum())",
+      "answer": "1",
+      "explanation": "The calendar contains a day with no receipts.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].isna().sum())"
+    },
+    {
+      "id": "py-time-buckets-trace-third",
+      "lesson": "py-time-buckets",
+      "topic": "Resample sales and reconcile daily totals",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].iloc[0])",
+      "answer": "200.0",
+      "explanation": "Use the earliest sorted day.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"stamp\":[\"2026-02-01 09:00\",\"2026-02-01 11:00\",\"2026-02-03 10:00\"],\"php\":[90,110,150]})\nafter = before.copy()\nafter[\"stamp\"] = pd.to_datetime(before[\"stamp\"],format=\"%Y-%m-%d %H:%M\")\nevents = after.set_index(\"stamp\").sort_index()\nafter = events.resample(\"D\").sum(min_count=1)\nprint(after[\"php\"].iloc[0])"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "stamp",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "2026-02-01 09:00",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2026-02-01 11:00",
+            "110"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "2026-02-03 10:00",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "php"
+      ],
+      "types": [
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "2026-02-01 00:00:00",
+          "cells": [
+            "200.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "2026-02-02 00:00:00",
+          "cells": [
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "2026-02-03 00:00:00",
+          "cells": [
+            "150.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

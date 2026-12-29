@@ -1,0 +1,448 @@
+{
+  "slug": "py-forward-fill",
+  "title": "Carry a known state forward safely",
+  "topic": "Carry a known state forward safely",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-group-fill",
+  "goal": "Fill one missing status within an ordered machine log and stop at the approved limit.",
+  "intro": "An equipment monitor reports a mode every minute. Engineering permits the last state to stand for one missed poll per gap. A second missed poll requires inspection.",
+  "discussion": "Check machine identity, interval spacing, timestamp order and the meaning of a status. Carrying a state forward makes a short operational display possible without seeing future data. It can hide a change during a gap. Stop at device boundaries and use a time-based rule for irregular readings. Never copy a sale amount forward as if another purchase occurred.",
+  "terms": "Forward filling propagates the previous known observation. A run is a consecutive series of gaps.",
+  "analogy": "A meeting room sign may remain valid briefly after its display stops refreshing.",
+  "syntax": "Within each already time-ordered machine group, ffill uses a prior value. limit=1 allows one consecutive gap. A leading gap has no prior source.",
+  "manual": "At minutes 1 to 4, A shows on, blank, blank, off. Only minute 2 inherits on. B begins blank and therefore has no earlier state. Two of the three gaps stay unknown.",
+  "decision": "Can operations count every filled minute as measured uptime?",
+  "summary": "Show the first carried minute as provisional. Request telemetry for the two unresolved slots and keep estimated time separate from contractual uptime.",
+  "tip": "A global fill borrows A’s final off state for B. Check machine boundaries before carrying values.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "ffill",
+    "print",
+    "tolist",
+    "sum",
+    "to_dict",
+    "any",
+    "groupby",
+    "fillna",
+    "isna",
+    "duplicated",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nafter = before.copy()\nafter[\"mode\"] = before.groupby(\"machine\")[\"mode\"].ffill(limit=1)\nprint(after[\"mode\"].fillna(\"?\").tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Within each already time-ordered machine group, ffill uses a prior value. limit=1 allows one consecutive gap. A leading gap has no prior source.",
+        "Display question marks only for unresolved statuses."
+      ],
+      "output": "['on', 'on', '?', 'off', '?', 'on']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nafter = before.copy()\nafter[\"mode\"] = before.groupby(\"machine\")[\"mode\"].ffill(limit=1)\nprint(before[\"mode\"].isna().sum(),after[\"mode\"].isna().sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Within each already time-ordered machine group, ffill uses a prior value. limit=1 allows one consecutive gap. A leading gap has no prior source.",
+        "Check how many unknown slots the rule actually resolves."
+      ],
+      "output": "3 2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Fill one missing status within an ordered machine log and stop at the approved limit.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nafter = before.copy()\n____\nprint(after[\"mode\"].fillna(\"?\").tolist())",
+      "expected": "Check your result against ['on', 'on', '?', 'off', '?', 'on']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Forward filling propagates the previous known observation. A run is a consecutive series of gaps.",
+        "Try fillna(). s.fillna(5) fills missing markers with 5 and returns the completed Series.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nafter = before.copy()\nafter[\"mode\"] = ____\nprint(after[\"mode\"].fillna(\"?\").tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nafter = before.copy()\nafter[\"mode\"] = before.groupby(\"machine\")[\"mode\"].ffill(limit=1)\nprint(after[\"mode\"].fillna(\"?\").tolist())",
+      "result": "['on', 'on', '?', 'off', '?', 'on']",
+      "why": "Within each already time-ordered machine group, ffill uses a prior value. limit=1 allows one consecutive gap. A leading gap has no prior source.",
+      "alternative": "Check how many unknown slots the rule actually resolves."
+    },
+    "first": {
+      "problem": "Count recorded on states before any substitution.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the source for measured uptime.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nprint((before[\"mode\"]==\"on\").____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nprint((before[\"mode\"]==\"on\").sum())",
+      "result": "2",
+      "why": "Use the source for measured uptime.",
+      "alternative": "At minutes 1 to 4, A shows on, blank, blank, off. Only minute 2 inherits on. B begins blank and therefore has no earlier state. Two of the three gaps stay unknown."
+    },
+    "second": {
+      "problem": "Display unresolved machine and minute pairs as records.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nafter = before.copy()\nafter[\"mode\"] = before.groupby(\"machine\")[\"mode\"].ffill(limit=1)\nprint(____)",
+      "expected": "Check your result against [{'machine': 'A', 'minute': 3}, {'machine': 'B', 'minute': 1}]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A timestamp alone cannot identify a machine.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nafter = before.copy()\nafter[\"mode\"] = before.groupby(\"machine\")[\"mode\"].ffill(limit=1)\nprint(after.____[after[\"mode\"].isna(),[\"machine\",\"minute\"]].to_dict(\"records\"))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nafter = before.copy()\nafter[\"mode\"] = before.groupby(\"machine\")[\"mode\"].ffill(limit=1)\nprint(after.loc[after[\"mode\"].isna(),[\"machine\",\"minute\"]].to_dict(\"records\"))",
+      "result": "[{'machine': 'A', 'minute': 3}, {'machine': 'B', 'minute': 1}]",
+      "why": "A timestamp alone cannot identify a machine.",
+      "alternative": "At minutes 1 to 4, A shows on, blank, blank, off. Only minute 2 inherits on. B begins blank and therefore has no earlier state. Two of the three gaps stay unknown."
+    },
+    "third": {
+      "problem": "How many gaps would remain under a two-poll group limit?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "A leading gap remains unresolved.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nprint(before.____(\"machine\")[\"mode\"].ffill(limit=2).isna().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nprint(before.groupby(\"machine\")[\"mode\"].ffill(limit=2).isna().sum())",
+      "result": "1",
+      "why": "A leading gap remains unresolved.",
+      "alternative": "At minutes 1 to 4, A shows on, blank, blank, off. Only minute 2 inherits on. B begins blank and therefore has no earlier state. Two of the three gaps stay unknown."
+    },
+    "challenge": {
+      "problem": "Test whether any machine and minute combination repeats.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nprint(____)",
+      "expected": "Check your result against False. Explain what changed and what stayed the same.",
+      "hints": [
+        "A repeated timestamp requires a tie policy before temporal filling.",
+        "Try any(). df.any(axis=1) returns one flag per row.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nprint(before.____([\"machine\",\"minute\"]).any())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nprint(before.duplicated([\"machine\",\"minute\"]).any())",
+      "result": "False",
+      "why": "A repeated timestamp requires a tie policy before temporal filling.",
+      "alternative": "At minutes 1 to 4, A shows on, blank, blank, off. Only minute 2 inherits on. B begins blank and therefore has no earlier state. Two of the three gaps stay unknown."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Fill one missing status within an ordered machine log and stop at the approved limit.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nafter = before.copy()\nafter[\"mode\"] = before[\"mode\"].ffill(limit=1)\nprint(after[\"mode\"].fillna(\"?\").tolist())",
+      "expected": "Observed ['on', 'on', '?', 'off', 'off', 'on']. Expected ['on', 'on', '?', 'off', '?', 'on']. Identify the cause and explain the business risk.",
+      "hints": [
+        "Forward filling propagates the previous known observation. A run is a consecutive series of gaps.",
+        "Try fillna(). s.fillna(5) fills missing markers with 5 and returns the completed Series.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nafter = before.copy()\n____\nprint(after[\"mode\"].fillna(\"?\").tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nafter = before.copy()\nafter[\"mode\"] = before.groupby(\"machine\")[\"mode\"].ffill(limit=1)\nprint(after[\"mode\"].fillna(\"?\").tolist())",
+      "result": "['on', 'on', '?', 'off', '?', 'on']",
+      "why": "A global fill borrows A’s final off state for B. Check machine boundaries before carrying values.",
+      "alternative": "Within each already time-ordered machine group, ffill uses a prior value. limit=1 allows one consecutive gap. A leading gap has no prior source."
+    },
+    "business": {
+      "problem": "Can operations count every filled minute as measured uptime? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Check how many unknown slots the rule actually resolves.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nafter = before.copy()\nafter[\"mode\"] = before.groupby(\"machine\")[\"mode\"].ffill(limit=1)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nafter = before.copy()\nafter[\"mode\"] = before.groupby(\"machine\")[\"mode\"].ffill(limit=1)\nprint(before[\"mode\"].isna().sum(),after[\"mode\"].isna().sum())",
+      "result": "3 2",
+      "why": "Show the first carried minute as provisional. Request telemetry for the two unresolved slots and keep estimated time separate from contractual uptime.",
+      "alternative": "At minutes 1 to 4, A shows on, blank, blank, off. Only minute 2 inherits on. B begins blank and therefore has no earlier state. Two of the three gaps stay unknown."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-forward-fill-1",
+      "lesson": "py-forward-fill",
+      "topic": "Carry a known state forward safely",
+      "prompt": "Which direction supplies a forward fill?",
+      "answer": "Earlier observation",
+      "explanation": "The previous state propagates.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Earlier observation",
+        "Next observation"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-forward-fill-2",
+      "lesson": "py-forward-fill",
+      "topic": "Carry a known state forward safely",
+      "prompt": "Which parameter bounds consecutive carried cells?",
+      "answer": "limit",
+      "explanation": "The example permits one.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-forward-fill-3",
+      "lesson": "py-forward-fill",
+      "topic": "Carry a known state forward safely",
+      "prompt": "Is the first B status known after group filling?",
+      "answer": "No",
+      "explanation": "B has no prior poll.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-forward-fill-4",
+      "lesson": "py-forward-fill",
+      "topic": "Carry a known state forward safely",
+      "prompt": "Before carrying the last machine reading forward, which two checks ensure the source belongs to the same machine and is earlier?",
+      "answer": "Device boundary · Time order",
+      "explanation": "Group by machine and sort chronologically before filling. Also agree on a maximum age for any reading. A matching factory alone cannot identify a device.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Device boundary",
+        "Time order",
+        "Matching factory name alone"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Device boundary",
+        "Time order"
+      ]
+    },
+    {
+      "id": "py-forward-fill-5",
+      "lesson": "py-forward-fill",
+      "topic": "Carry a known state forward safely",
+      "prompt": "What state appears provisionally at A minute 2?",
+      "answer": "on",
+      "explanation": "Minute 1 supplies the state.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-forward-fill-6",
+      "lesson": "py-forward-fill",
+      "topic": "Carry a known state forward safely",
+      "prompt": "How many consecutive gaps are filled in A under the approved limit?",
+      "answer": "1",
+      "explanation": "The second missed poll stays unknown.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-forward-fill-7",
+      "lesson": "py-forward-fill",
+      "topic": "Carry a known state forward safely",
+      "prompt": "Why can limit=1 be risky on irregular logs?",
+      "answer": "One row can span hours",
+      "explanation": "The limit counts cells.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "One row can span hours",
+        "It always means one minute"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-forward-fill-8",
+      "lesson": "py-forward-fill",
+      "topic": "Carry a known state forward safely",
+      "prompt": "Which data should never imply a new event through carry-forward?",
+      "answer": "A single sale amount",
+      "explanation": "A sale is an event.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "A single sale amount",
+        "A short-lived machine status"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-forward-fill-trace-first",
+      "lesson": "py-forward-fill",
+      "topic": "Carry a known state forward safely",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nprint((before[\"mode\"]==\"on\").sum())",
+      "answer": "2",
+      "explanation": "Use the source for measured uptime.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nprint((before[\"mode\"]==\"on\").sum())"
+    },
+    {
+      "id": "py-forward-fill-trace-third",
+      "lesson": "py-forward-fill",
+      "topic": "Carry a known state forward safely",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nprint(before.groupby(\"machine\")[\"mode\"].ffill(limit=2).isna().sum())",
+      "answer": "1",
+      "explanation": "A leading gap remains unresolved.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"machine\":[\"A\",\"A\",\"A\",\"A\",\"B\",\"B\"],\"minute\":[1,2,3,4,1,2],\"mode\":[\"on\",None,None,\"off\",None,\"on\"]})\nprint(before.groupby(\"machine\")[\"mode\"].ffill(limit=2).isna().sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "machine",
+        "minute",
+        "mode"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "object"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "1",
+            "on"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "A",
+            "2",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "A",
+            "3",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "A",
+            "4",
+            "off"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "B",
+            "1",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "B",
+            "2",
+            "on"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "machine",
+        "minute",
+        "mode"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "object"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "1",
+            "on"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "A",
+            "2",
+            "on"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "A",
+            "3",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "A",
+            "4",
+            "off"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "B",
+            "1",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "B",
+            "2",
+            "on"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

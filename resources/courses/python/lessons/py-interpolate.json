@@ -1,0 +1,407 @@
+{
+  "slug": "py-interpolate",
+  "title": "Interpolate a short internal gap",
+  "topic": "Interpolate a short internal gap",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-back-fill",
+  "goal": "Estimate an intermediate meter reading using known endpoints at equal intervals.",
+  "intro": "A freezer sensor missed one ten-minute reading between 2 and 6 degrees. The maintenance log shows steady warming during this interval. The technician needs a trend sketch.",
+  "discussion": "Confirm that a smooth change is plausible and that intervals are equally spaced. Linear interpolation distributes the change evenly. A power interruption or abrupt door opening could make the estimate wrong. For irregular times use an ordered datetime index and time interpolation. Never extrapolate a trailing value for certification. Reject long gaps separately because a limit can partially fill a long run.",
+  "terms": "Interpolation estimates a point between measured endpoints. Extrapolation extends beyond them.",
+  "analogy": "Mark the midpoint between two numbered milestones on a straight road.",
+  "syntax": "linear uses row positions. inside requires measured endpoints on both sides. limit bounds fills per run. This sample has one eligible internal gap.",
+  "manual": "The readings at minutes 0 and 20 differ by 4 degrees. Minute 10 is halfway, so 2 + (6 − 2) × (10 − 0) ÷ (20 − 0) = 4 degrees. Minute 30 has no right endpoint.",
+  "decision": "Can the inspector certify the maximum temperature for the entire half hour?",
+  "summary": "Use four degrees only as a trend estimate. Missing minute 30 and potential hidden peaks prevent a full maximum claim.",
+  "tip": "Default interpolation can extend the final value. Require interior support to avoid suggesting a measured plateau.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "interpolate",
+    "print",
+    "tolist",
+    "max",
+    "sum",
+    "loc",
+    "isna"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\nafter[\"degrees\"] = before[\"degrees\"].interpolate(method=\"linear\",limit_area=\"inside\",limit=1)\nprint(after[\"degrees\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "linear uses row positions. inside requires measured endpoints on both sides. limit bounds fills per run. This sample has one eligible internal gap.",
+        "Check the midpoint and the unresolved endpoint separately."
+      ],
+      "output": "[2.0, 4.0, 6.0, nan]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\nafter[\"degrees\"] = before[\"degrees\"].interpolate(method=\"linear\",limit_area=\"inside\",limit=1)\nprint(before[\"degrees\"].max(),after[\"degrees\"].isna().sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "linear uses row positions. inside requires measured endpoints on both sides. limit bounds fills per run. This sample has one eligible internal gap.",
+        "Pair the highest observed reading with remaining uncertainty."
+      ],
+      "output": "6.0 1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Estimate an intermediate meter reading using known endpoints at equal intervals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\n____\nprint(after[\"degrees\"].tolist())",
+      "expected": "Check your result against [2.0, 4.0, 6.0, nan]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Interpolation estimates a point between measured endpoints. Extrapolation extends beyond them.",
+        "Try interpolate(). s.interpolate(method=\"linear\", limit_area=\"inside\", limit=1) fills [2,gap,6] with a midpoint of 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\nafter[\"degrees\"] = ____\nprint(after[\"degrees\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\nafter[\"degrees\"] = before[\"degrees\"].interpolate(method=\"linear\",limit_area=\"inside\",limit=1)\nprint(after[\"degrees\"].tolist())",
+      "result": "[2.0, 4.0, 6.0, nan]",
+      "why": "linear uses row positions. inside requires measured endpoints on both sides. limit bounds fills per run. This sample has one eligible internal gap.",
+      "alternative": "Pair the highest observed reading with remaining uncertainty."
+    },
+    "first": {
+      "problem": "Find the measured temperature rise.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nprint(____)",
+      "expected": "Check your result against 4.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract the earlier observed temperature.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nprint(before.____[2,\"degrees\"]-before.loc[0,\"degrees\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nprint(before.loc[2,\"degrees\"]-before.loc[0,\"degrees\"])",
+      "result": "4.0",
+      "why": "Subtract the earlier observed temperature.",
+      "alternative": "The readings at minutes 0 and 20 differ by 4 degrees. Minute 10 is halfway, so 2 + (6 − 2) × (10 − 0) ÷ (20 − 0) = 4 degrees. Minute 30 has no right endpoint."
+    },
+    "second": {
+      "problem": "Compute the rise per minute over the observed twenty minutes.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nprint(____)",
+      "expected": "Check your result against 0.2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Divide by actual elapsed time.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nprint((6-2____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nprint((6-2)/20)",
+      "result": "0.2",
+      "why": "Divide by actual elapsed time.",
+      "alternative": "The readings at minutes 0 and 20 differ by 4 degrees. Minute 10 is halfway, so 2 + (6 − 2) × (10 − 0) ÷ (20 − 0) = 4 degrees. Minute 30 has no right endpoint."
+    },
+    "third": {
+      "problem": "Print the minutes still unknown after the estimate.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\nafter[\"degrees\"] = before[\"degrees\"].interpolate(method=\"linear\",limit_area=\"inside\",limit=1)\nprint(____)",
+      "expected": "Check your result against [30]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A right endpoint is required.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\nafter[\"degrees\"] = before[\"degrees\"].interpolate(method=\"linear\",limit_area=\"inside\",limit=1)\nprint(after.____[after[\"degrees\"].isna(),\"minute\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\nafter[\"degrees\"] = before[\"degrees\"].interpolate(method=\"linear\",limit_area=\"inside\",limit=1)\nprint(after.loc[after[\"degrees\"].isna(),\"minute\"].tolist())",
+      "result": "[30]",
+      "why": "A right endpoint is required.",
+      "alternative": "The readings at minutes 0 and 20 differ by 4 degrees. Minute 10 is halfway, so 2 + (6 − 2) × (10 − 0) ÷ (20 − 0) = 4 degrees. Minute 30 has no right endpoint."
+    },
+    "challenge": {
+      "problem": "Estimate the value at minute five by elapsed fraction.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nprint(____)",
+      "expected": "Check your result against 3.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Five minutes covers a quarter of the interval.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nprint(2+(6-2____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nprint(2+(6-2)*5/20)",
+      "result": "3.0",
+      "why": "Five minutes covers a quarter of the interval.",
+      "alternative": "The readings at minutes 0 and 20 differ by 4 degrees. Minute 10 is halfway, so 2 + (6 − 2) × (10 − 0) ÷ (20 − 0) = 4 degrees. Minute 30 has no right endpoint."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Estimate an intermediate meter reading using known endpoints at equal intervals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\nafter[\"degrees\"] = before[\"degrees\"].interpolate()\nprint(after[\"degrees\"].tolist())",
+      "expected": "Observed [2.0, 4.0, 6.0, 6.0]. Expected [2.0, 4.0, 6.0, nan]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Interpolation estimates a point between measured endpoints. Extrapolation extends beyond them.",
+        "Try interpolate(). s.interpolate(method=\"linear\", limit_area=\"inside\", limit=1) fills [2,gap,6] with a midpoint of 4.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\n____\nprint(after[\"degrees\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\nafter[\"degrees\"] = before[\"degrees\"].interpolate(method=\"linear\",limit_area=\"inside\",limit=1)\nprint(after[\"degrees\"].tolist())",
+      "result": "[2.0, 4.0, 6.0, nan]",
+      "why": "Default interpolation can extend the final value. Require interior support to avoid suggesting a measured plateau.",
+      "alternative": "linear uses row positions. inside requires measured endpoints on both sides. limit bounds fills per run. This sample has one eligible internal gap."
+    },
+    "business": {
+      "problem": "Can the inspector certify the maximum temperature for the entire half hour? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Pair the highest observed reading with remaining uncertainty.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\nafter[\"degrees\"] = before[\"degrees\"].interpolate(method=\"linear\",limit_area=\"inside\",limit=1)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\nafter[\"degrees\"] = before[\"degrees\"].interpolate(method=\"linear\",limit_area=\"inside\",limit=1)\nprint(before[\"degrees\"].max(),after[\"degrees\"].isna().sum())",
+      "result": "6.0 1",
+      "why": "Use four degrees only as a trend estimate. Missing minute 30 and potential hidden peaks prevent a full maximum claim.",
+      "alternative": "The readings at minutes 0 and 20 differ by 4 degrees. Minute 10 is halfway, so 2 + (6 − 2) × (10 − 0) ÷ (20 − 0) = 4 degrees. Minute 30 has no right endpoint."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-interpolate-1",
+      "lesson": "py-interpolate",
+      "topic": "Interpolate a short internal gap",
+      "prompt": "Which estimate lies between known readings?",
+      "answer": "Interpolation",
+      "explanation": "Both endpoints support the estimate.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Interpolation",
+        "Extrapolation"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-interpolate-2",
+      "lesson": "py-interpolate",
+      "topic": "Interpolate a short internal gap",
+      "prompt": "What is the worked midpoint in degrees?",
+      "answer": "4",
+      "explanation": "Halfway between 2 and 6 is 4.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-interpolate-3",
+      "lesson": "py-interpolate",
+      "topic": "Interpolate a short internal gap",
+      "prompt": "Is minute 30 bracketed by measurements?",
+      "answer": "No",
+      "explanation": "There is no later value.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-interpolate-4",
+      "lesson": "py-interpolate",
+      "topic": "Interpolate a short internal gap",
+      "prompt": "Which conditions support a positional straight line?",
+      "answer": "Equal intervals · Smooth change",
+      "explanation": "Both timing and shape matter.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Equal intervals",
+        "Smooth change",
+        "Unlogged abrupt jump"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Equal intervals",
+        "Smooth change"
+      ]
+    },
+    {
+      "id": "py-interpolate-5",
+      "lesson": "py-interpolate",
+      "topic": "Interpolate a short internal gap",
+      "prompt": "Which limit_area setting requires two sides?",
+      "answer": "inside",
+      "explanation": "Only interior gaps qualify.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-interpolate-6",
+      "lesson": "py-interpolate",
+      "topic": "Interpolate a short internal gap",
+      "prompt": "A sensor misses a door opening. What might the straight line conceal?",
+      "answer": "A brief peak",
+      "explanation": "A short spike can occur between similar endpoints. A linear estimate assumes smooth movement and may miss it.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "A brief peak",
+        "A change in the count of raw records"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-interpolate-7",
+      "lesson": "py-interpolate",
+      "topic": "Interpolate a short internal gap",
+      "prompt": "What fraction of twenty minutes is minute five in decimal form?",
+      "answer": "0.25",
+      "explanation": "Divide five by twenty.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-interpolate-8",
+      "lesson": "py-interpolate",
+      "topic": "Interpolate a short internal gap",
+      "prompt": "Which method considers unequal timestamp distances on a datetime index?",
+      "answer": "time",
+      "explanation": "It uses elapsed time.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "time",
+        "linear by position"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-interpolate-trace-first",
+      "lesson": "py-interpolate",
+      "topic": "Interpolate a short internal gap",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nprint(before.loc[2,\"degrees\"]-before.loc[0,\"degrees\"])",
+      "answer": "4.0",
+      "explanation": "Subtract the earlier observed temperature.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nprint(before.loc[2,\"degrees\"]-before.loc[0,\"degrees\"])"
+    },
+    {
+      "id": "py-interpolate-trace-third",
+      "lesson": "py-interpolate",
+      "topic": "Interpolate a short internal gap",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\nafter[\"degrees\"] = before[\"degrees\"].interpolate(method=\"linear\",limit_area=\"inside\",limit=1)\nprint(after.loc[after[\"degrees\"].isna(),\"minute\"].tolist())",
+      "answer": "[30]",
+      "explanation": "A right endpoint is required.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"minute\":[0,10,20,30],\"degrees\":[2,None,6,None]})\nafter = before.copy()\nafter[\"degrees\"] = before[\"degrees\"].interpolate(method=\"linear\",limit_area=\"inside\",limit=1)\nprint(after.loc[after[\"degrees\"].isna(),\"minute\"].tolist())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "minute",
+        "degrees"
+      ],
+      "types": [
+        "int64",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "0.0",
+            "2.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "10.0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "20.0",
+            "6.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "30.0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "minute",
+        "degrees"
+      ],
+      "types": [
+        "int64",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "0.0",
+            "2.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "10.0",
+            "4.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "20.0",
+            "6.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "30.0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

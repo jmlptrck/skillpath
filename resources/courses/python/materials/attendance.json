@@ -1,0 +1,225 @@
+{
+  "name": "attendance",
+  "title": "Pasig support desk attendance",
+  "goal": "Compare the 08:00 staffing plan with observed arrivals. Can the scheduler confirm four staff present by opening?",
+  "fields": {
+    "shift": "Unique shift code",
+    "staff": "Employee code with leading zeros",
+    "team": "Support queue",
+    "arrival": "Local 24-hour clock on the roster date, blank if unconfirmed",
+    "status": "Recorded, pending audit or approved leave"
+  },
+  "policy": "HR verified one shift per person and zero-padded times on a single day. Leave is approved. The pending badge reader needs an audit. Preserve both blank times and distinguish their meanings.",
+  "output": "003 6\n3 1",
+  "question": "Which two shifts lack times? Which one could still change the staffing decision? Predict the effect of using a strict cutoff.",
+  "decision": "Three arrivals are confirmed by opening. A3 could bring the total to four. Check the backup attendance log before reporting a shortfall. A strict cutoff would also exclude the 08:00 arrival.",
+  "challenge": "Produce a separate list of recorded late arrivals and the pending audit queue. Explain why neither list alone shows the number of absences.",
+  "explanation": "Read codes as strings so 003 survives. Test whether every recorded shift has a time and every other shift has a blank. Start a separate status column. For recorded rows, replace the default late flag when the time meets the inclusive cutoff. Fixed-width HH:MM text sorts in clock order on one date. Pair labels with original records in input order.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"attendance.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\ndf = pd.read_csv(source, dtype=\"string\")\nassert df[\"staff\"].nunique() == len(df)\nstatus = df[\"status\"].copy()\nrecorded = status == \"recorded\"\nassert df[\"arrival\"].notna().equals(recorded.astype(bool))\nstatus.loc[recorded] = \"late\"\nstatus.loc[recorded & (df[\"arrival\"] <= \"08:00\")] = \"on time\"\nprepared = [{**r, \"opening\": flag} for r, flag in zip(raw, status, strict=True)]\nprint(df[\"staff\"].iloc[0], len(df))\nprint((status == \"on time\").sum(), (status == \"pending\").sum())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "shift",
+        "staff",
+        "team",
+        "arrival",
+        "status"
+      ],
+      "types": [
+        "text",
+        "text",
+        "text",
+        "text",
+        "text"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "A1",
+            "003",
+            "Billing",
+            "07:45",
+            "recorded"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "A2",
+            "008",
+            "Orders",
+            "08:00",
+            "recorded"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "A3",
+            "012",
+            "Billing",
+            "",
+            "pending"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "A4",
+            "021",
+            "Orders",
+            "08:03",
+            "recorded"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "A5",
+            "025",
+            "Orders",
+            "07:59",
+            "recorded"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "A6",
+            "026",
+            "Billing",
+            "",
+            "leave"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "shift",
+        "staff",
+        "team",
+        "arrival",
+        "status",
+        "opening"
+      ],
+      "types": [
+        "text",
+        "text",
+        "text",
+        "text",
+        "text",
+        "text"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "A1",
+            "003",
+            "Billing",
+            "07:45",
+            "recorded",
+            "on time"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "A2",
+            "008",
+            "Orders",
+            "08:00",
+            "recorded",
+            "on time"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "A3",
+            "012",
+            "Billing",
+            "",
+            "pending",
+            "pending"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "A4",
+            "021",
+            "Orders",
+            "08:03",
+            "recorded",
+            "late"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "A5",
+            "025",
+            "Orders",
+            "07:59",
+            "recorded",
+            "on time"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "A6",
+            "026",
+            "Billing",
+            "",
+            "leave",
+            "leave"
+          ],
+          "duplicate": false,
+          "changed": [
+            5
+          ]
+        }
+      ]
+    }
+  ]
+}

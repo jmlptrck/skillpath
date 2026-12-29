@@ -1,0 +1,191 @@
+{
+  "name": "warehouse",
+  "title": "Laguna stock movements",
+  "goal": "Which items fall below a reorder trigger of five units at closing?",
+  "fields": {
+    "event": "Movement ID in posting order",
+    "sku": "Item code",
+    "delta": "Signed change in pieces, including opening count"
+  },
+  "policy": "The first entry for each item is its opening balance. Later negatives are verified releases. Preserve posting order and all signed movements.",
+  "output": "4 5\n['Tea']",
+  "question": "Does the item closing at exactly five belong on the reorder list? Trace each Tea posting.",
+  "decision": "Tea closes at 4 and Rice at 5. Request a Tea count before ordering. The rule is strictly below five, so Rice does not trigger it.",
+  "challenge": "Identify the first posting where Tea crossed the trigger and compare with its final state.",
+  "explanation": "A separate running total for each item prevents cross-item offsets. The comparison applies to closing balances only. sorted creates a stable list of names.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"warehouse.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nbalances = {}\nprepared = []\nfor row in raw:\n    code = row[\"sku\"]\n    balances[code] = balances.get(code, 0) + int(row[\"delta\"])\n    prepared.append({**row, \"balance\": balances[code]})\nprint(balances[\"Tea\"], balances[\"Rice\"])\nprint(sorted(k for k in balances if balances[k] < 5))",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "event",
+        "sku",
+        "delta"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "E1",
+            "Tea",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "E2",
+            "Rice",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "E3",
+            "Tea",
+            "-9"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "E4",
+            "Rice",
+            "-4"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "E5",
+            "Tea",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "E6",
+            "Rice",
+            "-1"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "event",
+        "sku",
+        "delta",
+        "balance"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "int"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "E1",
+            "Tea",
+            "12",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "E2",
+            "Rice",
+            "10",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "E3",
+            "Tea",
+            "-9",
+            "3"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "E4",
+            "Rice",
+            "-4",
+            "6"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "E5",
+            "Tea",
+            "1",
+            "4"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "E6",
+            "Rice",
+            "-1",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

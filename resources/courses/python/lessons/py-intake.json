@@ -1,0 +1,390 @@
+{
+  "slug": "py-intake",
+  "title": "Turn an unfamiliar export into an investigation plan",
+  "topic": "Turn an unfamiliar export into an investigation plan",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-exports",
+  "goal": "Establish the decision, source, population and completeness of an incoming extract.",
+  "intro": "A Davao dispatch supervisor wants to assign extra riders tomorrow. A file called final contains only completed deliveries. Can you tell whether orders were left waiting?",
+  "discussion": "Start a receipt log with the owner, extraction time, local reporting period, filters, filename and source control totals. Keep a read-only original and inspect a working copy. Ask the supervisor which pending orders count at the cutoff and which action follows a high count. Compare expected dimensions, column names and distinct states against the source system before looking for trends. A technically readable file can still exclude exactly the cases you need.",
+  "analogy": "Inspecting a lost-and-found shelf cannot tell you how many items were never recovered.",
+  "terms": "An extract is a selection of source data. A population is the entire group you mean to describe. A control total is an independent count or sum supplied for reconciliation.",
+  "syntax": "df.shape returns (rows, columns). df.columns.tolist() lists delivered fields. Compare each with the delivery agreement.",
+  "dataframe": true,
+  "manual": "Dispatch expects five requests at noon. Three completed records leave two unexplained. Those two could be cancelled, pending or missing from the feed.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "sum",
+    "tolist",
+    "pd.Series",
+    "nunique",
+    "sorted",
+    "set"
+  ],
+  "decision": "Should you schedule another rider from this file alone?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"job\":[11,12,15],\"state\":[\"done\"]*3})\nafter=before.copy()\nafter[\"in_scope\"]=after[\"state\"]==\"pending\"\nprint(before.shape, after[\"in_scope\"].sum())",
+      "output": "(3, 2) 0",
+      "lines": [
+        "Load Pandas for inspection.",
+        "Enter the delivered records, repeating the same status three times.",
+        "Protect the incoming columns with a separate table.",
+        "Mark pending work according to the manager’s question.",
+        "Report source dimensions and visible pending requests."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nd=pd.DataFrame({\"job\":[11,12,15]})\nprint(5-d[\"job\"].nunique())",
+      "output": "2",
+      "lines": [
+        "Load Pandas.",
+        "Represent the known job numbers.",
+        "Compare distinct requests with the independent register count."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What should you identify before calculating a dispatch KPI?",
+      "id": "py-intake-1",
+      "answer": "Decision owner",
+      "explanation": "An accountable owner can say how the result will change dispatch decisions. A model family is premature before the objective is agreed.",
+      "topic": "Turn an unfamiliar export into an investigation plan",
+      "lesson": "py-intake",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Decision owner",
+        "Preferred forecasting algorithm"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which object property returns both table dimensions?",
+      "id": "py-intake-2",
+      "answer": "shape",
+      "explanation": "Its first entry counts rows.",
+      "topic": "Turn an unfamiliar export into an investigation plan",
+      "lesson": "py-intake",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "An extract named final guarantees all requests were delivered.",
+      "id": "py-intake-3",
+      "answer": "False",
+      "explanation": "Filters and timing matter.",
+      "topic": "Turn an unfamiliar export into an investigation plan",
+      "lesson": "py-intake",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which facts belong in an intake log?",
+      "id": "py-intake-4",
+      "answer": "Source owner · Cutoff time",
+      "explanation": "These facts support reproduction.",
+      "topic": "Turn an unfamiliar export into an investigation plan",
+      "lesson": "py-intake",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Source owner",
+        "Cutoff time",
+        "Desired conclusion"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Source owner",
+        "Cutoff time"
+      ]
+    },
+    {
+      "prompt": "The manifest lists five unique job IDs. Three of those IDs appear in the export with no other IDs. How many expected jobs are absent?",
+      "id": "py-intake-5",
+      "answer": "2",
+      "explanation": "Compare the sets of identifiers. Five expected minus three matched leaves two missing jobs. A repeated delivered ID would not close a gap.",
+      "topic": "Turn an unfamiliar export into an investigation plan",
+      "lesson": "py-intake",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What does zero visible pending flags establish?",
+      "id": "py-intake-6",
+      "answer": "No visible row is pending",
+      "explanation": "The missing population remains unknown.",
+      "topic": "Turn an unfamiliar export into an investigation plan",
+      "lesson": "py-intake",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No visible row is pending",
+        "The queue is empty"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which comparison can expose a missing column?",
+      "id": "py-intake-7",
+      "answer": "Delivered versus expected field names",
+      "explanation": "Schema checks test source coverage.",
+      "topic": "Turn an unfamiliar export into an investigation plan",
+      "lesson": "py-intake",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Delivered versus expected field names",
+        "Mean delivery time"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "When do row counts from a dispatch system and an export represent comparable coverage?",
+      "id": "py-intake-8",
+      "answer": "Same cutoff and unit of observation",
+      "explanation": "Compare records at the same grain and cutoff. Two tables can each contain ten columns yet represent shipments and shipment lines.",
+      "topic": "Turn an unfamiliar export into an investigation plan",
+      "lesson": "py-intake",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Same cutoff and unit of observation",
+        "Same number of columns"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A file has completion times but no queue entry times or measured waits. Can you report average waiting time from this file?",
+      "id": "py-intake-9",
+      "answer": "Unavailable from this file",
+      "explanation": "You need a measured wait or both time endpoints. A missing timestamp is no evidence that waiting time was zero.",
+      "topic": "Turn an unfamiliar export into an investigation plan",
+      "lesson": "py-intake",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Unavailable from this file",
+        "Use zero for every wait"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-intake-trace-first",
+      "lesson": "py-intake",
+      "topic": "Turn an unfamiliar export into an investigation plan",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nd=pd.DataFrame({\"order\":[5],\"area\":[\"North\"]})\nprint(d.columns.tolist())",
+      "source": "import pandas as pd\nd=pd.DataFrame({\"order\":[5],\"area\":[\"North\"]})\nprint(d.columns.tolist())",
+      "answer": "['order', 'area']",
+      "explanation": "Look at field names before calculating."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Establish the decision, source, population and completeness of an incoming extract.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"job\":[11,12,15],\"state\":[\"done\"]*3})\nafter=before.copy()\nafter[\"in_scope\"]=after[\"state\"]==\"pending\"\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"job\":[11,12,15],\"state\":[\"done\"]*3})\nafter=before.copy()\nafter[\"in_scope\"]=after[\"state\"]==\"pending\"\nprint(before.shape, after[\"in_scope\"].sum())",
+      "result": "(3, 2) 0",
+      "why": "Report source dimensions and visible pending requests.",
+      "expected": "Compare with (3, 2) 0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.shape returns (rows, columns). df.columns.tolist() lists delivered fields. Compare each with the delivery agreement.",
+      "hints": [
+        "An extract is a selection of source data. A population is the entire group you mean to describe. A control total is an independent count or sum supplied for reconciliation.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"job\":[11,12,15],\"state\":[\"done\"]*3})\nafter=before.____()\nafter[\"in_scope\"]=after[\"state\"]==\"pending\"\nprint(before.shape, after[\"in_scope\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "Given a file with columns order and area containing one order 5 from North, print its field list.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"order\":[5],\"area\":[\"North\"]})\nprint(d.columns.tolist())",
+      "result": "['order', 'area']",
+      "why": "Look at field names before calculating.",
+      "expected": "Compare with ['order', 'area']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.shape returns (rows, columns). df.columns.tolist() lists delivered fields. Compare each with the delivery agreement.",
+      "hints": [
+        "Look at field names before calculating.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\nd=____({\"order\":[5],\"area\":[\"North\"]})\nprint(d.columns.tolist())"
+      ]
+    },
+    "second": {
+      "problem": "For a manifest of six distinct IDs and an extract A,A,B,C report the distinct ID shortfall.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(6-pd.Series([\"A\",\"A\",\"B\",\"C\"]).nunique())",
+      "result": "3",
+      "why": "Repeated sightings do not fill missing IDs.",
+      "expected": "Compare with 3. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.shape returns (rows, columns). df.columns.tolist() lists delivered fields. Compare each with the delivery agreement.",
+      "hints": [
+        "Repeated sightings do not fill missing IDs.",
+        "Use nunique() and check the inputs against the formula.",
+        "import pandas as pd\nprint(6-pd.Series([\"A\",\"A\",\"B\",\"C\"]).____())"
+      ]
+    },
+    "third": {
+      "problem": "Check if a due field exists among job and state.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame(columns=[\"job\",\"state\"])\nprint(\"due\" in d.columns)",
+      "result": "False",
+      "why": "Membership tests the delivered schema.",
+      "expected": "Compare with False. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.shape returns (rows, columns). df.columns.tolist() lists delivered fields. Compare each with the delivery agreement.",
+      "hints": [
+        "Membership tests the delivered schema.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\nd=____(columns=[\"job\",\"state\"])\nprint(\"due\" in d.columns)"
+      ]
+    },
+    "challenge": {
+      "problem": "Find the missing required name from job, state and due if only state and job arrived.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(sorted(set([\"job\",\"state\",\"due\"])-set([\"state\",\"job\"])))",
+      "result": "['due']",
+      "why": "Set difference returns expected names absent from delivery.",
+      "expected": "Compare with ['due']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.shape returns (rows, columns). df.columns.tolist() lists delivered fields. Compare each with the delivery agreement.",
+      "hints": [
+        "Set difference returns expected names absent from delivery.",
+        "Use sorted() and check the inputs against the formula.",
+        "import pandas as pd\nprint(____(set([\"job\",\"state\",\"due\"])-set([\"state\",\"job\"])))"
+      ]
+    },
+    "debug": {
+      "problem": "Count rows in a table of three requests and one field. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nd=pd.DataFrame({\"job\":[1,2,3]})\nprint(d.shape[1])",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"job\":[1,2,3]})\nprint(d.shape[0])",
+      "result": "3",
+      "why": "Position one counts fields. Position zero counts records.",
+      "expected": "Observed 1. Expected 3. Explain the difference.",
+      "alternative": "Check one source row by hand. df.shape returns (rows, columns). df.columns.tolist() lists delivered fields. Compare each with the delivery agreement.",
+      "hints": [
+        "df.shape returns (rows, columns). df.columns.tolist() lists delivered fields. Compare each with the delivery agreement.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\nd=____({\"job\":[1,2,3]})\nprint(d.shape[0])"
+      ]
+    },
+    "business": {
+      "problem": "Should you schedule another rider from this file alone? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"job\":[11,12,15]})\nprint(5-d[\"job\"].nunique())",
+      "result": "2",
+      "why": "Obtain the complete noon queue and its service targets first. Three completed trips reveal no waiting times for absent orders.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. df.shape returns (rows, columns). df.columns.tolist() lists delivered fields. Compare each with the delivery agreement.",
+      "hints": [
+        "An extract is a selection of source data. A population is the entire group you mean to describe. A control total is an independent count or sum supplied for reconciliation.",
+        "Use nunique() and check the inputs against the formula.",
+        "import pandas as pd\nd=pd.DataFrame({\"job\":[11,12,15]})\nprint(5-d[\"job\"].____())"
+      ]
+    }
+  },
+  "summary": "Obtain the complete noon queue and its service targets first. Three completed trips reveal no waiting times for absent orders.",
+  "tip": "Position one counts fields. Position zero counts records.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "job",
+        "state"
+      ],
+      "types": [
+        "int64",
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "11",
+            "done"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "12",
+            "done"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "15",
+            "done"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "job",
+        "state",
+        "in_scope"
+      ],
+      "types": [
+        "int64",
+        "object",
+        "bool"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "11",
+            "done",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "12",
+            "done",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "15",
+            "done",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

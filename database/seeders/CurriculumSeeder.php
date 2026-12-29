@@ -27,7 +27,7 @@ class CurriculumSeeder extends Seeder
 
     private function laravel(): void
     {
-        $path = LearningPath::updateOrCreate(['slug' => 'laravel'], [
+        $path = LearningPath::firstOrCreate(['slug' => 'laravel'], [
             'title' => 'Laravel Web Development',
             'summary' => 'Build a product page with routes, parameters and Blade.',
         ]);
@@ -135,7 +135,7 @@ class CurriculumSeeder extends Seeder
 
     private function python(): void
     {
-        $path = LearningPath::updateOrCreate(['slug' => 'python'], [
+        $path = LearningPath::firstOrCreate(['slug' => 'python'], [
             'title' => 'Python for Business Analytics',
             'summary' => 'Turn sales records into revenue and regional insights.',
         ]);

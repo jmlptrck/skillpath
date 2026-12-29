@@ -1,0 +1,275 @@
+{
+  "slug": "py-reductions",
+  "title": "Summarize with the correct axis",
+  "topic": "Summarize with the correct axis",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-broadcast",
+  "goal": "Produce branch totals, day averages and correctly defined standard deviations.",
+  "intro": "A district report contains daily unit sales. The regional team needs total sales for each day while each branch needs its own average and variability.",
+  "discussion": "A reduction collapses the named axis. In a branch-by-day matrix axis zero collapses branches and leaves days. Axis one collapses days and leaves branches. Omitting axis summarizes all cells. For ordinary means this weights every cell equally, which is inappropriate when each cell represents a rate with a different denominator.",
+  "analogy": "Fold a paper grid in the direction of the axis being combined. The remaining labels name your results.",
+  "terms": "Axis zero is the row direction. Axis one is the column direction. ddof adjusts the divisor used for variance.",
+  "syntax": "np.sum(a, axis=0) sums down columns. np.mean(a, axis=1) averages across each row. np.std(a, ddof=d) divides squared deviations by N − d before taking a square root.",
+  "manual": "Sales rows [2,4,6] and [4,6,8] have day totals 6,10,14. Branch means are 12/3 = 4 and 18/3 = 6. Each row has deviations −2,0,2. With sample divisor 2 each SD is √(8/2) = 2.",
+  "functions": [
+    "print",
+    "np.array",
+    "np.sum",
+    "tolist",
+    "np.mean",
+    "np.std"
+  ],
+  "decision": "Which variation should describe all three recorded days as the full study period?",
+  "examples": [
+    {
+      "code": "import numpy as np\nx = np.array([[2,4,6],[4,6,8]])\nprint(np.sum(x,axis=0).tolist())\nprint(np.mean(x,axis=1).tolist())",
+      "output": "[6, 10, 14]\n[4.0, 6.0]",
+      "lines": [
+        "Load NumPy.",
+        "Arrange branch histories by row.",
+        "Collapse branches to keep three day totals.",
+        "Collapse days to keep two branch averages."
+      ]
+    },
+    {
+      "code": "import numpy as np\nx = np.array([[2,4,6],[4,6,8]])\nprint(np.std(x,axis=1,ddof=1).tolist())",
+      "output": "[2.0, 2.0]",
+      "lines": [
+        "Import NumPy.",
+        "Create the same small matrix.",
+        "Calculate each sample SD across its three days."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which axis collapses branches when branches are rows?",
+      "id": "py-reductions-1",
+      "answer": "0",
+      "explanation": "The first axis indexes branches.",
+      "topic": "Summarize with the correct axis",
+      "lesson": "py-reductions",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "In np.std, what integer is the default value of ddof?",
+      "id": "py-reductions-2",
+      "answer": "0",
+      "explanation": "The default divisor is N − 0. Use ddof=1 for the usual sample variance correction when estimating spread from independent observations.",
+      "topic": "Summarize with the correct axis",
+      "lesson": "py-reductions",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "A reduction must always return a single scalar.",
+      "id": "py-reductions-3",
+      "answer": "False",
+      "explanation": "Other dimensions may remain.",
+      "topic": "Summarize with the correct axis",
+      "lesson": "py-reductions",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which settings return one sample SD per row in this matrix?",
+      "id": "py-reductions-4",
+      "answer": "axis=1 · ddof=1",
+      "explanation": "Reduce days and use the sample divisor.",
+      "topic": "Summarize with the correct axis",
+      "lesson": "py-reductions",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "axis=1",
+        "ddof=1",
+        "axis=0"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "axis=1",
+        "ddof=1"
+      ]
+    },
+    {
+      "prompt": "What is required for sample SD with ddof one?",
+      "id": "py-reductions-5",
+      "answer": "At least two valid values",
+      "explanation": "The denominator must stay positive.",
+      "topic": "Summarize with the correct axis",
+      "lesson": "py-reductions",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "At least two valid values",
+        "One value is enough"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which option retains reduced axes at length one?",
+      "id": "py-reductions-6",
+      "answer": "keepdims",
+      "explanation": "It facilitates later broadcasting.",
+      "topic": "Summarize with the correct axis",
+      "lesson": "py-reductions",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "How many day totals result from four rows and seven day columns?",
+      "id": "py-reductions-7",
+      "answer": "7",
+      "explanation": "The seven columns survive.",
+      "topic": "Summarize with the correct axis",
+      "lesson": "py-reductions",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-reductions-trace-first",
+      "lesson": "py-reductions",
+      "topic": "Summarize with the correct axis",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport numpy as np\nprint(np.sum([[1,2],[4,8]],axis=0).tolist())",
+      "source": "import numpy as np\nprint(np.sum([[1,2],[4,8]],axis=0).tolist())",
+      "answer": "[5, 10]",
+      "explanation": "Add corresponding positions in different rows."
+    },
+    {
+      "id": "py-reductions-trace-second",
+      "lesson": "py-reductions",
+      "topic": "Summarize with the correct axis",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "prompt": "A 6 by 3 sales matrix is reduced along axis zero with keepdims enabled. What is the shape?",
+      "answer": "(1, 3)",
+      "explanation": "The first dimension becomes one.",
+      "choices": [
+        "(1, 3)",
+        "(6, 1)"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    },
+    {
+      "id": "py-reductions-trace-third",
+      "lesson": "py-reductions",
+      "topic": "Summarize with the correct axis",
+      "difficulty": "Hard",
+      "format": "text",
+      "prompt": "Branch totals are 75 and 105 over three days each. What is the mean amount across all six cells?",
+      "answer": "30",
+      "explanation": "Divide 180 by six cells."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Produce branch totals, day averages and correctly defined standard deviations.",
+      "starter": "import numpy as np\nx = np.array([[2,4,6],[4,6,8]])\nprint(np.sum(x,axis=0).tolist())\nprint(____)",
+      "solution": "import numpy as np\nx = np.array([[2,4,6],[4,6,8]])\nprint(np.sum(x,axis=0).tolist())\nprint(np.mean(x,axis=1).tolist())",
+      "result": "[6, 10, 14]\n[4.0, 6.0]",
+      "why": "Collapse days to keep two branch averages.",
+      "expected": "Compare with [6, 10, 14]\n[4.0, 6.0]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. np.sum(a, axis=0) sums down columns. np.mean(a, axis=1) averages across each row. np.std(a, ddof=d) divides squared deviations by N − d before taking a square root.",
+      "hints": [
+        "Axis zero is the row direction. Axis one is the column direction. ddof adjusts the divisor used for variance.",
+        "Use np.sum() and check the inputs against the formula.",
+        "import numpy as np\nx = np.array([[____,4,6],[4,6,8]])\nprint(np.sum(x,axis=0).tolist())\nprint(np.mean(x,axis=1).tolist())"
+      ]
+    },
+    "first": {
+      "problem": "Compute column totals for rows [1,2] and [4,8].",
+      "starter": "",
+      "solution": "import numpy as np\nprint(np.sum([[1,2],[4,8]],axis=0).tolist())",
+      "result": "[5, 10]",
+      "why": "Add corresponding positions in different rows.",
+      "expected": "Compare with [5, 10]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. np.sum(a, axis=0) sums down columns. np.mean(a, axis=1) averages across each row. np.std(a, ddof=d) divides squared deviations by N − d before taking a square root.",
+      "hints": [
+        "Add corresponding positions in different rows.",
+        "Use np.sum() and check the inputs against the formula.",
+        "import numpy as np\nprint(np.sum([[____,2],[4,8]],axis=0).tolist())"
+      ]
+    },
+    "second": {
+      "problem": "Average the cells 2, 4, 6 and 8 together.",
+      "starter": "",
+      "solution": "import numpy as np\nprint(np.mean([[2,4],[6,8]]))",
+      "result": "5.0",
+      "why": "Omit axis for a single result.",
+      "expected": "Compare with 5.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. np.sum(a, axis=0) sums down columns. np.mean(a, axis=1) averages across each row. np.std(a, ddof=d) divides squared deviations by N − d before taking a square root.",
+      "hints": [
+        "Omit axis for a single result.",
+        "Use np.mean() and check the inputs against the formula.",
+        "import numpy as np\nprint(np.mean([[____,4],[6,8]]))"
+      ]
+    },
+    "third": {
+      "problem": "Find population SD for 1 and 5.",
+      "starter": "",
+      "solution": "import numpy as np\nprint(np.std([1,5]))",
+      "result": "2.0",
+      "why": "Both distances from three are two.",
+      "expected": "Compare with 2.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. np.sum(a, axis=0) sums down columns. np.mean(a, axis=1) averages across each row. np.std(a, ddof=d) divides squared deviations by N − d before taking a square root.",
+      "hints": [
+        "Both distances from three are two.",
+        "Use np.std() and check the inputs against the formula.",
+        "import numpy as np\nprint(np.std([____,5]))"
+      ]
+    },
+    "challenge": {
+      "problem": "Keep the reduced dimension in the branch mean array and display the shape.",
+      "starter": "",
+      "solution": "import numpy as np\nprint(np.mean([[2,4,6],[4,6,8]],axis=1,keepdims=True).shape)",
+      "result": "(2, 1)",
+      "why": "A retained singleton can broadcast back over days.",
+      "expected": "Compare with (2, 1). Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. np.sum(a, axis=0) sums down columns. np.mean(a, axis=1) averages across each row. np.std(a, ddof=d) divides squared deviations by N − d before taking a square root.",
+      "hints": [
+        "A retained singleton can broadcast back over days.",
+        "Use np.mean() and check the inputs against the formula.",
+        "import numpy as np\nprint(np.mean([[____,4,6],[4,6,8]],axis=1,keepdims=True).shape)"
+      ]
+    },
+    "debug": {
+      "problem": "Give one total per branch for rows [2,4,6] and [4,6,8]. Diagnose the faulty expression and repair it.",
+      "starter": "import numpy as np\nprint(np.sum([[2,4,6],[4,6,8]],axis=0).tolist())",
+      "solution": "import numpy as np\nprint(np.sum([[2,4,6],[4,6,8]],axis=1).tolist())",
+      "result": "[12, 18]",
+      "why": "The wrong axis returns a result per day.",
+      "expected": "Observed [6, 10, 14]. Expected [12, 18]. Explain the difference.",
+      "alternative": "Check by hand before rounding. np.sum(a, axis=0) sums down columns. np.mean(a, axis=1) averages across each row. np.std(a, ddof=d) divides squared deviations by N − d before taking a square root.",
+      "hints": [
+        "np.sum(a, axis=0) sums down columns. np.mean(a, axis=1) averages across each row. np.std(a, ddof=d) divides squared deviations by N − d before taking a square root.",
+        "Use np.sum() and check the inputs against the formula.",
+        "import numpy as np\nprint(np.sum([[____,4,6],[4,6,8]],axis=1).tolist())"
+      ]
+    },
+    "business": {
+      "problem": "Which variation should describe all three recorded days as the full study period? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import numpy as np\nx = np.array([[2,4,6],[4,6,8]])\nprint(np.std(x,axis=1,ddof=1).tolist())",
+      "result": "[2.0, 2.0]",
+      "why": "Use ddof=0 for the recorded population. Use ddof=1 when estimating variance from an appropriate sample and ensure each group has enough observations.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check by hand before rounding. np.sum(a, axis=0) sums down columns. np.mean(a, axis=1) averages across each row. np.std(a, ddof=d) divides squared deviations by N − d before taking a square root.",
+      "hints": [
+        "Axis zero is the row direction. Axis one is the column direction. ddof adjusts the divisor used for variance.",
+        "Use np.std() and check the inputs against the formula.",
+        "import numpy as np\nx = np.array([[____,4,6],[4,6,8]])\nprint(np.std(x,axis=1,ddof=1).tolist())"
+      ]
+    }
+  },
+  "summary": "Use ddof=0 for the recorded population. Use ddof=1 when estimating variance from an appropriate sample and ensure each group has enough observations.",
+  "tip": "The wrong axis returns a result per day."
+}

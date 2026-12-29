@@ -1,0 +1,260 @@
+{
+  "slug": "crud-update",
+  "title": "Apply a validated partial edit",
+  "topic": "Apply a validated partial edit",
+  "language": "php",
+  "minutes": 45,
+  "requires": "crud-create",
+  "goal": "Change quantity without overwriting omitted fields.",
+  "intro": "A count correction should leave a product’s name and ownership intact.",
+  "discussion": "An edit page shows the current authorized record. A PATCH handler applies only supplied changes. sometimes applies a rule set only when the field appears. Pair it with required when an explicitly supplied blank is invalid. Use the retrieved instance to keep its identity. A boolean update result alone does not tell you whether values actually changed.",
+  "terms": "A partial update retains omitted attributes. A dirty field differs from its saved value.",
+  "analogy": "A correction form has boxes only for fields that need changing.",
+  "syntax": "Keep an intentional zero as a real correction.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->update($delta); echo $item->fresh()->qty;",
+      "log": [
+        "0"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Find the permitted record before editing.",
+        "Permit omission but reject a submitted blank or negative number.",
+        "Keep an intentional zero as a real correction.",
+        "Persist the approved zero without treating it as missing."
+      ],
+      "output": "0"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->update($delta); echo $item->fresh()->name;",
+      "log": [
+        "Tea"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Find the permitted record before editing.",
+        "Permit omission but reject a submitted blank or negative number.",
+        "Keep an intentional zero as a real correction.",
+        "The omitted name remains unchanged."
+      ],
+      "output": "Tea"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Persist the approved zero without treating it as missing.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->update($delta); echo ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->update($delta); echo $item->fresh()->qty;",
+      "expected": "0",
+      "why": "Persist the approved zero without treating it as missing.",
+      "hints": [
+        "A partial update retains omitted attributes. A dirty field differs from its saved value.",
+        "Persist the approved zero without treating it as missing.",
+        "$item->update($delta); e…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The omitted name remains unchanged."
+    },
+    "first": {
+      "problem": "Apply an empty patch and inspect stock.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->update(validator([],$rules)->validated()); echo $item->qty;",
+      "expected": "5",
+      "why": "No supplied field means no requested quantity change.",
+      "hints": [
+        "A partial update retains omitted attributes. A dirty field differs from its saved value.",
+        "No supplied field means no requested quantity change.",
+        "$item->update(validator([],$rules…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The omitted name remains unchanged."
+    },
+    "second": {
+      "problem": "Reject an explicit null quantity.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\necho validator([\"qty\"=>null],$rules)->fails() ? \"invalid\" : \"valid\";",
+      "expected": "invalid",
+      "why": "The submitted field must meet required.",
+      "hints": [
+        "A partial update retains omitted attributes. A dirty field differs from its saved value.",
+        "The submitted field must meet required.",
+        "echo validator([\"qty\"=>null],$rule…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The omitted name remains unchanged."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->fill($delta); echo $item->fresh()->qty;",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->update($delta); echo $item->fresh()->qty;",
+      "expected": "0",
+      "why": "fill alone does not persist the corrected quantity.",
+      "hints": [
+        "A partial update retains omitted attributes. A dirty field differs from its saved value.",
+        "fill alone does not persist the corrected quantity.",
+        "$item->update($delta); e…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The omitted name remains unchanged."
+    },
+    "challenge": {
+      "problem": "Apply the correction and verify that quantity changed but name did not.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->update($delta); echo $item->wasChanged(\"qty\") && !$item->wasChanged(\"name\") ? \"quantity only\" : \"review\";",
+      "expected": "quantity only",
+      "why": "Inspect both fields after the save.",
+      "hints": [
+        "A partial update retains omitted attributes. A dirty field differs from its saved value.",
+        "Inspect both fields after the save.",
+        "$item->update($delta); echo $item->wasChanged(\"qty\") && …"
+      ],
+      "alternative": "Use the second worked example as a comparison. The omitted name remains unchanged."
+    }
+  },
+  "tip": "fill alone does not persist the corrected quantity.",
+  "summary": "An edit page shows the current authorized record. Persist the approved zero without treating it as missing.",
+  "questions": [
+    {
+      "prompt": "Which verb is appropriate for partial inventory edits?",
+      "answer": "PATCH",
+      "lesson": "crud-update",
+      "topic": "Apply a validated partial edit",
+      "difficulty": "Easy",
+      "explanation": "The operation changes selected fields.",
+      "format": "choice",
+      "choices": [
+        "PATCH",
+        "GET"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-update-1"
+    },
+    {
+      "prompt": "Which validation keyword runs rules only for supplied fields?",
+      "answer": "sometimes",
+      "lesson": "crud-update",
+      "topic": "Apply a validated partial edit",
+      "difficulty": "Easy",
+      "explanation": "Omission skips the rule set.",
+      "format": "choice",
+      "choices": [
+        "sometimes",
+        "always"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-update-2"
+    },
+    {
+      "prompt": "Does a submitted zero mean the field was omitted?",
+      "answer": "No",
+      "lesson": "crud-update",
+      "topic": "Apply a validated partial edit",
+      "difficulty": "Easy",
+      "explanation": "Zero is a real quantity.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-update-3"
+    },
+    {
+      "prompt": "Which call persists edits on an existing instance?",
+      "answer": "update",
+      "lesson": "crud-update",
+      "topic": "Apply a validated partial edit",
+      "difficulty": "Moderate",
+      "explanation": "Update fills and saves the model.",
+      "format": "choice",
+      "choices": [
+        "update",
+        "fill alone"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-update-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->update(validator([],$rules)->validated()); echo $item->qty;",
+      "answer": "5",
+      "lesson": "crud-update",
+      "topic": "Apply a validated partial edit",
+      "difficulty": "Moderate",
+      "explanation": "No supplied field means no requested quantity change.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->update(validator([],$rules)->validated()); echo $item->qty;",
+      "id": "crud-update-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\necho validator([\"qty\"=>null],$rules)->fails() ? \"invalid\" : \"valid\";",
+      "answer": "invalid",
+      "lesson": "crud-update",
+      "topic": "Apply a validated partial edit",
+      "difficulty": "Moderate",
+      "explanation": "The submitted field must meet required.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\necho validator([\"qty\"=>null],$rules)->fails() ? \"invalid\" : \"valid\";",
+      "id": "crud-update-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->update($delta); echo $item->wasChanged(\"qty\") && !$item->wasChanged(\"name\") ? \"quantity only\" : \"review\";",
+      "answer": "quantity only",
+      "lesson": "crud-update",
+      "topic": "Apply a validated partial edit",
+      "difficulty": "Moderate",
+      "explanation": "Inspect both fields after the save.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->update($delta); echo $item->wasChanged(\"qty\") && !$item->wasChanged(\"name\") ? \"quantity only\" : \"review\";",
+      "id": "crud-update-7"
+    },
+    {
+      "prompt": "Apply a validated partial edit · Which ending gives 0?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();",
+      "answer": "$item->update($delta); echo $item->fresh()->qty;",
+      "lesson": "crud-update",
+      "topic": "Apply a validated partial edit",
+      "difficulty": "Hard",
+      "explanation": "fill alone does not persist the corrected quantity.",
+      "format": "choice",
+      "choices": [
+        "$item->update($delta); echo $item->fresh()->qty;",
+        "$item->fill($delta); echo $item->fresh()->qty;"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-update-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 0. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->____($delta); echo $item->fresh()->qty;",
+      "answer": "update",
+      "lesson": "crud-update",
+      "topic": "Apply a validated partial edit",
+      "difficulty": "Hard",
+      "explanation": "Persist the approved zero without treating it as missing.",
+      "format": "text",
+      "id": "crud-update-9"
+    },
+    {
+      "prompt": "Supply the missing token for output Tea. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$item=Good::where(\"owner\",1)->findOrFail(1);\n$rules=[\"qty\"=>[\"sometimes\",\"required\",\"integer\",\"min:0\"]];\n$delta=validator([\"qty\"=>0],$rules)->validated();\n$item->update($delta); echo $item->____()->name;",
+      "answer": "fresh",
+      "lesson": "crud-update",
+      "topic": "Apply a validated partial edit",
+      "difficulty": "Hard",
+      "explanation": "The omitted name remains unchanged.",
+      "format": "text",
+      "id": "crud-update-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "$item->update($delta); echo $item->fresh()->qty;",
+    "0"
+  ]
+}

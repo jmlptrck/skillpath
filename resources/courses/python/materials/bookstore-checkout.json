@@ -1,0 +1,258 @@
+{
+  "name": "bookstore-checkout",
+  "title": "Cebu bookstore loyalty outage",
+  "goal": "Check a ₱2,000 daily target and quantify card capture failures without deleting paid receipts.",
+  "fields": {
+    "receipt": "Unique till event",
+    "Customer_ID": "Verified loyalty ID when present",
+    "checkout": "card, guest or failed scan",
+    "php": "Settled sale in whole pesos"
+  },
+  "policy": "The cashier confirms eight different settled sales and no returns. Guests have no card obligation. Failed scans must be reviewed with the till owner. Card 008 made two distinct purchases. Never attribute a guest or outage receipt to that member.",
+  "output": "2210 1040\n2 5 210\n210 -960",
+  "question": "Which rows need recovery? What percent of attempted links failed? How much of the total is missing from the linked view, including guests?",
+  "decision": "The full ledger exceeds target by ₱210. The linked view omits ₱1,170 and would wrongly show a shortfall. Request recovery for B03 and B07. Two of five attempts failed, so 40% of expected links need checking. Keep the ₱960 guest subtotal outside member reporting.",
+  "challenge": "Compare the overall ID blank percentage with the failed-scan percentage and the percentage of eligible pesos affected. Explain why they differ.",
+  "explanation": "Read card codes as strings. Check receipt keys, known categories and agreement between checkout mode and observed IDs. Use dropna only to produce the linked subset. The review flag represents two failed scans. Count attempts separately and attach flags to every original receipt before comparing both views to target.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"bookstore-checkout.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\ndf = pd.read_csv(source, dtype={\"Customer_ID\":\"string\"})\nassert df[\"receipt\"].nunique() == len(df) == 8\nassert df[\"checkout\"].isin([\"card\",\"guest\",\"failed\"]).all()\nassert df[\"Customer_ID\"].notna().equals(df[\"checkout\"] == \"card\")\nlinked = df.dropna(subset=[\"Customer_ID\"])\nreview = df[\"checkout\"] == \"failed\"\nexpected = df[\"checkout\"] != \"guest\"\nprepared = [{**r, \"recover\": bool(flag)} for r, flag in zip(raw, review, strict=True)]\nprint(df[\"php\"].sum(), linked[\"php\"].sum())\nprint(review.sum(), expected.sum(), df.loc[review,\"php\"].sum())\nprint(df[\"php\"].sum()-2000, linked[\"php\"].sum()-2000)",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "receipt",
+        "Customer_ID",
+        "checkout",
+        "php"
+      ],
+      "types": [
+        "text",
+        "text",
+        "text",
+        "int"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "B01",
+            "008",
+            "card",
+            "230"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "B02",
+            "",
+            "guest",
+            "570"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "B03",
+            "",
+            "failed",
+            "120"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "B04",
+            "014",
+            "card",
+            "450"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "B05",
+            "",
+            "guest",
+            "280"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "B06",
+            "008",
+            "card",
+            "360"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 6,
+          "cells": [
+            "B07",
+            "",
+            "failed",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 7,
+          "cells": [
+            "B08",
+            "",
+            "guest",
+            "110"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "receipt",
+        "Customer_ID",
+        "checkout",
+        "php",
+        "recover"
+      ],
+      "types": [
+        "text",
+        "text",
+        "text",
+        "int",
+        "bool"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "B01",
+            "008",
+            "card",
+            "230",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "B02",
+            "",
+            "guest",
+            "570",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "B03",
+            "",
+            "failed",
+            "120",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "B04",
+            "014",
+            "card",
+            "450",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "B05",
+            "",
+            "guest",
+            "280",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "B06",
+            "008",
+            "card",
+            "360",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 6,
+          "cells": [
+            "B07",
+            "",
+            "failed",
+            "90",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 7,
+          "cells": [
+            "B08",
+            "",
+            "guest",
+            "110",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

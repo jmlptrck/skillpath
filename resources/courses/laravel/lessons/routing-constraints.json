@@ -1,0 +1,256 @@
+{
+  "slug": "routing-constraints",
+  "title": "Constrain route parameters",
+  "topic": "Constrain route parameters",
+  "language": "php",
+  "minutes": 45,
+  "requires": "routing-defaults",
+  "goal": "Distinguish a rejected URL from a missing database record.",
+  "intro": "An order lookup accepts numeric IDs, while a client sends letters.",
+  "discussion": "A route constraint limits which strings match before a handler is called. whereNumber accepts digit strings. It does not guarantee that an order exists, that the ID is positive or that the user has access. In this exercise catch the missing-route exception to make the failure visible in a terminal. A full Laravel HTTP kernel normally renders a missing route as a 404 response.",
+  "terms": "A constraint limits matches. A 404 describes a resource that could not be found.",
+  "analogy": "A ticket scanner checks the printed format before a clerk looks up the booking.",
+  "syntax": "Finish the helper. Call lookup with the proposed ID as text.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho $lookup(\"20\");",
+      "log": [
+        "order-20"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Restrict the order segment to digits.",
+        "Capture the router for this lookup.",
+        "Dispatch and read matching orders.",
+        "Translate the expected routing failure for this CLI demonstration.",
+        "Finish the helper. Call lookup with the proposed ID as text.",
+        "Digits reach the handler."
+      ],
+      "output": "order-20"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho $lookup(\"bad\");",
+      "log": [
+        "missing"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Restrict the order segment to digits.",
+        "Capture the router for this lookup.",
+        "Dispatch and read matching orders.",
+        "Translate the expected routing failure for this CLI demonstration.",
+        "Finish the helper. Call lookup with the proposed ID as text.",
+        "Letters fail the number constraint."
+      ],
+      "output": "missing"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Digits reach the handler.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho ____",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho $lookup(\"20\");",
+      "expected": "order-20",
+      "why": "Digits reach the handler.",
+      "hints": [
+        "A constraint limits matches. A 404 describes a resource that could not be found.",
+        "Digits reach the handler.",
+        "echo $loo…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Letters fail the number constraint."
+    },
+    "first": {
+      "problem": "Try an ID with a minus sign.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho $lookup(\"-1\");",
+      "expected": "missing",
+      "why": "A sign falls outside the digit pattern.",
+      "hints": [
+        "A constraint limits matches. A 404 describes a resource that could not be found.",
+        "A sign falls outside the digit pattern.",
+        "echo $loo…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Letters fail the number constraint."
+    },
+    "second": {
+      "problem": "Check whether leading zeros survive the constraint.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho $lookup(\"003\");",
+      "expected": "order-003",
+      "why": "The match does not convert the value.",
+      "hints": [
+        "A constraint limits matches. A 404 describes a resource that could not be found.",
+        "The match does not convert the value.",
+        "echo $look…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Letters fail the number constraint."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho $lookup(\"2O\");",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho $lookup(\"20\");",
+      "expected": "order-20",
+      "why": "The letter O resembles the digit zero but fails the match.",
+      "hints": [
+        "A constraint limits matches. A 404 describes a resource that could not be found.",
+        "The letter O resembles the digit zero but fails the match.",
+        "echo $loo…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Letters fail the number constraint."
+    },
+    "challenge": {
+      "problem": "Count accepted values among 12, A and zero.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho count(array_filter([\"12\",\"A\",\"0\"], fn ($id) => $lookup($id) !== \"missing\"));",
+      "expected": "2",
+      "why": "Zero and twelve match the pattern.",
+      "hints": [
+        "A constraint limits matches. A 404 describes a resource that could not be found.",
+        "Zero and twelve match the pattern.",
+        "echo count(array_filter([\"12\",\"A\",\"0\"], …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Letters fail the number constraint."
+    }
+  },
+  "tip": "The letter O resembles the digit zero but fails the match.",
+  "summary": "A route constraint limits which strings match before a handler is called. Digits reach the handler.",
+  "questions": [
+    {
+      "prompt": "Which helper restricts route values to digits?",
+      "answer": "whereNumber",
+      "lesson": "routing-constraints",
+      "topic": "Constrain route parameters",
+      "difficulty": "Easy",
+      "explanation": "Alpha limits letters.",
+      "format": "choice",
+      "choices": [
+        "whereNumber",
+        "whereAlpha"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-constraints-1"
+    },
+    {
+      "prompt": "Does whereNumber reject zero?",
+      "answer": "No",
+      "lesson": "routing-constraints",
+      "topic": "Constrain route parameters",
+      "difficulty": "Easy",
+      "explanation": "Zero is a digit.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-constraints-2"
+    },
+    {
+      "prompt": "When does a routing constraint apply?",
+      "answer": "Before the action",
+      "lesson": "routing-constraints",
+      "topic": "Constrain route parameters",
+      "difficulty": "Easy",
+      "explanation": "The router filters candidate routes.",
+      "format": "choice",
+      "choices": [
+        "Before the action",
+        "After the view renders"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-constraints-3"
+    },
+    {
+      "prompt": "Which status normally represents an unmatched path?",
+      "answer": "404",
+      "lesson": "routing-constraints",
+      "topic": "Constrain route parameters",
+      "difficulty": "Moderate",
+      "explanation": "No matching resource was found.",
+      "format": "choice",
+      "choices": [
+        "404",
+        "201"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-constraints-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho $lookup(\"-1\");",
+      "answer": "missing",
+      "lesson": "routing-constraints",
+      "topic": "Constrain route parameters",
+      "difficulty": "Moderate",
+      "explanation": "A sign falls outside the digit pattern.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho $lookup(\"-1\");",
+      "id": "routing-constraints-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho $lookup(\"003\");",
+      "answer": "order-003",
+      "lesson": "routing-constraints",
+      "topic": "Constrain route parameters",
+      "difficulty": "Moderate",
+      "explanation": "The match does not convert the value.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho $lookup(\"003\");",
+      "id": "routing-constraints-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho count(array_filter([\"12\",\"A\",\"0\"], fn ($id) => $lookup($id) !== \"missing\"));",
+      "answer": "2",
+      "lesson": "routing-constraints",
+      "topic": "Constrain route parameters",
+      "difficulty": "Moderate",
+      "explanation": "Zero and twelve match the pattern.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho count(array_filter([\"12\",\"A\",\"0\"], fn ($id) => $lookup($id) !== \"missing\"));",
+      "id": "routing-constraints-7"
+    },
+    {
+      "prompt": "Constrain route parameters · Which ending gives order-20?\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};",
+      "answer": "echo $lookup(\"20\");",
+      "lesson": "routing-constraints",
+      "topic": "Constrain route parameters",
+      "difficulty": "Hard",
+      "explanation": "The letter O resembles the digit zero but fails the match.",
+      "format": "choice",
+      "choices": [
+        "echo $lookup(\"20\");",
+        "echo $lookup(\"2O\");"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-constraints-8"
+    },
+    {
+      "prompt": "Supply the missing token for output order-20. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho $____(\"20\");",
+      "answer": "lookup",
+      "lesson": "routing-constraints",
+      "topic": "Constrain route parameters",
+      "difficulty": "Hard",
+      "explanation": "Digits reach the handler.",
+      "format": "text",
+      "id": "routing-constraints-9"
+    },
+    {
+      "prompt": "Supply the missing token for output missing. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/order/{id}\", fn ($id) => \"order-\" . $id)->whereNumber(\"id\");\n$lookup = function ($id) use ($router) {\n    try { return $router->dispatch(Request::create(\"/order/\" . $id))->getContent(); }\n    catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { return \"missing\"; }\n};\necho $lookup(\"____\");",
+      "answer": "bad",
+      "lesson": "routing-constraints",
+      "topic": "Constrain route parameters",
+      "difficulty": "Hard",
+      "explanation": "Letters fail the number constraint.",
+      "format": "text",
+      "id": "routing-constraints-10"
+    }
+  ],
+  "flow": [
+    "use Illuminate\\Http\\Request;",
+    "echo $lookup(\"20\");",
+    "order-20"
+  ]
+}

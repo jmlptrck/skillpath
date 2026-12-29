@@ -1,0 +1,372 @@
+{
+  "slug": "py-first-look",
+  "title": "Inspect the beginning, end and a repeatable sample",
+  "topic": "Inspect the beginning, end and a repeatable sample",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-sql-import",
+  "goal": "Choose a useful first inspection without assuming the preview represents the population.",
+  "intro": "A courier export is sorted by delivery time. The first records look complete, while a later batch comes from a different scanner. The operations team wants a quick check before analysis.",
+  "discussion": "head shows early rows and tail shows the end. Use them to find stray headers, totals or truncated batches. sample draws records and can reveal unexpected values between the ends. A fixed random_state helps a colleague reproduce an example. A small random sample cannot guarantee rare issues are absent. Check every row against explicit rules once you understand the fields.",
+  "analogy": "Reading the first page, last page and a few pages in the middle helps you understand a book without verifying every fact.",
+  "terms": "A preview is a subset for orientation. A seed fixes the random starting state. Sampling without replacement picks distinct positions.",
+  "syntax": "df.head(n) and df.tail(n) default to five rows. df.sample(n=2, random_state=7) draws two rows from the unchanged order. Keep original indexes while tracing a record.",
+  "dataframe": true,
+  "manual": "The input is ordered A, B, C, D. The first and last statuses are sent. The seeded middle inspection returns C then B and exposes a void. Count the full column to learn the actual void frequency.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "sample",
+    "tolist",
+    "head",
+    "pd.Series",
+    "tail",
+    "len"
+  ],
+  "decision": "Would a clean head and tail justify marking the file complete?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\",\"D\"],\"state\":[\"sent\",\"sent\",\"void\",\"sent\"]})\nafter = before.sample(n=2,random_state=7)\nprint(after[\"id\"].tolist())",
+      "output": "['C', 'B']",
+      "lines": [
+        "Load Pandas.",
+        "Create a sorted sequence of four events.",
+        "Draw two rows without replacement using the recorded seed.",
+        "Inspect the order of selected IDs."
+      ]
+    },
+    {
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\",\"D\"]})\nprint(df.head(1)[\"id\"].tolist(), df.tail(1)[\"id\"].tolist())",
+      "output": "['A'] ['D']",
+      "lines": [
+        "Import Pandas.",
+        "Keep the original order.",
+        "Take one row from each end and show its label."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What method shows the final rows?",
+      "id": "py-first-look-1",
+      "answer": "tail",
+      "explanation": "It reads the end of the current order.",
+      "topic": "Inspect the beginning, end and a repeatable sample",
+      "lesson": "py-first-look",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "What is the default row request for head()?",
+      "id": "py-first-look-2",
+      "answer": "5",
+      "explanation": "It returns up to five.",
+      "topic": "Inspect the beginning, end and a repeatable sample",
+      "lesson": "py-first-look",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "A preview can certify every row in a longer file.",
+      "id": "py-first-look-3",
+      "answer": "False",
+      "explanation": "Rows outside the preview remain unchecked.",
+      "topic": "Inspect the beginning, end and a repeatable sample",
+      "lesson": "py-first-look",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which arguments specify a repeatable sample of two?",
+      "id": "py-first-look-4",
+      "answer": "n=2 · random_state=7",
+      "explanation": "Set the size and a fixed seed.",
+      "topic": "Inspect the beginning, end and a repeatable sample",
+      "lesson": "py-first-look",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "n=2",
+        "random_state=7",
+        "replace=True alone"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "n=2",
+        "random_state=7"
+      ]
+    },
+    {
+      "prompt": "Which method gives random rows?",
+      "id": "py-first-look-5",
+      "answer": "sample",
+      "explanation": "It draws from eligible records.",
+      "topic": "Inspect the beginning, end and a repeatable sample",
+      "lesson": "py-first-look",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What does a default sample avoid?",
+      "id": "py-first-look-6",
+      "answer": "Repeated positions within a draw",
+      "explanation": "Sampling is without replacement by default.",
+      "topic": "Inspect the beginning, end and a repeatable sample",
+      "lesson": "py-first-look",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Repeated positions within a draw",
+        "Every unusual value"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "When does tail represent latest sales?",
+      "id": "py-first-look-7",
+      "answer": "When rows are in ascending date order",
+      "explanation": "Position depends on the source sort.",
+      "topic": "Inspect the beginning, end and a repeatable sample",
+      "lesson": "py-first-look",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "When rows are in ascending date order",
+        "Always"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What risk follows looking at the first ten entries of a store-sorted file?",
+      "id": "py-first-look-8",
+      "answer": "One store may dominate",
+      "explanation": "Nearby rows can share the same branch.",
+      "topic": "Inspect the beginning, end and a repeatable sample",
+      "lesson": "py-first-look",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "One store may dominate",
+        "The preview must be random"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Can the same seed select different IDs after reordering input?",
+      "id": "py-first-look-9",
+      "answer": "Yes",
+      "explanation": "The positions can now represent different records.",
+      "topic": "Inspect the beginning, end and a repeatable sample",
+      "lesson": "py-first-look",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-first-look-trace-first",
+      "lesson": "py-first-look",
+      "topic": "Inspect the beginning, end and a repeatable sample",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(pd.DataFrame({\"x\":[4,6,8]}).head(2)[\"x\"].tolist())",
+      "source": "import pandas as pd\nprint(pd.DataFrame({\"x\":[4,6,8]}).head(2)[\"x\"].tolist())",
+      "answer": "[4, 6]",
+      "explanation": "head preserves input order."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Choose a useful first inspection without assuming the preview represents the population.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\",\"D\"],\"state\":[\"sent\",\"sent\",\"void\",\"sent\"]})\nafter = before.sample(n=2,random_state=7)\nprint(____)",
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\",\"D\"],\"state\":[\"sent\",\"sent\",\"void\",\"sent\"]})\nafter = before.sample(n=2,random_state=7)\nprint(after[\"id\"].tolist())",
+      "result": "['C', 'B']",
+      "why": "Inspect the order of selected IDs.",
+      "expected": "Compare with ['C', 'B']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.head(n) and df.tail(n) default to five rows. df.sample(n=2, random_state=7) draws two rows from the unchanged order. Keep original indexes while tracing a record.",
+      "hints": [
+        "A preview is a subset for orientation. A seed fixes the random starting state. Sampling without replacement picks distinct positions.",
+        "Use sample() and check the inputs against the formula.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\",\"D\"],\"state\":[\"sent\",\"sent\",\"void\",\"sent\"]})\nafter = before.____(n=2,random_state=7)\nprint(after[\"id\"].tolist())"
+      ]
+    },
+    "first": {
+      "problem": "Show the first two values from a column containing 4, 6 and 8.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.DataFrame({\"x\":[4,6,8]}).head(2)[\"x\"].tolist())",
+      "result": "[4, 6]",
+      "why": "head preserves input order.",
+      "expected": "Compare with [4, 6]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.head(n) and df.tail(n) default to five rows. df.sample(n=2, random_state=7) draws two rows from the unchanged order. Keep original indexes while tracing a record.",
+      "hints": [
+        "head preserves input order.",
+        "Use head() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.DataFrame({\"x\":[4,6,8]}).____(2)[\"x\"].tolist())"
+      ]
+    },
+    "second": {
+      "problem": "Return the last product in a Series of Rice, Salt and Tea.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([\"Rice\",\"Salt\",\"Tea\"]).tail(1).tolist())",
+      "result": "['Tea']",
+      "why": "Use the end of the current order.",
+      "expected": "Compare with ['Tea']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.head(n) and df.tail(n) default to five rows. df.sample(n=2, random_state=7) draws two rows from the unchanged order. Keep original indexes while tracing a record.",
+      "hints": [
+        "Use the end of the current order.",
+        "Use tail() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([\"Rice\",\"Salt\",\"Tea\"]).____(1).tolist())"
+      ]
+    },
+    "third": {
+      "problem": "Count data rows in an empty preview of a three-row table.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(len(pd.DataFrame({\"a\":[1,2,3]}).head(0)))",
+      "result": "0",
+      "why": "The schema remains even when no rows are requested.",
+      "expected": "Compare with 0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.head(n) and df.tail(n) default to five rows. df.sample(n=2, random_state=7) draws two rows from the unchanged order. Keep original indexes while tracing a record.",
+      "hints": [
+        "The schema remains even when no rows are requested.",
+        "Use head() and check the inputs against the formula.",
+        "import pandas as pd\nprint(len(pd.DataFrame({\"a\":[1,2,3]}).____(0)))"
+      ]
+    },
+    "challenge": {
+      "problem": "Take a sample equal to half of four rows and show its length.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(len(pd.Series([1,2,3,4]).sample(frac=0.5,random_state=3)))",
+      "result": "2",
+      "why": "A fraction can express a proportion of the file.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.head(n) and df.tail(n) default to five rows. df.sample(n=2, random_state=7) draws two rows from the unchanged order. Keep original indexes while tracing a record.",
+      "hints": [
+        "A fraction can express a proportion of the file.",
+        "Use sample() and check the inputs against the formula.",
+        "import pandas as pd\nprint(len(pd.Series([1,2,3,4]).____(frac=0.5,random_state=3)))"
+      ]
+    },
+    "debug": {
+      "problem": "Inspect the last record in 2, 5, 8. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nprint(pd.Series([2,5,8]).head(1).tolist())",
+      "solution": "import pandas as pd\nprint(pd.Series([2,5,8]).tail(1).tolist())",
+      "result": "[8]",
+      "why": "head selects the opposite end.",
+      "expected": "Observed [2]. Expected [8]. Explain the difference.",
+      "alternative": "Check one source row by hand. df.head(n) and df.tail(n) default to five rows. df.sample(n=2, random_state=7) draws two rows from the unchanged order. Keep original indexes while tracing a record.",
+      "hints": [
+        "df.head(n) and df.tail(n) default to five rows. df.sample(n=2, random_state=7) draws two rows from the unchanged order. Keep original indexes while tracing a record.",
+        "Use tail() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([2,5,8]).____(1).tolist())"
+      ]
+    },
+    "business": {
+      "problem": "Would a clean head and tail justify marking the file complete? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\ndf = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\",\"D\"]})\nprint(df.head(1)[\"id\"].tolist(), df.tail(1)[\"id\"].tolist())",
+      "result": "['A'] ['D']",
+      "why": "No. The ends miss the void and cannot establish quality. Test required fields and status values on the full export.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. df.head(n) and df.tail(n) default to five rows. df.sample(n=2, random_state=7) draws two rows from the unchanged order. Keep original indexes while tracing a record.",
+      "hints": [
+        "A preview is a subset for orientation. A seed fixes the random starting state. Sampling without replacement picks distinct positions.",
+        "Use head() and check the inputs against the formula.",
+        "import pandas as pd\ndf = pd.DataFrame({\"id\":[\"A\",\"B\",\"C\",\"D\"]})\nprint(df.____(1)[\"id\"].tolist(), df.tail(1)[\"id\"].tolist())"
+      ]
+    }
+  },
+  "summary": "No. The ends miss the void and cannot establish quality. Test required fields and status values on the full export.",
+  "tip": "head selects the opposite end.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "id",
+        "state"
+      ],
+      "types": [
+        "object",
+        "object"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "void"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "id",
+        "state"
+      ],
+      "types": [
+        "object",
+        "object"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "void"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "sent"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

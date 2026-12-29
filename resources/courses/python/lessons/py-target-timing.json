@@ -1,0 +1,369 @@
+{
+  "slug": "py-target-timing",
+  "title": "Choose a target and time-safe explanatory variables",
+  "topic": "Choose a target and time-safe explanatory variables",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-variable-kinds",
+  "goal": "Define a measurable outcome and separate potential predictors from identifiers and later information.",
+  "intro": "A telecom retention team wants to call subscribers on June 1 who may leave by June 30. A historical export includes May usage, a June closure reason and an account number.",
+  "discussion": "State who is eligible, the moment of decision and the outcome window. In a predictive study the dependent variable is the target you want to estimate. Independent variables are candidate inputs. The name does not guarantee statistical independence or causality. Use only information available when you would act. Verify the system’s posting time as well as the event date. Keep IDs for linking and validation. A closure reason recorded after departure gives the answer away.",
+  "analogy": "Predicting a match from the team sheet is possible before kickoff. Including the final score makes a rehearsal look perfect.",
+  "terms": "Leakage occurs when information unavailable at decision time enters model inputs. A feature is a measurable input. A target is the later outcome of interest.",
+  "syntax": "df[[\"may_calls\"]] selects a table of inputs. df[\"left_june\"] selects a separate target Series. Compare each column’s availability with the prediction cutoff.",
+  "dataframe": true,
+  "manual": "One of two eligible customers leaves in June. That is 1 ÷ 2 or 50% of this tiny historical example. It cannot establish a reliable future rate.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "tolist",
+    "sum",
+    "pd.Series",
+    "notna",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Should closure reason enter the June 1 call list model?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_calls\":[3,0],\"left_june\":[1,0],\"closure\":[\"price\",None]})\nafter=before[[\"may_calls\"]].copy()\nprint(after.columns.tolist(),before[\"left_june\"].sum())",
+      "output": "['may_calls'] 1",
+      "lines": [
+        "Import Pandas.",
+        "Create two historic accounts including future outcomes.",
+        "Keep only confirmed pre-decision measures for potential predictors.",
+        "Show the selected feature and count actual departures separately."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nd=pd.DataFrame({\"field\":[\"may_calls\",\"closure\"],\"days_after_cutoff\":[-1,7]})\nprint(d.loc[d[\"days_after_cutoff\"]<=0,\"field\"].tolist())",
+      "output": "['may_calls']",
+      "lines": [
+        "Load Pandas.",
+        "Record posting dates relative to the call decision.",
+        "Select field names available on or before the cutoff."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What is being predicted in the retention example?",
+      "id": "py-target-timing-1",
+      "answer": "June departure",
+      "explanation": "The later event is the outcome.",
+      "topic": "Choose a target and time-safe explanatory variables",
+      "lesson": "py-target-timing",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "June departure",
+        "Account code"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which variable is another name for the target?",
+      "id": "py-target-timing-2",
+      "answer": "Dependent",
+      "explanation": "The model estimates this quantity.",
+      "topic": "Choose a target and time-safe explanatory variables",
+      "lesson": "py-target-timing",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Dependent",
+        "Independent"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "An independent variable necessarily causes the outcome.",
+      "id": "py-target-timing-3",
+      "answer": "False",
+      "explanation": "Predictive relationships need no causal interpretation.",
+      "topic": "Choose a target and time-safe explanatory variables",
+      "lesson": "py-target-timing",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What two timing details define a future purchase target?",
+      "id": "py-target-timing-4",
+      "answer": "Decision date · Outcome window",
+      "explanation": "The decision date separates available features from future observations. The window specifies how far forward to look.",
+      "topic": "Choose a target and time-safe explanatory variables",
+      "lesson": "py-target-timing",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Decision date",
+        "Outcome window",
+        "Date the analyst exports the finished report"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Decision date",
+        "Outcome window"
+      ]
+    },
+    {
+      "prompt": "Which field leaks a completed departure?",
+      "id": "py-target-timing-5",
+      "answer": "Closure reason",
+      "explanation": "The reason is entered after the event.",
+      "topic": "Choose a target and time-safe explanatory variables",
+      "lesson": "py-target-timing",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Closure reason",
+        "May usage posted on time"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "One of two historical accounts closed during the observation window. What fraction departed? Enter a decimal.",
+      "id": "py-target-timing-6",
+      "answer": "0.5",
+      "explanation": "One departure divided by two eligible accounts is 0.5. This tiny group gives little evidence about future risk.",
+      "topic": "Choose a target and time-safe explanatory variables",
+      "lesson": "py-target-timing",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Why keep the account key separately?",
+      "id": "py-target-timing-7",
+      "answer": "Link predictions to the correct account",
+      "explanation": "It supports operational matching.",
+      "topic": "Choose a target and time-safe explanatory variables",
+      "lesson": "py-target-timing",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Link predictions to the correct account",
+        "Rank loyalty numerically"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "An April invoice was first posted June 4. Is it usable on June 1?",
+      "id": "py-target-timing-8",
+      "answer": "No",
+      "explanation": "Posting time controls availability.",
+      "topic": "Choose a target and time-safe explanatory variables",
+      "lesson": "py-target-timing",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A customer has only five days of follow-up in a 30-day study. How should a departure-free label be treated?",
+      "id": "py-target-timing-9",
+      "answer": "Unresolved",
+      "explanation": "The observation window is incomplete.",
+      "topic": "Choose a target and time-safe explanatory variables",
+      "lesson": "py-target-timing",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Unresolved",
+        "Confirmed retained"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-target-timing-trace-first",
+      "lesson": "py-target-timing",
+      "topic": "Choose a target and time-safe explanatory variables",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(pd.Series([0,1,0,1]).sum())",
+      "source": "import pandas as pd\nprint(pd.Series([0,1,0,1]).sum())",
+      "answer": "2",
+      "explanation": "Each confirmed departure contributes one."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Define a measurable outcome and separate potential predictors from identifiers and later information.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_calls\":[3,0],\"left_june\":[1,0],\"closure\":[\"price\",None]})\nafter=before[[\"may_calls\"]].copy()\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_calls\":[3,0],\"left_june\":[1,0],\"closure\":[\"price\",None]})\nafter=before[[\"may_calls\"]].copy()\nprint(after.columns.tolist(),before[\"left_june\"].sum())",
+      "result": "['may_calls'] 1",
+      "why": "Show the selected feature and count actual departures separately.",
+      "expected": "Compare with ['may_calls'] 1. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df[[\"may_calls\"]] selects a table of inputs. df[\"left_june\"] selects a separate target Series. Compare each column’s availability with the prediction cutoff.",
+      "hints": [
+        "Leakage occurs when information unavailable at decision time enters model inputs. A feature is a measurable input. A target is the later outcome of interest.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"id\":[\"C1\",\"C2\"],\"may_calls\":[3,0],\"left_june\":[1,0],\"closure\":[\"price\",None]})\nafter=before[[\"may_calls\"]].____()\nprint(after.columns.tolist(),before[\"left_june\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "Print the departure count from labels 0,1,0,1.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([0,1,0,1]).sum())",
+      "result": "2",
+      "why": "Each confirmed departure contributes one.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df[[\"may_calls\"]] selects a table of inputs. df[\"left_june\"] selects a separate target Series. Compare each column’s availability with the prediction cutoff.",
+      "hints": [
+        "Each confirmed departure contributes one.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\nprint(____([0,1,0,1]).sum())"
+      ]
+    },
+    "second": {
+      "problem": "From fields id, visits and outcome display a feature list containing only visits.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame(columns=[\"id\",\"visits\",\"outcome\"])\nprint(d[[\"visits\"]].columns.tolist())",
+      "result": "['visits']",
+      "why": "A feature list explicitly keeps eligible inputs.",
+      "expected": "Compare with ['visits']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df[[\"may_calls\"]] selects a table of inputs. df[\"left_june\"] selects a separate target Series. Compare each column’s availability with the prediction cutoff.",
+      "hints": [
+        "A feature list explicitly keeps eligible inputs.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\nd=____(columns=[\"id\",\"visits\",\"outcome\"])\nprint(d[[\"visits\"]].columns.tolist())"
+      ]
+    },
+    "third": {
+      "problem": "Identify late postings in offsets -2,0,3 where day zero is fully available.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint((pd.Series([-2,0,3])>0).tolist())",
+      "result": "[False, False, True]",
+      "why": "Positive offsets occur after the cutoff.",
+      "expected": "Compare with [False, False, True]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df[[\"may_calls\"]] selects a table of inputs. df[\"left_june\"] selects a separate target Series. Compare each column’s availability with the prediction cutoff.",
+      "hints": [
+        "Positive offsets occur after the cutoff.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\nprint((____([-2,0,3])>0).tolist())"
+      ]
+    },
+    "challenge": {
+      "problem": "For outcomes 1,0 and unknown, compute the departure share among fully observed outcomes only.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([1,0,None])\nprint(s.sum()/s.notna().sum())",
+      "result": "0.5",
+      "why": "Only two outcomes have matured. Report the unknown case separately.",
+      "expected": "Compare with 0.5. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df[[\"may_calls\"]] selects a table of inputs. df[\"left_june\"] selects a separate target Series. Compare each column’s availability with the prediction cutoff.",
+      "hints": [
+        "Only two outcomes have matured. Report the unknown case separately.",
+        "Use notna() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([1,0,None])\nprint(s.sum()/s.____().sum())"
+      ]
+    },
+    "debug": {
+      "problem": "Select an input known before renewal from historic balance and renewed. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nd=pd.DataFrame({\"balance\":[20],\"renewed\":[1]})\nprint(d[[\"renewed\"]].columns.tolist())",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"balance\":[20],\"renewed\":[1]})\nprint(d[[\"balance\"]].columns.tolist())",
+      "result": "['balance']",
+      "why": "The historical label directly discloses the outcome.",
+      "expected": "Observed ['renewed']. Expected ['balance']. Explain the difference.",
+      "alternative": "Check one source row by hand. df[[\"may_calls\"]] selects a table of inputs. df[\"left_june\"] selects a separate target Series. Compare each column’s availability with the prediction cutoff.",
+      "hints": [
+        "df[[\"may_calls\"]] selects a table of inputs. df[\"left_june\"] selects a separate target Series. Compare each column’s availability with the prediction cutoff.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\nd=____({\"balance\":[20],\"renewed\":[1]})\nprint(d[[\"balance\"]].columns.tolist())"
+      ]
+    },
+    "business": {
+      "problem": "Should closure reason enter the June 1 call list model? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"field\":[\"may_calls\",\"closure\"],\"days_after_cutoff\":[-1,7]})\nprint(d.loc[d[\"days_after_cutoff\"]<=0,\"field\"].tolist())",
+      "result": "['may_calls']",
+      "why": "Exclude later closure details. Verify that May calls were posted by June 1 and retain the account key separately for contacting subscribers.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. df[[\"may_calls\"]] selects a table of inputs. df[\"left_june\"] selects a separate target Series. Compare each column’s availability with the prediction cutoff.",
+      "hints": [
+        "Leakage occurs when information unavailable at decision time enters model inputs. A feature is a measurable input. A target is the later outcome of interest.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\nd=____({\"field\":[\"may_calls\",\"closure\"],\"days_after_cutoff\":[-1,7]})\nprint(d.loc[d[\"days_after_cutoff\"]<=0,\"field\"].tolist())"
+      ]
+    }
+  },
+  "summary": "Exclude later closure details. Verify that May calls were posted by June 1 and retain the account key separately for contacting subscribers.",
+  "tip": "The historical label directly discloses the outcome.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "id",
+        "may_calls",
+        "left_june",
+        "closure"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "object"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "C1",
+            "3",
+            "1",
+            "price"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "C2",
+            "0",
+            "0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "may_calls"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "3"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

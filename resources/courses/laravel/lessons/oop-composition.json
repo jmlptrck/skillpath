@@ -1,0 +1,254 @@
+{
+  "slug": "oop-composition",
+  "title": "Compose a checkout from smaller objects",
+  "topic": "Compose a checkout from smaller objects",
+  "language": "php",
+  "minutes": 45,
+  "requires": "oop-visibility",
+  "goal": "Pass a fee calculator to a checkout.",
+  "intro": "Delivery charges appear in three checkout screens and one screen still charges the old fee.",
+  "discussion": "Composition lets one object use another to perform part of its work. Supply a Fee when building Checkout so the caller can configure it in one place. Constructor injection makes the dependency visible. Passing a mutable collaborator means a later price change can affect existing checkouts. Freeze historical amounts separately.",
+  "terms": "A dependency performs work for another object. Injection supplies it from outside.",
+  "analogy": "A shop uses a courier service without becoming a courier itself.",
+  "syntax": "Construct the dependency first, then pass it to the object that uses it.",
+  "examples": [
+    {
+      "code": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\necho $sale->due(80);",
+      "log": [
+        "100"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Create a configurable fee in whole pesos.",
+        "Begin the coordinating object.",
+        "Require a Fee object and keep it inside the checkout.",
+        "Follow two arrows to read the supplied rate.",
+        "Close the checkout.",
+        "Construct the dependency first, then pass it to the object that uses it.",
+        "Add the twenty-peso fee once."
+      ],
+      "output": "100"
+    },
+    {
+      "code": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\n$fee->rate = 15; echo $sale->due(80);",
+      "log": [
+        "95"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Create a configurable fee in whole pesos.",
+        "Begin the coordinating object.",
+        "Require a Fee object and keep it inside the checkout.",
+        "Follow two arrows to read the supplied rate.",
+        "Close the checkout.",
+        "Construct the dependency first, then pass it to the object that uses it.",
+        "The checkout sees the changed collaborator."
+      ],
+      "output": "95"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Add the twenty-peso fee once.",
+      "starter": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\necho ____",
+      "solution": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\necho $sale->due(80);",
+      "expected": "100",
+      "why": "Add the twenty-peso fee once.",
+      "hints": [
+        "A dependency performs work for another object. Injection supplies it from outside.",
+        "Add the twenty-peso fee once.",
+        "echo $sale…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The checkout sees the changed collaborator."
+    },
+    "first": {
+      "problem": "Build a pickup checkout with no fee and charge 75.",
+      "starter": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\n",
+      "solution": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\n$pick = new Checkout(new Fee(0)); echo $pick->due(75);",
+      "expected": "75",
+      "why": "Supply a zero-rate dependency.",
+      "hints": [
+        "A dependency performs work for another object. Injection supplies it from outside.",
+        "Supply a zero-rate dependency.",
+        "$pick = new Checkout(new Fe…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The checkout sees the changed collaborator."
+    },
+    "second": {
+      "problem": "Price two separate orders of 10 and 15 including delivery on each.",
+      "starter": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\n",
+      "solution": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\necho $sale->due(10) + $sale->due(15);",
+      "expected": "65",
+      "why": "Each checkout calculation adds its own charge.",
+      "hints": [
+        "A dependency performs work for another object. Injection supplies it from outside.",
+        "Each checkout calculation adds its own charge.",
+        "echo $sale->due(10…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The checkout sees the changed collaborator."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\necho $sale->due(80) + $fee->rate;",
+      "solution": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\necho $sale->due(80);",
+      "expected": "100",
+      "why": "The due method already includes the fee.",
+      "hints": [
+        "A dependency performs work for another object. Injection supplies it from outside.",
+        "The due method already includes the fee.",
+        "echo $sale…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The checkout sees the changed collaborator."
+    },
+    "challenge": {
+      "problem": "Capture a total on 30 pesos, raise the rate to 40 and show the increase on a new quote.",
+      "starter": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\n",
+      "solution": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\n$old = $sale->due(30); $fee->rate = 40; echo $sale->due(30) - $old;",
+      "expected": "20",
+      "why": "The earlier integer retains its value.",
+      "hints": [
+        "A dependency performs work for another object. Injection supplies it from outside.",
+        "The earlier integer retains its value.",
+        "$old = $sale->due(30); $fee->rate…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The checkout sees the changed collaborator."
+    }
+  },
+  "tip": "The due method already includes the fee.",
+  "summary": "Composition lets one object use another to perform part of its work. Add the twenty-peso fee once.",
+  "questions": [
+    {
+      "prompt": "Which object does Checkout require?",
+      "answer": "Fee",
+      "lesson": "oop-composition",
+      "topic": "Compose a checkout from smaller objects",
+      "difficulty": "Easy",
+      "explanation": "Its constructor declares the dependency.",
+      "format": "choice",
+      "choices": [
+        "Fee",
+        "Checkout"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-composition-1"
+    },
+    {
+      "prompt": "What relationship does a checkout using a fee illustrate?",
+      "answer": "Composition",
+      "lesson": "oop-composition",
+      "topic": "Compose a checkout from smaller objects",
+      "difficulty": "Easy",
+      "explanation": "One object uses another.",
+      "format": "choice",
+      "choices": [
+        "Composition",
+        "Inheritance"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-composition-2"
+    },
+    {
+      "prompt": "Does private Fee freeze the original fee object?",
+      "answer": "No",
+      "lesson": "oop-composition",
+      "topic": "Compose a checkout from smaller objects",
+      "difficulty": "Easy",
+      "explanation": "Other holders may change its public rate.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-composition-3"
+    },
+    {
+      "prompt": "What is the type returned by due?",
+      "answer": "int",
+      "lesson": "oop-composition",
+      "topic": "Compose a checkout from smaller objects",
+      "difficulty": "Moderate",
+      "explanation": "The method returns a monetary amount.",
+      "format": "choice",
+      "choices": [
+        "int",
+        "Fee"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-composition-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\n$pick = new Checkout(new Fee(0)); echo $pick->due(75);",
+      "answer": "75",
+      "lesson": "oop-composition",
+      "topic": "Compose a checkout from smaller objects",
+      "difficulty": "Moderate",
+      "explanation": "Supply a zero-rate dependency.",
+      "format": "text",
+      "source": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\n$pick = new Checkout(new Fee(0)); echo $pick->due(75);",
+      "id": "oop-composition-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\necho $sale->due(10) + $sale->due(15);",
+      "answer": "65",
+      "lesson": "oop-composition",
+      "topic": "Compose a checkout from smaller objects",
+      "difficulty": "Moderate",
+      "explanation": "Each checkout calculation adds its own charge.",
+      "format": "text",
+      "source": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\necho $sale->due(10) + $sale->due(15);",
+      "id": "oop-composition-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\n$old = $sale->due(30); $fee->rate = 40; echo $sale->due(30) - $old;",
+      "answer": "20",
+      "lesson": "oop-composition",
+      "topic": "Compose a checkout from smaller objects",
+      "difficulty": "Moderate",
+      "explanation": "The earlier integer retains its value.",
+      "format": "text",
+      "source": "<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\n$old = $sale->due(30); $fee->rate = 40; echo $sale->due(30) - $old;",
+      "id": "oop-composition-7"
+    },
+    {
+      "prompt": "Compose a checkout from smaller objects · Which ending gives 100?\n<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);",
+      "answer": "echo $sale->due(80);",
+      "lesson": "oop-composition",
+      "topic": "Compose a checkout from smaller objects",
+      "difficulty": "Hard",
+      "explanation": "The due method already includes the fee.",
+      "format": "choice",
+      "choices": [
+        "echo $sale->due(80);",
+        "echo $sale->due(80) + $fee->rate;"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "oop-composition-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 100. Keep the spelling used in the first worked example.\n<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\necho $sale->____(80);",
+      "answer": "due",
+      "lesson": "oop-composition",
+      "topic": "Compose a checkout from smaller objects",
+      "difficulty": "Hard",
+      "explanation": "Add the twenty-peso fee once.",
+      "format": "text",
+      "id": "oop-composition-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 95. Keep the spelling used in the second worked example.\n<?php\nclass Fee { public function __construct(public int $rate) {} }\nclass Checkout {\n    public function __construct(private Fee $fee) {}\n    public function due(int $goods): int { return $goods + $this->fee->rate; }\n}\n$fee = new Fee(20); $sale = new Checkout($fee);\n$fee->____ = 15; echo $sale->due(80);",
+      "answer": "rate",
+      "lesson": "oop-composition",
+      "topic": "Compose a checkout from smaller objects",
+      "difficulty": "Hard",
+      "explanation": "The checkout sees the changed collaborator.",
+      "format": "text",
+      "id": "oop-composition-10"
+    }
+  ],
+  "flow": [
+    "class Fee",
+    "echo $sale->due(80);",
+    "100"
+  ]
+}

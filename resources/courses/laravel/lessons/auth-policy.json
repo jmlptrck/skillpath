@@ -1,0 +1,258 @@
+{
+  "slug": "auth-policy",
+  "title": "Authorize edits to an individual record",
+  "topic": "Authorize edits to an individual record",
+  "language": "php",
+  "minutes": 45,
+  "requires": "auth-abilities",
+  "goal": "Use a policy to compare actor and owner.",
+  "intro": "A clerk may correct personal drafts but cannot change another clerk’s drafts.",
+  "discussion": "Policies group related actions for a resource. The method accepts an actor and a record. Laravel can discover conventionally named policies, or register a mapping explicitly. This exercise uses a small object instead of a persisted record. Resolve ownership from stored data, never from a field submitted as part of an edit. Decide how to handle missing or archived records separately.",
+  "terms": "A policy class groups permissions. Ownership is a relationship between the actor and a specific object.",
+  "analogy": "A ticket refund requires matching the receipt to the actual purchaser.",
+  "syntax": "Build both sides of the ownership boundary.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho $gate->allows(\"update\",$mine) ? \"edit\" : \"read\";",
+      "log": [
+        "edit"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use an in-memory test identity. No real account is created.",
+        "Load the installed framework in the isolated practice process.",
+        "Start with a fictional clerk in team two.",
+        "Give the isolated gate a trusted test identity resolver.",
+        "Represent a stored draft with a fixed owner in this test.",
+        "Only allow the authenticated owner to update the draft.",
+        "Connect the resource to its policy.",
+        "Build both sides of the ownership boundary.",
+        "The clerk owns draft seven."
+      ],
+      "output": "edit"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho $gate->denies(\"update\",$other) ? \"denied\" : \"allowed\";",
+      "log": [
+        "denied"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use an in-memory test identity. No real account is created.",
+        "Load the installed framework in the isolated practice process.",
+        "Start with a fictional clerk in team two.",
+        "Give the isolated gate a trusted test identity resolver.",
+        "Represent a stored draft with a fixed owner in this test.",
+        "Only allow the authenticated owner to update the draft.",
+        "Connect the resource to its policy.",
+        "Build both sides of the ownership boundary.",
+        "A different owner fails the check."
+      ],
+      "output": "denied"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. The clerk owns draft seven.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho $gate->allows(\"update\",$mine) ? \"edit\" : ____",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho $gate->allows(\"update\",$mine) ? \"edit\" : \"read\";",
+      "expected": "edit",
+      "why": "The clerk owns draft seven.",
+      "hints": [
+        "A policy class groups permissions. Ownership is a relationship between the actor and a specific object.",
+        "The clerk owns draft seven.",
+        "echo $gate->allows(\"update…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A different owner fails the check."
+    },
+    "first": {
+      "problem": "Print the class of the registered draft policy.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho class_basename($gate->getPolicyFor($mine));",
+      "expected": "DraftPolicy",
+      "why": "Resolve the policy from the resource.",
+      "hints": [
+        "A policy class groups permissions. Ownership is a relationship between the actor and a specific object.",
+        "Resolve the policy from the resource.",
+        "echo class_basename($gat…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A different owner fails the check."
+    },
+    "second": {
+      "problem": "Count editable drafts among the two.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho count(array_filter([$mine,$other],fn ($d)=>$gate->allows(\"update\",$d)));",
+      "expected": "1",
+      "why": "Evaluate the policy for each draft.",
+      "hints": [
+        "A policy class groups permissions. Ownership is a relationship between the actor and a specific object.",
+        "Evaluate the policy for each draft.",
+        "echo count(array_filter([$mine,$other]…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A different owner fails the check."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho $gate->allows(\"update\",$mine) ? \"edit\" : \"deny\";",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho $gate->allows(\"update\",$other) ? \"edit\" : \"deny\";",
+      "expected": "deny",
+      "why": "Check the resource actually requested rather than another permitted object.",
+      "hints": [
+        "A policy class groups permissions. Ownership is a relationship between the actor and a specific object.",
+        "Check the resource actually requested rather than another permitted object.",
+        "echo $gate->allows(\"update\"…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A different owner fails the check."
+    },
+    "challenge": {
+      "problem": "Use owner eight and print the outcome for the second draft.",
+      "starter": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\n",
+      "solution": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\n$eight=new GenericUser([\"id\"=>8]); echo $gate->forUser($eight)->allows(\"update\",$other) ? \"owner\" : \"denied\";",
+      "expected": "owner",
+      "why": "The same resource yields a different decision for its true owner.",
+      "hints": [
+        "A policy class groups permissions. Ownership is a relationship between the actor and a specific object.",
+        "The same resource yields a different decision for its true owner.",
+        "$eight=new GenericUser([\"id\"=>8]); echo $gate->forUser…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A different owner fails the check."
+    }
+  },
+  "tip": "Check the resource actually requested rather than another permitted object.",
+  "summary": "Policies group related actions for a resource. The clerk owns draft seven.",
+  "questions": [
+    {
+      "prompt": "What groups actions for one resource type?",
+      "answer": "Policy",
+      "lesson": "auth-policy",
+      "topic": "Authorize edits to an individual record",
+      "difficulty": "Easy",
+      "explanation": "A policy describes permissions.",
+      "format": "choice",
+      "choices": [
+        "Policy",
+        "Migration"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-policy-1"
+    },
+    {
+      "prompt": "Which method links the practice type and policy?",
+      "answer": "policy",
+      "lesson": "auth-policy",
+      "topic": "Authorize edits to an individual record",
+      "difficulty": "Easy",
+      "explanation": "The mapping directs authorization.",
+      "format": "choice",
+      "choices": [
+        "policy",
+        "bindView"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-policy-2"
+    },
+    {
+      "prompt": "What follows the actor in this policy method?",
+      "answer": "Draft object",
+      "lesson": "auth-policy",
+      "topic": "Authorize edits to an individual record",
+      "difficulty": "Easy",
+      "explanation": "The action concerns one draft.",
+      "format": "choice",
+      "choices": [
+        "Draft object",
+        "Route collection"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-policy-3"
+    },
+    {
+      "prompt": "Is ownership supplied by the edit form trustworthy?",
+      "answer": "No",
+      "lesson": "auth-policy",
+      "topic": "Authorize edits to an individual record",
+      "difficulty": "Moderate",
+      "explanation": "Use the persisted owner.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-policy-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho class_basename($gate->getPolicyFor($mine));",
+      "answer": "DraftPolicy",
+      "lesson": "auth-policy",
+      "topic": "Authorize edits to an individual record",
+      "difficulty": "Moderate",
+      "explanation": "Resolve the policy from the resource.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho class_basename($gate->getPolicyFor($mine));",
+      "id": "auth-policy-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho count(array_filter([$mine,$other],fn ($d)=>$gate->allows(\"update\",$d)));",
+      "answer": "1",
+      "lesson": "auth-policy",
+      "topic": "Authorize edits to an individual record",
+      "difficulty": "Moderate",
+      "explanation": "Evaluate the policy for each draft.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho count(array_filter([$mine,$other],fn ($d)=>$gate->allows(\"update\",$d)));",
+      "id": "auth-policy-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\n$eight=new GenericUser([\"id\"=>8]); echo $gate->forUser($eight)->allows(\"update\",$other) ? \"owner\" : \"denied\";",
+      "answer": "owner",
+      "lesson": "auth-policy",
+      "topic": "Authorize edits to an individual record",
+      "difficulty": "Moderate",
+      "explanation": "The same resource yields a different decision for its true owner.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\n$eight=new GenericUser([\"id\"=>8]); echo $gate->forUser($eight)->allows(\"update\",$other) ? \"owner\" : \"denied\";",
+      "id": "auth-policy-7"
+    },
+    {
+      "prompt": "Authorize edits to an individual record · Which ending gives deny?\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);",
+      "answer": "echo $gate->allows(\"update\",$other) ? \"edit\" : \"deny\";",
+      "lesson": "auth-policy",
+      "topic": "Authorize edits to an individual record",
+      "difficulty": "Hard",
+      "explanation": "Check the resource actually requested rather than another permitted object.",
+      "format": "choice",
+      "choices": [
+        "echo $gate->allows(\"update\",$other) ? \"edit\" : \"deny\";",
+        "echo $gate->allows(\"update\",$mine) ? \"edit\" : \"deny\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "auth-policy-8"
+    },
+    {
+      "prompt": "Supply the missing token for output edit. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho $gate->____(\"update\",$mine) ? \"edit\" : \"read\";",
+      "answer": "allows",
+      "lesson": "auth-policy",
+      "topic": "Authorize edits to an individual record",
+      "difficulty": "Hard",
+      "explanation": "The clerk owns draft seven.",
+      "format": "text",
+      "id": "auth-policy-9"
+    },
+    {
+      "prompt": "Supply the missing token for output denied. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Auth\\GenericUser;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$staff=new GenericUser([\"id\"=>7,\"role\"=>\"clerk\",\"team\"=>2]);\n$gate=new Illuminate\\Auth\\Access\\Gate($app,fn()=>$staff);\nclass Draft { public function __construct(public int $owner) {} }\nclass DraftPolicy { public function update(GenericUser $u,Draft $d): bool { return $u->getAuthIdentifier() === $d->owner; } }\n$gate->policy(Draft::class,DraftPolicy::class);\n$mine=new Draft(7); $other=new Draft(8);\necho $gate->____(\"update\",$other) ? \"denied\" : \"allowed\";",
+      "answer": "denies",
+      "lesson": "auth-policy",
+      "topic": "Authorize edits to an individual record",
+      "difficulty": "Hard",
+      "explanation": "A different owner fails the check.",
+      "format": "text",
+      "id": "auth-policy-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $gate->allows(\"update\",$mine) ? \"edit\" : \"read\";",
+    "edit"
+  ]
+}

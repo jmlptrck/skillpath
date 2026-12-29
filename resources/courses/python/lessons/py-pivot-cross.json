@@ -1,0 +1,372 @@
+{
+  "slug": "py-pivot-cross",
+  "title": "Choose a pivot table or a cross-tabulation",
+  "topic": "Choose a pivot table or a cross-tabulation",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-group-summary",
+  "goal": "Compare revenue and transaction frequencies across branches and channels.",
+  "intro": "A supervisor wants both pesos and counts by sales channel. Two East Web orders share the same branch-channel pair. A simple reshape cannot assign both values to one cell.",
+  "discussion": "Choose pivot_table for an aggregated measure such as net pesos. Use crosstab for counts of combinations or normalized proportions. Specify the reducer because the default pivot_table mean answers a different question. Fill missing combinations with zero only after confirming that all sites reported and no activity means no orders. Keep unknown reporting periods separate.",
+  "terms": "A pivot table summarizes a measure across row and column categories. A cross-tabulation counts joint category occurrences.",
+  "analogy": "A seating chart can show people per section or total ticket revenue per section. The layout alone cannot tell you which.",
+  "syntax": "Index defines rows and columns defines headings. Aggregate the php values by sum where keys repeat. Fill empty intersections only because the batch is complete.",
+  "manual": "East Web earns 100 + 50 = 150 from two orders. East Store earns 90 from one. West Store earns 200. West Web has zero recorded orders in the complete batch. Total sales are 440.",
+  "decision": "Does the busiest branch-channel cell also earn the most?",
+  "summary": "East Web has two orders. West Store earns the most at ₱200 with one. Use counts for staffing volume and pesos for revenue comparison.",
+  "tip": "Omitting aggfunc averages repeated amounts, returning 75 instead of 150 for East Web.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "pivot_table",
+    "print",
+    "sum",
+    "round",
+    "to_dict",
+    "loc",
+    "pd.crosstab"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(after.loc[\"East\",\"Web\"],after.loc[\"West\",\"Web\"])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Index defines rows and columns defines headings. Aggregate the php values by sum where keys repeat. Fill empty intersections only because the batch is complete.",
+        "Read monetary cells at two branch and channel intersections."
+      ],
+      "output": "150 0"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nprint(pd.crosstab(before[\"branch\"],before[\"channel\"]).loc[\"East\",\"Web\"])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Count the East Web records using the same dimensions."
+      ],
+      "output": "2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compare revenue and transaction frequencies across branches and channels.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\n____\nprint(after.loc[\"East\",\"Web\"],after.loc[\"West\",\"Web\"])",
+      "expected": "Check your result against 150 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "A pivot table summarizes a measure across row and column categories. A cross-tabulation counts joint category occurrences.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = ____\nprint(after.loc[\"East\",\"Web\"],after.loc[\"West\",\"Web\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(after.loc[\"East\",\"Web\"],after.loc[\"West\",\"Web\"])",
+      "result": "150 0",
+      "why": "Index defines rows and columns defines headings. Aggregate the php values by sum where keys repeat. Fill empty intersections only because the batch is complete.",
+      "alternative": "Count the East Web records using the same dimensions."
+    },
+    "first": {
+      "problem": "Calculate East’s total across channels.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(____)",
+      "expected": "Check your result against 240. Explain what changed and what stayed the same.",
+      "hints": [
+        "Add the row across both columns.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(after.____[\"East\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(after.loc[\"East\"].sum())",
+      "result": "240",
+      "why": "Add the row across both columns.",
+      "alternative": "East Web earns 100 + 50 = 150 from two orders. East Store earns 90 from one. West Store earns 200. West Web has zero recorded orders in the complete batch. Total sales are 440."
+    },
+    "second": {
+      "problem": "Find the fraction of East tickets that were Web using normalized counts to two decimals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nprint(____)",
+      "expected": "Check your result against 0.67. Explain what changed and what stayed the same.",
+      "hints": [
+        "The denominator is all tickets in the East row.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nprint(round(pd.____(before[\"branch\"],before[\"channel\"],normalize=\"index\").loc[\"East\",\"Web\"],2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nprint(round(pd.crosstab(before[\"branch\"],before[\"channel\"],normalize=\"index\").loc[\"East\",\"Web\"],2))",
+      "result": "0.67",
+      "why": "The denominator is all tickets in the East row.",
+      "alternative": "East Web earns 100 + 50 = 150 from two orders. East Store earns 90 from one. West Store earns 200. West Web has zero recorded orders in the complete batch. Total sales are 440."
+    },
+    "third": {
+      "problem": "Sum all pivoted revenue cells.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(____)",
+      "expected": "Check your result against 440. Explain what changed and what stayed the same.",
+      "hints": [
+        "Reduce both axes for a single total.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(after.____().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(after.sum().sum())",
+      "result": "440",
+      "why": "Reduce both axes for a single total.",
+      "alternative": "East Web earns 100 + 50 = 150 from two orders. East Store earns 90 from one. West Store earns 200. West Web has zero recorded orders in the complete batch. Total sales are 440."
+    },
+    "challenge": {
+      "problem": "Show the Store revenue column by branch.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(____)",
+      "expected": "Check your result against {'East': 90, 'West': 200}. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare the same channel across sites.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(after[\"Store\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(after[\"Store\"].to_dict())",
+      "result": "{'East': 90, 'West': 200}",
+      "why": "Compare the same channel across sites.",
+      "alternative": "East Web earns 100 + 50 = 150 from two orders. East Store earns 90 from one. West Store earns 200. West Web has zero recorded orders in the complete batch. Total sales are 440."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compare revenue and transaction frequencies across branches and channels.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",fill_value=0)\nprint(after.loc[\"East\",\"Web\"],after.loc[\"West\",\"Web\"])",
+      "expected": "Observed 75.0 0.0. Expected 150 0. Identify the cause and explain the business risk.",
+      "hints": [
+        "A pivot table summarizes a measure across row and column categories. A cross-tabulation counts joint category occurrences.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\n____\nprint(after.loc[\"East\",\"Web\"],after.loc[\"West\",\"Web\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(after.loc[\"East\",\"Web\"],after.loc[\"West\",\"Web\"])",
+      "result": "150 0",
+      "why": "Omitting aggfunc averages repeated amounts, returning 75 instead of 150 for East Web.",
+      "alternative": "Index defines rows and columns defines headings. Aggregate the php values by sum where keys repeat. Fill empty intersections only because the batch is complete."
+    },
+    "business": {
+      "problem": "Does the busiest branch-channel cell also earn the most? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Count the East Web records using the same dimensions.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nprint(pd.crosstab(before[\"branch\"],before[\"channel\"]).loc[\"East\",\"Web\"])",
+      "result": "2",
+      "why": "East Web has two orders. West Store earns the most at ₱200 with one. Use counts for staffing volume and pesos for revenue comparison.",
+      "alternative": "East Web earns 100 + 50 = 150 from two orders. East Store earns 90 from one. West Store earns 200. West Web has zero recorded orders in the complete batch. Total sales are 440."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-pivot-cross-1",
+      "lesson": "py-pivot-cross",
+      "topic": "Choose a pivot table or a cross-tabulation",
+      "prompt": "Which method summarizes a value at repeated intersections?",
+      "answer": "pivot_table",
+      "explanation": "An aggregation resolves multiple entries per cell.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-pivot-cross-2",
+      "lesson": "py-pivot-cross",
+      "topic": "Choose a pivot table or a cross-tabulation",
+      "prompt": "Which function defaults to joint frequencies?",
+      "answer": "crosstab",
+      "explanation": "It counts category combinations.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-pivot-cross-3",
+      "lesson": "py-pivot-cross",
+      "topic": "Choose a pivot table or a cross-tabulation",
+      "prompt": "Is an empty intersection always evidence of zero activity?",
+      "answer": "No",
+      "explanation": "A branch might have failed to report.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-pivot-cross-4",
+      "lesson": "py-pivot-cross",
+      "topic": "Choose a pivot table or a cross-tabulation",
+      "prompt": "Which dimensions define a cell here?",
+      "answer": "Branch · Channel",
+      "explanation": "The amount is the measure.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Branch",
+        "Channel",
+        "Revenue amount"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Branch",
+        "Channel"
+      ]
+    },
+    {
+      "id": "py-pivot-cross-5",
+      "lesson": "py-pivot-cross",
+      "topic": "Choose a pivot table or a cross-tabulation",
+      "prompt": "What is East Web revenue in pesos?",
+      "answer": "150",
+      "explanation": "Combine both Web orders.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-pivot-cross-6",
+      "lesson": "py-pivot-cross",
+      "topic": "Choose a pivot table or a cross-tabulation",
+      "prompt": "Which pivot reducer is required for revenue totals?",
+      "answer": "sum",
+      "explanation": "Mean would report basket size.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-pivot-cross-7",
+      "lesson": "py-pivot-cross",
+      "topic": "Choose a pivot table or a cross-tabulation",
+      "prompt": "How many transactions occupy the West Web cell?",
+      "answer": "0",
+      "explanation": "The complete feed contains none.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-pivot-cross-8",
+      "lesson": "py-pivot-cross",
+      "topic": "Choose a pivot table or a cross-tabulation",
+      "prompt": "How does normalize=\"index\" change cross-tab values?",
+      "answer": "Shares within rows",
+      "explanation": "Each nonempty row becomes its own denominator.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Shares within rows",
+        "Grand peso totals"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-pivot-cross-trace-first",
+      "lesson": "py-pivot-cross",
+      "topic": "Choose a pivot table or a cross-tabulation",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(after.loc[\"East\"].sum())",
+      "answer": "240",
+      "explanation": "Add the row across both columns.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(after.loc[\"East\"].sum())"
+    },
+    {
+      "id": "py-pivot-cross-trace-third",
+      "lesson": "py-pivot-cross",
+      "topic": "Choose a pivot table or a cross-tabulation",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(after.sum().sum())",
+      "answer": "440",
+      "explanation": "Reduce both axes for a single total.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"East\",\"West\"],\"channel\":[\"Web\",\"Web\",\"Store\",\"Store\"],\"php\":[100,50,90,200]})\nafter = before.copy()\nafter = before.pivot_table(index=\"branch\",columns=\"channel\",values=\"php\",aggfunc=\"sum\",fill_value=0)\nprint(after.sum().sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "branch",
+        "channel",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "East",
+            "Web",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "East",
+            "Web",
+            "50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "East",
+            "Store",
+            "90"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "West",
+            "Store",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "Store",
+        "Web"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "East",
+          "cells": [
+            "90",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "West",
+          "cells": [
+            "200",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,381 @@
+{
+  "slug": "py-text-repair",
+  "title": "Clean spaces, case and stray symbols",
+  "topic": "Clean spaces, case and stray symbols",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-numeric-repair",
+  "goal": "Build a comparison key while preserving meaningful punctuation.",
+  "intro": "A product lookup misses codes copied from a promotion sheet. The supplier confirms that outer spaces, letter case and a leading star do not identify products. The hyphen distinguishes a different model.",
+  "discussion": "Inspect unmatched labels before editing. Standardize only the documented features on a copy. Remove the specified prefix once, then compare the number of unique keys and inspect collisions. Broad punctuation removal is fast but can collapse different products. Preserve raw spellings and route unexpected symbols to the supplier.",
+  "terms": "A prefix starts a string. A collision means distinct source labels now share a key.",
+  "analogy": "Peel off a promotion sticker while leaving the model number printed underneath.",
+  "syntax": "Each .str applies a text operation down the column. Trim outside spaces before removing one literal star. Uppercase only because this catalog ignores case.",
+  "manual": "The first two labels represent AB-1. The third is AB1. Three raw labels become two codes. Removing hyphens as well would collapse them to one and misroute stock.",
+  "decision": "Can the warehouse combine all three rows under AB1?",
+  "summary": "Keep two product codes. Confirm that matching rows represent separate stock events before any aggregation. A spelling repair alone cannot prove a duplicate.",
+  "tip": "Deleting the internal hyphen erases a verified model distinction. Target only the approved decoration.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "upper",
+    "print",
+    "tolist",
+    "nunique",
+    "iloc",
+    "removeprefix",
+    "strip",
+    "replace",
+    "loc",
+    "pd.Series"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(after[\"key\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Each .str applies a text operation down the column. Trim outside spaces before removing one literal star. Uppercase only because this catalog ignores case.",
+        "Observe which two entries now match and which retains a distinct format."
+      ],
+      "output": "['AB-1', 'AB-1', 'AB1']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(before[\"sku\"].nunique(),after[\"key\"].nunique())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Each .str applies a text operation down the column. Trim outside spaces before removing one literal star. Uppercase only because this catalog ignores case.",
+        "Compare label counts to identify the size of the change."
+      ],
+      "output": "3 2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Build a comparison key while preserving meaningful punctuation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\n____\nprint(after[\"key\"].tolist())",
+      "expected": "Check your result against ['AB-1', 'AB-1', 'AB1']. Explain what changed and what stayed the same.",
+      "hints": [
+        "A prefix starts a string. A collision means distinct source labels now share a key.",
+        "Try upper(). Use text.upper() to return uppercase text.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = ____\nprint(after[\"key\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(after[\"key\"].tolist())",
+      "result": "['AB-1', 'AB-1', 'AB1']",
+      "why": "Each .str applies a text operation down the column. Trim outside spaces before removing one literal star. Uppercase only because this catalog ignores case.",
+      "alternative": "Compare label counts to identify the size of the change."
+    },
+    "first": {
+      "problem": "Print the first raw code after trimming only.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nprint(____)",
+      "expected": "Check your result against *ab-1. Explain what changed and what stayed the same.",
+      "hints": [
+        "The star remains until explicitly removed.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nprint(before[\"sku\"].str.____().iloc[0])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nprint(before[\"sku\"].str.strip().iloc[0])",
+      "result": "*ab-1",
+      "why": "The star remains until explicitly removed.",
+      "alternative": "The first two labels represent AB-1. The third is AB1. Three raw labels become two codes. Removing hyphens as well would collapse them to one and misroute stock."
+    },
+    "second": {
+      "problem": "Show source labels that map to AB-1.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(____)",
+      "expected": "Check your result against [' *ab-1 ', 'AB-1']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the key for lookup and retain exact spellings for review.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(after.____[after[\"key\"]==\"AB-1\",\"sku\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(after.loc[after[\"key\"]==\"AB-1\",\"sku\"].tolist())",
+      "result": "[' *ab-1 ', 'AB-1']",
+      "why": "Use the key for lookup and retain exact spellings for review.",
+      "alternative": "The first two labels represent AB-1. The third is AB1. Three raw labels become two codes. Removing hyphens as well would collapse them to one and misroute stock."
+    },
+    "third": {
+      "problem": "Count distinct keys if hyphens were wrongly removed.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "A collision can reduce real model variety.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(after[\"key\"].str.____(\"-\",\"\",regex=False).nunique())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(after[\"key\"].str.replace(\"-\",\"\",regex=False).nunique())",
+      "result": "1",
+      "why": "A collision can reduce real model variety.",
+      "alternative": "The first two labels represent AB-1. The third is AB1. Three raw labels become two codes. Removing hyphens as well would collapse them to one and misroute stock."
+    },
+    "challenge": {
+      "problem": "Test the effect of removing one prefix from **ab.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nprint(____)",
+      "expected": "Check your result against *ab. Explain what changed and what stayed the same.",
+      "hints": [
+        "An unexpected second star survives for review.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nprint(pd.Series([\"**ab\"]).str.____(\"*\").iloc[0])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nprint(pd.Series([\"**ab\"]).str.removeprefix(\"*\").iloc[0])",
+      "result": "*ab",
+      "why": "An unexpected second star survives for review.",
+      "alternative": "The first two labels represent AB-1. The third is AB1. Three raw labels become two codes. Removing hyphens as well would collapse them to one and misroute stock."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Build a comparison key while preserving meaningful punctuation.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper().str.replace(\"-\",\"\",regex=False)\nprint(after[\"key\"].tolist())",
+      "expected": "Observed ['AB1', 'AB1', 'AB1']. Expected ['AB-1', 'AB-1', 'AB1']. Identify the cause and explain the business risk.",
+      "hints": [
+        "A prefix starts a string. A collision means distinct source labels now share a key.",
+        "Try upper(). Use text.upper() to return uppercase text.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\n____\nprint(after[\"key\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(after[\"key\"].tolist())",
+      "result": "['AB-1', 'AB-1', 'AB1']",
+      "why": "Deleting the internal hyphen erases a verified model distinction. Target only the approved decoration.",
+      "alternative": "Each .str applies a text operation down the column. Trim outside spaces before removing one literal star. Uppercase only because this catalog ignores case."
+    },
+    "business": {
+      "problem": "Can the warehouse combine all three rows under AB1? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare label counts to identify the size of the change.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(before[\"sku\"].nunique(),after[\"key\"].nunique())",
+      "result": "3 2",
+      "why": "Keep two product codes. Confirm that matching rows represent separate stock events before any aggregation. A spelling repair alone cannot prove a duplicate.",
+      "alternative": "The first two labels represent AB-1. The third is AB1. Three raw labels become two codes. Removing hyphens as well would collapse them to one and misroute stock."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-text-repair-1",
+      "lesson": "py-text-repair",
+      "topic": "Clean spaces, case and stray symbols",
+      "prompt": "What does strip remove by default?",
+      "answer": "Outer whitespace",
+      "explanation": "Interior characters stay intact.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Outer whitespace",
+        "All punctuation"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-text-repair-2",
+      "lesson": "py-text-repair",
+      "topic": "Clean spaces, case and stray symbols",
+      "prompt": "Which character carries product meaning?",
+      "answer": "Hyphen",
+      "explanation": "Supplier rules preserve it.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Hyphen",
+        "Leading promotion star"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-text-repair-3",
+      "lesson": "py-text-repair",
+      "topic": "Clean spaces, case and stray symbols",
+      "prompt": "Is upper safe for all password-like identifiers?",
+      "answer": "No",
+      "explanation": "Some keys distinguish case.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-text-repair-4",
+      "lesson": "py-text-repair",
+      "topic": "Clean spaces, case and stray symbols",
+      "prompt": "Which edits are approved here?",
+      "answer": "Trim edges · Normalize case",
+      "explanation": "The supplier permits the first two.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Trim edges",
+        "Normalize case",
+        "Remove hyphens"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Trim edges",
+        "Normalize case"
+      ]
+    },
+    {
+      "id": "py-text-repair-5",
+      "lesson": "py-text-repair",
+      "topic": "Clean spaces, case and stray symbols",
+      "prompt": "How many catalog keys remain?",
+      "answer": "2",
+      "explanation": "AB-1 and AB1 differ.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-text-repair-6",
+      "lesson": "py-text-repair",
+      "topic": "Clean spaces, case and stray symbols",
+      "prompt": "Why trim before prefix removal?",
+      "answer": "Spaces hide the prefix",
+      "explanation": "The star must be first.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Spaces hide the prefix",
+        "Uppercase requires spaces"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-text-repair-7",
+      "lesson": "py-text-repair",
+      "topic": "Clean spaces, case and stray symbols",
+      "prompt": "Which method removes a literal initial sequence once?",
+      "answer": "removeprefix",
+      "explanation": "It tests the start only.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-text-repair-8",
+      "lesson": "py-text-repair",
+      "topic": "Clean spaces, case and stray symbols",
+      "prompt": "Does a shared normalized SKU prove a duplicate shipment?",
+      "answer": "No",
+      "explanation": "Multiple shipments may share a product.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-text-repair-trace-first",
+      "lesson": "py-text-repair",
+      "topic": "Clean spaces, case and stray symbols",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nprint(before[\"sku\"].str.strip().iloc[0])",
+      "answer": "*ab-1",
+      "explanation": "The star remains until explicitly removed.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nprint(before[\"sku\"].str.strip().iloc[0])"
+    },
+    {
+      "id": "py-text-repair-trace-third",
+      "lesson": "py-text-repair",
+      "topic": "Clean spaces, case and stray symbols",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(after[\"key\"].str.replace(\"-\",\"\",regex=False).nunique())",
+      "answer": "1",
+      "explanation": "A collision can reduce real model variety.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\" *ab-1 \",\"AB-1\",\"ab1\"]})\nafter = before.copy()\nafter[\"key\"] = before[\"sku\"].str.strip().str.removeprefix(\"*\").str.upper()\nprint(after[\"key\"].str.replace(\"-\",\"\",regex=False).nunique())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "sku"
+      ],
+      "types": [
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            " *ab-1 "
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "AB-1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "ab1"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "sku",
+        "key"
+      ],
+      "types": [
+        "object",
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            " *ab-1 ",
+            "AB-1"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "AB-1",
+            "AB-1"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "ab1",
+            "AB1"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

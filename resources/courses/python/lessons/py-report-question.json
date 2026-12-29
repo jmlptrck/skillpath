@@ -1,0 +1,372 @@
+{
+  "slug": "py-report-question",
+  "title": "Explore desk performance and choose the analysis",
+  "topic": "Explore desk performance and choose the analysis",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-report-reconcile",
+  "goal": "Compare observed results against a target without claiming a staffing effect.",
+  "intro": "Two desk totals have been reconciled. The operations director asks which desk met ₱500 in June and whether a longer shift caused more sales. Distinguish what this table supports from what would require a new design.",
+  "discussion": "Use descriptive analysis to establish attainment. For a diagnostic comparison request transactions per staffed hour, channel mix and local events. To forecast later demand obtain ordered historical periods and a backtest. To estimate the effect of a staffing change design a controlled pilot. A two-row table is sufficient for an exact arithmetic comparison but very weak evidence about future behavior.",
+  "terms": "Attainment percent = 100 × actual divided by target. Peso gap = actual minus target. A comparison group provides a baseline for studying an intervention.",
+  "analogy": "A scoreboard identifies the result of a match. To study a training change you also need comparable games and conditions.",
+  "syntax": "Use each desk's approved target as denominator. Confirm positive targets and complete periods. Multiply by 100 once. A zero target needs an absolute gap and a separate note.",
+  "manual": "North reaches 100 × 500 ÷ 500 = 100%. South reaches 80%. The two desks reach 900 ÷ 1,000 = 90% together. South has a ₱100 shortfall.",
+  "decision": "Does the ₱100 difference show the value of extending hours?",
+  "summary": "No. Report North at target and South ₱100 short. Request hourly demand and staffing costs. Test additional hours against comparable shifts with contribution and service-time guardrails.",
+  "tip": "Reversing the ratio makes the weaker desk appear above target. Check a known shortfall by hand.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nafter = before.copy()\nafter[\"attainment\"] = 100*before[\"posted\"]/before[\"target\"]\nprint(after[\"attainment\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use each desk's approved target as denominator. Confirm positive targets and complete periods. Multiply by 100 once. A zero target needs an absolute gap and a separate note.",
+        "Read 100 as exactly meeting target."
+      ],
+      "output": "[100.0, 80.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nafter = before.copy()\nafter[\"attainment\"] = 100*before[\"posted\"]/before[\"target\"]\nprint(after.loc[after[\"attainment\"]<100,\"desk\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use each desk's approved target as denominator. Confirm positive targets and complete periods. Multiply by 100 once. A zero target needs an absolute gap and a separate note.",
+        "List desks below the target, excluding exact equality."
+      ],
+      "output": "['South']"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compare observed results against a target without claiming a staffing effect.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nafter = before.copy()\n____\nprint(after[\"attainment\"].tolist())",
+      "expected": "Check your result against [100.0, 80.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Attainment percent = 100 × actual divided by target. Peso gap = actual minus target. A comparison group provides a baseline for studying an intervention.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nafter = before.copy()\nafter[\"attainment\"] = ____\nprint(after[\"attainment\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nafter = before.copy()\nafter[\"attainment\"] = 100*before[\"posted\"]/before[\"target\"]\nprint(after[\"attainment\"].tolist())",
+      "result": "[100.0, 80.0]",
+      "why": "Use each desk's approved target as denominator. Confirm positive targets and complete periods. Multiply by 100 once. A zero target needs an absolute gap and a separate note.",
+      "alternative": "List desks below the target, excluding exact equality."
+    },
+    "first": {
+      "problem": "Calculate the combined posted amount.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(____)",
+      "expected": "Check your result against 900. Explain what changed and what stayed the same.",
+      "hints": [
+        "Both desks use the same period and peso unit.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(before[\"posted\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(before[\"posted\"].sum())",
+      "result": "900",
+      "why": "Both desks use the same period and peso unit.",
+      "alternative": "North reaches 100 × 500 ÷ 500 = 100%. South reaches 80%. The two desks reach 900 ÷ 1,000 = 90% together. South has a ₱100 shortfall."
+    },
+    "second": {
+      "problem": "Find signed gaps by desk.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(____)",
+      "expected": "Check your result against [0, -100]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract the goal from actual performance.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint((before[\"posted\"]-before[\"target\"]).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint((before[\"posted\"]-before[\"target\"]).tolist())",
+      "result": "[0, -100]",
+      "why": "Subtract the goal from actual performance.",
+      "alternative": "North reaches 100 × 500 ÷ 500 = 100%. South reaches 80%. The two desks reach 900 ÷ 1,000 = 90% together. South has a ₱100 shortfall."
+    },
+    "third": {
+      "problem": "Calculate overall target attainment.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(____)",
+      "expected": "Check your result against 90.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare combined amounts rather than averaging percentages blindly.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(100*before[\"posted\"].____()/before[\"target\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(100*before[\"posted\"].sum()/before[\"target\"].sum())",
+      "result": "90.0",
+      "why": "Compare combined amounts rather than averaging percentages blindly.",
+      "alternative": "North reaches 100 × 500 ÷ 500 = 100%. South reaches 80%. The two desks reach 900 ÷ 1,000 = 90% together. South has a ₱100 shortfall."
+    },
+    "challenge": {
+      "problem": "If all pending pesos qualified for South, calculate the hypothetical combined rate.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(____)",
+      "expected": "Check your result against 100.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Label the extra hundred as a scenario. It remains outside actual results.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(100*(before[\"posted\"].____()+100)/before[\"target\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(100*(before[\"posted\"].sum()+100)/before[\"target\"].sum())",
+      "result": "100.0",
+      "why": "Label the extra hundred as a scenario. It remains outside actual results.",
+      "alternative": "North reaches 100 × 500 ÷ 500 = 100%. South reaches 80%. The two desks reach 900 ÷ 1,000 = 90% together. South has a ₱100 shortfall."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compare observed results against a target without claiming a staffing effect.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nafter = before.copy()\nafter[\"attainment\"] = 100*before[\"target\"]/before[\"posted\"]\nprint(after[\"attainment\"].tolist())",
+      "expected": "Observed [100.0, 125.0]. Expected [100.0, 80.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Attainment percent = 100 × actual divided by target. Peso gap = actual minus target. A comparison group provides a baseline for studying an intervention.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nafter = before.copy()\n____\nprint(after[\"attainment\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nafter = before.copy()\nafter[\"attainment\"] = 100*before[\"posted\"]/before[\"target\"]\nprint(after[\"attainment\"].tolist())",
+      "result": "[100.0, 80.0]",
+      "why": "Reversing the ratio makes the weaker desk appear above target. Check a known shortfall by hand.",
+      "alternative": "Use each desk's approved target as denominator. Confirm positive targets and complete periods. Multiply by 100 once. A zero target needs an absolute gap and a separate note."
+    },
+    "business": {
+      "problem": "Does the ₱100 difference show the value of extending hours? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "List desks below the target, excluding exact equality.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nafter = before.copy()\nafter[\"attainment\"] = 100*before[\"posted\"]/before[\"target\"]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nafter = before.copy()\nafter[\"attainment\"] = 100*before[\"posted\"]/before[\"target\"]\nprint(after.loc[after[\"attainment\"]<100,\"desk\"].tolist())",
+      "result": "['South']",
+      "why": "No. Report North at target and South ₱100 short. Request hourly demand and staffing costs. Test additional hours against comparable shifts with contribution and service-time guardrails.",
+      "alternative": "North reaches 100 × 500 ÷ 500 = 100%. South reaches 80%. The two desks reach 900 ÷ 1,000 = 90% together. South has a ₱100 shortfall."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-report-question-1",
+      "lesson": "py-report-question",
+      "topic": "Explore desk performance and choose the analysis",
+      "prompt": "Which analysis answers who met the June target?",
+      "answer": "Descriptive",
+      "explanation": "The question concerns observed performance.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Descriptive",
+        "Causal experiment"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-question-2",
+      "lesson": "py-report-question",
+      "topic": "Explore desk performance and choose the analysis",
+      "prompt": "Which desk reached exactly 100 percent?",
+      "answer": "North",
+      "explanation": "North reached five hundred.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "North",
+        "South"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-question-3",
+      "lesson": "py-report-question",
+      "topic": "Explore desk performance and choose the analysis",
+      "prompt": "How much is the South shortfall in pesos?",
+      "answer": "100",
+      "explanation": "The target exceeds posted sales by one hundred.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-report-question-4",
+      "lesson": "py-report-question",
+      "topic": "Explore desk performance and choose the analysis",
+      "prompt": "Which additional inputs help evaluate longer shifts?",
+      "answer": "Hourly demand · Staffing expense",
+      "explanation": "Check incremental benefits and costs.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Hourly demand",
+        "Staffing expense",
+        "Desk name length"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Hourly demand",
+        "Staffing expense"
+      ]
+    },
+    {
+      "id": "py-report-question-5",
+      "lesson": "py-report-question",
+      "topic": "Explore desk performance and choose the analysis",
+      "prompt": "Is pending cash already included in posted sales?",
+      "answer": "No",
+      "explanation": "The approved metric excludes it.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-question-6",
+      "lesson": "py-report-question",
+      "topic": "Explore desk performance and choose the analysis",
+      "prompt": "What is combined attainment in percent?",
+      "answer": "90",
+      "explanation": "Nine hundred divided by one thousand equals 0.9.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-report-question-7",
+      "lesson": "py-report-question",
+      "topic": "Explore desk performance and choose the analysis",
+      "prompt": "Which design can investigate staffing causality more directly?",
+      "answer": "Controlled shift pilot",
+      "explanation": "Comparable shifts and planned allocation help isolate effects.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Controlled shift pilot",
+        "One cross-sectional comparison"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-question-8",
+      "lesson": "py-report-question",
+      "topic": "Explore desk performance and choose the analysis",
+      "prompt": "Why avoid a complex forecast on these two desk rows?",
+      "answer": "No time history",
+      "explanation": "There is no sequence to backtest.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No time history",
+        "Forecasts never use sales"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-question-trace-first",
+      "lesson": "py-report-question",
+      "topic": "Explore desk performance and choose the analysis",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(before[\"posted\"].sum())",
+      "answer": "900",
+      "explanation": "Both desks use the same period and peso unit.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(before[\"posted\"].sum())"
+    },
+    {
+      "id": "py-report-question-trace-third",
+      "lesson": "py-report-question",
+      "topic": "Explore desk performance and choose the analysis",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(100*before[\"posted\"].sum()/before[\"target\"].sum())",
+      "answer": "90.0",
+      "explanation": "Compare combined amounts rather than averaging percentages blindly.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"desk\":[\"North\",\"South\"],\"posted\":[500,400],\"target\":[500,500]})\nprint(100*before[\"posted\"].sum()/before[\"target\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "desk",
+        "posted",
+        "target"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "North",
+            "500",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "South",
+            "400",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "desk",
+        "posted",
+        "target",
+        "attainment"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "North",
+            "500",
+            "500",
+            "100.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "South",
+            "400",
+            "500",
+            "80.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

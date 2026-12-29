@@ -1,0 +1,248 @@
+{
+  "slug": "desk-action",
+  "title": "Confirm a receiving action",
+  "topic": "Confirm a receiving action",
+  "language": "php",
+  "minutes": 45,
+  "requires": "desk-filter",
+  "goal": "Separate a confirmation dialog from an authorized stock write.",
+  "intro": "Approving a receipt must happen only once.",
+  "discussion": "An Action has an internal name, caption and optional confirmation. Place a record action in recordActions and supply an action callback for the real mutation. Authorize the selected record and recheck its pending state inside a transaction. The configuration below tests the confirmation requirement without changing records.",
+  "terms": "A callback performs work. Confirmation asks the operator to proceed.",
+  "analogy": "A signature confirms intent while a ledger lock prevents a duplicate posting.",
+  "syntax": "Name the approval button and request an explicit decision.",
+  "examples": [
+    {
+      "code": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho $approve->getName();",
+      "log": [
+        "approve"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use the unified Filament action type.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Name the approval button and request an explicit decision.",
+        "Identify the action for tests."
+      ],
+      "output": "approve"
+    },
+    {
+      "code": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho (int)$approve->isConfirmationRequired();",
+      "log": [
+        "1"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use the unified Filament action type.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Name the approval button and request an explicit decision.",
+        "Read the confirmation setting."
+      ],
+      "output": "1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Identify the action for tests.",
+      "starter": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho ____",
+      "solution": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho $approve->getName();",
+      "expected": "approve",
+      "why": "Identify the action for tests.",
+      "hints": [
+        "A callback performs work. Confirmation asks the operator to proceed.",
+        "Identify the action for tests.",
+        "echo $approv…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the confirmation setting."
+    },
+    "first": {
+      "problem": "Show the operator caption.",
+      "starter": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\n",
+      "solution": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho $approve->getLabel();",
+      "expected": "Receive stock",
+      "why": "A verb describes the consequence.",
+      "hints": [
+        "A callback performs work. Confirmation asks the operator to proceed.",
+        "A verb describes the consequence.",
+        "echo $approve…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the confirmation setting."
+    },
+    "second": {
+      "problem": "Check a fresh preview action for confirmation.",
+      "starter": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\n",
+      "solution": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho (int)Action::make(\"preview\")->isConfirmationRequired();",
+      "expected": "0",
+      "why": "A fresh generic action has no confirmation by default.",
+      "hints": [
+        "A callback performs work. Confirmation asks the operator to proceed.",
+        "A fresh generic action has no confirmation by default.",
+        "echo (int)Action::make(\"previe…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the confirmation setting."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho $approve->getLabel();",
+      "solution": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho $approve->getName();",
+      "expected": "approve",
+      "why": "Use the internal name in action tests.",
+      "hints": [
+        "A callback performs work. Confirmation asks the operator to proceed.",
+        "Use the internal name in action tests.",
+        "echo $approv…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the confirmation setting."
+    },
+    "challenge": {
+      "problem": "Rename the button to Post delivery and verify the safety prompt remains.",
+      "starter": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\n",
+      "solution": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\n$approve->label(\"Post delivery\"); echo $approve->getLabel().\" \".(int)$approve->isConfirmationRequired();",
+      "expected": "Post delivery 1",
+      "why": "Changing the caption leaves confirmation enabled.",
+      "hints": [
+        "A callback performs work. Confirmation asks the operator to proceed.",
+        "Changing the caption leaves confirmation enabled.",
+        "$approve->label(\"Post delivery\"); echo $approve->get…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the confirmation setting."
+    }
+  },
+  "tip": "Use the internal name in action tests.",
+  "summary": "An Action has an internal name, caption and optional confirmation. Identify the action for tests.",
+  "questions": [
+    {
+      "prompt": "Which modifier requests approval before the callback?",
+      "answer": "requiresConfirmation",
+      "lesson": "desk-action",
+      "topic": "Confirm a receiving action",
+      "difficulty": "Easy",
+      "explanation": "Confirmation guards an intentional click.",
+      "format": "choice",
+      "choices": [
+        "requiresConfirmation",
+        "sortable"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "desk-action-1"
+    },
+    {
+      "prompt": "Which action method supplies work to perform?",
+      "answer": "action",
+      "lesson": "desk-action",
+      "topic": "Confirm a receiving action",
+      "difficulty": "Easy",
+      "explanation": "A closure can perform the mutation.",
+      "format": "choice",
+      "choices": [
+        "action",
+        "label"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "desk-action-2"
+    },
+    {
+      "prompt": "Which table collection holds per-record operations?",
+      "answer": "recordActions",
+      "lesson": "desk-action",
+      "topic": "Confirm a receiving action",
+      "difficulty": "Easy",
+      "explanation": "Actions target individual records.",
+      "format": "choice",
+      "choices": [
+        "recordActions",
+        "filters"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "desk-action-3"
+    },
+    {
+      "prompt": "Does opening a prompt authorize a write?",
+      "answer": "No",
+      "lesson": "desk-action",
+      "topic": "Confirm a receiving action",
+      "difficulty": "Moderate",
+      "explanation": "A policy must allow the operation.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "desk-action-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho $approve->getLabel();",
+      "answer": "Receive stock",
+      "lesson": "desk-action",
+      "topic": "Confirm a receiving action",
+      "difficulty": "Moderate",
+      "explanation": "A verb describes the consequence.",
+      "format": "text",
+      "source": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho $approve->getLabel();",
+      "id": "desk-action-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho (int)Action::make(\"preview\")->isConfirmationRequired();",
+      "answer": "0",
+      "lesson": "desk-action",
+      "topic": "Confirm a receiving action",
+      "difficulty": "Moderate",
+      "explanation": "A fresh generic action has no confirmation by default.",
+      "format": "text",
+      "source": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho (int)Action::make(\"preview\")->isConfirmationRequired();",
+      "id": "desk-action-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\n$approve->label(\"Post delivery\"); echo $approve->getLabel().\" \".(int)$approve->isConfirmationRequired();",
+      "answer": "Post delivery 1",
+      "lesson": "desk-action",
+      "topic": "Confirm a receiving action",
+      "difficulty": "Moderate",
+      "explanation": "Changing the caption leaves confirmation enabled.",
+      "format": "text",
+      "source": "<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\n$approve->label(\"Post delivery\"); echo $approve->getLabel().\" \".(int)$approve->isConfirmationRequired();",
+      "id": "desk-action-7"
+    },
+    {
+      "prompt": "Confirm a receiving action · Which ending gives approve?\n<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();",
+      "answer": "echo $approve->getName();",
+      "lesson": "desk-action",
+      "topic": "Confirm a receiving action",
+      "difficulty": "Hard",
+      "explanation": "Use the internal name in action tests.",
+      "format": "choice",
+      "choices": [
+        "echo $approve->getName();",
+        "echo $approve->getLabel();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "desk-action-8"
+    },
+    {
+      "prompt": "Supply the missing token for output approve. Keep the spelling used in the first worked example.\n<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho $approve->____();",
+      "answer": "getName",
+      "lesson": "desk-action",
+      "topic": "Confirm a receiving action",
+      "difficulty": "Hard",
+      "explanation": "Identify the action for tests.",
+      "format": "text",
+      "id": "desk-action-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 1. Keep the spelling used in the second worked example.\n<?php\nuse Filament\\Actions\\Action;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$approve=Action::make(\"approve\")->label(\"Receive stock\")->requiresConfirmation();\necho (int)$approve->____();",
+      "answer": "isConfirmationRequired",
+      "lesson": "desk-action",
+      "topic": "Confirm a receiving action",
+      "difficulty": "Hard",
+      "explanation": "Read the confirmation setting.",
+      "format": "text",
+      "id": "desk-action-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $approve->getName();",
+    "approve"
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "name": "meal-prices",
+  "title": "Bacolod canteen prices",
+  "goal": "Which mean pesos per meal should guide the next purchase order if stall volumes remain comparable?",
+  "fields": {
+    "stall": "Stall code for this trading day",
+    "meals": "Number of meals sold",
+    "mean_php": "Mean pesos per meal reported by that stall"
+  },
+  "policy": "Each stall represents a different number of sales. All four prices are exact in this teaching ledger. Preserve each volume and price. Exclude no stall.",
+  "output": "20 2800 140.0\n132.5",
+  "question": "What shortfall would you get if you predicted total receipts using the average of the four posted means?",
+  "decision": "Use ₱140 per meal under the observed mix. Using ₱132.50 for twenty meals predicts ₱2,650 and understates receipts by ₱150. Revisit the weights if stall traffic changes.",
+  "challenge": "Forecast receipts if stall A gains three meals while B loses three. Keep the other two stalls unchanged.",
+  "explanation": "Recover each stall total by multiplying its exact mean by its volume. Sum pesos and meals separately. Compare their ratio with an equal vote per stall.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"meal-prices.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nprepared = []\nfor row in raw:\n    amount = int(row[\"meals\"]) * int(row[\"mean_php\"])\n    prepared.append({**row, \"gross_php\": amount})\nvolume = sum(int(row[\"meals\"]) for row in prepared)\ngross = sum(row[\"gross_php\"] for row in prepared)\nprint(volume, gross, gross / volume)\nprint(sum(int(row[\"mean_php\"]) for row in raw) / len(raw))",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "stall",
+        "meals",
+        "mean_php"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "A",
+            "2",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "B",
+            "8",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "C",
+            "5",
+            "120"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "D",
+            "5",
+            "160"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "stall",
+        "meals",
+        "mean_php",
+        "gross_php"
+      ],
+      "types": [
+        "text",
+        "int",
+        "int",
+        "int"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "A",
+            "2",
+            "100",
+            "200"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "B",
+            "8",
+            "150",
+            "1200"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "C",
+            "5",
+            "120",
+            "600"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "D",
+            "5",
+            "160",
+            "800"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

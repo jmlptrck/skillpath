@@ -1,0 +1,260 @@
+{
+  "slug": "model-eager",
+  "title": "Avoid a query per parent",
+  "topic": "Avoid a query per parent",
+  "language": "php",
+  "minutes": 45,
+  "requires": "model-inverse",
+  "goal": "Load related records in batches and measure query counts.",
+  "intro": "The weekly outlet list becomes slow as new branches open.",
+  "discussion": "Loading all parents and reading an unloaded relationship in each loop can issue one parent query plus one child query per parent. This is the N+1 problem. with loads related rows in a batch and associates them by key. Use withCount instead if only counts are needed. Enable the query log just around small development experiments. Large logs consume memory and can contain private values.",
+  "terms": "Eager loading fetches relationships ahead of access. The N+1 pattern scales query count with the number of parents.",
+  "analogy": "Request one bundle of slips sorted by store instead of making a separate trip for every store.",
+  "syntax": "Load stores first and related sales second.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\necho count(DB::getQueryLog());",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Connect sales to stores through store_id.",
+        "Define the parent collection of sales. This small schema omits timestamps.",
+        "Define the inverse link to a single store.",
+        "Port has two sales, City has one and Hill has none.",
+        "Start observing SQL only after the fixture is ready.",
+        "Load stores first and related sales second.",
+        "One statement retrieves the stores and one retrieves their children."
+      ],
+      "output": "2"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\necho $shops->first()->relationLoaded(\"sales\") ? \"loaded\" : \"pending\";",
+      "log": [
+        "loaded"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Connect sales to stores through store_id.",
+        "Define the parent collection of sales. This small schema omits timestamps.",
+        "Define the inverse link to a single store.",
+        "Port has two sales, City has one and Hill has none.",
+        "Start observing SQL only after the fixture is ready.",
+        "Load stores first and related sales second.",
+        "Verify the first store already has its sale records."
+      ],
+      "output": "loaded"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. One statement retrieves the stores and one retrieves their children.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\necho ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\necho count(DB::getQueryLog());",
+      "expected": "2",
+      "why": "One statement retrieves the stores and one retrieves their children.",
+      "hints": [
+        "Eager loading fetches relationships ahead of access. The N+1 pattern scales query count with the number of parents.",
+        "One statement retrieves the stores and one retrieves their children.",
+        "echo count(DB::…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Verify the first store already has its sale records."
+    },
+    "first": {
+      "problem": "Read all three sale collections and show the final query count.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\nforeach ($shops as $s) { $s->sales->count(); } echo count(DB::getQueryLog());",
+      "expected": "2",
+      "why": "Access the cached property within the loop.",
+      "hints": [
+        "Eager loading fetches relationships ahead of access. The N+1 pattern scales query count with the number of parents.",
+        "Access the cached property within the loop.",
+        "foreach ($shops as $s) { $s->sales->co…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Verify the first store already has its sale records."
+    },
+    "second": {
+      "problem": "Sum every loaded store’s receipts without a new query.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\necho $shops->sum(fn ($s) => $s->sales->sum(\"php\"));",
+      "expected": "170",
+      "why": "Add each loaded collection once.",
+      "hints": [
+        "Eager loading fetches relationships ahead of access. The N+1 pattern scales query count with the number of parents.",
+        "Add each loaded collection once.",
+        "echo $shops->sum(fn ($s) …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Verify the first store already has its sale records."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\nforeach ($shops as $s) { $s->sales()->count(); } echo count(DB::getQueryLog());",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\nforeach ($shops as $s) { $s->sales->count(); } echo count(DB::getQueryLog());",
+      "expected": "2",
+      "why": "Calling the relationship method with count issues a fresh query for each parent.",
+      "hints": [
+        "Eager loading fetches relationships ahead of access. The N+1 pattern scales query count with the number of parents.",
+        "Calling the relationship method with count issues a fresh query for each parent.",
+        "foreach ($shops as $s) { $s->sales->co…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Verify the first store already has its sale records."
+    },
+    "challenge": {
+      "problem": "Request just the sales count for the first store through withCount.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\necho Store::withCount(\"sales\")->findOrFail(1)->sales_count;",
+      "expected": "2",
+      "why": "The count appears on the parent under the relationship name with a count suffix.",
+      "hints": [
+        "Eager loading fetches relationships ahead of access. The N+1 pattern scales query count with the number of parents.",
+        "The count appears on the parent under the relationship name with a count suffix.",
+        "echo Store::withCount(\"sales\"…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Verify the first store already has its sale records."
+    }
+  },
+  "tip": "Calling the relationship method with count issues a fresh query for each parent.",
+  "summary": "Loading all parents and reading an unloaded relationship in each loop can issue one parent query plus one child query per parent. One statement retrieves the stores and one retrieves their children.",
+  "questions": [
+    {
+      "prompt": "Which method requests eager loading on the builder?",
+      "answer": "with",
+      "lesson": "model-eager",
+      "topic": "Avoid a query per parent",
+      "difficulty": "Easy",
+      "explanation": "With lists relations for early loading.",
+      "format": "choice",
+      "choices": [
+        "with",
+        "where"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-eager-1"
+    },
+    {
+      "prompt": "What does relationLoaded report?",
+      "answer": "Whether the relation is already populated",
+      "lesson": "model-eager",
+      "topic": "Avoid a query per parent",
+      "difficulty": "Easy",
+      "explanation": "It checks cached relation state.",
+      "format": "choice",
+      "choices": [
+        "Whether the relation is already populated",
+        "Whether the store made money"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-eager-2"
+    },
+    {
+      "prompt": "What does N+1 count in this context?",
+      "answer": "Queries",
+      "lesson": "model-eager",
+      "topic": "Avoid a query per parent",
+      "difficulty": "Easy",
+      "explanation": "One parent request can be followed by many child requests.",
+      "format": "choice",
+      "choices": [
+        "Queries",
+        "Table columns"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-eager-3"
+    },
+    {
+      "prompt": "Which method adds a related count to the parent?",
+      "answer": "withCount",
+      "lesson": "model-eager",
+      "topic": "Avoid a query per parent",
+      "difficulty": "Moderate",
+      "explanation": "A count does not require hydrating every child.",
+      "format": "choice",
+      "choices": [
+        "withCount",
+        "getKey"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-eager-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\nforeach ($shops as $s) { $s->sales->count(); } echo count(DB::getQueryLog());",
+      "answer": "2",
+      "lesson": "model-eager",
+      "topic": "Avoid a query per parent",
+      "difficulty": "Moderate",
+      "explanation": "Access the cached property within the loop.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\nforeach ($shops as $s) { $s->sales->count(); } echo count(DB::getQueryLog());",
+      "id": "model-eager-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\necho $shops->sum(fn ($s) => $s->sales->sum(\"php\"));",
+      "answer": "170",
+      "lesson": "model-eager",
+      "topic": "Avoid a query per parent",
+      "difficulty": "Moderate",
+      "explanation": "Add each loaded collection once.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\necho $shops->sum(fn ($s) => $s->sales->sum(\"php\"));",
+      "id": "model-eager-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\necho Store::withCount(\"sales\")->findOrFail(1)->sales_count;",
+      "answer": "2",
+      "lesson": "model-eager",
+      "topic": "Avoid a query per parent",
+      "difficulty": "Moderate",
+      "explanation": "The count appears on the parent under the relationship name with a count suffix.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\necho Store::withCount(\"sales\")->findOrFail(1)->sales_count;",
+      "id": "model-eager-7"
+    },
+    {
+      "prompt": "Avoid a query per parent · Which ending gives 2?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();",
+      "answer": "foreach ($shops as $s) { $s->sales->count(); } echo count(DB::getQueryLog());",
+      "lesson": "model-eager",
+      "topic": "Avoid a query per parent",
+      "difficulty": "Hard",
+      "explanation": "Calling the relationship method with count issues a fresh query for each parent.",
+      "format": "choice",
+      "choices": [
+        "foreach ($shops as $s) { $s->sales->count(); } echo count(DB::getQueryLog());",
+        "foreach ($shops as $s) { $s->sales()->count(); } echo count(DB::getQueryLog());"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "model-eager-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\necho count(DB::____());",
+      "answer": "getQueryLog",
+      "lesson": "model-eager",
+      "topic": "Avoid a query per parent",
+      "difficulty": "Hard",
+      "explanation": "One statement retrieves the stores and one retrieves their children.",
+      "format": "text",
+      "id": "model-eager-9"
+    },
+    {
+      "prompt": "Supply the missing token for output loaded. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE stores (id INTEGER PRIMARY KEY, name TEXT)\"); DB::statement(\"CREATE TABLE sales (id INTEGER PRIMARY KEY, store_id INTEGER REFERENCES stores(id), php INTEGER)\");\nclass Store extends Model { public $timestamps=false; public function sales() { return $this->hasMany(Sale::class); } }\nclass Sale extends Model { public $timestamps=false; public function store() { return $this->belongsTo(Store::class); } }\nDB::statement(\"INSERT INTO stores VALUES(1,'Port'),(2,'City'),(3,'Hill')\"); DB::statement(\"INSERT INTO sales VALUES(1,1,60),(2,1,20),(3,2,90)\");\nDB::enableQueryLog();\n$shops=Store::with(\"sales\")->orderBy(\"id\")->get();\necho $shops->first()->____(\"sales\") ? \"loaded\" : \"pending\";",
+      "answer": "relationLoaded",
+      "lesson": "model-eager",
+      "topic": "Avoid a query per parent",
+      "difficulty": "Hard",
+      "explanation": "Verify the first store already has its sale records.",
+      "format": "text",
+      "id": "model-eager-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "echo count(DB::getQueryLog());",
+    "2"
+  ]
+}

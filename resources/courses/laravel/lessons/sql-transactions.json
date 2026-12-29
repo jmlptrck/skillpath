@@ -1,0 +1,250 @@
+{
+  "slug": "sql-transactions",
+  "title": "Commit or roll back a transfer",
+  "topic": "Commit or roll back a transfer",
+  "language": "php",
+  "minutes": 45,
+  "requires": "sql-change",
+  "goal": "Keep a two-sided stock move consistent.",
+  "intro": "Two units move from Pen to Ink in a demonstration of a category correction. Both entries must change together.",
+  "discussion": "A transaction groups statements into one unit of work. Begin before the first change, check both affected rows, then commit only if the required conditions hold. Roll back when a check fails. Catch unexpected exceptions in a real workflow and roll back any active transaction before propagating the error. The first update is visible to this connection while it is pending. Preserve the combined total across both cards.",
+  "terms": "Atomicity means the changes succeed together or are undone together. Commit accepts changes. Rollback cancels the transaction.",
+  "analogy": "A paired journal entry requires both the debit and the credit.",
+  "syntax": "Start a provisional debit against the known five-unit card.",
+  "examples": [
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$db->rollBack(); echo $db->query(\"SELECT qty FROM items WHERE id=1\")->fetchColumn();",
+      "log": [
+        "5"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "Open the transaction before changing quantities.",
+        "Start a provisional debit against the known five-unit card.",
+        "Cancel the provisional debit before reading the original count."
+      ],
+      "output": "5"
+    },
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$db->exec(\"UPDATE items SET qty=qty+2 WHERE id=2\"); $db->commit(); echo $db->query(\"SELECT qty FROM items WHERE id=2\")->fetchColumn();",
+      "log": [
+        "4"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Create one record per item. Pen and Bag have five each, Ink has two and Pad has no recorded count.",
+        "Open the transaction before changing quantities.",
+        "Start a provisional debit against the known five-unit card.",
+        "Record both sides in this fixed fixture and finish the transaction."
+      ],
+      "output": "4"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Cancel the provisional debit before reading the original count.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$db->rollBack(); echo $db->query(\"SELECT qty FROM items WHERE ____",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$db->rollBack(); echo $db->query(\"SELECT qty FROM items WHERE id=1\")->fetchColumn();",
+      "expected": "5",
+      "why": "Cancel the provisional debit before reading the original count.",
+      "hints": [
+        "Atomicity means the changes succeed together or are undone together. Commit accepts changes. Rollback cancels the transaction.",
+        "Cancel the provisional debit before reading the original count.",
+        "$db->rollBack(); echo $db->query(\"SELECT q…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Record both sides in this fixed fixture and finish the transaction."
+    },
+    "first": {
+      "problem": "Inspect the pending Pen balance and cancel the move.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$n = $db->query(\"SELECT qty FROM items WHERE id=1\")->fetchColumn(); $db->rollBack(); echo $n;",
+      "expected": "3",
+      "why": "The connection can read its own pending changes.",
+      "hints": [
+        "Atomicity means the changes succeed together or are undone together. Commit accepts changes. Rollback cancels the transaction.",
+        "The connection can read its own pending changes.",
+        "$n = $db->query(\"SELECT qty FROM items WHERE i…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Record both sides in this fixed fixture and finish the transaction."
+    },
+    "second": {
+      "problem": "Cancel the move and report whether a transaction remains open.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$db->rollBack(); echo $db->inTransaction() ? \"open\" : \"closed\";",
+      "expected": "closed",
+      "why": "Rollback ends the transaction.",
+      "hints": [
+        "Atomicity means the changes succeed together or are undone together. Commit accepts changes. Rollback cancels the transaction.",
+        "Rollback ends the transaction.",
+        "$db->rollBack(); echo $db->inTr…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Record both sides in this fixed fixture and finish the transaction."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$db->commit(); echo $db->query(\"SELECT SUM(qty) FROM items\")->fetchColumn();",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$db->rollBack(); echo $db->query(\"SELECT SUM(qty) FROM items\")->fetchColumn();",
+      "expected": "12",
+      "why": "An unmatched debit must be reversed before releasing the report.",
+      "hints": [
+        "Atomicity means the changes succeed together or are undone together. Commit accepts changes. Rollback cancels the transaction.",
+        "An unmatched debit must be reversed before releasing the report.",
+        "$db->rollBack(); echo $db->query(\"SELEC…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Record both sides in this fixed fixture and finish the transaction."
+    },
+    "challenge": {
+      "problem": "Attempt to credit missing key 99. Roll back if no record changed and print the source quantity.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$n = $db->exec(\"UPDATE items SET qty=qty+2 WHERE id=99\"); if ($n === 0) $db->rollBack(); echo $db->query(\"SELECT qty FROM items WHERE id=1\")->fetchColumn();",
+      "expected": "5",
+      "why": "A valid statement can affect zero rows. Check that condition explicitly.",
+      "hints": [
+        "Atomicity means the changes succeed together or are undone together. Commit accepts changes. Rollback cancels the transaction.",
+        "A valid statement can affect zero rows. Check that condition explicitly.",
+        "$n = $db->exec(\"UPDATE items SET qty=qty+2 WHERE id=99\"); if ($n === 0) $db->r…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Record both sides in this fixed fixture and finish the transaction."
+    }
+  },
+  "tip": "An unmatched debit must be reversed before releasing the report.",
+  "summary": "A transaction groups statements into one unit of work. Cancel the provisional debit before reading the original count.",
+  "questions": [
+    {
+      "prompt": "Which PDO method opens a transaction?",
+      "answer": "beginTransaction",
+      "lesson": "sql-transactions",
+      "topic": "Commit or roll back a transfer",
+      "difficulty": "Easy",
+      "explanation": "Start the group before writing.",
+      "format": "choice",
+      "choices": [
+        "beginTransaction",
+        "commit"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-transactions-1"
+    },
+    {
+      "prompt": "Which action cancels an uncommitted stock debit?",
+      "answer": "rollBack",
+      "lesson": "sql-transactions",
+      "topic": "Commit or roll back a transfer",
+      "difficulty": "Easy",
+      "explanation": "Rollback reverses the pending change.",
+      "format": "choice",
+      "choices": [
+        "rollBack",
+        "commit"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-transactions-2"
+    },
+    {
+      "prompt": "Can the current connection read its own pending debit?",
+      "answer": "Yes",
+      "lesson": "sql-transactions",
+      "topic": "Commit or roll back a transfer",
+      "difficulty": "Easy",
+      "explanation": "It sees the new value within the transaction.",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-transactions-3"
+    },
+    {
+      "prompt": "What property groups both transfer steps as one outcome?",
+      "answer": "Atomicity",
+      "lesson": "sql-transactions",
+      "topic": "Commit or roll back a transfer",
+      "difficulty": "Moderate",
+      "explanation": "Atomic changes succeed or fail as a unit.",
+      "format": "choice",
+      "choices": [
+        "Atomicity",
+        "Sorting"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-transactions-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$n = $db->query(\"SELECT qty FROM items WHERE id=1\")->fetchColumn(); $db->rollBack(); echo $n;",
+      "answer": "3",
+      "lesson": "sql-transactions",
+      "topic": "Commit or roll back a transfer",
+      "difficulty": "Moderate",
+      "explanation": "The connection can read its own pending changes.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$n = $db->query(\"SELECT qty FROM items WHERE id=1\")->fetchColumn(); $db->rollBack(); echo $n;",
+      "id": "sql-transactions-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$db->rollBack(); echo $db->inTransaction() ? \"open\" : \"closed\";",
+      "answer": "closed",
+      "lesson": "sql-transactions",
+      "topic": "Commit or roll back a transfer",
+      "difficulty": "Moderate",
+      "explanation": "Rollback ends the transaction.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$db->rollBack(); echo $db->inTransaction() ? \"open\" : \"closed\";",
+      "id": "sql-transactions-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$n = $db->exec(\"UPDATE items SET qty=qty+2 WHERE id=99\"); if ($n === 0) $db->rollBack(); echo $db->query(\"SELECT qty FROM items WHERE id=1\")->fetchColumn();",
+      "answer": "5",
+      "lesson": "sql-transactions",
+      "topic": "Commit or roll back a transfer",
+      "difficulty": "Moderate",
+      "explanation": "A valid statement can affect zero rows. Check that condition explicitly.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$n = $db->exec(\"UPDATE items SET qty=qty+2 WHERE id=99\"); if ($n === 0) $db->rollBack(); echo $db->query(\"SELECT qty FROM items WHERE id=1\")->fetchColumn();",
+      "id": "sql-transactions-7"
+    },
+    {
+      "prompt": "Commit or roll back a transfer · Which ending gives 12?\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");",
+      "answer": "$db->rollBack(); echo $db->query(\"SELECT SUM(qty) FROM items\")->fetchColumn();",
+      "lesson": "sql-transactions",
+      "topic": "Commit or roll back a transfer",
+      "difficulty": "Hard",
+      "explanation": "An unmatched debit must be reversed before releasing the report.",
+      "format": "choice",
+      "choices": [
+        "$db->rollBack(); echo $db->query(\"SELECT SUM(qty) FROM items\")->fetchColumn();",
+        "$db->commit(); echo $db->query(\"SELECT SUM(qty) FROM items\")->fetchColumn();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-transactions-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 5. Keep the spelling used in the first worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$db->____(); echo $db->query(\"SELECT qty FROM items WHERE id=1\")->fetchColumn();",
+      "answer": "rollBack",
+      "lesson": "sql-transactions",
+      "topic": "Commit or roll back a transfer",
+      "difficulty": "Hard",
+      "explanation": "Cancel the provisional debit before reading the original count.",
+      "format": "text",
+      "id": "sql-transactions-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 4. Keep the spelling used in the second worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE items(id INTEGER PRIMARY KEY, label TEXT NOT NULL, qty INTEGER CHECK(qty >= 0)); INSERT INTO items VALUES(1, 'Pen', 5), (2, 'Ink', 2), (3, 'Bag', 5), (4, 'Pad', NULL)\");\n$db->beginTransaction();\n$db->exec(\"UPDATE items SET qty=qty-2 WHERE id=1 AND qty>=2\");\n$db->exec(\"UPDATE items SET qty=qty+2 WHERE id=2\"); $db->____(); echo $db->query(\"SELECT qty FROM items WHERE id=2\")->fetchColumn();",
+      "answer": "commit",
+      "lesson": "sql-transactions",
+      "topic": "Commit or roll back a transfer",
+      "difficulty": "Hard",
+      "explanation": "Record both sides in this fixed fixture and finish the transaction.",
+      "format": "text",
+      "id": "sql-transactions-10"
+    }
+  ],
+  "flow": [
+    "Temporary SQLite database",
+    "$db->rollBack(); echo $db->query(\"SELECT qty FROM items WHERE id=1\")->fetchColumn();",
+    "5"
+  ]
+}

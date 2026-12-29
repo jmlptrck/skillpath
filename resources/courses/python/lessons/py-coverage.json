@@ -1,0 +1,415 @@
+{
+  "slug": "py-coverage",
+  "title": "Measure missingness in the eligible population",
+  "topic": "Measure missingness in the eligible population",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-dictionary",
+  "goal": "Calculate missing rates using both total and eligible rows and explain the difference.",
+  "intro": "A training center reports missing scores. One learner withdrew before testing. Another sat the exam but their score has yet to arrive. A third scored zero.",
+  "discussion": "Determine what makes a field applicable. Test the supplied blank convention against a real record with the registrar. A missing score for a required exam may reflect a delayed upload. A withdrawal may legitimately have no mark. Keep both rows and label the unresolved cases. Compare patterns across schools and collection dates before choosing how to handle gaps. When no one is eligible, the rate is undefined.",
+  "analogy": "Counting unreturned forms among everyone on a mailing list gives a different answer from counting among those who had to reply.",
+  "terms": "Coverage is the share of eligible records with known values. Structural absence means a field is inapplicable. Unknown means an expected value has yet to be established.",
+  "syntax": "Missing percent = 100 × missing eligible scores ÷ eligible students. Combine the eligibility test and isna() with &. Parentheses group each Boolean comparison.",
+  "dataframe": true,
+  "manual": "Two blanks across four records give 50% overall. Only one blank belongs to the three tested learners. The actionable rate is 100 × 1 ÷ 3, about 33.3%.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "isna",
+    "sum",
+    "pd.Series",
+    "round"
+  ],
+  "decision": "Should the registrar assign zero to all missing results?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"sat\":[True,False,True,True],\"score\":[0,None,82,None]})\nafter=before.copy()\nafter[\"follow_up\"]=before[\"sat\"] & before[\"score\"].isna()\nprint(before[\"score\"].isna().sum(),after[\"follow_up\"].sum())",
+      "output": "2 1",
+      "lines": [
+        "Load Pandas.",
+        "Enter participation status and available scores.",
+        "Start a review sheet from the unchanged source.",
+        "Require both attendance and a missing mark.",
+        "Compare all blank scores with unresolved eligible marks."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nsat=pd.Series([True,False,True,True])\nmissing=pd.Series([False,True,False,True])\nprint(round(100*(sat & missing).sum()/sat.sum(),1))",
+      "output": "33.3",
+      "lines": [
+        "Import Pandas.",
+        "Flag the three eligible learners.",
+        "Flag the two empty cells.",
+        "Divide their overlap count by the eligible count and round once."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which learner has an observed score despite earning no points?",
+      "id": "py-coverage-1",
+      "answer": "The learner with zero",
+      "explanation": "Zero is an outcome.",
+      "topic": "Measure missingness in the eligible population",
+      "lesson": "py-coverage",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "The learner with zero",
+        "The withdrawal"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What term describes an inapplicable field?",
+      "id": "py-coverage-2",
+      "answer": "Structural absence",
+      "explanation": "The field was never required.",
+      "topic": "Measure missingness in the eligible population",
+      "lesson": "py-coverage",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Structural absence",
+        "Extreme value"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "An empty string already stored in a Series always gives True in Series.isna().",
+      "id": "py-coverage-3",
+      "answer": "False",
+      "explanation": "An empty string is a text value. Import rules may have already converted blanks to missing markers, so inspect the stored values.",
+      "topic": "Measure missingness in the eligible population",
+      "lesson": "py-coverage",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which conditions together define a score follow-up?",
+      "id": "py-coverage-4",
+      "answer": "Exam attended · Mark missing",
+      "explanation": "Both conditions establish an unresolved record.",
+      "topic": "Measure missingness in the eligible population",
+      "lesson": "py-coverage",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Exam attended",
+        "Mark missing",
+        "Mark below average"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Exam attended",
+        "Mark missing"
+      ]
+    },
+    {
+      "prompt": "How many tested students lack a score in the worked register?",
+      "id": "py-coverage-5",
+      "answer": "1",
+      "explanation": "Only the last row qualifies.",
+      "topic": "Measure missingness in the eligible population",
+      "lesson": "py-coverage",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Which symbol intersects two Pandas masks?",
+      "id": "py-coverage-6",
+      "answer": "Ampersand",
+      "explanation": "Both conditions must hold.",
+      "topic": "Measure missingness in the eligible population",
+      "lesson": "py-coverage",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Ampersand",
+        "Plus sign"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A branch shows missing marks exclusively on upload day. What should you investigate first?",
+      "id": "py-coverage-7",
+      "answer": "Reporting delay",
+      "explanation": "Timing suggests a collection issue.",
+      "topic": "Measure missingness in the eligible population",
+      "lesson": "py-coverage",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Reporting delay",
+        "Student motivation"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which rate is undefined if nobody is eligible?",
+      "id": "py-coverage-8",
+      "answer": "Eligible missing percentage",
+      "explanation": "The denominator is zero.",
+      "topic": "Measure missingness in the eligible population",
+      "lesson": "py-coverage",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Eligible missing percentage",
+        "Total record count"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Why could averaging only reported scores mislead?",
+      "id": "py-coverage-9",
+      "answer": "Unreported outcomes might differ systematically",
+      "explanation": "Observed cases may be selective.",
+      "topic": "Measure missingness in the eligible population",
+      "lesson": "py-coverage",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Unreported outcomes might differ systematically",
+        "The count always increases"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-coverage-trace-first",
+      "lesson": "py-coverage",
+      "topic": "Measure missingness in the eligible population",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(pd.Series([0,None,None,6]).isna().sum())",
+      "source": "import pandas as pd\nprint(pd.Series([0,None,None,6]).isna().sum())",
+      "answer": "2",
+      "explanation": "Known zero is a reading."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Calculate missing rates using both total and eligible rows and explain the difference.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"sat\":[True,False,True,True],\"score\":[0,None,82,None]})\nafter=before.copy()\nafter[\"follow_up\"]=before[\"sat\"] & before[\"score\"].isna()\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"sat\":[True,False,True,True],\"score\":[0,None,82,None]})\nafter=before.copy()\nafter[\"follow_up\"]=before[\"sat\"] & before[\"score\"].isna()\nprint(before[\"score\"].isna().sum(),after[\"follow_up\"].sum())",
+      "result": "2 1",
+      "why": "Compare all blank scores with unresolved eligible marks.",
+      "expected": "Compare with 2 1. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Missing percent = 100 × missing eligible scores ÷ eligible students. Combine the eligibility test and isna() with &. Parentheses group each Boolean comparison.",
+      "hints": [
+        "Coverage is the share of eligible records with known values. Structural absence means a field is inapplicable. Unknown means an expected value has yet to be established.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"sat\":[True,False,True,True],\"score\":[0,None,82,None]})\nafter=before.____()\nafter[\"follow_up\"]=before[\"sat\"] & before[\"score\"].isna()\nprint(before[\"score\"].isna().sum(),after[\"follow_up\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "Count missing readings among zero, None, None and six.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([0,None,None,6]).isna().sum())",
+      "result": "2",
+      "why": "Known zero is a reading.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Missing percent = 100 × missing eligible scores ÷ eligible students. Combine the eligibility test and isna() with &. Parentheses group each Boolean comparison.",
+      "hints": [
+        "Known zero is a reading.",
+        "Use isna() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([0,None,None,6]).____().sum())"
+      ]
+    },
+    "second": {
+      "problem": "For two known scores among five tested learners print coverage as a whole percent.",
+      "starter": "",
+      "solution": "print(100*2/5)",
+      "result": "40.0",
+      "why": "Coverage counts recorded marks.",
+      "expected": "Compare with 40.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Missing percent = 100 × missing eligible scores ÷ eligible students. Combine the eligibility test and isna() with &. Parentheses group each Boolean comparison.",
+      "hints": [
+        "Coverage counts recorded marks.",
+        "Use print() and check the inputs against the formula.",
+        "____(100*2/5)"
+      ]
+    },
+    "third": {
+      "problem": "Guard the missing percentage if no one sat an exam.",
+      "starter": "",
+      "solution": "eligible=0\nprint(100*0/eligible if eligible else \"undefined\")",
+      "result": "undefined",
+      "why": "An empty eligible group has no rate.",
+      "expected": "Compare with undefined. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Missing percent = 100 × missing eligible scores ÷ eligible students. Combine the eligibility test and isna() with &. Parentheses group each Boolean comparison.",
+      "hints": [
+        "An empty eligible group has no rate.",
+        "Use print() and check the inputs against the formula.",
+        "eligible=0\n____(100*0/eligible if eligible else \"undefined\")"
+      ]
+    },
+    "challenge": {
+      "problem": "Check a string column containing NA as text, None and a blank string. Count Pandas missing markers before interpreting the codes.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([\"NA\",None,\"\"]).isna().sum())",
+      "result": "1",
+      "why": "Literal tokens require a source-specific convention.",
+      "expected": "Compare with 1. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. Missing percent = 100 × missing eligible scores ÷ eligible students. Combine the eligibility test and isna() with &. Parentheses group each Boolean comparison.",
+      "hints": [
+        "Literal tokens require a source-specific convention.",
+        "Use isna() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([\"NA\",None,\"\"]).____().sum())"
+      ]
+    },
+    "debug": {
+      "problem": "Calculate the percent missing if one required score is absent among three tested and one withdrew. Round to one decimal. Diagnose the faulty expression and repair it.",
+      "starter": "print(round(100*1/4,1))",
+      "solution": "print(round(100*1/3,1))",
+      "result": "33.3",
+      "why": "A withdrawal changes the relevant denominator.",
+      "expected": "Observed 25.0. Expected 33.3. Explain the difference.",
+      "alternative": "Check one source row by hand. Missing percent = 100 × missing eligible scores ÷ eligible students. Combine the eligibility test and isna() with &. Parentheses group each Boolean comparison.",
+      "hints": [
+        "Missing percent = 100 × missing eligible scores ÷ eligible students. Combine the eligibility test and isna() with &. Parentheses group each Boolean comparison.",
+        "Use round() and check the inputs against the formula.",
+        "print(____(100*1/3,1))"
+      ]
+    },
+    "business": {
+      "problem": "Should the registrar assign zero to all missing results? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nsat=pd.Series([True,False,True,True])\nmissing=pd.Series([False,True,False,True])\nprint(round(100*(sat & missing).sum()/sat.sum(),1))",
+      "result": "33.3",
+      "why": "Keep the verified zero, follow up the one missing required score and leave the withdrawal outside the exam denominator.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. Missing percent = 100 × missing eligible scores ÷ eligible students. Combine the eligibility test and isna() with &. Parentheses group each Boolean comparison.",
+      "hints": [
+        "Coverage is the share of eligible records with known values. Structural absence means a field is inapplicable. Unknown means an expected value has yet to be established.",
+        "Use pd.Series() and check the inputs against the formula.",
+        "import pandas as pd\nsat=____([True,False,True,True])\nmissing=pd.Series([False,True,False,True])\nprint(round(100*(sat & missing).sum()/sat.sum(),1))"
+      ]
+    }
+  },
+  "summary": "Keep the verified zero, follow up the one missing required score and leave the withdrawal outside the exam denominator.",
+  "tip": "A withdrawal changes the relevant denominator.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "sat",
+        "score"
+      ],
+      "types": [
+        "bool",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "True",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "False",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "True",
+            "82.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "True",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "sat",
+        "score",
+        "follow_up"
+      ],
+      "types": [
+        "bool",
+        "float64",
+        "bool"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "True",
+            "0.0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "False",
+            "",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "True",
+            "82.0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "True",
+            "",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

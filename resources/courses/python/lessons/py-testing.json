@@ -1,0 +1,286 @@
+{
+  "slug": "py-testing",
+  "title": "Test a business hypothesis without overstating evidence",
+  "topic": "Test a business hypothesis without overstating evidence",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-sampling",
+  "goal": "Conduct an exact one-sided sign test and separate statistical evidence from business value.",
+  "intro": "A warehouse trials a revised picking process. Five independent matched comparisons show minutes saved of 1, 2, 1, 3 and 1. The team specified an improvement test and a 5% significance level before observing outcomes.",
+  "discussion": "The null hypothesis H0 sets a reference model. Here positive and negative differences are equally likely among non-ties. The one-sided alternative H1 predicts more positive signs. A p-value is the chance under H0 of a result at least as favorable to H1 as the observation. Compare it with a preselected significance threshold. Document ties separately. Selecting the direction after seeing the data invalidates the stated test. A significant sign test does not tell you the size of savings or prove the process caused them.",
+  "analogy": "Five fair coin tosses can all be heads, but that outcome is relatively uncommon when heads was specified in advance.",
+  "terms": "n counts independent non-tied pairs and k counts positive differences. Under H0 each sign has probability one half. C(n,j) counts combinations with j positives. α is the tolerated false-positive probability bound under the null.",
+  "syntax": "H0 gives P(positive) = 0.5. H1 gives P(positive) > 0.5. One-sided p = Σ C(n,j)/2ⁿ for j from k to n. Reject H0 when p ≤ α.",
+  "manual": "All five differences are positive, so n = k = 5. There are 2 × 2 × 2 × 2 × 2 = 32 equally likely sign patterns under H0 and only C(5,5) = 1 is all positive. p = 1/32 = 0.03125 ≤ 0.05. Reject H0 for the planned test. Four positives would give (5 + 1)/32 = 0.1875. Mean saving = (1+2+1+3+1)/5 = 1.6 minutes.",
+  "functions": [
+    "print",
+    "len",
+    "sum",
+    "comb",
+    "range"
+  ],
+  "decision": "Does this justify immediate rollout if the minimum worthwhile average saving is three minutes?",
+  "examples": [
+    {
+      "code": "from math import comb\nsaved = [1,2,1,3,1]\nn = len(saved)\nk = sum(x>0 for x in saved)\np = sum(comb(n,j) for j in range(k,n+1))/2**n\nprint(p, p<=0.05)",
+      "output": "0.03125 True",
+      "lines": [
+        "Import the exact combination count.",
+        "Record paired differences with no ties.",
+        "Count independent pairs.",
+        "Sum Boolean successes, each True contributing one.",
+        "Count all patterns at least as extreme in the preselected direction and divide by all patterns.",
+        "Compare with the planned level."
+      ]
+    },
+    {
+      "code": "from math import comb\np = (comb(5,4)+comb(5,5))/2**5\nprint(p, p<=0.05)",
+      "output": "0.1875 False",
+      "lines": [
+        "Import the count of ways to select positions.",
+        "Include four and five positives in the upper tail.",
+        "The threshold is no longer reached. This does not prove the null."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "In a paired sign test with ties excluded, what does the null hypothesis assume about positive and negative differences?",
+      "id": "py-testing-1",
+      "answer": "Equal sign chances",
+      "explanation": "Under the null each independent non-tied difference is equally likely to have either sign. This gives a 0.5 probability of a positive sign.",
+      "topic": "Test a business hypothesis without overstating evidence",
+      "lesson": "py-testing",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Equal sign chances",
+        "Every job saves time"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "In a one-sided sign test for improvement, which hypothesis predicts more positive signs? Use H0 or H1.",
+      "id": "py-testing-2",
+      "answer": "H1",
+      "explanation": "H0 gives positives probability 0.5 among non-ties. H1 here specifies a probability greater than 0.5, with improvement defined as a positive change.",
+      "topic": "Test a business hypothesis without overstating evidence",
+      "lesson": "py-testing",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "A p-value is the probability that H0 is true.",
+      "id": "py-testing-3",
+      "answer": "False",
+      "explanation": "Assuming the null and test assumptions, a p-value is the probability of a result at least as extreme as the observed one in the chosen test. It does not give the probability of the hypothesis.",
+      "topic": "Test a business hypothesis without overstating evidence",
+      "lesson": "py-testing",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which choices belong before inspecting outcomes?",
+      "id": "py-testing-4",
+      "answer": "Test direction · Significance threshold",
+      "explanation": "Prespecification protects the error rate.",
+      "topic": "Test a business hypothesis without overstating evidence",
+      "lesson": "py-testing",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Test direction",
+        "Significance threshold",
+        "Favorite observed result"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Test direction",
+        "Significance threshold"
+      ]
+    },
+    {
+      "prompt": "How many signs enter this test after separating two ties from eight pairs?",
+      "id": "py-testing-5",
+      "answer": "6",
+      "explanation": "Only non-tied pairs contribute here.",
+      "topic": "Test a business hypothesis without overstating evidence",
+      "lesson": "py-testing",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What decision follows p above alpha?",
+      "id": "py-testing-6",
+      "answer": "Fail to reject H0",
+      "explanation": "Evidence is insufficient for rejection.",
+      "topic": "Test a business hypothesis without overstating evidence",
+      "lesson": "py-testing",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Fail to reject H0",
+        "Prove H0"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What distinguishes practical value from statistical significance?",
+      "id": "py-testing-7",
+      "answer": "Magnitude and costs",
+      "explanation": "A small effect can be statistically detectable.",
+      "topic": "Test a business hypothesis without overstating evidence",
+      "lesson": "py-testing",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Magnitude and costs",
+        "Number of decimals"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-testing-trace-first",
+      "lesson": "py-testing",
+      "topic": "Test a business hypothesis without overstating evidence",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nprint(2**6)",
+      "source": "print(2**6)",
+      "answer": "64",
+      "explanation": "Each pair has two possible signs."
+    },
+    {
+      "id": "py-testing-trace-second",
+      "lesson": "py-testing",
+      "topic": "Test a business hypothesis without overstating evidence",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "prompt": "A decision requires an average saving of ten minutes. Which statistic should accompany the sign test?",
+      "answer": "Estimated saving in minutes",
+      "explanation": "Signs alone lose effect size.",
+      "choices": [
+        "Estimated saving in minutes",
+        "Only the number of decimal places in p"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    },
+    {
+      "id": "py-testing-trace-third",
+      "lesson": "py-testing",
+      "topic": "Test a business hypothesis without overstating evidence",
+      "difficulty": "Hard",
+      "format": "text",
+      "prompt": "A warehouse records two ties and five independent non-ties. How many equally likely null sign patterns remain?",
+      "answer": "32",
+      "explanation": "The five informative pairs give two to the fifth power."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Conduct an exact one-sided sign test and separate statistical evidence from business value.",
+      "starter": "from math import comb\nsaved = [1,2,1,3,1]\nn = len(saved)\nk = sum(x>0 for x in saved)\np = sum(comb(n,j) for j in range(k,n+1))/2**n\nprint(____)",
+      "solution": "from math import comb\nsaved = [1,2,1,3,1]\nn = len(saved)\nk = sum(x>0 for x in saved)\np = sum(comb(n,j) for j in range(k,n+1))/2**n\nprint(p, p<=0.05)",
+      "result": "0.03125 True",
+      "why": "Compare with the planned level.",
+      "expected": "Compare with 0.03125 True. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. H0 gives P(positive) = 0.5. H1 gives P(positive) > 0.5. One-sided p = Σ C(n,j)/2ⁿ for j from k to n. Reject H0 when p ≤ α.",
+      "hints": [
+        "n counts independent non-tied pairs and k counts positive differences. Under H0 each sign has probability one half. C(n,j) counts combinations with j positives. α is the tolerated false-positive probability bound under the null.",
+        "Use comb() and check the inputs against the formula.",
+        "from math import comb\nsaved = [____,2,1,3,1]\nn = len(saved)\nk = sum(x>0 for x in saved)\np = sum(comb(n,j) for j in range(k,n+1))/2**n\nprint(p, p<=0.05)"
+      ]
+    },
+    "first": {
+      "problem": "Count sign patterns for six non-tied pairs.",
+      "starter": "",
+      "solution": "print(2**6)",
+      "result": "64",
+      "why": "Each pair has two possible signs.",
+      "expected": "Compare with 64. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. H0 gives P(positive) = 0.5. H1 gives P(positive) > 0.5. One-sided p = Σ C(n,j)/2ⁿ for j from k to n. Reject H0 when p ≤ α.",
+      "hints": [
+        "Each pair has two possible signs.",
+        "Use print() and check the inputs against the formula.",
+        "print(____**6)"
+      ]
+    },
+    "second": {
+      "problem": "Calculate the planned upper-tail p-value for six positives in six trials.",
+      "starter": "",
+      "solution": "print(1/2**6)",
+      "result": "0.015625",
+      "why": "Only one pattern is as extreme.",
+      "expected": "Compare with 0.015625. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. H0 gives P(positive) = 0.5. H1 gives P(positive) > 0.5. One-sided p = Σ C(n,j)/2ⁿ for j from k to n. Reject H0 when p ≤ α.",
+      "hints": [
+        "Only one pattern is as extreme.",
+        "Use print() and check the inputs against the formula.",
+        "print(____/2**6)"
+      ]
+    },
+    "third": {
+      "problem": "Test whether 0.03125 reaches a stricter level of 0.01.",
+      "starter": "",
+      "solution": "print(0.03125<=0.01)",
+      "result": "False",
+      "why": "The planned level changes the decision.",
+      "expected": "Compare with False. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. H0 gives P(positive) = 0.5. H1 gives P(positive) > 0.5. One-sided p = Σ C(n,j)/2ⁿ for j from k to n. Reject H0 when p ≤ α.",
+      "hints": [
+        "The planned level changes the decision.",
+        "Use print() and check the inputs against the formula.",
+        "print(____<=0.01)"
+      ]
+    },
+    "challenge": {
+      "problem": "In a symmetric two-sided test with all five signs equal, include both all-positive and all-negative tails.",
+      "starter": "",
+      "solution": "print(2/32)",
+      "result": "0.0625",
+      "why": "A preplanned two-sided rule treats either direction as extreme.",
+      "expected": "Compare with 0.0625. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. H0 gives P(positive) = 0.5. H1 gives P(positive) > 0.5. One-sided p = Σ C(n,j)/2ⁿ for j from k to n. Reject H0 when p ≤ α.",
+      "hints": [
+        "A preplanned two-sided rule treats either direction as extreme.",
+        "Use print() and check the inputs against the formula.",
+        "print(____/32)"
+      ]
+    },
+    "debug": {
+      "problem": "Find the upper-tail probability for at least four positives among five. Diagnose the faulty expression and repair it.",
+      "starter": "from math import comb\nprint(comb(5,4)/32)",
+      "solution": "from math import comb\nprint((comb(5,4)+comb(5,5))/32)",
+      "result": "0.1875",
+      "why": "The exact observed count omits the more extreme outcome.",
+      "expected": "Observed 0.15625. Expected 0.1875. Explain the difference.",
+      "alternative": "Check by hand before rounding. H0 gives P(positive) = 0.5. H1 gives P(positive) > 0.5. One-sided p = Σ C(n,j)/2ⁿ for j from k to n. Reject H0 when p ≤ α.",
+      "hints": [
+        "H0 gives P(positive) = 0.5. H1 gives P(positive) > 0.5. One-sided p = Σ C(n,j)/2ⁿ for j from k to n. Reject H0 when p ≤ α.",
+        "Use comb() and check the inputs against the formula.",
+        "from math import comb\nprint((comb(____,4)+comb(5,5))/32)"
+      ]
+    },
+    "business": {
+      "problem": "Does this justify immediate rollout if the minimum worthwhile average saving is three minutes? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "from math import comb\np = (comb(5,4)+comb(5,5))/2**5\nprint(p, p<=0.05)",
+      "result": "0.1875 False",
+      "why": "The observed mean of 1.6 minutes falls below that target. Confirm the effect in a larger randomized trial, measure implementation costs and keep the directional test distinct from the decision to invest.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check by hand before rounding. H0 gives P(positive) = 0.5. H1 gives P(positive) > 0.5. One-sided p = Σ C(n,j)/2ⁿ for j from k to n. Reject H0 when p ≤ α.",
+      "hints": [
+        "n counts independent non-tied pairs and k counts positive differences. Under H0 each sign has probability one half. C(n,j) counts combinations with j positives. α is the tolerated false-positive probability bound under the null.",
+        "Use comb() and check the inputs against the formula.",
+        "from math import comb\np = (comb(____,4)+comb(5,5))/2**5\nprint(p, p<=0.05)"
+      ]
+    }
+  },
+  "summary": "The observed mean of 1.6 minutes falls below that target. Confirm the effect in a larger randomized trial, measure implementation costs and keep the directional test distinct from the decision to invest.",
+  "tip": "The exact observed count omits the more extreme outcome."
+}

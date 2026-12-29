@@ -1,0 +1,422 @@
+{
+  "slug": "py-ml-question",
+  "title": "Decide whether to learn a prediction rule",
+  "topic": "Decide whether to learn a prediction rule",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-interactive",
+  "goal": "Separate a measured outcome from a grouping question and a fixed policy.",
+  "intro": "A Davao bookshop has three fully observed customer histories and one new account. It wants to predict whether someone will buy again in the next 30 days. Another team wants to discover groups of shoppers with similar activity.",
+  "discussion": "Machine learning uses examples to estimate a rule that can work on new records. A supervised task has a known outcome for training. A yes or no decision is classification, while expected spending in pesos is regression. Unsupervised analysis seeks structure without an outcome, for example grouping by visits and order size. A fixed eligibility rule such as free delivery above ₱500 can be implemented directly. A tiny table explains the design but cannot justify a production model.",
+  "terms": "A label is an observed outcome. A feature is an input known when deciding. A model is a rule estimated from examples.",
+  "analogy": "Practice with marked receipts teaches a cashier which transactions require review. Sorting receipts by resemblance without marks answers another question.",
+  "syntax": "Mark every observed label, including zero. Use this only after confirming that missing means pending follow-up. Preserve the entire original table.",
+  "manual": "The known labels are 1, 0 and 1. Two of three shoppers returned. The fourth has no observed outcome yet. Treating it as a zero would lower the observed rate from 66.7% to 50%.",
+  "decision": "Can the shop count the newest shopper as a nonbuyer today?",
+  "summary": "Keep the new shopper for later scoring. Only three complete follow-up windows support the observed return rate. Wait for enough representative histories to evaluate any prediction.",
+  "tip": "Filtering to positive outcomes loses genuine nonbuyers. Both classes are essential to compare behavior.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "notna",
+    "print",
+    "tolist",
+    "sum",
+    "round",
+    "mean",
+    "loc",
+    "fillna"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nafter = before.copy()\nafter[\"label_known\"] = before[\"returned\"].notna()\nprint(after[\"label_known\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Mark every observed label, including zero. Use this only after confirming that missing means pending follow-up. Preserve the entire original table.",
+        "Read True as ready for supervised study, never as a guaranteed return."
+      ],
+      "output": "[True, True, True, False]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nafter = before.copy()\nafter[\"label_known\"] = before[\"returned\"].notna()\nprint(after[\"label_known\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Mark every observed label, including zero. Use this only after confirming that missing means pending follow-up. Preserve the entire original table.",
+        "Count fully observed histories before calculating a base rate."
+      ],
+      "output": "3"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Separate a measured outcome from a grouping question and a fixed policy.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nafter = before.copy()\n____\nprint(after[\"label_known\"].tolist())",
+      "expected": "Check your result against [True, True, True, False]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A label is an observed outcome. A feature is an input known when deciding. A model is a rule estimated from examples.",
+        "Try notna(). s.notna() flags recorded cells without changing them.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nafter = before.copy()\nafter[\"label_known\"] = ____\nprint(after[\"label_known\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nafter = before.copy()\nafter[\"label_known\"] = before[\"returned\"].notna()\nprint(after[\"label_known\"].tolist())",
+      "result": "[True, True, True, False]",
+      "why": "Mark every observed label, including zero. Use this only after confirming that missing means pending follow-up. Preserve the entire original table.",
+      "alternative": "Count fully observed histories before calculating a base rate."
+    },
+    "first": {
+      "problem": "Count confirmed nonbuyers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Only an explicit zero is negative here.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nprint((before[\"returned\"]==0).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nprint((before[\"returned\"]==0).sum())",
+      "result": "1",
+      "why": "Only an explicit zero is negative here.",
+      "alternative": "The known labels are 1, 0 and 1. Two of three shoppers returned. The fourth has no observed outcome yet. Treating it as a zero would lower the observed rate from 66.7% to 50%."
+    },
+    "second": {
+      "problem": "Identify shoppers awaiting outcomes.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nafter = before.copy()\nafter[\"label_known\"] = before[\"returned\"].notna()\nprint(____)",
+      "expected": "Check your result against ['D']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Invert the availability flag.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nafter = before.copy()\nafter[\"label_known\"] = before[\"returned\"].notna()\nprint(after.____[~after[\"label_known\"],\"shopper\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nafter = before.copy()\nafter[\"label_known\"] = before[\"returned\"].notna()\nprint(after.loc[~after[\"label_known\"],\"shopper\"].tolist())",
+      "result": "['D']",
+      "why": "Invert the availability flag.",
+      "alternative": "The known labels are 1, 0 and 1. Two of three shoppers returned. The fourth has no observed outcome yet. Treating it as a zero would lower the observed rate from 66.7% to 50%."
+    },
+    "third": {
+      "problem": "Compute the observed return percentage to one decimal.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nprint(____)",
+      "expected": "Check your result against 66.7. Explain what changed and what stayed the same.",
+      "hints": [
+        "A mean of recorded zero and one labels is a proportion.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nprint(round(100*before[\"returned\"].____(),1))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nprint(round(100*before[\"returned\"].mean(),1))",
+      "result": "66.7",
+      "why": "A mean of recorded zero and one labels is a proportion.",
+      "alternative": "The known labels are 1, 0 and 1. Two of three shoppers returned. The fourth has no observed outcome yet. Treating it as a zero would lower the observed rate from 66.7% to 50%."
+    },
+    "challenge": {
+      "problem": "Quantify the percentage if pending cases were incorrectly treated as negative.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nprint(____)",
+      "expected": "Check your result against 50.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Construct a counterexample without changing the source.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nprint(100*before[\"returned\"].____(0).mean())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nprint(100*before[\"returned\"].fillna(0).mean())",
+      "result": "50.0",
+      "why": "Construct a counterexample without changing the source.",
+      "alternative": "The known labels are 1, 0 and 1. Two of three shoppers returned. The fourth has no observed outcome yet. Treating it as a zero would lower the observed rate from 66.7% to 50%."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Separate a measured outcome from a grouping question and a fixed policy.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nafter = before.copy()\nafter[\"label_known\"] = before[\"returned\"]==1\nprint(after[\"label_known\"].tolist())",
+      "expected": "Observed [True, False, True, False]. Expected [True, True, True, False]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A label is an observed outcome. A feature is an input known when deciding. A model is a rule estimated from examples.",
+        "Try notna(). s.notna() flags recorded cells without changing them.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nafter = before.copy()\n____\nprint(after[\"label_known\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nafter = before.copy()\nafter[\"label_known\"] = before[\"returned\"].notna()\nprint(after[\"label_known\"].tolist())",
+      "result": "[True, True, True, False]",
+      "why": "Filtering to positive outcomes loses genuine nonbuyers. Both classes are essential to compare behavior.",
+      "alternative": "Mark every observed label, including zero. Use this only after confirming that missing means pending follow-up. Preserve the entire original table."
+    },
+    "business": {
+      "problem": "Can the shop count the newest shopper as a nonbuyer today? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Count fully observed histories before calculating a base rate.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nafter = before.copy()\nafter[\"label_known\"] = before[\"returned\"].notna()\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nafter = before.copy()\nafter[\"label_known\"] = before[\"returned\"].notna()\nprint(after[\"label_known\"].sum())",
+      "result": "3",
+      "why": "Keep the new shopper for later scoring. Only three complete follow-up windows support the observed return rate. Wait for enough representative histories to evaluate any prediction.",
+      "alternative": "The known labels are 1, 0 and 1. Two of three shoppers returned. The fourth has no observed outcome yet. Treating it as a zero would lower the observed rate from 66.7% to 50%."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-ml-question-1",
+      "lesson": "py-ml-question",
+      "topic": "Decide whether to learn a prediction rule",
+      "prompt": "What task predicts a purchase flag?",
+      "answer": "Classification",
+      "explanation": "The answer belongs to a finite set.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Classification",
+        "Regression"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-question-2",
+      "lesson": "py-ml-question",
+      "topic": "Decide whether to learn a prediction rule",
+      "prompt": "Which field is the target for repeat purchase?",
+      "answer": "returned",
+      "explanation": "It records the future event.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-question-3",
+      "lesson": "py-ml-question",
+      "topic": "Decide whether to learn a prediction rule",
+      "prompt": "Is an unknown return the same as a known zero?",
+      "answer": "No",
+      "explanation": "The observation period is incomplete.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-question-4",
+      "lesson": "py-ml-question",
+      "topic": "Decide whether to learn a prediction rule",
+      "prompt": "Choose questions that can use supervised examples.",
+      "answer": "Will a shopper return? · How many pesos will a shopper spend?",
+      "explanation": "Each forecast has an observable outcome.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Will a shopper return?",
+        "How many pesos will a shopper spend?",
+        "Which natural groups exist without labels?"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Will a shopper return?",
+        "How many pesos will a shopper spend?"
+      ]
+    },
+    {
+      "id": "py-ml-question-5",
+      "lesson": "py-ml-question",
+      "topic": "Decide whether to learn a prediction rule",
+      "prompt": "Which approach can explore segments without a return label?",
+      "answer": "Clustering",
+      "explanation": "Similarity can be studied using inputs alone.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Clustering",
+        "Supervised classification"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-question-6",
+      "lesson": "py-ml-question",
+      "topic": "Decide whether to learn a prediction rule",
+      "prompt": "What should implement an exact store discount rule?",
+      "answer": "Explicit conditions",
+      "explanation": "Known policies can be applied directly.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Explicit conditions",
+        "A fitted approximation"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-question-7",
+      "lesson": "py-ml-question",
+      "topic": "Decide whether to learn a prediction rule",
+      "prompt": "Which shopper is pending?",
+      "answer": "D",
+      "explanation": "The fourth label is missing.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-question-8",
+      "lesson": "py-ml-question",
+      "topic": "Decide whether to learn a prediction rule",
+      "prompt": "Does a prediction establish the effect of a reminder message?",
+      "answer": "No",
+      "explanation": "A response forecast cannot isolate an intervention effect.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-question-trace-first",
+      "lesson": "py-ml-question",
+      "topic": "Decide whether to learn a prediction rule",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nprint((before[\"returned\"]==0).sum())",
+      "answer": "1",
+      "explanation": "Only an explicit zero is negative here.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nprint((before[\"returned\"]==0).sum())"
+    },
+    {
+      "id": "py-ml-question-trace-third",
+      "lesson": "py-ml-question",
+      "topic": "Decide whether to learn a prediction rule",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nprint(round(100*before[\"returned\"].mean(),1))",
+      "answer": "66.7",
+      "explanation": "A mean of recorded zero and one labels is a proportion.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":[\"A\",\"B\",\"C\",\"D\"],\"prior_visits\":[4,1,6,2],\"returned\":[1,0,1,None]})\nprint(round(100*before[\"returned\"].mean(),1))"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "shopper",
+        "prior_visits",
+        "returned"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "4",
+            "1.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "1",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "6",
+            "1.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "2",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "shopper",
+        "prior_visits",
+        "returned",
+        "label_known"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "float64",
+        "bool"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "4",
+            "1.0",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "1",
+            "0.0",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "6",
+            "1.0",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "2",
+            "",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

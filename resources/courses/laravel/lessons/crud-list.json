@@ -1,0 +1,256 @@
+{
+  "slug": "crud-list",
+  "title": "Build the inventory index",
+  "topic": "Build the inventory index",
+  "language": "php",
+  "minutes": 45,
+  "requires": "model-pivot",
+  "goal": "List only active items in a stable order.",
+  "intro": "A store manager wants a predictable list before making changes.",
+  "discussion": "CRUD means create, read, update and delete. Begin with an index action that reads records without changing them. In an application, start with the authorized owner’s scope and add filters before fetching. Select the columns the page needs including the primary key needed by edit links. Apply a stable sort. The two practice products belong to owner one.",
+  "terms": "An index action lists records. Projection selects the columns returned by SQL.",
+  "analogy": "A register lists the items a clerk may work on before a card is opened.",
+  "syntax": "Limit the query to the demonstration owner and sort by name then ID.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->pluck(\"name\")->implode(\", \");",
+      "log": [
+        "Rice, Tea"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Limit the query to the demonstration owner and sort by name then ID.",
+        "Collect labels and join them in display order."
+      ],
+      "output": "Rice, Tea"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->first()->getKey();",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Limit the query to the demonstration owner and sort by name then ID.",
+        "Rice sorts first even though its ID is two."
+      ],
+      "output": "2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Collect labels and join them in display order.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->pluck(\"name\")->implode(\", ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->pluck(\"name\")->implode(\", \");",
+      "expected": "Rice, Tea",
+      "why": "Collect labels and join them in display order.",
+      "hints": [
+        "An index action lists records. Projection selects the columns returned by SQL.",
+        "Collect labels and join them in display order.",
+        "echo $list->pluck(\"n…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Rice sorts first even though its ID is two."
+    },
+    "first": {
+      "problem": "Count active items for the demo owner.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->count();",
+      "expected": "2",
+      "why": "Count matching rows after applying the owner condition.",
+      "hints": [
+        "An index action lists records. Projection selects the columns returned by SQL.",
+        "Count matching rows after applying the owner condition.",
+        "echo $list…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Rice sorts first even though its ID is two."
+    },
+    "second": {
+      "problem": "Find the highest quantity for this owner.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->max(\"qty\");",
+      "expected": "5",
+      "why": "Use a stock aggregate on the same scope.",
+      "hints": [
+        "An index action lists records. Projection selects the columns returned by SQL.",
+        "Use a stock aggregate on the same scope.",
+        "echo $list-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Rice sorts first even though its ID is two."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho Good::orderBy(\"id\")->first()->name;",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->first()->name;",
+      "expected": "Rice",
+      "why": "Sort by name before applying the ID tie breaker.",
+      "hints": [
+        "An index action lists records. Projection selects the columns returned by SQL.",
+        "Sort by name before applying the ID tie breaker.",
+        "echo $list->f…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Rice sorts first even though its ID is two."
+    },
+    "challenge": {
+      "problem": "Return names and quantities in one readable list.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->get()->map(fn ($g)=>$g->name . \"=\" . $g->qty)->implode(\", \");",
+      "expected": "Rice=2, Tea=5",
+      "why": "Transform each result and join the strings in query order.",
+      "hints": [
+        "An index action lists records. Projection selects the columns returned by SQL.",
+        "Transform each result and join the strings in query order.",
+        "echo $list->get()->map(fn ($g)=>$g->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Rice sorts first even though its ID is two."
+    }
+  },
+  "tip": "Sort by name before applying the ID tie breaker.",
+  "summary": "CRUD means create, read, update and delete. Collect labels and join them in display order.",
+  "questions": [
+    {
+      "prompt": "Which CRUD operation is an inventory index?",
+      "answer": "Read",
+      "lesson": "crud-list",
+      "topic": "Build the inventory index",
+      "difficulty": "Easy",
+      "explanation": "The listing should not mutate data.",
+      "format": "choice",
+      "choices": [
+        "Read",
+        "Update"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-list-1"
+    },
+    {
+      "prompt": "Why include an item ID in an index query?",
+      "answer": "Build stable detail links",
+      "lesson": "crud-list",
+      "topic": "Build the inventory index",
+      "difficulty": "Easy",
+      "explanation": "The ID identifies a record.",
+      "format": "choice",
+      "choices": [
+        "Build stable detail links",
+        "Calculate total units"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-list-2"
+    },
+    {
+      "prompt": "Which SQL operation chooses columns?",
+      "answer": "Projection",
+      "lesson": "crud-list",
+      "topic": "Build the inventory index",
+      "difficulty": "Easy",
+      "explanation": "Select only needed fields.",
+      "format": "choice",
+      "choices": [
+        "Projection",
+        "Deletion"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-list-3"
+    },
+    {
+      "prompt": "Which model does the example inventory list use?",
+      "answer": "Good",
+      "lesson": "crud-list",
+      "topic": "Build the inventory index",
+      "difficulty": "Moderate",
+      "explanation": "The table stores goods.",
+      "format": "choice",
+      "choices": [
+        "Good",
+        "Store"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-list-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->count();",
+      "answer": "2",
+      "lesson": "crud-list",
+      "topic": "Build the inventory index",
+      "difficulty": "Moderate",
+      "explanation": "Count matching rows after applying the owner condition.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->count();",
+      "id": "crud-list-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->max(\"qty\");",
+      "answer": "5",
+      "lesson": "crud-list",
+      "topic": "Build the inventory index",
+      "difficulty": "Moderate",
+      "explanation": "Use a stock aggregate on the same scope.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->max(\"qty\");",
+      "id": "crud-list-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->get()->map(fn ($g)=>$g->name . \"=\" . $g->qty)->implode(\", \");",
+      "answer": "Rice=2, Tea=5",
+      "lesson": "crud-list",
+      "topic": "Build the inventory index",
+      "difficulty": "Moderate",
+      "explanation": "Transform each result and join the strings in query order.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->get()->map(fn ($g)=>$g->name . \"=\" . $g->qty)->implode(\", \");",
+      "id": "crud-list-7"
+    },
+    {
+      "prompt": "Build the inventory index · Which ending gives Rice?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");",
+      "answer": "echo $list->first()->name;",
+      "lesson": "crud-list",
+      "topic": "Build the inventory index",
+      "difficulty": "Hard",
+      "explanation": "Sort by name before applying the ID tie breaker.",
+      "format": "choice",
+      "choices": [
+        "echo $list->first()->name;",
+        "echo Good::orderBy(\"id\")->first()->name;"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-list-8"
+    },
+    {
+      "prompt": "Supply the missing token for output Rice, Tea. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->____(\"name\")->implode(\", \");",
+      "answer": "pluck",
+      "lesson": "crud-list",
+      "topic": "Build the inventory index",
+      "difficulty": "Hard",
+      "explanation": "Collect labels and join them in display order.",
+      "format": "text",
+      "id": "crud-list-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$list=Good::where(\"owner\",1)->orderBy(\"name\")->orderBy(\"id\");\necho $list->first()->____();",
+      "answer": "getKey",
+      "lesson": "crud-list",
+      "topic": "Build the inventory index",
+      "difficulty": "Hard",
+      "explanation": "Rice sorts first even though its ID is two.",
+      "format": "text",
+      "id": "crud-list-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "echo $list->pluck(\"name\")->implode(\", \");",
+    "Rice, Tea"
+  ]
+}

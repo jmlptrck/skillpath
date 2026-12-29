@@ -1,0 +1,406 @@
+{
+  "slug": "py-profit-bridge",
+  "title": "Reconcile revenue to operating profit",
+  "topic": "Reconcile revenue to operating profit",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-stock-coverage",
+  "goal": "Build a branch profit bridge and calculate a weighted overall margin.",
+  "intro": "Two stalls submit sales and cost totals for one month. Management wants to compare size, profit and margin. Sales exclude cancelled orders and costs are matched to the same reporting window. The exercise covers a simplified operating statement.",
+  "discussion": "Subtract returns from gross sales, then deduct cost of goods sold and operating expenses. Keep the cost categories distinct to avoid double counting. A smaller branch can generate less profit while retaining a higher share of revenue. Divide combined profit by combined net sales to calculate overall margin. Review allocation assumptions before acting on branch rankings.",
+  "terms": "Net sales = gross − returns, with returns recorded as positive magnitudes. Profit = net sales − goods cost − operating costs. Margin percent = 100 × profit ÷ net sales. A zero or negative denominator needs separate explanation.",
+  "analogy": "A market vendor removes refund cash, product costs and rent from the day's receipts before counting what remains.",
+  "syntax": "Divide each branch profit by that branch's positive net sales. Check for zero denominators before reproducing this on unfamiliar accounts.",
+  "manual": "North net sales = 1,100 − 100 = 1,000. Profit = 1,000 − 600 − 300 = 100 or 10%. South earns 80 on 200 or 40%. Combined margin = 100 × 180 ÷ 1,200 = 15%, whereas the unweighted average is 25%.",
+  "decision": "Should management close the lower-margin branch?",
+  "summary": "North still contributes ₱100, more than South's ₱80. Review avoidable costs, lease commitments and capacity before a closure decision. The two branches together earn a 15% margin.",
+  "tip": "Gross sales include refunds in this file. Use net sales for the agreed margin definition.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "mean",
+    "loc",
+    "idxmax"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after[\"margin\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Deduct positive refund magnitudes exactly once.",
+        "Subtract the two distinct cost categories for the period.",
+        "Divide each branch profit by that branch's positive net sales. Check for zero denominators before reproducing this on unfamiliar accounts.",
+        "Read each percentage alongside the branch peso result."
+      ],
+      "output": "[10.0, 40.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(100*after[\"profit\"].sum()/after[\"net\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Deduct positive refund magnitudes exactly once.",
+        "Subtract the two distinct cost categories for the period.",
+        "Divide each branch profit by that branch's positive net sales. Check for zero denominators before reproducing this on unfamiliar accounts.",
+        "Recompute the combined ratio using totals."
+      ],
+      "output": "15.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Build a branch profit bridge and calculate a weighted overall margin.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\n____\nprint(after[\"margin\"].tolist())",
+      "expected": "Check your result against [10.0, 40.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Net sales = gross − returns, with returns recorded as positive magnitudes. Profit = net sales − goods cost − operating costs. Margin percent = 100 × profit ÷ net sales. A zero or negative denominator needs separate explanation.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = ____\nprint(after[\"margin\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after[\"margin\"].tolist())",
+      "result": "[10.0, 40.0]",
+      "why": "Divide each branch profit by that branch's positive net sales. Check for zero denominators before reproducing this on unfamiliar accounts.",
+      "alternative": "Recompute the combined ratio using totals."
+    },
+    "first": {
+      "problem": "Find total net sales.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(____)",
+      "expected": "Check your result against 1200. Explain what changed and what stayed the same.",
+      "hints": [
+        "Sum after returns.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after[\"net\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after[\"net\"].sum())",
+      "result": "1200",
+      "why": "Sum after returns.",
+      "alternative": "North net sales = 1,100 − 100 = 1,000. Profit = 1,000 − 600 − 300 = 100 or 10%. South earns 80 on 200 or 40%. Combined margin = 100 × 180 ÷ 1,200 = 15%, whereas the unweighted average is 25%."
+    },
+    "second": {
+      "problem": "List branch profits in source order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(____)",
+      "expected": "Check your result against [100, 80]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract costs after refund adjustments.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after[\"profit\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after[\"profit\"].tolist())",
+      "result": "[100, 80]",
+      "why": "Subtract costs after refund adjustments.",
+      "alternative": "North net sales = 1,100 − 100 = 1,000. Profit = 1,000 − 600 − 300 = 100 or 10%. South earns 80 on 200 or 40%. Combined margin = 100 × 180 ÷ 1,200 = 15%, whereas the unweighted average is 25%."
+    },
+    "third": {
+      "problem": "Find the unweighted mean of the two margin percentages.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(____)",
+      "expected": "Check your result against 25.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "This gives each branch equal influence regardless of size.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after[\"margin\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after[\"margin\"].mean())",
+      "result": "25.0",
+      "why": "This gives each branch equal influence regardless of size.",
+      "alternative": "North net sales = 1,100 − 100 = 1,000. Profit = 1,000 − 600 − 300 = 100 or 10%. South earns 80 on 200 or 40%. Combined margin = 100 × 180 ÷ 1,200 = 15%, whereas the unweighted average is 25%."
+    },
+    "challenge": {
+      "problem": "Which branch contributes most profit in pesos?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(____)",
+      "expected": "Check your result against North. Explain what changed and what stayed the same.",
+      "hints": [
+        "Rank the profit column separately from margin.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after.____[after[\"profit\"].idxmax(),\"branch\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after.loc[after[\"profit\"].idxmax(),\"branch\"])",
+      "result": "North",
+      "why": "Rank the profit column separately from margin.",
+      "alternative": "North net sales = 1,100 − 100 = 1,000. Profit = 1,000 − 600 − 300 = 100 or 10%. South earns 80 on 200 or 40%. Combined margin = 100 × 180 ÷ 1,200 = 15%, whereas the unweighted average is 25%."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Build a branch profit bridge and calculate a weighted overall margin.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/before[\"gross\"]\nprint(after[\"margin\"].tolist())",
+      "expected": "Observed [9.090909090909092, 40.0]. Expected [10.0, 40.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Net sales = gross − returns, with returns recorded as positive magnitudes. Profit = net sales − goods cost − operating costs. Margin percent = 100 × profit ÷ net sales. A zero or negative denominator needs separate explanation.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\n____\nprint(after[\"margin\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after[\"margin\"].tolist())",
+      "result": "[10.0, 40.0]",
+      "why": "Gross sales include refunds in this file. Use net sales for the agreed margin definition.",
+      "alternative": "Divide each branch profit by that branch's positive net sales. Check for zero denominators before reproducing this on unfamiliar accounts."
+    },
+    "business": {
+      "problem": "Should management close the lower-margin branch? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Recompute the combined ratio using totals.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(100*after[\"profit\"].sum()/after[\"net\"].sum())",
+      "result": "15.0",
+      "why": "North still contributes ₱100, more than South's ₱80. Review avoidable costs, lease commitments and capacity before a closure decision. The two branches together earn a 15% margin.",
+      "alternative": "North net sales = 1,100 − 100 = 1,000. Profit = 1,000 − 600 − 300 = 100 or 10%. South earns 80 on 200 or 40%. Combined margin = 100 × 180 ÷ 1,200 = 15%, whereas the unweighted average is 25%."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-profit-bridge-1",
+      "lesson": "py-profit-bridge",
+      "topic": "Reconcile revenue to operating profit",
+      "prompt": "North earns ₱100 on ₱1,000 net sales. South earns ₱80 on ₱200. Which branch retains the larger share of net sales?",
+      "answer": "South",
+      "explanation": "North retains 100 ÷ 1,000 = 10%. South retains 80 ÷ 200 = 40% despite earning fewer pesos.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "South",
+        "North"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-profit-bridge-2",
+      "lesson": "py-profit-bridge",
+      "topic": "Reconcile revenue to operating profit",
+      "prompt": "North reports ₱100 operating profit and South reports ₱80. With no other adjustments, what is combined operating profit in pesos?",
+      "answer": "180",
+      "explanation": "Add 100 and 80.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-profit-bridge-3",
+      "lesson": "py-profit-bridge",
+      "topic": "Reconcile revenue to operating profit",
+      "prompt": "A file shows 100 for a ₱100 refund and uses net = gross − returns. How are returns represented?",
+      "answer": "Positive magnitudes",
+      "explanation": "The formula subtracts magnitudes.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Positive magnitudes",
+        "Signed negative amounts"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-profit-bridge-4",
+      "lesson": "py-profit-bridge",
+      "topic": "Reconcile revenue to operating profit",
+      "prompt": "Which must be reconciled before comparing branch performance?",
+      "answer": "Reporting period · Cost allocation",
+      "explanation": "Comparable periods and consistent allocation rules are necessary even if two branches sell different volumes.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Reporting period",
+        "Cost allocation",
+        "Identical branch revenue"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Reporting period",
+        "Cost allocation"
+      ]
+    },
+    {
+      "id": "py-profit-bridge-5",
+      "lesson": "py-profit-bridge",
+      "topic": "Reconcile revenue to operating profit",
+      "prompt": "What denominator defines operating margin here?",
+      "answer": "Net sales",
+      "explanation": "The policy uses realized revenue.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Net sales",
+        "Gross before returns"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-profit-bridge-6",
+      "lesson": "py-profit-bridge",
+      "topic": "Reconcile revenue to operating profit",
+      "prompt": "Does the branch with more profit necessarily have higher margin?",
+      "answer": "No",
+      "explanation": "Profit also depends on sales scale.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-profit-bridge-7",
+      "lesson": "py-profit-bridge",
+      "topic": "Reconcile revenue to operating profit",
+      "prompt": "The two branches together earn ₱180 operating profit on ₱1,200 net sales. What is their combined margin percentage?",
+      "answer": "15",
+      "explanation": "Divide 180 by 1200 and multiply by 100.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-profit-bridge-8",
+      "lesson": "py-profit-bridge",
+      "topic": "Reconcile revenue to operating profit",
+      "prompt": "When would a simple average of branch margins match the sales-weighted result for different margins?",
+      "answer": "Equal net sales",
+      "explanation": "Equal weights match identical sales volumes.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Equal net sales",
+        "Equal branch names"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-profit-bridge-trace-first",
+      "lesson": "py-profit-bridge",
+      "topic": "Reconcile revenue to operating profit",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after[\"net\"].sum())",
+      "answer": "1200",
+      "explanation": "Sum after returns.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after[\"net\"].sum())"
+    },
+    {
+      "id": "py-profit-bridge-trace-third",
+      "lesson": "py-profit-bridge",
+      "topic": "Reconcile revenue to operating profit",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after[\"margin\"].mean())",
+      "answer": "25.0",
+      "explanation": "This gives each branch equal influence regardless of size.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"North\",\"South\"],\"gross\":[1100,200],\"returns\":[100,0],\"goods\":[600,80],\"operating\":[300,40]})\nafter = before.copy()\nafter[\"net\"] = before[\"gross\"]-before[\"returns\"]\nafter[\"profit\"] = after[\"net\"]-before[\"goods\"]-before[\"operating\"]\nafter[\"margin\"] = 100*after[\"profit\"]/after[\"net\"]\nprint(after[\"margin\"].mean())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "branch",
+        "gross",
+        "returns",
+        "goods",
+        "operating"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "North",
+            "1100",
+            "100",
+            "600",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "South",
+            "200",
+            "0",
+            "80",
+            "40"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "branch",
+        "gross",
+        "returns",
+        "goods",
+        "operating",
+        "net",
+        "profit",
+        "margin"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "North",
+            "1100",
+            "100",
+            "600",
+            "300",
+            "1000",
+            "100",
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "South",
+            "200",
+            "0",
+            "80",
+            "40",
+            "200",
+            "80",
+            "40.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            5,
+            6,
+            7
+          ]
+        }
+      ]
+    }
+  ]
+}

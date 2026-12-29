@@ -1,0 +1,208 @@
+{
+  "name": "depot-recount",
+  "title": "Antipolo distribution center recount",
+  "goal": "Reconcile a daily stock export to signed recounts and decide whether it supports a complete replenishment order.",
+  "fields": {
+    "bin": "Unique location for one SKU on the reporting date",
+    "units": "Recorded pieces on hand, blank if the counter was unavailable",
+    "slip": "Authorized recount reference, blank if none",
+    "confirmed": "Signed replacement quantity in pieces when a slip is supplied"
+  },
+  "policy": "The warehouse owner verified both slips and the empty B1 bin. C1 holds a wholesale pallet. B2 has no observed quantity or signed recount. Retain it as unresolved. All quantities refer to the same product and time.",
+  "output": "407 283\n['B2']\n-124",
+  "question": "What signed adjustments explain the change? How would a rule that removed every quantity above 100 affect the verified pallet?",
+  "decision": "Hold the full replenishment decision and recount B2. A2 falls by 126 and C2 rises by 2, reducing the observed total by 124 pieces. The five known bins now hold 283 pieces. Removing C1 would hide 210 real pieces.",
+  "challenge": "Construct a change log with bin, supplied count, verified count, signed difference and slip. Confirm the signed differences sum to the subtotal change and that B1 still holds zero.",
+  "explanation": "Read whole pieces as nullable integers. Require unique bins and match authorized slip flags against supplied recounts. Copy the table, update only the two approved bins and preserve a blank for an unresolved count. Reconcile changes by bin against the observed subtotal.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"depot-recount.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nimport pandas as pd\ndf = pd.read_csv(source, dtype={\"units\":\"Int64\",\"confirmed\":\"Int64\"})\nassert df[\"bin\"].nunique() == len(df)\nauthorized = df[\"slip\"].isin([\"S11\",\"S12\"])\nassert authorized.equals(df[\"confirmed\"].notna())\nwork = df.copy()\nwork.loc[authorized,\"units\"] = df.loc[authorized,\"confirmed\"]\nprepared = [{**r, \"reviewed\": \"\" if pd.isna(q) else int(q)} for r, q in zip(raw, work[\"units\"], strict=True)]\nprint(df[\"units\"].sum(), work[\"units\"].sum())\nprint(work.loc[work[\"units\"].isna(),\"bin\"].tolist())\nprint((work[\"units\"]-df[\"units\"]).sum())",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "bin",
+        "units",
+        "slip",
+        "confirmed"
+      ],
+      "types": [
+        "text",
+        "int",
+        "text",
+        "text"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "A1",
+            "38",
+            "",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "A2",
+            "140",
+            "S11",
+            "14"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "B1",
+            "0",
+            "",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "B2",
+            "",
+            "",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "C1",
+            "210",
+            "",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 5,
+          "cells": [
+            "C2",
+            "19",
+            "S12",
+            "21"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "bin",
+        "units",
+        "slip",
+        "confirmed",
+        "reviewed"
+      ],
+      "types": [
+        "text",
+        "int",
+        "text",
+        "text",
+        "int"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "A1",
+            "38",
+            "",
+            "",
+            "38"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "A2",
+            "140",
+            "S11",
+            "14",
+            "14"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "B1",
+            "0",
+            "",
+            "",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "B2",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "C1",
+            "210",
+            "",
+            "",
+            "210"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 5,
+          "cells": [
+            "C2",
+            "19",
+            "S12",
+            "21",
+            "21"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

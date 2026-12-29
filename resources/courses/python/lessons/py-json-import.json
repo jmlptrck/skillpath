@@ -1,0 +1,371 @@
+{
+  "slug": "py-json-import",
+  "title": "Read record-oriented JSON and nested fields",
+  "topic": "Read record-oriented JSON and nested fields",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-excel-import",
+  "goal": "Identify the record boundary before turning JSON into columns.",
+  "intro": "A courier partner sends a list of parcel objects. Each object has an ID and a nested destination. Some destinations omit their district.",
+  "discussion": "JSON stores named values inside objects and orders values inside arrays. Look for the repeated object that represents one business event. A records-oriented array usually contains one object per row. A nested object can be flattened into fields without changing the row count. A nested list of parcels inside each order is different. Expanding it changes grain and requires a separate reconciliation.",
+  "analogy": "Think of a parcel label inside an envelope. Opening the label reveals more fields about the same parcel.",
+  "terms": "An object groups key-value pairs. An array is an ordered sequence. Normalization here means unfolding nested keys into columns.",
+  "syntax": "pd.read_json(stream, orient=\"records\") expects row objects. pd.json_normalize(records, sep=\".\") joins nested key names with a dot. Pass a text stream for inline JSON.",
+  "dataframe": true,
+  "manual": "Two parcels have destination cities Cebu and Pasig. Only one has a district. The prepared view should have two rows, two cities and one missing district. A blank district need not disqualify the parcel from a city count.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "pd.json_normalize",
+    "tolist",
+    "isna",
+    "sum",
+    "len",
+    "pd.read_json",
+    "StringIO",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Can the city report include the parcel with missing district?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nrows = [{\"id\":\"P1\",\"to\":{\"city\":\"Cebu\",\"zone\":\"A\"}},{\"id\":\"P2\",\"to\":{\"city\":\"Pasig\"}}]\nbefore = pd.DataFrame(rows)\nafter = pd.json_normalize(rows)\nprint(after[\"to.city\"].tolist(), after[\"to.zone\"].isna().sum())",
+      "output": "['Cebu', 'Pasig'] 1",
+      "lines": [
+        "Import Pandas.",
+        "Store two parcel dictionaries, one with incomplete details.",
+        "Inspect destination as a single nested field.",
+        "Unfold nested keys into separate dotted columns.",
+        "Check both cities and count absent zones."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nfrom io import StringIO\ntext = '[{\"item\":\"Tea\",\"qty\":2},{\"item\":\"Rice\",\"qty\":5}]'\ndf = pd.read_json(StringIO(text),orient=\"records\")\nprint(df[\"qty\"].sum())",
+      "output": "7",
+      "lines": [
+        "Load the table library.",
+        "Use a text stream.",
+        "Represent two objects in a JSON array with quoted keys.",
+        "Interpret the objects as row records.",
+        "Check the combined quantity."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What JSON structure groups named fields?",
+      "id": "py-json-import-1",
+      "answer": "Object",
+      "explanation": "An object stores named entries.",
+      "topic": "Read record-oriented JSON and nested fields",
+      "lesson": "py-json-import",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Object",
+        "Scalar number"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which orientation describes one object per row?",
+      "id": "py-json-import-2",
+      "answer": "records",
+      "explanation": "Each object represents an observation.",
+      "topic": "Read record-oriented JSON and nested fields",
+      "lesson": "py-json-import",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Unfolding a nested dictionary must multiply rows.",
+      "id": "py-json-import-3",
+      "answer": "False",
+      "explanation": "Extra fields can stay on the same event.",
+      "topic": "Read record-oriented JSON and nested fields",
+      "lesson": "py-json-import",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Under default dot-separated normalization of {\"to\":{\"city\":\"Pasig\",\"zone\":2}}, which output columns are created?",
+      "id": "py-json-import-4",
+      "answer": "to.city · to.zone",
+      "explanation": "Each path keeps the parent name and joins the nested key with a dot.",
+      "topic": "Read record-oriented JSON and nested fields",
+      "lesson": "py-json-import",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "to.city",
+        "to.zone",
+        "city.to",
+        "to_zone"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "to.city",
+        "to.zone"
+      ]
+    },
+    {
+      "prompt": "Which Pandas function unfolds nested dictionaries?",
+      "id": "py-json-import-5",
+      "answer": "json_normalize",
+      "explanation": "It produces flat labels.",
+      "topic": "Read record-oriented JSON and nested fields",
+      "lesson": "py-json-import",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What punctuation separates nested keys by default?",
+      "id": "py-json-import-6",
+      "answer": ".",
+      "explanation": "The default separator is a period.",
+      "topic": "Read record-oriented JSON and nested fields",
+      "lesson": "py-json-import",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What makes a missing zone different from a missing city?",
+      "id": "py-json-import-7",
+      "answer": "They affect different levels of reporting",
+      "explanation": "Eligibility depends on the question.",
+      "topic": "Read record-oriented JSON and nested fields",
+      "lesson": "py-json-import",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "They affect different levels of reporting",
+        "They always invalidate the whole row"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "When should row counts be revisited most carefully?",
+      "id": "py-json-import-8",
+      "answer": "Expanding child lists",
+      "explanation": "Lists may contain multiple events per parent.",
+      "topic": "Read record-oriented JSON and nested fields",
+      "lesson": "py-json-import",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Expanding child lists",
+        "Changing a field separator alone"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which syntax is valid JSON for a key name?",
+      "id": "py-json-import-9",
+      "answer": "Double quoted",
+      "explanation": "JSON object keys are strings.",
+      "topic": "Read record-oriented JSON and nested fields",
+      "lesson": "py-json-import",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Double quoted",
+        "Unquoted Python variable"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-json-import-trace-first",
+      "lesson": "py-json-import",
+      "topic": "Read record-oriented JSON and nested fields",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(pd.json_normalize([{\"to\":{\"city\":\"Davao\"}}]).columns.tolist())",
+      "source": "import pandas as pd\nprint(pd.json_normalize([{\"to\":{\"city\":\"Davao\"}}]).columns.tolist())",
+      "answer": "['to.city']",
+      "explanation": "The parent and child names are joined."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Identify the record boundary before turning JSON into columns.",
+      "starter": "import pandas as pd\nrows = [{\"id\":\"P1\",\"to\":{\"city\":\"Cebu\",\"zone\":\"A\"}},{\"id\":\"P2\",\"to\":{\"city\":\"Pasig\"}}]\nbefore = pd.DataFrame(rows)\nafter = pd.json_normalize(rows)\nprint(____)",
+      "solution": "import pandas as pd\nrows = [{\"id\":\"P1\",\"to\":{\"city\":\"Cebu\",\"zone\":\"A\"}},{\"id\":\"P2\",\"to\":{\"city\":\"Pasig\"}}]\nbefore = pd.DataFrame(rows)\nafter = pd.json_normalize(rows)\nprint(after[\"to.city\"].tolist(), after[\"to.zone\"].isna().sum())",
+      "result": "['Cebu', 'Pasig'] 1",
+      "why": "Check both cities and count absent zones.",
+      "expected": "Compare with ['Cebu', 'Pasig'] 1. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_json(stream, orient=\"records\") expects row objects. pd.json_normalize(records, sep=\".\") joins nested key names with a dot. Pass a text stream for inline JSON.",
+      "hints": [
+        "An object groups key-value pairs. An array is an ordered sequence. Normalization here means unfolding nested keys into columns.",
+        "Use pd.json_normalize() and check the inputs against the formula.",
+        "import pandas as pd\nrows = [{\"id\":\"P1\",\"to\":{\"city\":\"Cebu\",\"zone\":\"A\"}},{\"id\":\"P2\",\"to\":{\"city\":\"Pasig\"}}]\nbefore = pd.DataFrame(rows)\nafter = ____(rows)\nprint(after[\"to.city\"].tolist(), after[\"to.zone\"].isna().sum())"
+      ]
+    },
+    "first": {
+      "problem": "Flatten a destination with city Davao and print the dotted column label.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.json_normalize([{\"to\":{\"city\":\"Davao\"}}]).columns.tolist())",
+      "result": "['to.city']",
+      "why": "The parent and child names are joined.",
+      "expected": "Compare with ['to.city']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_json(stream, orient=\"records\") expects row objects. pd.json_normalize(records, sep=\".\") joins nested key names with a dot. Pass a text stream for inline JSON.",
+      "hints": [
+        "The parent and child names are joined.",
+        "Use pd.json_normalize() and check the inputs against the formula.",
+        "import pandas as pd\nprint(____([{\"to\":{\"city\":\"Davao\"}}]).columns.tolist())"
+      ]
+    },
+    "second": {
+      "problem": "Change the nested separator to underscore for a price field inside sale.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.json_normalize([{\"sale\":{\"price\":20}}],sep=\"_\").columns.tolist())",
+      "result": "['sale_price']",
+      "why": "The separator controls field naming.",
+      "expected": "Compare with ['sale_price']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_json(stream, orient=\"records\") expects row objects. pd.json_normalize(records, sep=\".\") joins nested key names with a dot. Pass a text stream for inline JSON.",
+      "hints": [
+        "The separator controls field naming.",
+        "Use pd.json_normalize() and check the inputs against the formula.",
+        "import pandas as pd\nprint(____([{\"sale\":{\"price\":20}}],sep=\"_\").columns.tolist())"
+      ]
+    },
+    "third": {
+      "problem": "Read two records from JSON and print the number of rows.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import StringIO\nprint(len(pd.read_json(StringIO('[{\"x\":2},{\"x\":4}]'),orient=\"records\")))",
+      "result": "2",
+      "why": "Two objects give two events.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_json(stream, orient=\"records\") expects row objects. pd.json_normalize(records, sep=\".\") joins nested key names with a dot. Pass a text stream for inline JSON.",
+      "hints": [
+        "Two objects give two events.",
+        "Use pd.read_json() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\nprint(len(____(StringIO('[{\"x\":2},{\"x\":4}]'),orient=\"records\")))"
+      ]
+    },
+    "challenge": {
+      "problem": "Count missing unit prices after flattening two lines when only one contains price.",
+      "starter": "",
+      "solution": "import pandas as pd\ndf=pd.json_normalize([{\"line\":{\"price\":4}},{\"line\":{\"sku\":\"B\"}}])\nprint(df[\"line.price\"].isna().sum())",
+      "result": "1",
+      "why": "A missing key becomes a missing cell.",
+      "expected": "Compare with 1. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.read_json(stream, orient=\"records\") expects row objects. pd.json_normalize(records, sep=\".\") joins nested key names with a dot. Pass a text stream for inline JSON.",
+      "hints": [
+        "A missing key becomes a missing cell.",
+        "Use pd.json_normalize() and check the inputs against the formula.",
+        "import pandas as pd\ndf=____([{\"line\":{\"price\":4}},{\"line\":{\"sku\":\"B\"}}])\nprint(df[\"line.price\"].isna().sum())"
+      ]
+    },
+    "debug": {
+      "problem": "Find the nested item code after normalization. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\ndf=pd.json_normalize([{\"line\":{\"sku\":\"Tea\"}}])\nprint(df.loc[0,\"sku\"])",
+      "solution": "import pandas as pd\ndf=pd.json_normalize([{\"line\":{\"sku\":\"Tea\"}}])\nprint(df.loc[0,\"line.sku\"])",
+      "result": "Tea",
+      "why": "KeyError follows a lookup without the parent prefix.",
+      "expected": "Observed KeyError: 'sku'. Expected Tea. Explain the difference.",
+      "alternative": "Check one source row by hand. pd.read_json(stream, orient=\"records\") expects row objects. pd.json_normalize(records, sep=\".\") joins nested key names with a dot. Pass a text stream for inline JSON.",
+      "hints": [
+        "pd.read_json(stream, orient=\"records\") expects row objects. pd.json_normalize(records, sep=\".\") joins nested key names with a dot. Pass a text stream for inline JSON.",
+        "Use pd.json_normalize() and check the inputs against the formula.",
+        "import pandas as pd\ndf=____([{\"line\":{\"sku\":\"Tea\"}}])\nprint(df.loc[0,\"line.sku\"])"
+      ]
+    },
+    "business": {
+      "problem": "Can the city report include the parcel with missing district? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nfrom io import StringIO\ntext = '[{\"item\":\"Tea\",\"qty\":2},{\"item\":\"Rice\",\"qty\":5}]'\ndf = pd.read_json(StringIO(text),orient=\"records\")\nprint(df[\"qty\"].sum())",
+      "result": "7",
+      "why": "Include its known city and disclose district coverage separately. Ask for the missing field before district-level planning.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. pd.read_json(stream, orient=\"records\") expects row objects. pd.json_normalize(records, sep=\".\") joins nested key names with a dot. Pass a text stream for inline JSON.",
+      "hints": [
+        "An object groups key-value pairs. An array is an ordered sequence. Normalization here means unfolding nested keys into columns.",
+        "Use pd.read_json() and check the inputs against the formula.",
+        "import pandas as pd\nfrom io import StringIO\ntext = '[{\"item\":\"Tea\",\"qty\":2},{\"item\":\"Rice\",\"qty\":5}]'\ndf = ____(StringIO(text),orient=\"records\")\nprint(df[\"qty\"].sum())"
+      ]
+    }
+  },
+  "summary": "Include its known city and disclose district coverage separately. Ask for the missing field before district-level planning.",
+  "tip": "KeyError follows a lookup without the parent prefix.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "id",
+        "to"
+      ],
+      "types": [
+        "object",
+        "object"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "P1",
+            "{'city': 'Cebu', 'zone': 'A'}"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "P2",
+            "{'city': 'Pasig'}"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "id",
+        "to.city",
+        "to.zone"
+      ],
+      "types": [
+        "object",
+        "object",
+        "object"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "P1",
+            "Cebu",
+            "A"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "P2",
+            "Pasig",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

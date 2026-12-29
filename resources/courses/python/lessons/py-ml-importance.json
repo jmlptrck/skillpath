@@ -1,0 +1,438 @@
+{
+  "slug": "py-ml-importance",
+  "title": "Interpret permutation importance carefully",
+  "topic": "Interpret permutation importance carefully",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-ml-folds",
+  "goal": "Measure the increase in validation error when a model loses the pairing of a feature.",
+  "intro": "An inventory team predicts tomorrow's demand from confirmed bookings and shelf position. It wants to know which field the trained rule actually uses. We will train on four earlier rows and inspect four separate validation cases.",
+  "discussion": "Permutation importance shuffles one feature column across validation rows while preserving the target, the other columns and the fitted model. If the model becomes less accurate, it relied on information in that field. Repeat shuffles because some leave many values in place. Start with a useful validation score and consider correlated features that may substitute for one another. A ranking cannot tell the store what intervention would change demand.",
+  "terms": "A permutation rearranges existing values. Importance is the score drop after rearrangement. With negative MAE this equals the increase in MAE.",
+  "analogy": "Swap order slips between customers while keeping the delivery addresses fixed. A route planner that relies on those slips will struggle.",
+  "syntax": "Match average increases to input names in their original order. Report extra units of demand error. A larger validation sample and the distribution of shuffle scores would give a more stable estimate.",
+  "manual": "A rule using twice the bookings predicts 2, 4, 6 and 8. Reversing bookings gives 8, 6, 4 and 2. Absolute errors of 6, 2, 2 and 6 average 4. A random shuffle usually differs from this full reversal.",
+  "decision": "Does a high booking importance imply that moving a product's shelf will increase sales?",
+  "summary": "No. The fitted model relies on bookings. Shelf position is constant in this exercise, so these data cannot estimate the effect of changing it. Test placement separately.",
+  "tip": "Reversing only the scores attributes useful information to the wrong column. Keep the feature order intact.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fit",
+    "permutation_importance",
+    "print",
+    "tolist",
+    "nunique",
+    "sum",
+    "LinearRegression",
+    "iloc",
+    "round",
+    "loc",
+    "idxmax"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint(after[\"extra_mae\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a straight-line prediction rule for numeric outcomes.",
+        "Import repeated column shuffling for a fitted model.",
+        "Select only inputs known before tomorrow.",
+        "Learn the relationship on the first four records only.",
+        "Evaluate twenty seeded shuffles per feature on validation cases without refitting.",
+        "Match average increases to input names in their original order. Report extra units of demand error. A larger validation sample and the distribution of shuffle scores would give a more stable estimate.",
+        "The first increase belongs to bookings and the second to shelf position."
+      ],
+      "output": "[2.45, 0.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint(after.loc[after[\"extra_mae\"].idxmax(),\"field\"])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a straight-line prediction rule for numeric outcomes.",
+        "Import repeated column shuffling for a fitted model.",
+        "Select only inputs known before tomorrow.",
+        "Learn the relationship on the first four records only.",
+        "Evaluate twenty seeded shuffles per feature on validation cases without refitting.",
+        "Match average increases to input names in their original order. Report extra units of demand error. A larger validation sample and the distribution of shuffle scores would give a more stable estimate.",
+        "Read the field associated with the largest loss increase."
+      ],
+      "output": "bookings"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Measure the increase in validation error when a model loses the pairing of a feature.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\n____\nprint(after[\"extra_mae\"].tolist())",
+      "expected": "Check your result against [2.45, 0.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A permutation rearranges existing values. Importance is the score drop after rearrangement. With negative MAE this equals the increase in MAE.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = ____\nprint(after[\"extra_mae\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint(after[\"extra_mae\"].tolist())",
+      "result": "[2.45, 0.0]",
+      "why": "Match average increases to input names in their original order. Report extra units of demand error. A larger validation sample and the distribution of shuffle scores would give a more stable estimate.",
+      "alternative": "Read the field associated with the largest loss increase."
+    },
+    "first": {
+      "problem": "Count different shelf positions observed.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "A constant column cannot change under shuffling.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nprint(before[\"shelf\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nprint(before[\"shelf\"].nunique())",
+      "result": "1",
+      "why": "A constant column cannot change under shuffling.",
+      "alternative": "A rule using twice the bookings predicts 2, 4, 6 and 8. Reversing bookings gives 8, 6, 4 and 2. Absolute errors of 6, 2, 2 and 6 average 4. A random shuffle usually differs from this full reversal."
+    },
+    "second": {
+      "problem": "Find the estimated extra error after shuffling shelf position.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint(____)",
+      "expected": "Check your result against [0.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Read the score paired to that field.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint(after.____[after[\"field\"]==\"shelf\",\"extra_mae\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint(after.loc[after[\"field\"]==\"shelf\",\"extra_mae\"].tolist())",
+      "result": "[0.0]",
+      "why": "Read the score paired to that field.",
+      "alternative": "A rule using twice the bookings predicts 2, 4, 6 and 8. Reversing bookings gives 8, 6, 4 and 2. Absolute errors of 6, 2, 2 and 6 average 4. A random shuffle usually differs from this full reversal."
+    },
+    "third": {
+      "problem": "Count fields with positive rounded importance.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Look for a loss increase.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint((after[\"extra_mae\"]>0).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint((after[\"extra_mae\"]>0).sum())",
+      "result": "1",
+      "why": "Look for a loss increase.",
+      "alternative": "A rule using twice the bookings predicts 2, 4, 6 and 8. Reversing bookings gives 8, 6, 4 and 2. Absolute errors of 6, 2, 2 and 6 average 4. A random shuffle usually differs from this full reversal."
+    },
+    "challenge": {
+      "problem": "Reconstruct the exact training predictions for a reversed sequence of bookings using the manual rule.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nprint(____)",
+      "expected": "Check your result against [8, 6, 4, 2]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Reverse just the four booking counts and multiply each by two.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nprint((2*before[\"bookings\"].____[:4].iloc[::-1]).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nprint((2*before[\"bookings\"].iloc[:4].iloc[::-1]).tolist())",
+      "result": "[8, 6, 4, 2]",
+      "why": "Reverse just the four booking counts and multiply each by two.",
+      "alternative": "A rule using twice the bookings predicts 2, 4, 6 and 8. Reversing bookings gives 8, 6, 4 and 2. Absolute errors of 6, 2, 2 and 6 average 4. A random shuffle usually differs from this full reversal."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Measure the increase in validation error when a model loses the pairing of a feature.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean[::-1].round(3)})\nprint(after[\"extra_mae\"].tolist())",
+      "expected": "Observed [0.0, 2.45]. Expected [2.45, 0.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A permutation rearranges existing values. Importance is the score drop after rearrangement. With negative MAE this equals the increase in MAE.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\n____\nprint(after[\"extra_mae\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint(after[\"extra_mae\"].tolist())",
+      "result": "[2.45, 0.0]",
+      "why": "Reversing only the scores attributes useful information to the wrong column. Keep the feature order intact.",
+      "alternative": "Match average increases to input names in their original order. Report extra units of demand error. A larger validation sample and the distribution of shuffle scores would give a more stable estimate."
+    },
+    "business": {
+      "problem": "Does a high booking importance imply that moving a product's shelf will increase sales? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Read the field associated with the largest loss increase.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint(after.loc[after[\"extra_mae\"].idxmax(),\"field\"])",
+      "result": "bookings",
+      "why": "No. The fitted model relies on bookings. Shelf position is constant in this exercise, so these data cannot estimate the effect of changing it. Test placement separately.",
+      "alternative": "A rule using twice the bookings predicts 2, 4, 6 and 8. Reversing bookings gives 8, 6, 4 and 2. Absolute errors of 6, 2, 2 and 6 average 4. A random shuffle usually differs from this full reversal."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-ml-importance-1",
+      "lesson": "py-ml-importance",
+      "topic": "Interpret permutation importance carefully",
+      "prompt": "What changes during a single permutation?",
+      "answer": "One feature's row order",
+      "explanation": "Break the feature pairing while keeping the model fixed.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "One feature's row order",
+        "All fitted coefficients"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-importance-2",
+      "lesson": "py-ml-importance",
+      "topic": "Interpret permutation importance carefully",
+      "prompt": "Which column is constant here?",
+      "answer": "shelf",
+      "explanation": "Each observation uses position one.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-importance-3",
+      "lesson": "py-ml-importance",
+      "topic": "Interpret permutation importance carefully",
+      "prompt": "How many shuffles per feature does this run request?",
+      "answer": "20",
+      "explanation": "The n_repeats setting controls repetitions.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-importance-4",
+      "lesson": "py-ml-importance",
+      "topic": "Interpret permutation importance carefully",
+      "prompt": "What can complicate the ranking?",
+      "answer": "Correlated predictors · Small validation samples",
+      "explanation": "Both can obscure the effect of disrupting a column.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Correlated predictors",
+        "Small validation samples",
+        "Clear field labels"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Correlated predictors",
+        "Small validation samples"
+      ]
+    },
+    {
+      "id": "py-ml-importance-5",
+      "lesson": "py-ml-importance",
+      "topic": "Interpret permutation importance carefully",
+      "prompt": "Does importance imply an intervention will work?",
+      "answer": "No",
+      "explanation": "Prediction reliance and causal effects differ.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-importance-6",
+      "lesson": "py-ml-importance",
+      "topic": "Interpret permutation importance carefully",
+      "prompt": "Which field should lose useful alignment when shuffled?",
+      "answer": "bookings",
+      "explanation": "A constant field stays unchanged.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "bookings",
+        "shelf"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-importance-7",
+      "lesson": "py-ml-importance",
+      "topic": "Interpret permutation importance carefully",
+      "prompt": "What is the unit of extra MAE here?",
+      "answer": "Demand units",
+      "explanation": "The score measures absolute demand misses.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Demand units",
+        "Squared kilometers"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-importance-8",
+      "lesson": "py-ml-importance",
+      "topic": "Interpret permutation importance carefully",
+      "prompt": "Which parameter makes the permutations repeatable?",
+      "answer": "random_state",
+      "explanation": "An integer controls the random shuffles.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-importance-trace-first",
+      "lesson": "py-ml-importance",
+      "topic": "Interpret permutation importance carefully",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nprint(before[\"shelf\"].nunique())",
+      "answer": "1",
+      "explanation": "A constant column cannot change under shuffling.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nprint(before[\"shelf\"].nunique())"
+    },
+    {
+      "id": "py-ml-importance-trace-third",
+      "lesson": "py-ml-importance",
+      "topic": "Interpret permutation importance carefully",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint((after[\"extra_mae\"]>0).sum())",
+      "answer": "1",
+      "explanation": "Look for a loss increase.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"bookings\":[1,2,3,4,3,1,4,2],\"shelf\":[1]*8,\"demand\":[2,4,6,8,6,2,8,4]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.inspection import permutation_importance\nX = before[[\"bookings\",\"shelf\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"demand\"].iloc[:4])\nimp = permutation_importance(model,X.iloc[4:],before[\"demand\"].iloc[4:],scoring=\"neg_mean_absolute_error\",n_repeats=20,random_state=7)\nafter = pd.DataFrame({\"field\":X.columns,\"extra_mae\":imp.importances_mean.round(3)})\nprint((after[\"extra_mae\"]>0).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "bookings",
+        "shelf",
+        "demand"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "1",
+            "2"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2",
+            "1",
+            "4"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3",
+            "1",
+            "6"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "4",
+            "1",
+            "8"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "3",
+            "1",
+            "6"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "1",
+            "1",
+            "2"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "4",
+            "1",
+            "8"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "7",
+          "cells": [
+            "2",
+            "1",
+            "4"
+          ],
+          "duplicate": true,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "field",
+        "extra_mae"
+      ],
+      "types": [
+        "object",
+        "float64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "bookings",
+            "2.45"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "shelf",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "slug": "crud-create",
+  "title": "Validate a new stock card",
+  "topic": "Validate a new stock card",
+  "language": "php",
+  "minutes": 45,
+  "requires": "crud-detail",
+  "goal": "Validate incoming values and keep unapproved fields out of storage.",
+  "intro": "A form submits a quantity, a name and a field the clerk may not set.",
+  "discussion": "In a real browser workflow the create action displays a CSRF-protected form. The store action checks authorization, validates the submitted fields and persists only approved data. A successful write normally redirects to a named page. The example uses a validator directly so rejected input can be tested without sessions. Keep a database unique constraint to protect against concurrent duplicates.",
+  "terms": "An allowlist identifies accepted fields. A validation failure prevents the write.",
+  "analogy": "A receiving clerk checks a delivery slip before assigning a new shelf code.",
+  "syntax": "Build a validator without saving the attributes.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\necho $v->passes() ? \"valid\" : \"invalid\";",
+      "log": [
+        "valid"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Require a short name and a nonnegative whole number.",
+        "Simulate an unexpected owner field.",
+        "Build a validator without saving the attributes.",
+        "The two expected fields satisfy the rules."
+      ],
+      "output": "valid"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\necho count($v->validated());",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Require a short name and a nonnegative whole number.",
+        "Simulate an unexpected owner field.",
+        "Build a validator without saving the attributes.",
+        "The approved data contains only the fields specified by the rules."
+      ],
+      "output": "2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. The two expected fields satisfy the rules.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\necho $v->passes() ? \"valid\" : ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\necho $v->passes() ? \"valid\" : \"invalid\";",
+      "expected": "valid",
+      "why": "The two expected fields satisfy the rules.",
+      "hints": [
+        "An allowlist identifies accepted fields. A validation failure prevents the write.",
+        "The two expected fields satisfy the rules.",
+        "echo $v->passes() ? …"
+      ],
+      "alternative": "Use the second worked example as a comparison. The approved data contains only the fields specified by the rules."
+    },
+    "first": {
+      "problem": "Save the validated record and show its generated key.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\necho Good::create($v->validated())->getKey();",
+      "expected": "1",
+      "why": "The first card receives key one.",
+      "hints": [
+        "An allowlist identifies accepted fields. A validation failure prevents the write.",
+        "The first card receives key one.",
+        "echo Good::create($v->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The approved data contains only the fields specified by the rules."
+    },
+    "second": {
+      "problem": "Replace quantity with a negative amount and check validity.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\n$input[\"qty\"]=-1; echo validator($input,$rules)->fails() ? \"reject\" : \"accept\";",
+      "expected": "reject",
+      "why": "Check min zero on a fresh validator.",
+      "hints": [
+        "An allowlist identifies accepted fields. A validation failure prevents the write.",
+        "Check min zero on a fresh validator.",
+        "$input[\"qty\"]=-1; echo validator($input…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The approved data contains only the fields specified by the rules."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\necho $input[\"owner\"];",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\necho Good::create($v->validated())->fresh()->owner;",
+      "expected": "1",
+      "why": "The client cannot supply the owner through these rules. The fixture assigns its own default.",
+      "hints": [
+        "An allowlist identifies accepted fields. A validation failure prevents the write.",
+        "The client cannot supply the owner through these rules. The fixture assigns its own default.",
+        "echo Good::create($v->val…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The approved data contains only the fields specified by the rules."
+    },
+    "challenge": {
+      "problem": "Validate an empty name and prevent insertion. Print the row count.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\n$input[\"name\"]=\"\"; $test=validator($input,$rules); if ($test->passes()) Good::create($test->validated()); echo Good::count();",
+      "expected": "0",
+      "why": "The required field fails and no record is created.",
+      "hints": [
+        "An allowlist identifies accepted fields. A validation failure prevents the write.",
+        "The required field fails and no record is created.",
+        "$input[\"name\"]=\"\"; $test=validator($input,$rules); if ($test->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The approved data contains only the fields specified by the rules."
+    }
+  },
+  "tip": "The client cannot supply the owner through these rules. The fixture assigns its own default.",
+  "summary": "In a real browser workflow the create action displays a CSRF-protected form. The two expected fields satisfy the rules.",
+  "questions": [
+    {
+      "prompt": "Which action displays the new inventory form?",
+      "answer": "create",
+      "lesson": "crud-create",
+      "topic": "Validate a new stock card",
+      "difficulty": "Easy",
+      "explanation": "Display and persistence have separate actions.",
+      "format": "choice",
+      "choices": [
+        "create",
+        "store"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-create-1"
+    },
+    {
+      "prompt": "Which method returns fields approved by the validator?",
+      "answer": "validated",
+      "lesson": "crud-create",
+      "topic": "Validate a new stock card",
+      "difficulty": "Easy",
+      "explanation": "Use the approved data rather than all submitted fields.",
+      "format": "choice",
+      "choices": [
+        "validated",
+        "all"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-create-2"
+    },
+    {
+      "prompt": "Which lower bound allows a new card with zero inventory?",
+      "answer": "min:0",
+      "lesson": "crud-create",
+      "topic": "Validate a new stock card",
+      "difficulty": "Easy",
+      "explanation": "The minimum is inclusive.",
+      "format": "choice",
+      "choices": [
+        "min:0",
+        "min:1"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-create-3"
+    },
+    {
+      "prompt": "Is the unexpected owner included in the validated array?",
+      "answer": "No",
+      "lesson": "crud-create",
+      "topic": "Validate a new stock card",
+      "difficulty": "Moderate",
+      "explanation": "It has no validation rule.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-create-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\necho Good::create($v->validated())->getKey();",
+      "answer": "1",
+      "lesson": "crud-create",
+      "topic": "Validate a new stock card",
+      "difficulty": "Moderate",
+      "explanation": "The first card receives key one.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\necho Good::create($v->validated())->getKey();",
+      "id": "crud-create-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\n$input[\"qty\"]=-1; echo validator($input,$rules)->fails() ? \"reject\" : \"accept\";",
+      "answer": "reject",
+      "lesson": "crud-create",
+      "topic": "Validate a new stock card",
+      "difficulty": "Moderate",
+      "explanation": "Check min zero on a fresh validator.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\n$input[\"qty\"]=-1; echo validator($input,$rules)->fails() ? \"reject\" : \"accept\";",
+      "id": "crud-create-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\n$input[\"name\"]=\"\"; $test=validator($input,$rules); if ($test->passes()) Good::create($test->validated()); echo Good::count();",
+      "answer": "0",
+      "lesson": "crud-create",
+      "topic": "Validate a new stock card",
+      "difficulty": "Moderate",
+      "explanation": "The required field fails and no record is created.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\n$input[\"name\"]=\"\"; $test=validator($input,$rules); if ($test->passes()) Good::create($test->validated()); echo Good::count();",
+      "id": "crud-create-7"
+    },
+    {
+      "prompt": "Validate a new stock card · Which ending gives 1?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);",
+      "answer": "echo Good::create($v->validated())->fresh()->owner;",
+      "lesson": "crud-create",
+      "topic": "Validate a new stock card",
+      "difficulty": "Hard",
+      "explanation": "The client cannot supply the owner through these rules. The fixture assigns its own default.",
+      "format": "choice",
+      "choices": [
+        "echo Good::create($v->validated())->fresh()->owner;",
+        "echo $input[\"owner\"];"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-create-8"
+    },
+    {
+      "prompt": "Supply the missing token for output valid. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\necho $v->____() ? \"valid\" : \"invalid\";",
+      "answer": "passes",
+      "lesson": "crud-create",
+      "topic": "Validate a new stock card",
+      "difficulty": "Hard",
+      "explanation": "The two expected fields satisfy the rules.",
+      "format": "text",
+      "id": "crud-create-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\n$rules=[\"name\"=>[\"required\",\"string\",\"max:40\"],\"qty\"=>[\"required\",\"integer\",\"min:0\"]];\n$input=[\"name\"=>\"Soap\",\"qty\"=>\"3\",\"owner\"=>9];\n$v=validator($input,$rules);\necho count($v->____());",
+      "answer": "validated",
+      "lesson": "crud-create",
+      "topic": "Validate a new stock card",
+      "difficulty": "Hard",
+      "explanation": "The approved data contains only the fields specified by the rules.",
+      "format": "text",
+      "id": "crud-create-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "echo $v->passes() ? \"valid\" : \"invalid\";",
+    "valid"
+  ]
+}

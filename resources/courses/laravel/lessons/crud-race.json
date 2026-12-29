@@ -1,0 +1,256 @@
+{
+  "slug": "crud-race",
+  "title": "Guard against stale stock",
+  "topic": "Guard against stale stock",
+  "language": "php",
+  "minutes": 45,
+  "requires": "crud-transaction",
+  "goal": "Use one conditional update to stop overselling.",
+  "intro": "Two counters each think the last five items are available.",
+  "discussion": "Reading availability and later saving a calculated quantity can use stale data. Use a database condition that requires sufficient stock in the same statement that decrements it. Check the affected count before confirming. This example serially simulates two requests against the same initial stock. It is not a load test. Combine the conditional update with related writes in a transaction for a full order.",
+  "terms": "A stale read reflects earlier state. A conditional update changes rows only while its predicate holds.",
+  "analogy": "A ticket gate checks and consumes a seat in the same operation.",
+  "syntax": "Require a positive amount, the authorized item and enough remaining units before confirming a single-row change.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\necho $sell(5) ? \"sold\" : \"short\";",
+      "log": [
+        "sold"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Require a positive amount, the authorized item and enough remaining units before confirming a single-row change.",
+        "The exact available amount is accepted."
+      ],
+      "output": "sold"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n$sell(4); echo $sell(4) ? \"sold\" : \"short\";",
+      "log": [
+        "short"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Require a positive amount, the authorized item and enough remaining units before confirming a single-row change.",
+        "Only one unit remains after the first sale."
+      ],
+      "output": "short"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. The exact available amount is accepted.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\necho $sell(5) ? \"sold\" : ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\necho $sell(5) ? \"sold\" : \"short\";",
+      "expected": "sold",
+      "why": "The exact available amount is accepted.",
+      "hints": [
+        "A stale read reflects earlier state. A conditional update changes rows only while its predicate holds.",
+        "The exact available amount is accepted.",
+        "echo $sell(5) ? …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only one unit remains after the first sale."
+    },
+    "first": {
+      "problem": "Reject a zero sale and report remaining stock.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n$sell(0); echo Good::findOrFail(1)->qty;",
+      "expected": "5",
+      "why": "The positivity guard prevents a write.",
+      "hints": [
+        "A stale read reflects earlier state. A conditional update changes rows only while its predicate holds.",
+        "The positivity guard prevents a write.",
+        "$sell(0); echo Good:…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only one unit remains after the first sale."
+    },
+    "second": {
+      "problem": "Sell two then three units and inspect the item.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n$sell(2); $sell(3); echo Good::findOrFail(1)->qty;",
+      "expected": "0",
+      "why": "The final sale reaches zero without crossing it.",
+      "hints": [
+        "A stale read reflects earlier state. A conditional update changes rows only while its predicate holds.",
+        "The final sale reaches zero without crossing it.",
+        "$sell(2); $sell(3); echo …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only one unit remains after the first sale."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n$sell(3); echo \"sold\";",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n$sell(3); echo $sell(3) ? \"sold\" : \"short\";",
+      "expected": "short",
+      "why": "Check the second outcome before promising another order.",
+      "hints": [
+        "A stale read reflects earlier state. A conditional update changes rows only while its predicate holds.",
+        "Check the second outcome before promising another order.",
+        "$sell(3); echo $sell(…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only one unit remains after the first sale."
+    },
+    "challenge": {
+      "problem": "Attempt orders of two, four and one. Count accepted requests.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n$success=0; foreach ([2,4,1] as $qty) if ($sell($qty)) $success++; echo $success;",
+      "expected": "2",
+      "why": "The large middle request fails and leaves enough for the last.",
+      "hints": [
+        "A stale read reflects earlier state. A conditional update changes rows only while its predicate holds.",
+        "The large middle request fails and leaves enough for the last.",
+        "$success=0; foreach ([2,4,1] as $qty) if…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only one unit remains after the first sale."
+    }
+  },
+  "tip": "Check the second outcome before promising another order.",
+  "summary": "Reading availability and later saving a calculated quantity can use stale data. The exact available amount is accepted.",
+  "questions": [
+    {
+      "prompt": "Which query method subtracts units in the database?",
+      "answer": "decrement",
+      "lesson": "crud-race",
+      "topic": "Guard against stale stock",
+      "difficulty": "Easy",
+      "explanation": "Decrement reduces the field.",
+      "format": "choice",
+      "choices": [
+        "decrement",
+        "increment"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-race-1"
+    },
+    {
+      "prompt": "Which comparison allows selling the exact balance?",
+      "answer": ">=",
+      "lesson": "crud-race",
+      "topic": "Guard against stale stock",
+      "difficulty": "Easy",
+      "explanation": "Equality is a valid final sale.",
+      "format": "choice",
+      "choices": [
+        ">=",
+        ">"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-race-2"
+    },
+    {
+      "prompt": "What should zero affected rows mean to this checkout?",
+      "answer": "No confirmed sale",
+      "lesson": "crud-race",
+      "topic": "Guard against stale stock",
+      "difficulty": "Easy",
+      "explanation": "The required balance change did not occur.",
+      "format": "choice",
+      "choices": [
+        "No confirmed sale",
+        "Payment complete"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-race-3"
+    },
+    {
+      "prompt": "Does this serial simulation measure concurrent throughput?",
+      "answer": "No",
+      "lesson": "crud-race",
+      "topic": "Guard against stale stock",
+      "difficulty": "Moderate",
+      "explanation": "It demonstrates a rule only.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-race-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n$sell(0); echo Good::findOrFail(1)->qty;",
+      "answer": "5",
+      "lesson": "crud-race",
+      "topic": "Guard against stale stock",
+      "difficulty": "Moderate",
+      "explanation": "The positivity guard prevents a write.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n$sell(0); echo Good::findOrFail(1)->qty;",
+      "id": "crud-race-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n$sell(2); $sell(3); echo Good::findOrFail(1)->qty;",
+      "answer": "0",
+      "lesson": "crud-race",
+      "topic": "Guard against stale stock",
+      "difficulty": "Moderate",
+      "explanation": "The final sale reaches zero without crossing it.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n$sell(2); $sell(3); echo Good::findOrFail(1)->qty;",
+      "id": "crud-race-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n$success=0; foreach ([2,4,1] as $qty) if ($sell($qty)) $success++; echo $success;",
+      "answer": "2",
+      "lesson": "crud-race",
+      "topic": "Guard against stale stock",
+      "difficulty": "Moderate",
+      "explanation": "The large middle request fails and leaves enough for the last.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n$success=0; foreach ([2,4,1] as $qty) if ($sell($qty)) $success++; echo $success;",
+      "id": "crud-race-7"
+    },
+    {
+      "prompt": "Guard against stale stock · Which ending gives short?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;",
+      "answer": "$sell(3); echo $sell(3) ? \"sold\" : \"short\";",
+      "lesson": "crud-race",
+      "topic": "Guard against stale stock",
+      "difficulty": "Hard",
+      "explanation": "Check the second outcome before promising another order.",
+      "format": "choice",
+      "choices": [
+        "$sell(3); echo $sell(3) ? \"sold\" : \"short\";",
+        "$sell(3); echo \"sold\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-race-8"
+    },
+    {
+      "prompt": "Supply the missing token for output sold. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\necho $sell(5) ? \"sold\" : \"____\";",
+      "answer": "short",
+      "lesson": "crud-race",
+      "topic": "Guard against stale stock",
+      "difficulty": "Hard",
+      "explanation": "The exact available amount is accepted.",
+      "format": "text",
+      "id": "crud-race-9"
+    },
+    {
+      "prompt": "Supply the missing token for output short. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$sell = fn (int $n) => $n > 0 && Good::where(\"owner\",1)->whereKey(1)->where(\"qty\",\">=\",$n)->decrement(\"qty\",$n) === 1;\n$sell(4); echo $sell(4) ? \"sold\" : \"____\";",
+      "answer": "short",
+      "lesson": "crud-race",
+      "topic": "Guard against stale stock",
+      "difficulty": "Hard",
+      "explanation": "Only one unit remains after the first sale.",
+      "format": "text",
+      "id": "crud-race-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "echo $sell(5) ? \"sold\" : \"short\";",
+    "sold"
+  ]
+}

@@ -1,0 +1,415 @@
+{
+  "slug": "py-iqr-screen",
+  "title": "Investigate large orders with IQR fences",
+  "topic": "Investigate large orders with IQR fences",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-capacity-rules",
+  "goal": "Compute quartiles and flag unusual invoices for review.",
+  "intro": "A Davao wholesaler sees one large invoice in a small batch of routine orders. The sales team has a signed purchase order for it. Audit wants an exception list.",
+  "discussion": "Sort the amounts. Use the middle half to construct a robust screening range. This limits the influence of a minority of extreme values. The conventional 1.5 multiplier is a review heuristic. A small sample, repeated prices or a mix of retail and wholesale orders can produce poor thresholds. Compare within appropriate segments and inspect quantities, unit prices and approvals before changing data.",
+  "terms": "Q1 and Q3 are the 25th and 75th percentiles. IQR is the width Q3 minus Q1. A fence is a screening threshold.",
+  "analogy": "A baggage size guide sends a large parcel to another counter for inspection. The parcel may still be legitimate.",
+  "syntax": "Use inclusive bounds then mark values outside them. Screen only complete numeric data or separate missing entries first.",
+  "manual": "Sorted pesos 100, 110, 120, 130, 900 give Q1 = 110 and Q3 = 130 by linear quantiles. IQR = 130 − 110 = 20. Distance = 1.5 × 20 = 30. Lower fence = 110 − 30 = 80. Upper = 130 + 30 = 160. Only 900 falls outside.",
+  "decision": "Should the sales report omit the ₱900 invoice?",
+  "summary": "Keep the verified wholesale sale. Omitting it cuts ₱1,360 to ₱460. Record the approval and consider a separate wholesale baseline.",
+  "tip": "The mask is reversed. It selects ordinary orders for exception review and misses the large one.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "quantile",
+    "print",
+    "between",
+    "tolist",
+    "sum",
+    "round",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nafter = before.copy()\nq1,q3 = before[\"php\"].quantile([0.25,0.75])\ngap = 1.5*(q3-q1)\nafter[\"review\"] = before[\"php\"].between(q1-gap,q3+gap)==False\nprint(after.loc[after[\"review\"],\"php\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Request two fractions in order and unpack their returned values.",
+        "Expand the middle-half spread by the review multiplier.",
+        "Use inclusive bounds then mark values outside them. Screen only complete numeric data or separate missing entries first.",
+        "Return suspect amounts without deleting transactions."
+      ],
+      "output": "[900]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nafter = before.copy()\nq1,q3 = before[\"php\"].quantile([0.25,0.75])\ngap = 1.5*(q3-q1)\nafter[\"review\"] = before[\"php\"].between(q1-gap,q3+gap)==False\nprint(before[\"php\"].sum(),after.loc[after[\"review\"]==False,\"php\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Request two fractions in order and unpack their returned values.",
+        "Expand the middle-half spread by the review multiplier.",
+        "Use inclusive bounds then mark values outside them. Screen only complete numeric data or separate missing entries first.",
+        "Measure how much genuine revenue an automatic exclusion would hide."
+      ],
+      "output": "1360 460"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compute quartiles and flag unusual invoices for review.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nafter = before.copy()\nq1,q3 = before[\"php\"].quantile([0.25,0.75])\ngap = 1.5*(q3-q1)\n____\nprint(after.loc[after[\"review\"],\"php\"].tolist())",
+      "expected": "Check your result against [900]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Q1 and Q3 are the 25th and 75th percentiles. IQR is the width Q3 minus Q1. A fence is a screening threshold.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nafter = before.copy()\nq1,q3 = before[\"php\"].quantile([0.25,0.75])\ngap = 1.5*(q3-q1)\nafter[\"review\"] = ____\nprint(after.loc[after[\"review\"],\"php\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nafter = before.copy()\nq1,q3 = before[\"php\"].quantile([0.25,0.75])\ngap = 1.5*(q3-q1)\nafter[\"review\"] = before[\"php\"].between(q1-gap,q3+gap)==False\nprint(after.loc[after[\"review\"],\"php\"].tolist())",
+      "result": "[900]",
+      "why": "Use inclusive bounds then mark values outside them. Screen only complete numeric data or separate missing entries first.",
+      "alternative": "Measure how much genuine revenue an automatic exclusion would hide."
+    },
+    "first": {
+      "problem": "Find the upper quartile.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nprint(____)",
+      "expected": "Check your result against 130.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Quantile probabilities run from zero to one.",
+        "Try quantile(). s.quantile(0.25) finds the lower quartile.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nprint(before[\"php\"].____(0.75))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nprint(before[\"php\"].quantile(0.75))",
+      "result": "130.0",
+      "why": "Quantile probabilities run from zero to one.",
+      "alternative": "Sorted pesos 100, 110, 120, 130, 900 give Q1 = 110 and Q3 = 130 by linear quantiles. IQR = 130 − 110 = 20. Distance = 1.5 × 20 = 30. Lower fence = 110 − 30 = 80. Upper = 130 + 30 = 160. Only 900 falls outside."
+    },
+    "second": {
+      "problem": "Compute the middle-half spread.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nprint(____)",
+      "expected": "Check your result against 20.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract the lower quartile from the upper.",
+        "Try quantile(). s.quantile(0.25) finds the lower quartile.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nprint(before[\"php\"].____(.75)-before[\"php\"].quantile(.25))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nprint(before[\"php\"].quantile(.75)-before[\"php\"].quantile(.25))",
+      "result": "20.0",
+      "why": "Subtract the lower quartile from the upper.",
+      "alternative": "Sorted pesos 100, 110, 120, 130, 900 give Q1 = 110 and Q3 = 130 by linear quantiles. IQR = 130 − 110 = 20. Distance = 1.5 × 20 = 30. Lower fence = 110 − 30 = 80. Upper = 130 + 30 = 160. Only 900 falls outside."
+    },
+    "third": {
+      "problem": "Count observations inside both fences.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nprint(____)",
+      "expected": "Check your result against 4. Explain what changed and what stayed the same.",
+      "hints": [
+        "An amount on a fence is still inside.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nprint(before[\"php\"].____(80,160).sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nprint(before[\"php\"].between(80,160).sum())",
+      "result": "4",
+      "why": "An amount on a fence is still inside.",
+      "alternative": "Sorted pesos 100, 110, 120, 130, 900 give Q1 = 110 and Q3 = 130 by linear quantiles. IQR = 130 − 110 = 20. Distance = 1.5 × 20 = 30. Lower fence = 110 − 30 = 80. Upper = 130 + 30 = 160. Only 900 falls outside."
+    },
+    "challenge": {
+      "problem": "Calculate the flagged revenue share as a percent to one decimal place.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nafter = before.copy()\nq1,q3 = before[\"php\"].quantile([0.25,0.75])\ngap = 1.5*(q3-q1)\nafter[\"review\"] = before[\"php\"].between(q1-gap,q3+gap)==False\nprint(____)",
+      "expected": "Check your result against 66.2. Explain what changed and what stayed the same.",
+      "hints": [
+        "A single row can carry most of the pesos.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nafter = before.copy()\nq1,q3 = before[\"php\"].quantile([0.25,0.75])\ngap = 1.5*(q3-q1)\nafter[\"review\"] = before[\"php\"].between(q1-gap,q3+gap)==False\nprint(round(100*after.____[after[\"review\"],\"php\"].sum()/after[\"php\"].sum(),1))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nafter = before.copy()\nq1,q3 = before[\"php\"].quantile([0.25,0.75])\ngap = 1.5*(q3-q1)\nafter[\"review\"] = before[\"php\"].between(q1-gap,q3+gap)==False\nprint(round(100*after.loc[after[\"review\"],\"php\"].sum()/after[\"php\"].sum(),1))",
+      "result": "66.2",
+      "why": "A single row can carry most of the pesos.",
+      "alternative": "Sorted pesos 100, 110, 120, 130, 900 give Q1 = 110 and Q3 = 130 by linear quantiles. IQR = 130 − 110 = 20. Distance = 1.5 × 20 = 30. Lower fence = 110 − 30 = 80. Upper = 130 + 30 = 160. Only 900 falls outside."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compute quartiles and flag unusual invoices for review.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nafter = before.copy()\nq1,q3 = before[\"php\"].quantile([0.25,0.75])\ngap = 1.5*(q3-q1)\nafter[\"review\"] = before[\"php\"].between(q1-gap,q3+gap)\nprint(after.loc[after[\"review\"],\"php\"].tolist())",
+      "expected": "Observed [100, 110, 120, 130]. Expected [900]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Q1 and Q3 are the 25th and 75th percentiles. IQR is the width Q3 minus Q1. A fence is a screening threshold.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nafter = before.copy()\nq1,q3 = before[\"php\"].quantile([0.25,0.75])\ngap = 1.5*(q3-q1)\n____\nprint(after.loc[after[\"review\"],\"php\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nafter = before.copy()\nq1,q3 = before[\"php\"].quantile([0.25,0.75])\ngap = 1.5*(q3-q1)\nafter[\"review\"] = before[\"php\"].between(q1-gap,q3+gap)==False\nprint(after.loc[after[\"review\"],\"php\"].tolist())",
+      "result": "[900]",
+      "why": "The mask is reversed. It selects ordinary orders for exception review and misses the large one.",
+      "alternative": "Use inclusive bounds then mark values outside them. Screen only complete numeric data or separate missing entries first."
+    },
+    "business": {
+      "problem": "Should the sales report omit the ₱900 invoice? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Measure how much genuine revenue an automatic exclusion would hide.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nafter = before.copy()\nq1,q3 = before[\"php\"].quantile([0.25,0.75])\ngap = 1.5*(q3-q1)\nafter[\"review\"] = before[\"php\"].between(q1-gap,q3+gap)==False\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nafter = before.copy()\nq1,q3 = before[\"php\"].quantile([0.25,0.75])\ngap = 1.5*(q3-q1)\nafter[\"review\"] = before[\"php\"].between(q1-gap,q3+gap)==False\nprint(before[\"php\"].sum(),after.loc[after[\"review\"]==False,\"php\"].sum())",
+      "result": "1360 460",
+      "why": "Keep the verified wholesale sale. Omitting it cuts ₱1,360 to ₱460. Record the approval and consider a separate wholesale baseline.",
+      "alternative": "Sorted pesos 100, 110, 120, 130, 900 give Q1 = 110 and Q3 = 130 by linear quantiles. IQR = 130 − 110 = 20. Distance = 1.5 × 20 = 30. Lower fence = 110 − 30 = 80. Upper = 130 + 30 = 160. Only 900 falls outside."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-iqr-screen-1",
+      "lesson": "py-iqr-screen",
+      "topic": "Investigate large orders with IQR fences",
+      "prompt": "Which quantile fraction represents Q1?",
+      "answer": "0.25",
+      "explanation": "One quarter corresponds to the lower quartile.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-iqr-screen-2",
+      "lesson": "py-iqr-screen",
+      "topic": "Investigate large orders with IQR fences",
+      "prompt": "Invoice quartiles are ₱110 and ₱130. What is the IQR in pesos?",
+      "answer": "20",
+      "explanation": "Subtract the first quartile from the third. The middle half spans 20 pesos.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-iqr-screen-3",
+      "lesson": "py-iqr-screen",
+      "topic": "Investigate large orders with IQR fences",
+      "prompt": "Does crossing an IQR fence establish fraud?",
+      "answer": "No",
+      "explanation": "It only identifies unusual relative magnitude.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-iqr-screen-4",
+      "lesson": "py-iqr-screen",
+      "topic": "Investigate large orders with IQR fences",
+      "prompt": "Which information helps validate the large sale?",
+      "answer": "Signed order · Quantity times price",
+      "explanation": "Independent evidence tests its business meaning.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Signed order",
+        "Quantity times price",
+        "The flag alone"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Signed order",
+        "Quantity times price"
+      ]
+    },
+    {
+      "id": "py-iqr-screen-5",
+      "lesson": "py-iqr-screen",
+      "topic": "Investigate large orders with IQR fences",
+      "prompt": "With Q1 = 110 and Q3 = 130, what upper fence does the 1.5 IQR rule give?",
+      "answer": "160",
+      "explanation": "The spread is 20. Add 1.5 × 20 = 30 to 130. A value exactly at 160 stays inside under the strict rule.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-iqr-screen-6",
+      "lesson": "py-iqr-screen",
+      "topic": "Investigate large orders with IQR fences",
+      "prompt": "Which amount exactly on a fence passes this rule?",
+      "answer": "80",
+      "explanation": "Both boundaries count as inside.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "80",
+        "79"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-iqr-screen-7",
+      "lesson": "py-iqr-screen",
+      "topic": "Investigate large orders with IQR fences",
+      "prompt": "What happens to the two fences when all quartiles coincide?",
+      "answer": "They coincide",
+      "explanation": "The IQR becomes zero.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "They coincide",
+        "They become infinite"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-iqr-screen-8",
+      "lesson": "py-iqr-screen",
+      "topic": "Investigate large orders with IQR fences",
+      "prompt": "Why compare wholesale and retail separately?",
+      "answer": "Order sizes have different baselines",
+      "explanation": "Mixing populations can create false alarms.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Order sizes have different baselines",
+        "To force equal counts"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-iqr-screen-trace-first",
+      "lesson": "py-iqr-screen",
+      "topic": "Investigate large orders with IQR fences",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nprint(before[\"php\"].quantile(0.75))",
+      "answer": "130.0",
+      "explanation": "Quantile probabilities run from zero to one.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nprint(before[\"php\"].quantile(0.75))"
+    },
+    {
+      "id": "py-iqr-screen-trace-third",
+      "lesson": "py-iqr-screen",
+      "topic": "Investigate large orders with IQR fences",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nprint(before[\"php\"].between(80,160).sum())",
+      "answer": "4",
+      "explanation": "An amount on a fence is still inside.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[100,110,120,130,900]})\nprint(before[\"php\"].between(80,160).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "php"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "110"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "120"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "130"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "900"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "php",
+        "review"
+      ],
+      "types": [
+        "int64",
+        "bool"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "100",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "110",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "120",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "130",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "900",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

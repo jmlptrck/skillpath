@@ -1,0 +1,250 @@
+{
+  "slug": "api-cache",
+  "title": "Cache a branch total",
+  "topic": "Cache a branch total",
+  "language": "php",
+  "minutes": 45,
+  "requires": "api-pages",
+  "goal": "Reuse a calculated result within the right team and clear it after writes.",
+  "intro": "A dashboard requests the same sales sum several times.",
+  "discussion": "Cache expensive reads under a key that includes scope, filter and period. On a miss remember runs a closure and stores its result for the chosen lifetime. A hit skips the closure. Invalidate after a committed change if stale numbers matter. This local array store ends with the PHP process. Choose a shared backend across real workers.",
+  "terms": "TTL is time to live. A miss means no usable stored result.",
+  "analogy": "Like a dated count sheet, a stored number needs a branch label and an expiry.",
+  "syntax": "Store five hundred for sixty seconds at the May key.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\necho $cache->get($key);",
+      "log": [
+        "500"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the cache and its local driver.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Create an empty cache.",
+        "Store five hundred for sixty seconds at the May key.",
+        "Retrieve the current May total."
+      ],
+      "output": "500"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\necho $cache->remember($key,60,fn()=>600);",
+      "log": [
+        "500"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the cache and its local driver.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Create an empty cache.",
+        "Store five hundred for sixty seconds at the May key.",
+        "A hit skips recalculation even with a changed source."
+      ],
+      "output": "500"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Retrieve the current May total.",
+      "starter": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\necho ____",
+      "solution": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\necho $cache->get($key);",
+      "expected": "500",
+      "why": "Retrieve the current May total.",
+      "hints": [
+        "TTL is time to live. A miss means no usable stored result.",
+        "Retrieve the current May total.",
+        "echo $cache…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A hit skips recalculation even with a changed source."
+    },
+    "first": {
+      "problem": "Display a fallback for June.",
+      "starter": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\n",
+      "solution": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\necho $cache->get(\"team:2:june\",\"unknown\");",
+      "expected": "unknown",
+      "why": "A default avoids confusing missing with zero.",
+      "hints": [
+        "TTL is time to live. A miss means no usable stored result.",
+        "A default avoids confusing missing with zero.",
+        "echo $cache->get(\"tea…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A hit skips recalculation even with a changed source."
+    },
+    "second": {
+      "problem": "Clear May and confirm absence.",
+      "starter": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\n",
+      "solution": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\n$cache->forget($key); echo (int)$cache->missing($key);",
+      "expected": "1",
+      "why": "Invalidate one scoped key.",
+      "hints": [
+        "TTL is time to live. A miss means no usable stored result.",
+        "Invalidate one scoped key.",
+        "$cache->forget($key); echo …"
+      ],
+      "alternative": "Use the second worked example as a comparison. A hit skips recalculation even with a changed source."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\necho $cache->get($key);",
+      "solution": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\n$cache->forget($key); echo $cache->remember($key,60,fn()=>600);",
+      "expected": "600",
+      "why": "Remove stale data before repopulating.",
+      "hints": [
+        "TTL is time to live. A miss means no usable stored result.",
+        "Remove stale data before repopulating.",
+        "$cache->forget($key); echo $cac…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A hit skips recalculation even with a changed source."
+    },
+    "challenge": {
+      "problem": "Verify a second team's result does not overwrite May for team two.",
+      "starter": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\n",
+      "solution": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\n$cache->put(\"team:3:may\",100,60); echo $cache->get($key);",
+      "expected": "500",
+      "why": "Include the team in each cache key.",
+      "hints": [
+        "TTL is time to live. A miss means no usable stored result.",
+        "Include the team in each cache key.",
+        "$cache->put(\"team:3:may\",100…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A hit skips recalculation even with a changed source."
+    }
+  },
+  "tip": "Remove stale data before repopulating.",
+  "summary": "Cache expensive reads under a key that includes scope, filter and period. Retrieve the current May total.",
+  "questions": [
+    {
+      "prompt": "Which method evicts a single entry?",
+      "answer": "forget",
+      "lesson": "api-cache",
+      "topic": "Cache a branch total",
+      "difficulty": "Easy",
+      "explanation": "Get reads without invalidating.",
+      "format": "choice",
+      "choices": [
+        "forget",
+        "get"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-cache-1"
+    },
+    {
+      "prompt": "What is a cache hit?",
+      "answer": "A usable stored entry",
+      "lesson": "api-cache",
+      "topic": "Cache a branch total",
+      "difficulty": "Easy",
+      "explanation": "A hit satisfies a lookup.",
+      "format": "choice",
+      "choices": [
+        "A usable stored entry",
+        "A failed database connection"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-cache-2"
+    },
+    {
+      "prompt": "Which unit does integer TTL use in Laravel cache?",
+      "answer": "Seconds",
+      "lesson": "api-cache",
+      "topic": "Cache a branch total",
+      "difficulty": "Easy",
+      "explanation": "An integer of sixty means one minute.",
+      "format": "choice",
+      "choices": [
+        "Seconds",
+        "Days"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-cache-3"
+    },
+    {
+      "prompt": "Will the local array store survive another PHP process?",
+      "answer": "No",
+      "lesson": "api-cache",
+      "topic": "Cache a branch total",
+      "difficulty": "Moderate",
+      "explanation": "It lives in memory in this example.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-cache-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\necho $cache->get(\"team:2:june\",\"unknown\");",
+      "answer": "unknown",
+      "lesson": "api-cache",
+      "topic": "Cache a branch total",
+      "difficulty": "Moderate",
+      "explanation": "A default avoids confusing missing with zero.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\necho $cache->get(\"team:2:june\",\"unknown\");",
+      "id": "api-cache-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\n$cache->forget($key); echo (int)$cache->missing($key);",
+      "answer": "1",
+      "lesson": "api-cache",
+      "topic": "Cache a branch total",
+      "difficulty": "Moderate",
+      "explanation": "Invalidate one scoped key.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\n$cache->forget($key); echo (int)$cache->missing($key);",
+      "id": "api-cache-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\n$cache->put(\"team:3:may\",100,60); echo $cache->get($key);",
+      "answer": "500",
+      "lesson": "api-cache",
+      "topic": "Cache a branch total",
+      "difficulty": "Moderate",
+      "explanation": "Include the team in each cache key.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\n$cache->put(\"team:3:may\",100,60); echo $cache->get($key);",
+      "id": "api-cache-7"
+    },
+    {
+      "prompt": "Cache a branch total · Which ending gives 600?\n<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);",
+      "answer": "$cache->forget($key); echo $cache->remember($key,60,fn()=>600);",
+      "lesson": "api-cache",
+      "topic": "Cache a branch total",
+      "difficulty": "Hard",
+      "explanation": "Remove stale data before repopulating.",
+      "format": "choice",
+      "choices": [
+        "$cache->forget($key); echo $cache->remember($key,60,fn()=>600);",
+        "echo $cache->get($key);"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-cache-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 500. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\necho $cache->____($key);",
+      "answer": "get",
+      "lesson": "api-cache",
+      "topic": "Cache a branch total",
+      "difficulty": "Hard",
+      "explanation": "Retrieve the current May total.",
+      "format": "text",
+      "id": "api-cache-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 500. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Cache\\{Repository,ArrayStore};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cache=new Repository(new ArrayStore);\n$key=\"team:2:may\"; $cache->put($key,500,60);\necho $cache->____($key,60,fn()=>600);",
+      "answer": "remember",
+      "lesson": "api-cache",
+      "topic": "Cache a branch total",
+      "difficulty": "Hard",
+      "explanation": "A hit skips recalculation even with a changed source.",
+      "format": "text",
+      "id": "api-cache-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $cache->get($key);",
+    "500"
+  ]
+}

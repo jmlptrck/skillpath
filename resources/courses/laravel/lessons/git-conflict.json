@@ -1,0 +1,245 @@
+{
+  "slug": "git-conflict",
+  "title": "Investigate and resolve competing edits",
+  "topic": "Investigate and resolve competing edits",
+  "language": "powershell",
+  "minutes": 45,
+  "requires": "git-merge",
+  "goal": "Inspect both versions and record an agreed resolution.",
+  "intro": "The manager and supplier edited the same price line differently.",
+  "discussion": "When two branches edit the same line, Git may stop for a human decision. The deliberate merge below reports a nonzero exit status for a conflict. Inspect the base, current version and incoming version before editing. Confirm the business decision with the owner. In this practice file only, replace the conflicting line with the agreed price, stage it, verify the content and commit. Use git merge --abort to abandon this clean-start exercise.",
+  "terms": "Ours is the current side of this merge. Theirs is the incoming side. Index stages 1, 2 and 3 store base and both versions.",
+  "analogy": "Two editors propose different prices on one printed label. The till needs one approved amount.",
+  "syntax": "Deliberately trigger the same-line conflict. Stop if git status does not show an unmerged menu.",
+  "examples": [
+    {
+      "code": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit diff --name-only --diff-filter=U",
+      "log": [
+        "menu.txt"
+      ],
+      "lines": [
+        "Start a separate kiosk repository with menu.txt committed on main.",
+        "Create the supplier branch.",
+        "Propose a price of 30.",
+        "Independently set a price of 25 on main.",
+        "Deliberately trigger the same-line conflict. Stop if git status does not show an unmerged menu.",
+        "List only unresolved paths."
+      ],
+      "output": "menu.txt"
+    },
+    {
+      "code": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit show :1:menu.txt",
+      "log": [
+        "Tea"
+      ],
+      "lines": [
+        "Start a separate kiosk repository with menu.txt committed on main.",
+        "Create the supplier branch.",
+        "Propose a price of 30.",
+        "Independently set a price of 25 on main.",
+        "Deliberately trigger the same-line conflict. Stop if git status does not show an unmerged menu.",
+        "Stage one holds the common ancestor content."
+      ],
+      "output": "Tea"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. List only unresolved paths.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit diff --name-only ____",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit diff --name-only --diff-filter=U",
+      "expected": "menu.txt",
+      "why": "List only unresolved paths.",
+      "hints": [
+        "Ours is the current side of this merge. Theirs is the incoming side. Index stages 1, 2 and 3 store base and both versions.",
+        "List only unresolved paths.",
+        "git diff --name-on…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Stage one holds the common ancestor content."
+    },
+    "first": {
+      "problem": "Read the manager side from the index.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\n",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit show :2:menu.txt",
+      "expected": "Tea25",
+      "why": "Stage two is the current side.",
+      "hints": [
+        "Ours is the current side of this merge. Theirs is the incoming side. Index stages 1, 2 and 3 store base and both versions.",
+        "Stage two is the current side.",
+        "git show :…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Stage one holds the common ancestor content."
+    },
+    "second": {
+      "problem": "Read the supplier proposal.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\n",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit show :3:menu.txt",
+      "expected": "Tea30",
+      "why": "Stage three is the incoming file.",
+      "hints": [
+        "Ours is the current side of this merge. Theirs is the incoming side. Index stages 1, 2 and 3 store base and both versions.",
+        "Stage three is the incoming file.",
+        "git show :…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Stage one holds the common ancestor content."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit status --short",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit merge --abort; Get-Content menu.txt",
+      "expected": "Tea25",
+      "why": "To cancel this clean-start practice merge, abort before reading the original main file.",
+      "hints": [
+        "Ours is the current side of this merge. Theirs is the incoming side. Index stages 1, 2 and 3 store base and both versions.",
+        "To cancel this clean-start practice merge, abort before reading the original main file.",
+        "git merge --abort; …"
+      ],
+      "alternative": "Use the second worked example as a comparison. Stage one holds the common ancestor content."
+    },
+    "challenge": {
+      "problem": "The owner approves Tea28. Replace the single practice line, stage, commit and show the recorded menu.",
+      "starter": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\n",
+      "solution": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\nSet-Content -Encoding ascii menu.txt Tea28; git add menu.txt; git commit -q -m Agreement; git show HEAD:menu.txt",
+      "expected": "Tea28",
+      "why": "The reviewed value resolves the disagreement and is included in the merge snapshot.",
+      "hints": [
+        "Ours is the current side of this merge. Theirs is the incoming side. Index stages 1, 2 and 3 store base and both versions.",
+        "The reviewed value resolves the disagreement and is included in the merge snapshot.",
+        "Set-Content -Encoding ascii menu.txt Tea28; git add menu…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Stage one holds the common ancestor content."
+    }
+  },
+  "tip": "To cancel this clean-start practice merge, abort before reading the original main file.",
+  "summary": "When two branches edit the same line, Git may stop for a human decision. List only unresolved paths.",
+  "questions": [
+    {
+      "prompt": "What does UU indicate for the practice menu?",
+      "answer": "Both sides modified an unresolved path",
+      "lesson": "git-conflict",
+      "topic": "Investigate and resolve competing edits",
+      "difficulty": "Easy",
+      "explanation": "The merge awaits resolution.",
+      "format": "choice",
+      "choices": [
+        "Both sides modified an unresolved path",
+        "Everything is up to date"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-conflict-1"
+    },
+    {
+      "prompt": "Which stage holds the common base?",
+      "answer": "1",
+      "lesson": "git-conflict",
+      "topic": "Investigate and resolve competing edits",
+      "difficulty": "Easy",
+      "explanation": "The first index stage precedes both edits.",
+      "format": "text",
+      "id": "git-conflict-2"
+    },
+    {
+      "prompt": "Does removing conflict markers prove a price is correct?",
+      "answer": "No",
+      "lesson": "git-conflict",
+      "topic": "Investigate and resolve competing edits",
+      "difficulty": "Easy",
+      "explanation": "Confirm the chosen amount separately.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-conflict-3"
+    },
+    {
+      "prompt": "Which action marks an edited conflict resolved in the index?",
+      "answer": "git add menu.txt",
+      "lesson": "git-conflict",
+      "topic": "Investigate and resolve competing edits",
+      "difficulty": "Moderate",
+      "explanation": "Stage the resolution.",
+      "format": "choice",
+      "choices": [
+        "git add menu.txt",
+        "git diff"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-conflict-4"
+    },
+    {
+      "prompt": "Predict the exact output.\nNew-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit show :2:menu.txt",
+      "answer": "Tea25",
+      "lesson": "git-conflict",
+      "topic": "Investigate and resolve competing edits",
+      "difficulty": "Moderate",
+      "explanation": "Stage two is the current side.",
+      "format": "text",
+      "source": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit show :2:menu.txt",
+      "id": "git-conflict-5"
+    },
+    {
+      "prompt": "Predict the exact output.\nNew-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit show :3:menu.txt",
+      "answer": "Tea30",
+      "lesson": "git-conflict",
+      "topic": "Investigate and resolve competing edits",
+      "difficulty": "Moderate",
+      "explanation": "Stage three is the incoming file.",
+      "format": "text",
+      "source": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit show :3:menu.txt",
+      "id": "git-conflict-6"
+    },
+    {
+      "prompt": "Predict the exact output.\nNew-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\nSet-Content -Encoding ascii menu.txt Tea28; git add menu.txt; git commit -q -m Agreement; git show HEAD:menu.txt",
+      "answer": "Tea28",
+      "lesson": "git-conflict",
+      "topic": "Investigate and resolve competing edits",
+      "difficulty": "Moderate",
+      "explanation": "The reviewed value resolves the disagreement and is included in the merge snapshot.",
+      "format": "text",
+      "source": "New-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\nSet-Content -Encoding ascii menu.txt Tea28; git add menu.txt; git commit -q -m Agreement; git show HEAD:menu.txt",
+      "id": "git-conflict-7"
+    },
+    {
+      "prompt": "Investigate and resolve competing edits · Which ending gives Tea25?\nNew-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null",
+      "answer": "git merge --abort; Get-Content menu.txt",
+      "lesson": "git-conflict",
+      "topic": "Investigate and resolve competing edits",
+      "difficulty": "Hard",
+      "explanation": "To cancel this clean-start practice merge, abort before reading the original main file.",
+      "format": "choice",
+      "choices": [
+        "git merge --abort; Get-Content menu.txt",
+        "git status --short"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "git-conflict-8"
+    },
+    {
+      "prompt": "Supply the missing token for output menu.txt. Keep the spelling used in the first worked example.\nNew-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit diff --name-only ____",
+      "answer": "--diff-filter=U",
+      "lesson": "git-conflict",
+      "topic": "Investigate and resolve competing edits",
+      "difficulty": "Hard",
+      "explanation": "List only unresolved paths.",
+      "format": "text",
+      "id": "git-conflict-9"
+    },
+    {
+      "prompt": "Supply the missing token for output Tea. Keep the spelling used in the second worked example.\nNew-SkillPathPractice\ngit switch -q -c prices\nSet-Content -Encoding ascii menu.txt Tea30; git add menu.txt; git commit -q -m Supplier\ngit switch -q main; Set-Content -Encoding ascii menu.txt Tea25; git add menu.txt; git commit -q -m Manager\ngit merge prices | Out-Null\ngit show ____menu.txt",
+      "answer": ":1:",
+      "lesson": "git-conflict",
+      "topic": "Investigate and resolve competing edits",
+      "difficulty": "Hard",
+      "explanation": "Stage one holds the common ancestor content.",
+      "format": "text",
+      "id": "git-conflict-10"
+    }
+  ],
+  "flow": [
+    "New-SkillPathPractice",
+    "git diff --name-only --diff-filter=U",
+    "menu.txt"
+  ]
+}

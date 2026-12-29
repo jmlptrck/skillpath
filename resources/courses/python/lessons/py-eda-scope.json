@@ -1,0 +1,374 @@
+{
+  "slug": "py-eda-scope",
+  "title": "Turn a vague complaint into an exploratory question",
+  "topic": "Turn a vague complaint into an exploratory question",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-time-buckets",
+  "goal": "Define a measurable question, a reference group and an action before exploring.",
+  "intro": "A shop owner says the weekend market is weak and wants to cut staffing. Weekend tills were open for fewer hours. The source includes receipts per day and hours of operation.",
+  "discussion": "Exploratory data analysis, or EDA, looks for patterns, anomalies and questions that deserve follow-up. Write the decision first. Separate volume from intensity and inspect record coverage. Ask how many transactions an open hour handles, compare similar day types and check queues. Use a descriptive difference to propose a test. A tiny sample cannot establish the effect of changing staff.",
+  "terms": "A denominator expresses exposure. A hypothesis is a claim that more evidence could challenge.",
+  "analogy": "A short shift may wash fewer dishes while handling more dishes per hour.",
+  "syntax": "Divide each count by its own verified positive exposure. Exclude closures from hourly comparisons only after confirming the hours.",
+  "manual": "Weekday 120 receipts over 8 hours means 15 per hour. Weekend 100 over 5 gives 20 per hour. Weekend volume is 20 lower but intensity is 5 higher per hour.",
+  "decision": "Should the owner immediately reduce the weekend team?",
+  "summary": "Keep staffing under review. The weekend handles more receipts per open hour. Inspect waiting times across comparable weekends before testing a smaller team.",
+  "tip": "The weekend was open only five hours. A common denominator would reverse the staffing signal.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "round",
+    "loc",
+    "idxmax"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nafter = before.copy()\nafter[\"per_hour\"] = before[\"tickets\"]/before[\"hours\"]\nprint(after[\"per_hour\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Divide each count by its own verified positive exposure. Exclude closures from hourly comparisons only after confirming the hours.",
+        "Compare traffic per open hour in source order."
+      ],
+      "output": "[15.0, 20.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nafter = before.copy()\nafter[\"per_hour\"] = before[\"tickets\"]/before[\"hours\"]\nprint(after.loc[1,\"tickets\"]-after.loc[0,\"tickets\"],after.loc[1,\"per_hour\"]-after.loc[0,\"per_hour\"])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Divide each count by its own verified positive exposure. Exclude closures from hourly comparisons only after confirming the hours.",
+        "Contrast the signed volume gap with the signed intensity gap."
+      ],
+      "output": "-20 5.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Define a measurable question, a reference group and an action before exploring.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nafter = before.copy()\n____\nprint(after[\"per_hour\"].tolist())",
+      "expected": "Check your result against [15.0, 20.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A denominator expresses exposure. A hypothesis is a claim that more evidence could challenge.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nafter = before.copy()\nafter[\"per_hour\"] = ____\nprint(after[\"per_hour\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nafter = before.copy()\nafter[\"per_hour\"] = before[\"tickets\"]/before[\"hours\"]\nprint(after[\"per_hour\"].tolist())",
+      "result": "[15.0, 20.0]",
+      "why": "Divide each count by its own verified positive exposure. Exclude closures from hourly comparisons only after confirming the hours.",
+      "alternative": "Contrast the signed volume gap with the signed intensity gap."
+    },
+    "first": {
+      "problem": "Find total observed opening hours.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nprint(____)",
+      "expected": "Check your result against 13. Explain what changed and what stayed the same.",
+      "hints": [
+        "Combine exposures across the two days.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nprint(before[\"hours\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nprint(before[\"hours\"].sum())",
+      "result": "13",
+      "why": "Combine exposures across the two days.",
+      "alternative": "Weekday 120 receipts over 8 hours means 15 per hour. Weekend 100 over 5 gives 20 per hour. Weekend volume is 20 lower but intensity is 5 higher per hour."
+    },
+    "second": {
+      "problem": "Identify the busier day per hour.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nafter = before.copy()\nafter[\"per_hour\"] = before[\"tickets\"]/before[\"hours\"]\nprint(____)",
+      "expected": "Check your result against weekend. Explain what changed and what stayed the same.",
+      "hints": [
+        "Locate the highest intensity then read its label.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nafter = before.copy()\nafter[\"per_hour\"] = before[\"tickets\"]/before[\"hours\"]\nprint(after.____[after[\"per_hour\"].idxmax(),\"day\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nafter = before.copy()\nafter[\"per_hour\"] = before[\"tickets\"]/before[\"hours\"]\nprint(after.loc[after[\"per_hour\"].idxmax(),\"day\"])",
+      "result": "weekend",
+      "why": "Locate the highest intensity then read its label.",
+      "alternative": "Weekday 120 receipts over 8 hours means 15 per hour. Weekend 100 over 5 gives 20 per hour. Weekend volume is 20 lower but intensity is 5 higher per hour."
+    },
+    "third": {
+      "problem": "Calculate total tickets across both days.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nprint(____)",
+      "expected": "Check your result against 220. Explain what changed and what stayed the same.",
+      "hints": [
+        "Counts add when days do not overlap.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nprint(before[\"tickets\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nprint(before[\"tickets\"].sum())",
+      "result": "220",
+      "why": "Counts add when days do not overlap.",
+      "alternative": "Weekday 120 receipts over 8 hours means 15 per hour. Weekend 100 over 5 gives 20 per hour. Weekend volume is 20 lower but intensity is 5 higher per hour."
+    },
+    "challenge": {
+      "problem": "Compute the pooled hourly rate rounded to two decimals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nprint(____)",
+      "expected": "Check your result against 16.92. Explain what changed and what stayed the same.",
+      "hints": [
+        "Weight hours, not day labels.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nprint(round(before[\"tickets\"].____()/before[\"hours\"].sum(),2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nprint(round(before[\"tickets\"].sum()/before[\"hours\"].sum(),2))",
+      "result": "16.92",
+      "why": "Weight hours, not day labels.",
+      "alternative": "Weekday 120 receipts over 8 hours means 15 per hour. Weekend 100 over 5 gives 20 per hour. Weekend volume is 20 lower but intensity is 5 higher per hour."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Define a measurable question, a reference group and an action before exploring.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nafter = before.copy()\nafter[\"per_hour\"] = before[\"tickets\"]/8\nprint(after[\"per_hour\"].tolist())",
+      "expected": "Observed [15.0, 12.5]. Expected [15.0, 20.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A denominator expresses exposure. A hypothesis is a claim that more evidence could challenge.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nafter = before.copy()\n____\nprint(after[\"per_hour\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nafter = before.copy()\nafter[\"per_hour\"] = before[\"tickets\"]/before[\"hours\"]\nprint(after[\"per_hour\"].tolist())",
+      "result": "[15.0, 20.0]",
+      "why": "The weekend was open only five hours. A common denominator would reverse the staffing signal.",
+      "alternative": "Divide each count by its own verified positive exposure. Exclude closures from hourly comparisons only after confirming the hours."
+    },
+    "business": {
+      "problem": "Should the owner immediately reduce the weekend team? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Contrast the signed volume gap with the signed intensity gap.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nafter = before.copy()\nafter[\"per_hour\"] = before[\"tickets\"]/before[\"hours\"]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nafter = before.copy()\nafter[\"per_hour\"] = before[\"tickets\"]/before[\"hours\"]\nprint(after.loc[1,\"tickets\"]-after.loc[0,\"tickets\"],after.loc[1,\"per_hour\"]-after.loc[0,\"per_hour\"])",
+      "result": "-20 5.0",
+      "why": "Keep staffing under review. The weekend handles more receipts per open hour. Inspect waiting times across comparable weekends before testing a smaller team.",
+      "alternative": "Weekday 120 receipts over 8 hours means 15 per hour. Weekend 100 over 5 gives 20 per hour. Weekend volume is 20 lower but intensity is 5 higher per hour."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-eda-scope-1",
+      "lesson": "py-eda-scope",
+      "topic": "Turn a vague complaint into an exploratory question",
+      "prompt": "What does EDA help generate?",
+      "answer": "Questions for further testing",
+      "explanation": "Exploration discovers candidate explanations.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Questions for further testing",
+        "Guaranteed causes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-scope-2",
+      "lesson": "py-eda-scope",
+      "topic": "Turn a vague complaint into an exploratory question",
+      "prompt": "What is the unit of weekend intensity?",
+      "answer": "Receipts per open hour",
+      "explanation": "The denominator is operating time.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Receipts per open hour",
+        "Hours per week"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-scope-3",
+      "lesson": "py-eda-scope",
+      "topic": "Turn a vague complaint into an exploratory question",
+      "prompt": "Does lower daily volume prove lower hourly demand?",
+      "answer": "No",
+      "explanation": "Exposure differs.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-scope-4",
+      "lesson": "py-eda-scope",
+      "topic": "Turn a vague complaint into an exploratory question",
+      "prompt": "What two inputs are needed to calculate receipts per open hour?",
+      "answer": "Opening hours · Receipt count",
+      "explanation": "Divide the receipt count by hours open. Average transaction value describes sales size, not arrival frequency.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Opening hours",
+        "Receipt count",
+        "Average transaction value"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Opening hours",
+        "Receipt count"
+      ]
+    },
+    {
+      "id": "py-eda-scope-5",
+      "lesson": "py-eda-scope",
+      "topic": "Turn a vague complaint into an exploratory question",
+      "prompt": "A weekend desk handles 100 receipts in five open hours. How many receipts per hour is that?",
+      "answer": "20",
+      "explanation": "100 ÷ 5 = 20. Use open hours rather than the full 24-hour day to estimate service workload.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-scope-6",
+      "lesson": "py-eda-scope",
+      "topic": "Turn a vague complaint into an exploratory question",
+      "prompt": "Which day has more total receipts?",
+      "answer": "Weekday",
+      "explanation": "120 exceeds 100.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Weekday",
+        "Weekend"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-scope-7",
+      "lesson": "py-eda-scope",
+      "topic": "Turn a vague complaint into an exploratory question",
+      "prompt": "What could support a staffing decision beyond ticket totals?",
+      "answer": "Queue times",
+      "explanation": "Queue times measure delay experienced by customers. Receipt numbers alone cannot establish waiting pressure.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Queue times",
+        "Highest receipt number"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-scope-8",
+      "lesson": "py-eda-scope",
+      "topic": "Turn a vague complaint into an exploratory question",
+      "prompt": "Weekday traffic is 120 tickets in eight hours. Weekend traffic is 100 in five hours. How many more tickets per open hour does the weekend desk handle?",
+      "answer": "5",
+      "explanation": "Weekend intensity is 100 ÷ 5 = 20. Weekday intensity is 120 ÷ 8 = 15. The weekend needs capacity for five more tickets per hour, despite lower total volume.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-scope-trace-first",
+      "lesson": "py-eda-scope",
+      "topic": "Turn a vague complaint into an exploratory question",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nprint(before[\"hours\"].sum())",
+      "answer": "13",
+      "explanation": "Combine exposures across the two days.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nprint(before[\"hours\"].sum())"
+    },
+    {
+      "id": "py-eda-scope-trace-third",
+      "lesson": "py-eda-scope",
+      "topic": "Turn a vague complaint into an exploratory question",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nprint(before[\"tickets\"].sum())",
+      "answer": "220",
+      "explanation": "Counts add when days do not overlap.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[\"weekday\",\"weekend\"],\"tickets\":[120,100],\"hours\":[8,5]})\nprint(before[\"tickets\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "day",
+        "tickets",
+        "hours"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "weekday",
+            "120",
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "weekend",
+            "100",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "day",
+        "tickets",
+        "hours",
+        "per_hour"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "weekday",
+            "120",
+            "8",
+            "15.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "weekend",
+            "100",
+            "5",
+            "20.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

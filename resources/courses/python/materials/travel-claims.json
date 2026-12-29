@@ -1,0 +1,183 @@
+{
+  "name": "travel-claims",
+  "title": "Davao employee expenses",
+  "goal": "Which transport claims need a supervisor’s review before reimbursement?",
+  "fields": {
+    "claim": "Unique expense claim",
+    "mode": "Transport category",
+    "amount": "Whole pesos claimed",
+    "receipt": "yes or no"
+  },
+  "policy": "Claims at or above ₱500 need a receipt. A review flag delays the decision. It does not prove misconduct or erase the cost.",
+  "output": "1 500",
+  "question": "Explain the difference in treatment between C02, C03 and C04.",
+  "decision": "Request the C03 receipt for ₱500. The unreceipted ₱90 trip is below the threshold and C04 already has evidence. Keep the original claims available for audit.",
+  "challenge": "Test a stricter rule requiring receipts for all journeys. Explain which trip changes status.",
+  "explanation": "The boolean requires both a high enough amount and absent evidence. The last line reports how many claims are held and their combined pesos.",
+  "code": "import csv\nfrom pathlib import Path\n\nsource = Path(\"travel-claims.csv\")\nwith source.open(encoding=\"utf-8\", newline=\"\") as file:\n    raw = list(csv.DictReader(file))\nprepared = []\nfor row in raw:\n    value = int(row[\"amount\"])\n    review = value >= 500 and row[\"receipt\"] == \"no\"\n    prepared.append({**row, \"review\": review})\nheld = [r for r in prepared if r[\"review\"]]\nprint(len(held), sum(int(r[\"amount\"]) for r in held))",
+  "frames": [
+    {
+      "label": "Raw",
+      "columns": [
+        "claim",
+        "mode",
+        "amount",
+        "receipt"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "text"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "C01",
+            "Taxi",
+            "450",
+            "yes"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 1,
+          "cells": [
+            "C02",
+            "Bus",
+            "90",
+            "no"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 2,
+          "cells": [
+            "C03",
+            "Taxi",
+            "500",
+            "no"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 3,
+          "cells": [
+            "C04",
+            "Taxi",
+            "800",
+            "yes"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": 4,
+          "cells": [
+            "C05",
+            "Bus",
+            "60",
+            "yes"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "Prepared",
+      "columns": [
+        "claim",
+        "mode",
+        "amount",
+        "receipt",
+        "review"
+      ],
+      "types": [
+        "text",
+        "text",
+        "int",
+        "text",
+        "bool"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": 0,
+          "cells": [
+            "C01",
+            "Taxi",
+            "450",
+            "yes",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 1,
+          "cells": [
+            "C02",
+            "Bus",
+            "90",
+            "no",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 2,
+          "cells": [
+            "C03",
+            "Taxi",
+            "500",
+            "no",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 3,
+          "cells": [
+            "C04",
+            "Taxi",
+            "800",
+            "yes",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        },
+        {
+          "index": 4,
+          "cells": [
+            "C05",
+            "Bus",
+            "60",
+            "yes",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

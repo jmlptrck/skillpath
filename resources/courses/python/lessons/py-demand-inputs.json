@@ -1,0 +1,460 @@
+{
+  "slug": "py-demand-inputs",
+  "title": "Predict demand with multiple inputs",
+  "topic": "Predict demand with multiple inputs",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-sales-line",
+  "goal": "Interpret a coefficient while holding another predictor constant.",
+  "intro": "A bakery estimates loaf demand from scheduled tour groups and whether the day is a market day. The first four days cover two group counts under both conditions. The fifth is a later market day. Use only schedules available before baking.",
+  "discussion": "Multiple regression assigns a coefficient to each predictor. Its interpretation holds the others fixed. Use a zero or one flag to represent the shift associated with market day. This additive design assumes each additional group has the same effect on both kinds of day. Strongly overlapping inputs can make individual coefficients unstable. Historical associations do not establish causal impacts.",
+  "terms": "In ŷ = a + bg + cm, g counts groups, m is a market indicator, a is baseline demand, b measures loaves per group and c is the market-day shift.",
+  "analogy": "Start a packing list with a base order, add a bag for each tour and a separate market allowance.",
+  "syntax": "Predict with the same columns in the same order. These estimates assume an additive relationship. Compare a design with a group-by-market interaction using validation data if the slope changes.",
+  "manual": "One group gives 25 loaves off-market and two give 30, so b = 5. At one group the market difference is 35 − 25 = 10, so c = 10. Baseline a = 25 − 5 = 20. Three groups on market day give 20 + 15 + 10 = 45.",
+  "decision": "Would a 45-loaf plan guarantee no stockout?",
+  "summary": "The later day needed 48 loaves. Review missed demand and waste costs before choosing a buffer. If sales were capped by inventory, recorded sales could understate demand.",
+  "tip": "Switching the feature order violates the fitted schema. Use one field list from training to deployment.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fit",
+    "round",
+    "print",
+    "tolist",
+    "LinearRegression",
+    "iloc",
+    "predict"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(after[\"plan\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the same regression estimator for more than one column.",
+        "Keep the units and ordering of both available predictors.",
+        "Estimate two coefficients and one intercept from four training examples.",
+        "Predict with the same columns in the same order. These estimates assume an additive relationship. Compare a design with a group-by-market interaction using validation data if the slope changes.",
+        "Compare the two pairs with similar group counts."
+      ],
+      "output": "[25.0, 30.0, 35.0, 40.0, 45.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(after[\"loaves\"].iloc[-1]-after[\"plan\"].iloc[-1])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the same regression estimator for more than one column.",
+        "Keep the units and ordering of both available predictors.",
+        "Estimate two coefficients and one intercept from four training examples.",
+        "Predict with the same columns in the same order. These estimates assume an additive relationship. Compare a design with a group-by-market interaction using validation data if the slope changes.",
+        "Quantify the last day's shortage against actual demand."
+      ],
+      "output": "3.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Interpret a coefficient while holding another predictor constant.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\n____\nprint(after[\"plan\"].tolist())",
+      "expected": "Check your result against [25.0, 30.0, 35.0, 40.0, 45.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "In ŷ = a + bg + cm, g counts groups, m is a market indicator, a is baseline demand, b measures loaves per group and c is the market-day shift.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = ____\nprint(after[\"plan\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(after[\"plan\"].tolist())",
+      "result": "[25.0, 30.0, 35.0, 40.0, 45.0]",
+      "why": "Predict with the same columns in the same order. These estimates assume an additive relationship. Compare a design with a group-by-market interaction using validation data if the slope changes.",
+      "alternative": "Quantify the last day's shortage against actual demand."
+    },
+    "first": {
+      "problem": "Print the two coefficients in input order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(____)",
+      "expected": "Check your result against [5.0, 10.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "The group effect comes first.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(model.coef_.____(2).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(model.coef_.round(2).tolist())",
+      "result": "[5.0, 10.0]",
+      "why": "The group effect comes first.",
+      "alternative": "One group gives 25 loaves off-market and two give 30, so b = 5. At one group the market difference is 35 − 25 = 10, so c = 10. Baseline a = 25 − 5 = 20. Three groups on market day give 20 + 15 + 10 = 45."
+    },
+    "second": {
+      "problem": "Calculate the market shift for two groups.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(____)",
+      "expected": "Check your result against 10.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Hold group count fixed.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(after[\"plan\"].____[3]-after[\"plan\"].iloc[1])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(after[\"plan\"].iloc[3]-after[\"plan\"].iloc[1])",
+      "result": "10.0",
+      "why": "Hold group count fixed.",
+      "alternative": "One group gives 25 loaves off-market and two give 30, so b = 5. At one group the market difference is 35 − 25 = 10, so c = 10. Baseline a = 25 − 5 = 20. Three groups on market day give 20 + 15 + 10 = 45."
+    },
+    "third": {
+      "problem": "Read the no-group, no-market intercept.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(____)",
+      "expected": "Check your result against 20.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Both multipliers vanish at zero.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(round(model.____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(round(model.intercept_,2))",
+      "result": "20.0",
+      "why": "Both multipliers vanish at zero.",
+      "alternative": "One group gives 25 loaves off-market and two give 30, so b = 5. At one group the market difference is 35 − 25 = 10, so c = 10. Baseline a = 25 − 5 = 20. Three groups on market day give 20 + 15 + 10 = 45."
+    },
+    "challenge": {
+      "problem": "Predict a standard day for three tour groups.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(____)",
+      "expected": "Check your result against [35.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Keep the group count and turn off the market indicator.",
+        "Try predict(). model.predict(X) applies a fitted estimator to rows and returns one prediction per row for a single outcome.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(model.____(pd.DataFrame({\"groups\":[3],\"market\":[0]})).round(2).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(model.predict(pd.DataFrame({\"groups\":[3],\"market\":[0]})).round(2).tolist())",
+      "result": "[35.0]",
+      "why": "Keep the group count and turn off the market indicator.",
+      "alternative": "One group gives 25 loaves off-market and two give 30, so b = 5. At one group the market difference is 35 − 25 = 10, so c = 10. Baseline a = 25 − 5 = 20. Three groups on market day give 20 + 15 + 10 = 45."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Interpret a coefficient while holding another predictor constant.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X[[\"market\",\"groups\"]]).round(2)\nprint(after[\"plan\"].tolist())",
+      "expected": "Observed ValueError: The feature names should match those that were passed during fit.\nFeature names must be in the same order as they were in fit.\n. Expected [25.0, 30.0, 35.0, 40.0, 45.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "In ŷ = a + bg + cm, g counts groups, m is a market indicator, a is baseline demand, b measures loaves per group and c is the market-day shift.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\n____\nprint(after[\"plan\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(after[\"plan\"].tolist())",
+      "result": "[25.0, 30.0, 35.0, 40.0, 45.0]",
+      "why": "Switching the feature order violates the fitted schema. Use one field list from training to deployment.",
+      "alternative": "Predict with the same columns in the same order. These estimates assume an additive relationship. Compare a design with a group-by-market interaction using validation data if the slope changes."
+    },
+    "business": {
+      "problem": "Would a 45-loaf plan guarantee no stockout? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Quantify the last day's shortage against actual demand.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(after[\"loaves\"].iloc[-1]-after[\"plan\"].iloc[-1])",
+      "result": "3.0",
+      "why": "The later day needed 48 loaves. Review missed demand and waste costs before choosing a buffer. If sales were capped by inventory, recorded sales could understate demand.",
+      "alternative": "One group gives 25 loaves off-market and two give 30, so b = 5. At one group the market difference is 35 − 25 = 10, so c = 10. Baseline a = 25 − 5 = 20. Three groups on market day give 20 + 15 + 10 = 45."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-demand-inputs-1",
+      "lesson": "py-demand-inputs",
+      "topic": "Predict demand with multiple inputs",
+      "prompt": "In loaves = 20 + 5 × groups + 10 × market, how many predictors enter the model?",
+      "answer": "2",
+      "explanation": "Groups and market are the two inputs. The constant 20 is the intercept.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-demand-inputs-2",
+      "lesson": "py-demand-inputs",
+      "topic": "Predict demand with multiple inputs",
+      "prompt": "Which outcome do we want before baking?",
+      "answer": "Loaf demand",
+      "explanation": "Demand sets the production plan.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Loaf demand",
+        "Tour code"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-demand-inputs-3",
+      "lesson": "py-demand-inputs",
+      "topic": "Predict demand with multiple inputs",
+      "prompt": "We encode an ordinary day as 0 and a market day as 1. What does a stored market value of zero represent?",
+      "answer": "Ordinary day",
+      "explanation": "Zero is a valid reference category.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Ordinary day",
+        "Missing observation"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-demand-inputs-4",
+      "lesson": "py-demand-inputs",
+      "topic": "Predict demand with multiple inputs",
+      "prompt": "What can be known before baking here?",
+      "answer": "Scheduled groups · Market calendar",
+      "explanation": "Only advance information is usable.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Scheduled groups",
+        "Market calendar",
+        "Final loaves sold"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Scheduled groups",
+        "Market calendar"
+      ]
+    },
+    {
+      "id": "py-demand-inputs-5",
+      "lesson": "py-demand-inputs",
+      "topic": "Predict demand with multiple inputs",
+      "prompt": "At one scheduled group, the model predicts 25 loaves on ordinary days and 35 on market days. What is the market effect in loaves at this group count?",
+      "answer": "10",
+      "explanation": "Hold scheduled groups fixed and subtract 25 from 35. This measures the predicted difference at that group count.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-demand-inputs-6",
+      "lesson": "py-demand-inputs",
+      "topic": "Predict demand with multiple inputs",
+      "prompt": "Does the group coefficient prove tours cause demand?",
+      "answer": "No",
+      "explanation": "The sample is observational.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-demand-inputs-7",
+      "lesson": "py-demand-inputs",
+      "topic": "Predict demand with multiple inputs",
+      "prompt": "Which assumption would fail if each group buys more on market days?",
+      "answer": "Constant group slope",
+      "explanation": "The effect of groups would depend on market status.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Constant group slope",
+        "Presence of an intercept"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-demand-inputs-8",
+      "lesson": "py-demand-inputs",
+      "topic": "Predict demand with multiple inputs",
+      "prompt": "A bakery prepares 45 loaves on day five and customers request 48. What is the shortage in loaves?",
+      "answer": "3",
+      "explanation": "Demand 48 exceeds the plan by three.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-demand-inputs-trace-first",
+      "lesson": "py-demand-inputs",
+      "topic": "Predict demand with multiple inputs",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(model.coef_.round(2).tolist())",
+      "answer": "[5.0, 10.0]",
+      "explanation": "The group effect comes first.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(model.coef_.round(2).tolist())"
+    },
+    {
+      "id": "py-demand-inputs-trace-third",
+      "lesson": "py-demand-inputs",
+      "topic": "Predict demand with multiple inputs",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(round(model.intercept_,2))",
+      "answer": "20.0",
+      "explanation": "Both multipliers vanish at zero.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"groups\":[1,2,1,2,3],\"market\":[0,0,1,1,1],\"loaves\":[25,30,35,40,48]})\nafter = before.copy()\nfrom sklearn.linear_model import LinearRegression\nX = before[[\"groups\",\"market\"]]\nmodel = LinearRegression().fit(X.iloc[:4],before[\"loaves\"].iloc[:4])\nafter[\"plan\"] = model.predict(X).round(2)\nprint(round(model.intercept_,2))"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "groups",
+        "market",
+        "loaves"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "0",
+            "25"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2",
+            "0",
+            "30"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "1",
+            "1",
+            "35"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "2",
+            "1",
+            "40"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "3",
+            "1",
+            "48"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "groups",
+        "market",
+        "loaves",
+        "plan"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1.0",
+            "0.0",
+            "25.0",
+            "25.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2.0",
+            "0.0",
+            "30.0",
+            "30.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "1.0",
+            "1.0",
+            "35.0",
+            "35.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "2.0",
+            "1.0",
+            "40.0",
+            "40.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "3.0",
+            "1.0",
+            "48.0",
+            "45.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

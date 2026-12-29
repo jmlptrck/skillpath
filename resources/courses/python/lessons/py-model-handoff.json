@@ -1,0 +1,421 @@
+{
+  "slug": "py-model-handoff",
+  "title": "Separate reporting and prediction tables",
+  "topic": "Separate reporting and prediction tables",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-report-question",
+  "goal": "Prepare an as-of feature table and labels for a later prediction study.",
+  "intro": "The desk report cannot answer a predictive question. The operations team supplies a separate booking history to estimate future processing minutes. Each row is one booking at intake. The first four have completed outcomes and the last is open.",
+  "discussion": "Retain all relevant audit fields in the reporting table. For machine learning, keep the stable ID for alignment outside X. Use only inputs known at booking. Keep elapsed minutes as the training target and exclude the post-completion status. Split historical records in chronological order. Learn imputation, encoding and scaling on the training part alone. Save the feature list, units, split dates and transformation version.",
+  "terms": "An analysis-ready table supports documented historical queries. A modeling table pairs eligible predictor rows with known outcomes. A scoring queue contains new cases awaiting prediction.",
+  "analogy": "The back office holds completed job sheets. The dispatcher sees the order form before work starts. A useful prediction must work from that form.",
+  "syntax": "Select available numeric features in a fixed order and preserve the training row indexes. Match labels using those same indexes. No learned preprocessing happens at export.",
+  "manual": "Four completed jobs have known durations. Train on the first three and validate on the fourth for this trace. The fifth has unknown minutes and can be scored later. Two available inputs produce a 4 × 2 labeled feature matrix.",
+  "decision": "Can the report's completed status be supplied to a booking-time predictor?",
+  "summary": "Exclude the later status and duration from X. Keep four historical labels and one open job. Collect a larger chronological sample before evaluating a pipeline or using estimates for customers.",
+  "tip": "Including minutes gives the answer directly. Closed is also learned after the decision. Verify availability at scoring time.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "notna",
+    "print",
+    "tolist",
+    "len",
+    "sum",
+    "list",
+    "loc",
+    "isna",
+    "iloc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(after.columns.tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Mark rows with measured target values. Keep open jobs in the original queue.",
+        "Select available numeric features in a fixed order and preserve the training row indexes. Match labels using those same indexes. No learned preprocessing happens at export.",
+        "Confirm that no future status or outcome is present among the inputs."
+      ],
+      "output": "['items', 'km']"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nprint(before.loc[~before[\"minutes\"].notna(),\"job\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Identify jobs outside the historical labeled cohort."
+      ],
+      "output": "['E']"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Prepare an as-of feature table and labels for a later prediction study.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\n____\nprint(after.columns.tolist())",
+      "expected": "Check your result against ['items', 'km']. Explain what changed and what stayed the same.",
+      "hints": [
+        "An analysis-ready table supports documented historical queries. A modeling table pairs eligible predictor rows with known outcomes. A scoring queue contains new cases awaiting prediction.",
+        "Try notna(). s.notna() flags recorded cells without changing them.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = ____\nprint(after.columns.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(after.columns.tolist())",
+      "result": "['items', 'km']",
+      "why": "Select available numeric features in a fixed order and preserve the training row indexes. Match labels using those same indexes. No learned preprocessing happens at export.",
+      "alternative": "Identify jobs outside the historical labeled cohort."
+    },
+    "first": {
+      "problem": "Count the usable outcome rows.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(____)",
+      "expected": "Check your result against 4. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use only jobs with measured outcomes for supervised development.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(len(a____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(len(after))",
+      "result": "4",
+      "why": "Use only jobs with measured outcomes for supervised development.",
+      "alternative": "Four completed jobs have known durations. Train on the first three and validate on the fourth for this trace. The fifth has unknown minutes and can be scored later. Two available inputs produce a 4 × 2 labeled feature matrix."
+    },
+    "second": {
+      "problem": "Recover the aligned target vector.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(____)",
+      "expected": "Check your result against [8.0, 12.0, 16.0, 21.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use feature row labels to preserve order.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(before.____[after.index,\"minutes\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(before.loc[after.index,\"minutes\"].tolist())",
+      "result": "[8.0, 12.0, 16.0, 21.0]",
+      "why": "Use feature row labels to preserve order.",
+      "alternative": "Four completed jobs have known durations. Train on the first three and validate on the fourth for this trace. The fifth has unknown minutes and can be scored later. Two available inputs produce a 4 × 2 labeled feature matrix."
+    },
+    "third": {
+      "problem": "Count the open jobs.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Retain pending cases for future scoring.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nprint(before[\"minutes\"].____().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nprint(before[\"minutes\"].isna().sum())",
+      "result": "1",
+      "why": "Retain pending cases for future scoring.",
+      "alternative": "Four completed jobs have known durations. Train on the first three and validate on the fourth for this trace. The fifth has unknown minutes and can be scored later. Two available inputs produce a 4 × 2 labeled feature matrix."
+    },
+    "challenge": {
+      "problem": "Report the two inputs for the chronological validation job.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(____)",
+      "expected": "Check your result against [2, 8]. Explain what changed and what stayed the same.",
+      "hints": [
+        "The latest completed booking is the fourth row.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(after.____[-1].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(after.iloc[-1].tolist())",
+      "result": "[2, 8]",
+      "why": "The latest completed booking is the fourth row.",
+      "alternative": "Four completed jobs have known durations. Train on the first three and validate on the fourth for this trace. The fifth has unknown minutes and can be scored later. Two available inputs produce a 4 × 2 labeled feature matrix."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Prepare an as-of feature table and labels for a later prediction study.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\",\"closed\",\"minutes\"]].copy()\nprint(after.columns.tolist())",
+      "expected": "Observed ['items', 'km', 'closed', 'minutes']. Expected ['items', 'km']. Identify the cause and explain the business risk.",
+      "hints": [
+        "An analysis-ready table supports documented historical queries. A modeling table pairs eligible predictor rows with known outcomes. A scoring queue contains new cases awaiting prediction.",
+        "Try notna(). s.notna() flags recorded cells without changing them.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\n____\nprint(after.columns.tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(after.columns.tolist())",
+      "result": "['items', 'km']",
+      "why": "Including minutes gives the answer directly. Closed is also learned after the decision. Verify availability at scoring time.",
+      "alternative": "Select available numeric features in a fixed order and preserve the training row indexes. Match labels using those same indexes. No learned preprocessing happens at export."
+    },
+    "business": {
+      "problem": "Can the report's completed status be supplied to a booking-time predictor? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Identify jobs outside the historical labeled cohort.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nprint(before.loc[~before[\"minutes\"].notna(),\"job\"].tolist())",
+      "result": "['E']",
+      "why": "Exclude the later status and duration from X. Keep four historical labels and one open job. Collect a larger chronological sample before evaluating a pipeline or using estimates for customers.",
+      "alternative": "Four completed jobs have known durations. Train on the first three and validate on the fourth for this trace. The fifth has unknown minutes and can be scored later. Two available inputs produce a 4 × 2 labeled feature matrix."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-model-handoff-1",
+      "lesson": "py-model-handoff",
+      "topic": "Separate reporting and prediction tables",
+      "prompt": "What is the target field for processing duration?",
+      "answer": "minutes",
+      "explanation": "It records the eventual outcome.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-model-handoff-2",
+      "lesson": "py-model-handoff",
+      "topic": "Separate reporting and prediction tables",
+      "prompt": "Which job belongs to the scoring queue?",
+      "answer": "E",
+      "explanation": "Its duration is unobserved.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-model-handoff-3",
+      "lesson": "py-model-handoff",
+      "topic": "Separate reporting and prediction tables",
+      "prompt": "Should a billing status entered after completion be an intake feature?",
+      "answer": "No",
+      "explanation": "It is unavailable when the prediction is made.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-model-handoff-4",
+      "lesson": "py-model-handoff",
+      "topic": "Separate reporting and prediction tables",
+      "prompt": "Which inputs are known at booking?",
+      "answer": "Items · Distance",
+      "explanation": "Both appear on the supplied order form.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Items",
+        "Distance",
+        "Final duration"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Items",
+        "Distance"
+      ]
+    },
+    {
+      "id": "py-model-handoff-5",
+      "lesson": "py-model-handoff",
+      "topic": "Separate reporting and prediction tables",
+      "prompt": "How many predictor columns remain?",
+      "answer": "2",
+      "explanation": "Items and km are retained.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-model-handoff-6",
+      "lesson": "py-model-handoff",
+      "topic": "Separate reporting and prediction tables",
+      "prompt": "When should learned preprocessing be fitted?",
+      "answer": "After separating training from validation",
+      "explanation": "Limit learned statistics to training.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "After separating training from validation",
+        "Before any split"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-model-handoff-7",
+      "lesson": "py-model-handoff",
+      "topic": "Separate reporting and prediction tables",
+      "prompt": "What preserves target alignment in this example?",
+      "answer": "Original indexes",
+      "explanation": "Select labels using the same keys as X.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Original indexes",
+        "Independent sorts"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-model-handoff-8",
+      "lesson": "py-model-handoff",
+      "topic": "Separate reporting and prediction tables",
+      "prompt": "Is one validation observation sufficient to assess service reliability?",
+      "answer": "No",
+      "explanation": "One record cannot represent the range of conditions.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-model-handoff-trace-first",
+      "lesson": "py-model-handoff",
+      "topic": "Separate reporting and prediction tables",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(len(after))",
+      "answer": "4",
+      "explanation": "Use only jobs with measured outcomes for supervised development.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nafter = before.copy()\nknown = before[\"minutes\"].notna()\nafter = before.loc[known,[\"items\",\"km\"]].copy()\nprint(len(after))"
+    },
+    {
+      "id": "py-model-handoff-trace-third",
+      "lesson": "py-model-handoff",
+      "topic": "Separate reporting and prediction tables",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nprint(before[\"minutes\"].isna().sum())",
+      "answer": "1",
+      "explanation": "Retain pending cases for future scoring.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"job\":list(\"ABCDE\"),\"items\":[1,2,4,2,3],\"km\":[2,3,4,8,5],\"minutes\":[8,12,16,21,None],\"closed\":[1,1,1,1,0]})\nprint(before[\"minutes\"].isna().sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "job",
+        "items",
+        "km",
+        "minutes",
+        "closed"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "float64",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "1",
+            "2",
+            "8.0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "2",
+            "3",
+            "12.0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "4",
+            "4",
+            "16.0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "2",
+            "8",
+            "21.0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "E",
+            "3",
+            "5",
+            "",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "items",
+        "km"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2",
+            "3"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "4",
+            "4"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "2",
+            "8"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

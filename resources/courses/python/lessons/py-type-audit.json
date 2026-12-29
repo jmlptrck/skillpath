@@ -1,0 +1,409 @@
+{
+  "slug": "py-type-audit",
+  "title": "Probe suspicious types and preserve failed values",
+  "topic": "Probe suspicious types and preserve failed values",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-category-audit",
+  "goal": "Distinguish source blanks, parsing failures and valid numbers in an amount field.",
+  "intro": "A cashier export contains the text 120, the text 0, a blank and check. The report owner expects peso amounts but a single note has caused the column to arrive as text.",
+  "discussion": "Inspect actual examples and the field definition before converting. Text can join end to end when summed. Try conversion in a separate diagnostic Series. Invalid tokens become missing under coercion. Compare the parsed result with original availability to separate failed conversions from existing gaps. Review failed tokens for reporting conventions, currency or decimal separators. Never run this test blindly on identifiers with leading zeros.",
+  "analogy": "A coin counter’s reject tray lets you inspect foreign coins and tokens alongside accepted coins.",
+  "terms": "Parsing interprets text as a specific type. Coercion with errors=\"coerce\" marks invalid input as missing. A failure mask identifies records that lost a supplied value during a probe.",
+  "syntax": "pd.to_numeric(s, errors=\"coerce\") returns numeric values or missing markers. original.notna() & parsed.isna() isolates supplied tokens that failed.",
+  "dataframe": true,
+  "manual": "Two values parse, including zero. One value was already absent and one fails. Parsed coverage is 2 of 4. Failure among supplied cells is 1 of 3.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "pd.to_numeric",
+    "notna",
+    "isna",
+    "sum",
+    "pd.Series",
+    "tolist",
+    "pd.isna",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Can the cashier certify ₱120 as the full intake?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"amount\":[\"120\",\"0\",None,\"check\"]})\nafter=before.copy()\nafter[\"probe\"]=pd.to_numeric(before[\"amount\"],errors=\"coerce\")\nafter[\"failed\"]=before[\"amount\"].notna() & after[\"probe\"].isna()\nprint(after[\"failed\"].sum(),after[\"probe\"].isna().sum())",
+      "output": "1 2",
+      "lines": [
+        "Import Pandas.",
+        "Retain the supplied text and original absence.",
+        "Use a separate diagnostic copy.",
+        "Try numeric interpretation while retaining the original field.",
+        "Flag newly missing cells that had a supplied token.",
+        "Compare failed conversions with all missing results."
+      ]
+    },
+    {
+      "code": "import pandas as pd\ns=pd.Series([\"120\",\"0\",None,\"check\"])\nvalues=pd.to_numeric(s,errors=\"coerce\")\nprint(values.notna().sum(),values.sum(min_count=1))",
+      "output": "2 120.0",
+      "lines": [
+        "Load Pandas.",
+        "Enter the same four observations.",
+        "Probe without overwriting the source.",
+        "Require one known amount for a subtotal and report coverage."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which Pandas function attempts numeric interpretation?",
+      "id": "py-type-audit-1",
+      "answer": "to_numeric",
+      "explanation": "It converts numeric-looking tokens.",
+      "topic": "Probe suspicious types and preserve failed values",
+      "lesson": "py-type-audit",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "to_numeric",
+        "read_excel"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What keyword value makes invalid numeric tokens missing?",
+      "id": "py-type-audit-2",
+      "answer": "coerce",
+      "explanation": "It controls the error policy.",
+      "topic": "Probe suspicious types and preserve failed values",
+      "lesson": "py-type-audit",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "A successful numeric parse proves a field should be averaged.",
+      "id": "py-type-audit-3",
+      "answer": "False",
+      "explanation": "Codes also parse successfully.",
+      "topic": "Probe suspicious types and preserve failed values",
+      "lesson": "py-type-audit",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which tests together isolate a new conversion failure?",
+      "id": "py-type-audit-4",
+      "answer": "Source present · Parsed missing",
+      "explanation": "The supplied token failed.",
+      "topic": "Probe suspicious types and preserve failed values",
+      "lesson": "py-type-audit",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Source present",
+        "Parsed missing",
+        "Source missing"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Source present",
+        "Parsed missing"
+      ]
+    },
+    {
+      "prompt": "A cashier sends the tokens \"12\", \"check\", \"8\" and a missing value. How many supplied tokens newly fail numeric conversion?",
+      "id": "py-type-audit-5",
+      "answer": "1",
+      "explanation": "Only \"check\" is supplied but nonnumeric. A pre-existing gap is not a new parse failure.",
+      "topic": "Probe suspicious types and preserve failed values",
+      "lesson": "py-type-audit",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Why use min_count=1 in the subtotal?",
+      "id": "py-type-audit-6",
+      "answer": "Require an observed amount",
+      "explanation": "It avoids a zero sum for all missing values.",
+      "topic": "Probe suspicious types and preserve failed values",
+      "lesson": "py-type-audit",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Require an observed amount",
+        "Round to one place"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What can a string sum do with 12 and 8 stored as text?",
+      "id": "py-type-audit-7",
+      "answer": "Produce 128",
+      "explanation": "Text plus text concatenates.",
+      "topic": "Probe suspicious types and preserve failed values",
+      "lesson": "py-type-audit",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Produce 128",
+        "Always produce 20"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What is the failure denominator among supplied cells in the cashier example?",
+      "id": "py-type-audit-8",
+      "answer": "3",
+      "explanation": "One original gap leaves three tokens.",
+      "topic": "Probe suspicious types and preserve failed values",
+      "lesson": "py-type-audit",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "prompt": "A token reads 1,250. What should be confirmed before stripping the comma?",
+      "id": "py-type-audit-9",
+      "answer": "Locale and separator rule",
+      "explanation": "A comma can mark decimals or thousands.",
+      "topic": "Probe suspicious types and preserve failed values",
+      "lesson": "py-type-audit",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Locale and separator rule",
+        "Column position"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-type-audit-trace-first",
+      "lesson": "py-type-audit",
+      "topic": "Probe suspicious types and preserve failed values",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(pd.to_numeric(pd.Series([\"12\",\"8\"])).sum())",
+      "source": "import pandas as pd\nprint(pd.to_numeric(pd.Series([\"12\",\"8\"])).sum())",
+      "answer": "20",
+      "explanation": "Convert before performing arithmetic."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Distinguish source blanks, parsing failures and valid numbers in an amount field.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"amount\":[\"120\",\"0\",None,\"check\"]})\nafter=before.copy()\nafter[\"probe\"]=pd.to_numeric(before[\"amount\"],errors=\"coerce\")\nafter[\"failed\"]=before[\"amount\"].notna() & after[\"probe\"].isna()\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"amount\":[\"120\",\"0\",None,\"check\"]})\nafter=before.copy()\nafter[\"probe\"]=pd.to_numeric(before[\"amount\"],errors=\"coerce\")\nafter[\"failed\"]=before[\"amount\"].notna() & after[\"probe\"].isna()\nprint(after[\"failed\"].sum(),after[\"probe\"].isna().sum())",
+      "result": "1 2",
+      "why": "Compare failed conversions with all missing results.",
+      "expected": "Compare with 1 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.to_numeric(s, errors=\"coerce\") returns numeric values or missing markers. original.notna() & parsed.isna() isolates supplied tokens that failed.",
+      "hints": [
+        "Parsing interprets text as a specific type. Coercion with errors=\"coerce\" marks invalid input as missing. A failure mask identifies records that lost a supplied value during a probe.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"amount\":[\"120\",\"0\",None,\"check\"]})\nafter=before.____()\nafter[\"probe\"]=pd.to_numeric(before[\"amount\"],errors=\"coerce\")\nafter[\"failed\"]=before[\"amount\"].notna() & after[\"probe\"].isna()\nprint(after[\"failed\"].sum(),after[\"probe\"].isna().sum())"
+      ]
+    },
+    "first": {
+      "problem": "Convert the strings 12 and 8 before adding them.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.to_numeric(pd.Series([\"12\",\"8\"])).sum())",
+      "result": "20",
+      "why": "Convert before performing arithmetic.",
+      "expected": "Compare with 20. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.to_numeric(s, errors=\"coerce\") returns numeric values or missing markers. original.notna() & parsed.isna() isolates supplied tokens that failed.",
+      "hints": [
+        "Convert before performing arithmetic.",
+        "Use pd.to_numeric() and check the inputs against the formula.",
+        "import pandas as pd\nprint(____(pd.Series([\"12\",\"8\"])).sum())"
+      ]
+    },
+    "second": {
+      "problem": "Identify failed conversions in 3, dash and blank represented by None.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([\"3\",\"-\",None])\nprint((s.notna() & pd.to_numeric(s,errors=\"coerce\").isna()).tolist())",
+      "result": "[False, True, False]",
+      "why": "Exclude pre-existing blanks from new failures.",
+      "expected": "Compare with [False, True, False]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.to_numeric(s, errors=\"coerce\") returns numeric values or missing markers. original.notna() & parsed.isna() isolates supplied tokens that failed.",
+      "hints": [
+        "Exclude pre-existing blanks from new failures.",
+        "Use notna() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([\"3\",\"-\",None])\nprint((s.____() & pd.to_numeric(s,errors=\"coerce\").isna()).tolist())"
+      ]
+    },
+    "third": {
+      "problem": "Test if an all-invalid amount Series has an unknown sum when one valid value is required.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.to_numeric(pd.Series([\"bad\"]),errors=\"coerce\")\nprint(pd.isna(s.sum(min_count=1)))",
+      "result": "True",
+      "why": "A missing total is more informative than a misleading zero.",
+      "expected": "Compare with True. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.to_numeric(s, errors=\"coerce\") returns numeric values or missing markers. original.notna() & parsed.isna() isolates supplied tokens that failed.",
+      "hints": [
+        "A missing total is more informative than a misleading zero.",
+        "Use pd.to_numeric() and check the inputs against the formula.",
+        "import pandas as pd\ns=____(pd.Series([\"bad\"]),errors=\"coerce\")\nprint(pd.isna(s.sum(min_count=1)))"
+      ]
+    },
+    "challenge": {
+      "problem": "Show how leading zeros disappear from identifier 007 if interpreted numerically.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([\"007\"])\nprint(s.iloc[0],pd.to_numeric(s).iloc[0])",
+      "result": "007 7",
+      "why": "Successful conversion can still destroy meaning.",
+      "expected": "Compare with 007 7. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. pd.to_numeric(s, errors=\"coerce\") returns numeric values or missing markers. original.notna() & parsed.isna() isolates supplied tokens that failed.",
+      "hints": [
+        "Successful conversion can still destroy meaning.",
+        "Use pd.to_numeric() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([\"007\"])\nprint(s.iloc[0],____(s).iloc[0])"
+      ]
+    },
+    "debug": {
+      "problem": "Recover a review list for text 9 and pending without losing either source value. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\ns=pd.Series([\"9\",\"pending\"])\nprint(pd.to_numeric(s).tolist())",
+      "solution": "import pandas as pd\ns=pd.Series([\"9\",\"pending\"])\nprint(s[pd.to_numeric(s,errors=\"coerce\").isna()].tolist())",
+      "result": "['pending']",
+      "why": "Strict conversion raises ValueError. A diagnostic mask returns the original suspect value.",
+      "expected": "Observed ValueError: Unable to parse string \"pending\" at position 1. Expected ['pending']. Explain the difference.",
+      "alternative": "Check one source row by hand. pd.to_numeric(s, errors=\"coerce\") returns numeric values or missing markers. original.notna() & parsed.isna() isolates supplied tokens that failed.",
+      "hints": [
+        "pd.to_numeric(s, errors=\"coerce\") returns numeric values or missing markers. original.notna() & parsed.isna() isolates supplied tokens that failed.",
+        "Use pd.to_numeric() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([\"9\",\"pending\"])\nprint(s[____(s,errors=\"coerce\").isna()].tolist())"
+      ]
+    },
+    "business": {
+      "problem": "Can the cashier certify ₱120 as the full intake? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([\"120\",\"0\",None,\"check\"])\nvalues=pd.to_numeric(s,errors=\"coerce\")\nprint(values.notna().sum(),values.sum(min_count=1))",
+      "result": "2 120.0",
+      "why": "Report ₱120 as the known subtotal only. Request clarification of check and recover the original blank separately before closing the shift.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. pd.to_numeric(s, errors=\"coerce\") returns numeric values or missing markers. original.notna() & parsed.isna() isolates supplied tokens that failed.",
+      "hints": [
+        "Parsing interprets text as a specific type. Coercion with errors=\"coerce\" marks invalid input as missing. A failure mask identifies records that lost a supplied value during a probe.",
+        "Use pd.to_numeric() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([\"120\",\"0\",None,\"check\"])\nvalues=____(s,errors=\"coerce\")\nprint(values.notna().sum(),values.sum(min_count=1))"
+      ]
+    }
+  },
+  "summary": "Report ₱120 as the known subtotal only. Request clarification of check and recover the original blank separately before closing the shift.",
+  "tip": "Strict conversion raises ValueError. A diagnostic mask returns the original suspect value.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "amount"
+      ],
+      "types": [
+        "object"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "120"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "check"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "amount",
+        "probe",
+        "failed"
+      ],
+      "types": [
+        "object",
+        "float64",
+        "bool"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "120",
+            "120.0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "0",
+            "0.0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "",
+            "",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "check",
+            "",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

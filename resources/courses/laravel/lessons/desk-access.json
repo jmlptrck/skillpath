@@ -1,0 +1,245 @@
+{
+  "slug": "desk-access",
+  "title": "Restrict the operations desk",
+  "topic": "Restrict the operations desk",
+  "language": "php",
+  "minutes": 45,
+  "requires": "desk-panel",
+  "goal": "Apply a panel access rule and test a negative case.",
+  "intro": "Only verified warehouse staff may enter operations.",
+  "discussion": "In a full app implement FilamentUser on the authenticatable User and define canAccessPanel. Check the requested panel and the user's trusted status. The practice class implements that contract on an in-memory identity. Panel access is just the entrance check. Resource queries must also restrict teams and model policies must authorize writes.",
+  "terms": "A contract defines required methods. A policy decides record permissions.",
+  "analogy": "A building pass does not unlock the cash drawer.",
+  "syntax": "Create a verified worker and the operations panel.",
+  "examples": [
+    {
+      "code": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\necho (int)$staff->canAccessPanel($ops);",
+      "log": [
+        "1"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the panel and user contract.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Require the right panel, verification and a stock role.",
+        "Create a verified worker and the operations panel.",
+        "All conditions hold."
+      ],
+      "output": "1"
+    },
+    {
+      "code": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\necho (int)$staff->canAccessPanel(Panel::make()->id(\"sales\"));",
+      "log": [
+        "0"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the panel and user contract.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Require the right panel, verification and a stock role.",
+        "Create a verified worker and the operations panel.",
+        "A different panel fails even for a stock clerk."
+      ],
+      "output": "0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. All conditions hold.",
+      "starter": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\necho ____",
+      "solution": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\necho (int)$staff->canAccessPanel($ops);",
+      "expected": "1",
+      "why": "All conditions hold.",
+      "hints": [
+        "A contract defines required methods. A policy decides record permissions.",
+        "All conditions hold.",
+        "echo (int)$staff->c…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A different panel fails even for a stock clerk."
+    },
+    "first": {
+      "problem": "Revoke verification and test again.",
+      "starter": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\n",
+      "solution": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\n$staff->verified=false; echo (int)$staff->canAccessPanel($ops);",
+      "expected": "0",
+      "why": "An unverified account must wait.",
+      "hints": [
+        "A contract defines required methods. A policy decides record permissions.",
+        "An unverified account must wait.",
+        "$staff->verified=false; echo (i…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A different panel fails even for a stock clerk."
+    },
+    "second": {
+      "problem": "Revoke the stock role alone.",
+      "starter": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\n",
+      "solution": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\n$staff->stock=false; echo (int)$staff->canAccessPanel($ops);",
+      "expected": "0",
+      "why": "Verification alone is insufficient.",
+      "hints": [
+        "A contract defines required methods. A policy decides record permissions.",
+        "Verification alone is insufficient.",
+        "$staff->stock=false; echo (int…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A different panel fails even for a stock clerk."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\n$staff->stock=false; echo (int)$staff->verified;",
+      "solution": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\n$staff->stock=false; echo (int)$staff->canAccessPanel($ops);",
+      "expected": "0",
+      "why": "Ask the complete policy question.",
+      "hints": [
+        "A contract defines required methods. A policy decides record permissions.",
+        "Ask the complete policy question.",
+        "$staff->stock=false; echo (int…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A different panel fails even for a stock clerk."
+    },
+    "challenge": {
+      "problem": "Print access results for ops, sales and accounts in order.",
+      "starter": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\n",
+      "solution": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\nforeach([\"ops\",\"sales\",\"accounts\"] as $id) echo (int)$staff->canAccessPanel(Panel::make()->id($id));",
+      "expected": "100",
+      "why": "The allowlist contains exactly one panel.",
+      "hints": [
+        "A contract defines required methods. A policy decides record permissions.",
+        "The allowlist contains exactly one panel.",
+        "foreach([\"ops\",\"sales\",\"accounts\"] as $id) echo (i…"
+      ],
+      "alternative": "Use the second worked example as a comparison. A different panel fails even for a stock clerk."
+    }
+  },
+  "tip": "Ask the complete policy question.",
+  "summary": "In a full app implement FilamentUser on the authenticatable User and define canAccessPanel. All conditions hold.",
+  "questions": [
+    {
+      "prompt": "Which Filament interface declares panel entry?",
+      "answer": "FilamentUser",
+      "lesson": "desk-access",
+      "topic": "Restrict the operations desk",
+      "difficulty": "Easy",
+      "explanation": "Implement it on the account class.",
+      "format": "choice",
+      "choices": [
+        "FilamentUser",
+        "JsonResource"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "desk-access-1"
+    },
+    {
+      "prompt": "Which method receives the requested panel?",
+      "answer": "canAccessPanel",
+      "lesson": "desk-access",
+      "topic": "Restrict the operations desk",
+      "difficulty": "Easy",
+      "explanation": "The method makes an entry decision.",
+      "format": "choice",
+      "choices": [
+        "canAccessPanel",
+        "getAuthIdentifier"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "desk-access-2"
+    },
+    {
+      "prompt": "Does a hidden navigation item enforce a permission?",
+      "answer": "No",
+      "lesson": "desk-access",
+      "topic": "Restrict the operations desk",
+      "difficulty": "Easy",
+      "explanation": "Requests may still reach the action.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "desk-access-3"
+    },
+    {
+      "prompt": "Which logical operator requires all three entry conditions?",
+      "answer": "&&",
+      "lesson": "desk-access",
+      "topic": "Restrict the operations desk",
+      "difficulty": "Moderate",
+      "explanation": "Each predicate must pass.",
+      "format": "text",
+      "id": "desk-access-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\n$staff->verified=false; echo (int)$staff->canAccessPanel($ops);",
+      "answer": "0",
+      "lesson": "desk-access",
+      "topic": "Restrict the operations desk",
+      "difficulty": "Moderate",
+      "explanation": "An unverified account must wait.",
+      "format": "text",
+      "source": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\n$staff->verified=false; echo (int)$staff->canAccessPanel($ops);",
+      "id": "desk-access-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\n$staff->stock=false; echo (int)$staff->canAccessPanel($ops);",
+      "answer": "0",
+      "lesson": "desk-access",
+      "topic": "Restrict the operations desk",
+      "difficulty": "Moderate",
+      "explanation": "Verification alone is insufficient.",
+      "format": "text",
+      "source": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\n$staff->stock=false; echo (int)$staff->canAccessPanel($ops);",
+      "id": "desk-access-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\nforeach([\"ops\",\"sales\",\"accounts\"] as $id) echo (int)$staff->canAccessPanel(Panel::make()->id($id));",
+      "answer": "100",
+      "lesson": "desk-access",
+      "topic": "Restrict the operations desk",
+      "difficulty": "Moderate",
+      "explanation": "The allowlist contains exactly one panel.",
+      "format": "text",
+      "source": "<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\nforeach([\"ops\",\"sales\",\"accounts\"] as $id) echo (int)$staff->canAccessPanel(Panel::make()->id($id));",
+      "id": "desk-access-7"
+    },
+    {
+      "prompt": "Restrict the operations desk · Which ending gives 0?\n<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");",
+      "answer": "$staff->stock=false; echo (int)$staff->canAccessPanel($ops);",
+      "lesson": "desk-access",
+      "topic": "Restrict the operations desk",
+      "difficulty": "Hard",
+      "explanation": "Ask the complete policy question.",
+      "format": "choice",
+      "choices": [
+        "$staff->stock=false; echo (int)$staff->canAccessPanel($ops);",
+        "$staff->stock=false; echo (int)$staff->verified;"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "desk-access-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 1. Keep the spelling used in the first worked example.\n<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\necho (int)$staff->____($ops);",
+      "answer": "canAccessPanel",
+      "lesson": "desk-access",
+      "topic": "Restrict the operations desk",
+      "difficulty": "Hard",
+      "explanation": "All conditions hold.",
+      "format": "text",
+      "id": "desk-access-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 0. Keep the spelling used in the second worked example.\n<?php\nuse Filament\\{Panel,Models\\Contracts\\FilamentUser};\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Clerk extends Illuminate\\Auth\\GenericUser implements FilamentUser { public function canAccessPanel(Panel $panel):bool { return $panel->getId()===\"ops\" && $this->verified && $this->stock; } }\n$staff=new Clerk([\"id\"=>7,\"verified\"=>true,\"stock\"=>true]); $ops=Panel::make()->id(\"ops\");\necho (int)$staff->canAccessPanel(Panel::make()->____(\"sales\"));",
+      "answer": "id",
+      "lesson": "desk-access",
+      "topic": "Restrict the operations desk",
+      "difficulty": "Hard",
+      "explanation": "A different panel fails even for a stock clerk.",
+      "format": "text",
+      "id": "desk-access-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo (int)$staff->canAccessPanel($ops);",
+    "1"
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "slug": "crud-detail",
+  "title": "Read a scoped detail page",
+  "topic": "Read a scoped detail page",
+  "language": "php",
+  "minutes": 45,
+  "requires": "crud-search",
+  "goal": "Distinguish a missing product from an empty stock count.",
+  "intro": "Two employees can enter the same URL but may access different catalogs.",
+  "discussion": "Find a record inside the authorized scope. query constraints should include the current owner before looking up the key. find returns null when there is no matching model. findOrFail throws a ModelNotFoundException, normally rendered as 404 by Laravel. Never substitute a zero count for an absent product. Zero is meaningful stock information.",
+  "terms": "A scoped lookup restricts eligible records. A missing model differs from a model with missing fields.",
+  "analogy": "A key opens one locker only after the clerk confirms which room you can enter.",
+  "syntax": "Use a fixed trusted owner in the fixture. A web app would use the authenticated context.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho $mine->findOrFail(2)->name;",
+      "log": [
+        "Rice"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Use a fixed trusted owner in the fixture. A web app would use the authenticated context.",
+        "Read the product identified by the second key."
+      ],
+      "output": "Rice"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho $mine->find(99)?->name ?? \"missing\";",
+      "log": [
+        "missing"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for the isolated database.",
+        "Use the Eloquent base class for row objects.",
+        "Load the installed framework in the isolated practice process.",
+        "Create the practice table in memory with a unique name and a valid quantity constraint.",
+        "Map Good to goods. Permit name and quantity for bulk input and retain deleted records using a timestamp.",
+        "Create two fixtures with generated IDs one and two.",
+        "Use a fixed trusted owner in the fixture. A web app would use the authenticated context.",
+        "The null-safe arrow permits a missing model and the fallback labels it."
+      ],
+      "output": "missing"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Read the product identified by the second key.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho $mine->findOrFail(2)->name;",
+      "expected": "Rice",
+      "why": "Read the product identified by the second key.",
+      "hints": [
+        "A scoped lookup restricts eligible records. A missing model differs from a model with missing fields.",
+        "Read the product identified by the second key.",
+        "echo $mine->find…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The null-safe arrow permits a missing model and the fallback labels it."
+    },
+    "first": {
+      "problem": "Find the quantity for item one.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho $mine->findOrFail(1)->qty;",
+      "expected": "5",
+      "why": "Resolve by key before reading the count.",
+      "hints": [
+        "A scoped lookup restricts eligible records. A missing model differs from a model with missing fields.",
+        "Resolve by key before reading the count.",
+        "echo $mine->fin…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The null-safe arrow permits a missing model and the fallback labels it."
+    },
+    "second": {
+      "problem": "Check whether owner two can find item one in its own scope.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho Good::where(\"owner\",2)->find(1) ? \"visible\" : \"absent\";",
+      "expected": "absent",
+      "why": "The owner predicate is part of the lookup.",
+      "hints": [
+        "A scoped lookup restricts eligible records. A missing model differs from a model with missing fields.",
+        "The owner predicate is part of the lookup.",
+        "echo Good::where(\"owner\",2)->f…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The null-safe arrow permits a missing model and the fallback labels it."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho $mine->find(99)?->qty ?? 0;",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho $mine->find(99)?->qty ?? \"unavailable\";",
+      "expected": "unavailable",
+      "why": "Report the missing product explicitly instead of claiming a count.",
+      "hints": [
+        "A scoped lookup restricts eligible records. A missing model differs from a model with missing fields.",
+        "Report the missing product explicitly instead of claiming a count.",
+        "echo $mine->find(99)?-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The null-safe arrow permits a missing model and the fallback labels it."
+    },
+    "challenge": {
+      "problem": "Catch a failed lookup and display missing.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\ntry { $mine->findOrFail(99); } catch (Illuminate\\Database\\Eloquent\\ModelNotFoundException $e) { echo \"missing\"; }",
+      "expected": "missing",
+      "why": "Catch only the expected missing-model case.",
+      "hints": [
+        "A scoped lookup restricts eligible records. A missing model differs from a model with missing fields.",
+        "Catch only the expected missing-model case.",
+        "try { $mine->findOrFail(99); } catch (Illuminate\\Databas…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The null-safe arrow permits a missing model and the fallback labels it."
+    }
+  },
+  "tip": "Report the missing product explicitly instead of claiming a count.",
+  "summary": "Find a record inside the authorized scope. Read the product identified by the second key.",
+  "questions": [
+    {
+      "prompt": "Which method returns null for a missing key?",
+      "answer": "find",
+      "lesson": "crud-detail",
+      "topic": "Read a scoped detail page",
+      "difficulty": "Easy",
+      "explanation": "Find allows absence.",
+      "format": "choice",
+      "choices": [
+        "find",
+        "findOrFail"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-detail-1"
+    },
+    {
+      "prompt": "What HTTP status normally accompanies an uncaught missing Eloquent model?",
+      "answer": "404",
+      "lesson": "crud-detail",
+      "topic": "Read a scoped detail page",
+      "difficulty": "Easy",
+      "explanation": "The framework renders a not-found response.",
+      "format": "choice",
+      "choices": [
+        "404",
+        "200"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-detail-2"
+    },
+    {
+      "prompt": "Which PHP operator allows a nullable object read?",
+      "answer": "Null-safe arrow",
+      "lesson": "crud-detail",
+      "topic": "Read a scoped detail page",
+      "difficulty": "Easy",
+      "explanation": "The null-safe operator stops when the object is null.",
+      "format": "choice",
+      "choices": [
+        "Null-safe arrow",
+        "Array double arrow"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-detail-3"
+    },
+    {
+      "prompt": "Is zero stock evidence of a missing item?",
+      "answer": "No",
+      "lesson": "crud-detail",
+      "topic": "Read a scoped detail page",
+      "difficulty": "Moderate",
+      "explanation": "The row may exist with a zero count.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-detail-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho $mine->findOrFail(1)->qty;",
+      "answer": "5",
+      "lesson": "crud-detail",
+      "topic": "Read a scoped detail page",
+      "difficulty": "Moderate",
+      "explanation": "Resolve by key before reading the count.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho $mine->findOrFail(1)->qty;",
+      "id": "crud-detail-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho Good::where(\"owner\",2)->find(1) ? \"visible\" : \"absent\";",
+      "answer": "absent",
+      "lesson": "crud-detail",
+      "topic": "Read a scoped detail page",
+      "difficulty": "Moderate",
+      "explanation": "The owner predicate is part of the lookup.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho Good::where(\"owner\",2)->find(1) ? \"visible\" : \"absent\";",
+      "id": "crud-detail-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\ntry { $mine->findOrFail(99); } catch (Illuminate\\Database\\Eloquent\\ModelNotFoundException $e) { echo \"missing\"; }",
+      "answer": "missing",
+      "lesson": "crud-detail",
+      "topic": "Read a scoped detail page",
+      "difficulty": "Moderate",
+      "explanation": "Catch only the expected missing-model case.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\ntry { $mine->findOrFail(99); } catch (Illuminate\\Database\\Eloquent\\ModelNotFoundException $e) { echo \"missing\"; }",
+      "id": "crud-detail-7"
+    },
+    {
+      "prompt": "Read a scoped detail page · Which ending gives unavailable?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);",
+      "answer": "echo $mine->find(99)?->qty ?? \"unavailable\";",
+      "lesson": "crud-detail",
+      "topic": "Read a scoped detail page",
+      "difficulty": "Hard",
+      "explanation": "Report the missing product explicitly instead of claiming a count.",
+      "format": "choice",
+      "choices": [
+        "echo $mine->find(99)?->qty ?? \"unavailable\";",
+        "echo $mine->find(99)?->qty ?? 0;"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "crud-detail-8"
+    },
+    {
+      "prompt": "Supply the missing token for output Rice. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho $mine->____(2)->name;",
+      "answer": "findOrFail",
+      "lesson": "crud-detail",
+      "topic": "Read a scoped detail page",
+      "difficulty": "Hard",
+      "explanation": "Read the product identified by the second key.",
+      "format": "text",
+      "id": "crud-detail-9"
+    },
+    {
+      "prompt": "Supply the missing token for output missing. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Database\\Eloquent\\Model;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nDB::statement(\"CREATE TABLE goods (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, qty INTEGER NOT NULL CHECK(qty>=0), owner INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, deleted_at TEXT)\");\nclass Good extends Model { use Illuminate\\Database\\Eloquent\\SoftDeletes; protected $fillable = [\"name\", \"qty\"]; }\nGood::create([\"name\"=>\"Tea\",\"qty\"=>5]); Good::create([\"name\"=>\"Rice\",\"qty\"=>2]);\n$mine=Good::where(\"owner\",1);\necho $mine->____(99)?->name ?? \"missing\";",
+      "answer": "find",
+      "lesson": "crud-detail",
+      "topic": "Read a scoped detail page",
+      "difficulty": "Hard",
+      "explanation": "The null-safe arrow permits a missing model and the fallback labels it.",
+      "format": "text",
+      "id": "crud-detail-10"
+    }
+  ],
+  "flow": [
+    "In-memory SQLite",
+    "echo $mine->findOrFail(2)->name;",
+    "Rice"
+  ]
+}

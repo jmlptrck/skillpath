@@ -1,0 +1,492 @@
+{
+  "slug": "py-local-density",
+  "title": "Investigate local outliers with LOF",
+  "topic": "Investigate local outliers with LOF",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-isolation-review",
+  "goal": "Compare a record's local density with nearby observations and rank review cases.",
+  "intro": "A market operator compares daily stall receipts. A quiet cluster and a busy cluster can both be normal. A value sitting between them may look unremarkable against the global range yet have few nearby peers.",
+  "discussion": "Local Outlier Factor estimates how dense the surroundings of each observation are relative to its neighbors. Reachability distance uses the larger of the actual gap and the neighbor's kth-neighbor distance. Local reachability density is the inverse of average reachability distance. LOF averages neighbor densities divided by the point's density. Ratios near one suggest similar surroundings. Scikit-learn stores the negative of this ratio. Choose neighborhood size carefully and standardize mixed units.",
+  "terms": "k is neighborhood size. For a point p and neighbor q, reach(p,q) = max(distance(p,q), kth distance of q). Density is 1 divided by mean reach. LOF(p) = mean neighbor density ÷ density of p.",
+  "analogy": "A kiosk can sit within the city boundary yet stand much farther from nearby shops than those shops stand from one another.",
+  "syntax": "Undo the stored negative sign to report the conventional positive LOF. For a distinct future batch, construct a separate novelty=True model on reference data and score only new cases.",
+  "manual": "For the middle stall at 300, nearest stalls are 110 and 490. Each is 190 away and each neighbor's second-nearest gap is 10. Both reach distances are 190. Its density is 1÷190. Each edge neighbor has reach distances 10 and 5, giving density 1÷7.5. LOF = 190÷7.5 ≈ 25.33 in the ideal arithmetic.",
+  "decision": "Should the market close the middle stall based on its LOF?",
+  "summary": "Review its product mix and reporting period. The middle stall may serve a distinct niche. A score compares local support and provides no misconduct finding.",
+  "tip": "The stored values use a negative sign. Ranking them from largest to smallest as conventional LOF reverses the priority.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "LocalOutlierFactor",
+    "fit_predict",
+    "print",
+    "tolist",
+    "sum",
+    "round",
+    "list",
+    "loc",
+    "max",
+    "idxmax"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint(after[\"lof\"].round(2).tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a neighborhood-based outlier detector.",
+        "Compare two nearby observations per stall for this small trace.",
+        "Fit and classify this same batch in the default outlier detection mode.",
+        "Undo the stored negative sign to report the conventional positive LOF. For a distinct future batch, construct a separate novelty=True model on reference data and score only new cases.",
+        "Look for a large ratio at an interior sales amount."
+      ],
+      "output": "[0.88, 1.33, 0.88, 25.33, 0.88, 1.33, 0.88]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint(after.loc[after[\"lof\"].idxmax(),\"stall\"])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a neighborhood-based outlier detector.",
+        "Compare two nearby observations per stall for this small trace.",
+        "Fit and classify this same batch in the default outlier detection mode.",
+        "Undo the stored negative sign to report the conventional positive LOF. For a distinct future batch, construct a separate novelty=True model on reference data and score only new cases.",
+        "Read the stall with the highest conventional LOF."
+      ],
+      "output": "D"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compare a record's local density with nearby observations and rank review cases.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\n____\nprint(after[\"lof\"].round(2).tolist())",
+      "expected": "Check your result against [0.88, 1.33, 0.88, 25.33, 0.88, 1.33, 0.88]. Explain what changed and what stayed the same.",
+      "hints": [
+        "k is neighborhood size. For a point p and neighbor q, reach(p,q) = max(distance(p,q), kth distance of q). Density is 1 divided by mean reach. LOF(p) = mean neighbor density ÷ density of p.",
+        "Try LocalOutlierFactor(). LocalOutlierFactor(n_neighbors=2, contamination=\"auto\") compares local densities.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = ____\nprint(after[\"lof\"].round(2).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint(after[\"lof\"].round(2).tolist())",
+      "result": "[0.88, 1.33, 0.88, 25.33, 0.88, 1.33, 0.88]",
+      "why": "Undo the stored negative sign to report the conventional positive LOF. For a distinct future batch, construct a separate novelty=True model on reference data and score only new cases.",
+      "alternative": "Read the stall with the highest conventional LOF."
+    },
+    "first": {
+      "problem": "Check how many stalls are marked as outliers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Count the negative fitted labels.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint((after[\"label\"]==-1).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint((after[\"label\"]==-1).sum())",
+      "result": "1",
+      "why": "Count the negative fitted labels.",
+      "alternative": "For the middle stall at 300, nearest stalls are 110 and 490. Each is 190 away and each neighbor's second-nearest gap is 10. Both reach distances are 190. Its density is 1÷190. Each edge neighbor has reach distances 10 and 5, giving density 1÷7.5. LOF = 190÷7.5 ≈ 25.33 in the ideal arithmetic."
+    },
+    "second": {
+      "problem": "Find the most isolated local amount.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint(____)",
+      "expected": "Check your result against 300. Explain what changed and what stayed the same.",
+      "hints": [
+        "Look up the largest positive score.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint(after.____[after[\"lof\"].idxmax(),\"php\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint(after.loc[after[\"lof\"].idxmax(),\"php\"])",
+      "result": "300",
+      "why": "Look up the largest positive score.",
+      "alternative": "For the middle stall at 300, nearest stalls are 110 and 490. Each is 190 away and each neighbor's second-nearest gap is 10. Both reach distances are 190. Its density is 1÷190. Each edge neighbor has reach distances 10 and 5, giving density 1÷7.5. LOF = 190÷7.5 ≈ 25.33 in the ideal arithmetic."
+    },
+    "third": {
+      "problem": "Count observed sales amounts below the middle stall's amount.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nprint(____)",
+      "expected": "Check your result against 3. Explain what changed and what stayed the same.",
+      "hints": [
+        "The locally unusual point can be central globally.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nprint((before[\"php\"]<300).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nprint((before[\"php\"]<300).sum())",
+      "result": "3",
+      "why": "The locally unusual point can be central globally.",
+      "alternative": "For the middle stall at 300, nearest stalls are 110 and 490. Each is 190 away and each neighbor's second-nearest gap is 10. Both reach distances are 190. Its density is 1÷190. Each edge neighbor has reach distances 10 and 5, giving density 1÷7.5. LOF = 190÷7.5 ≈ 25.33 in the ideal arithmetic."
+    },
+    "challenge": {
+      "problem": "Compare the largest conventional LOF to its hand estimate rounded to two decimals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint(____)",
+      "expected": "Check your result against 25.33. Explain what changed and what stayed the same.",
+      "hints": [
+        "Calculate using the unrounded stored factor.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint(round(after[\"lof\"].____(),2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint(round(after[\"lof\"].max(),2))",
+      "result": "25.33",
+      "why": "Calculate using the unrounded stored factor.",
+      "alternative": "For the middle stall at 300, nearest stalls are 110 and 490. Each is 190 away and each neighbor's second-nearest gap is 10. Both reach distances are 190. Its density is 1÷190. Each edge neighbor has reach distances 10 and 5, giving density 1÷7.5. LOF = 190÷7.5 ≈ 25.33 in the ideal arithmetic."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compare a record's local density with nearby observations and rank review cases.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = model.negative_outlier_factor_\nprint(after[\"lof\"].round(2).tolist())",
+      "expected": "Observed [-0.88, -1.33, -0.88, -25.33, -0.88, -1.33, -0.88]. Expected [0.88, 1.33, 0.88, 25.33, 0.88, 1.33, 0.88]. Identify the cause and explain the business risk.",
+      "hints": [
+        "k is neighborhood size. For a point p and neighbor q, reach(p,q) = max(distance(p,q), kth distance of q). Density is 1 divided by mean reach. LOF(p) = mean neighbor density ÷ density of p.",
+        "Try LocalOutlierFactor(). LocalOutlierFactor(n_neighbors=2, contamination=\"auto\") compares local densities.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\n____\nprint(after[\"lof\"].round(2).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint(after[\"lof\"].round(2).tolist())",
+      "result": "[0.88, 1.33, 0.88, 25.33, 0.88, 1.33, 0.88]",
+      "why": "The stored values use a negative sign. Ranking them from largest to smallest as conventional LOF reverses the priority.",
+      "alternative": "Undo the stored negative sign to report the conventional positive LOF. For a distinct future batch, construct a separate novelty=True model on reference data and score only new cases."
+    },
+    "business": {
+      "problem": "Should the market close the middle stall based on its LOF? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Read the stall with the highest conventional LOF.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint(after.loc[after[\"lof\"].idxmax(),\"stall\"])",
+      "result": "D",
+      "why": "Review its product mix and reporting period. The middle stall may serve a distinct niche. A score compares local support and provides no misconduct finding.",
+      "alternative": "For the middle stall at 300, nearest stalls are 110 and 490. Each is 190 away and each neighbor's second-nearest gap is 10. Both reach distances are 190. Its density is 1÷190. Each edge neighbor has reach distances 10 and 5, giving density 1÷7.5. LOF = 190÷7.5 ≈ 25.33 in the ideal arithmetic."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-local-density-1",
+      "lesson": "py-local-density",
+      "topic": "Investigate local outliers with LOF",
+      "prompt": "What does LOF compare?",
+      "answer": "Local densities",
+      "explanation": "Neighborhoods define the comparison.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Local densities",
+        "Invoice IDs"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-local-density-2",
+      "lesson": "py-local-density",
+      "topic": "Investigate local outliers with LOF",
+      "prompt": "A stall's LOF is calculated using the two nearest other stalls. What is k?",
+      "answer": "2",
+      "explanation": "k is the number of neighbors used in this comparison. In scikit-learn use n_neighbors=2.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-local-density-3",
+      "lesson": "py-local-density",
+      "topic": "Investigate local outliers with LOF",
+      "prompt": "Can a globally central value be a local outlier?",
+      "answer": "Yes",
+      "explanation": "A gap can occur between two dense groups.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-local-density-4",
+      "lesson": "py-local-density",
+      "topic": "Investigate local outliers with LOF",
+      "prompt": "Which inputs influence local neighborhoods?",
+      "answer": "Feature scale · Neighbor count",
+      "explanation": "Distance and k define peers.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Feature scale",
+        "Neighbor count",
+        "The desired accounting correction"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Feature scale",
+        "Neighbor count"
+      ]
+    },
+    {
+      "id": "py-local-density-5",
+      "lesson": "py-local-density",
+      "topic": "Investigate local outliers with LOF",
+      "prompt": "What does a conventional LOF near one suggest?",
+      "answer": "Similar density to neighbors",
+      "explanation": "The density ratio is near equality.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Similar density to neighbors",
+        "A definite data error"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-local-density-6",
+      "lesson": "py-local-density",
+      "topic": "Investigate local outliers with LOF",
+      "prompt": "Which fitted attribute holds signed factors?",
+      "answer": "negative_outlier_factor_",
+      "explanation": "The stored value is the negative of conventional LOF.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-local-density-7",
+      "lesson": "py-local-density",
+      "topic": "Investigate local outliers with LOF",
+      "prompt": "Stalls have sales of ₱300 and ₱490. What is their absolute distance in pesos?",
+      "answer": "190",
+      "explanation": "Subtract 300 from 490.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-local-density-8",
+      "lesson": "py-local-density",
+      "topic": "Investigate local outliers with LOF",
+      "prompt": "Does standard outlier mode use fit_predict on the supplied batch?",
+      "answer": "Yes",
+      "explanation": "Novelty mode has a separate prediction workflow.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-local-density-trace-first",
+      "lesson": "py-local-density",
+      "topic": "Investigate local outliers with LOF",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint((after[\"label\"]==-1).sum())",
+      "answer": "1",
+      "explanation": "Count the negative fitted labels.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nafter = before.copy()\nfrom sklearn.neighbors import LocalOutlierFactor\nmodel = LocalOutlierFactor(n_neighbors=2,contamination=\"auto\")\nafter[\"label\"] = model.fit_predict(before[[\"php\"]])\nafter[\"lof\"] = -model.negative_outlier_factor_\nprint((after[\"label\"]==-1).sum())"
+    },
+    {
+      "id": "py-local-density-trace-third",
+      "lesson": "py-local-density",
+      "topic": "Investigate local outliers with LOF",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nprint((before[\"php\"]<300).sum())",
+      "answer": "3",
+      "explanation": "The locally unusual point can be central globally.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"stall\":list(\"ABCDEFG\"),\"php\":[100,105,110,300,490,495,500]})\nprint((before[\"php\"]<300).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "stall",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 7,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "105"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "110"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "E",
+            "490"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "F",
+            "495"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "G",
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "stall",
+        "php",
+        "label",
+        "lof"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 7,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "100",
+            "1",
+            "0.87500000000125"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "105",
+            "1",
+            "1.3333333333288888"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "110",
+            "1",
+            "0.87500000000125"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "300",
+            "-1",
+            "25.333333333008888"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "E",
+            "490",
+            "1",
+            "0.87500000000125"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "F",
+            "495",
+            "1",
+            "1.3333333333288888"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        },
+        {
+          "index": "6",
+          "cells": [
+            "G",
+            "500",
+            "1",
+            "0.87500000000125"
+          ],
+          "duplicate": false,
+          "changed": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

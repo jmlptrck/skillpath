@@ -1,0 +1,287 @@
+{
+  "slug": "py-random",
+  "title": "Simulate demand reproducibly",
+  "topic": "Simulate demand reproducibly",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-ranking",
+  "goal": "Use a seeded random generator and distinguish a scenario from a forecast.",
+  "intro": "A retailer wants to rehearse a stock allocation rule using possible daily order counts from 10 to 19. No actual demand data is available yet. Use the NumPy version in the module requirements for the practice cells.",
+  "discussion": "A pseudo-random generator produces a sequence determined by its starting state. A seed lets another analyst reproduce the experiment using the same library, generator and calls. One generator advances on each draw. Reinitializing inside a loop can repeat the same draw. Simulating equally likely counts is an assumption, not evidence about customer behavior. Test different scenarios and compare with later observations.",
+  "analogy": "A seed is a starting page in a book of number sequences. Returning to the page replays the reading order.",
+  "terms": "A draw is one simulated value. A seed initializes state. A uniform integer model gives each allowed integer the same probability.",
+  "syntax": "np.random.default_rng(seed) constructs a generator. rng.integers(low, high, size=n) includes low and excludes high by default. Use high one greater than the desired maximum.",
+  "manual": "With NumPy 2.3.5 and seed 7, four draws are 19, 16, 16 and 18. Their sum is 69. The theoretical midpoint is (10 + 19)/2 = 14.5. Four draws can easily differ from the model average.",
+  "functions": [
+    "print",
+    "default_rng",
+    "integers",
+    "tolist",
+    "sum",
+    "np.array_equal",
+    "np.sum"
+  ],
+  "decision": "Should the manager order based only on a single seeded run?",
+  "examples": [
+    {
+      "code": "import numpy as np\nrng = np.random.default_rng(7)\norders = rng.integers(10,20,size=4)\nprint(orders.tolist(), orders.sum())",
+      "output": "[19, 16, 16, 18] 69",
+      "lines": [
+        "Load the pinned NumPy version.",
+        "Create one generator with a recorded seed.",
+        "Draw four counts from 10 through 19.",
+        "Display the scenario and its total."
+      ]
+    },
+    {
+      "code": "import numpy as np\na = np.random.default_rng(42).integers(1,7,size=5)\nb = np.random.default_rng(42).integers(1,7,size=5)\nprint(a.tolist(), np.array_equal(a,b))",
+      "output": "[1, 5, 4, 3, 3] True",
+      "lines": [
+        "Import NumPy.",
+        "Draw five simulated values from one to six.",
+        "Repeat with the same initial state and call.",
+        "Check element-by-element equality of the two sequences."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What initializes a reproducible generator?",
+      "id": "py-random-1",
+      "answer": "Seed",
+      "explanation": "The seed sets the starting state.",
+      "topic": "Simulate demand reproducibly",
+      "lesson": "py-random",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Seed",
+        "Chart label"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which bound is omitted by default in integers?",
+      "id": "py-random-2",
+      "answer": "Upper",
+      "explanation": "The high endpoint is exclusive.",
+      "topic": "Simulate demand reproducibly",
+      "lesson": "py-random",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Upper",
+        "Lower"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A fixed seed guarantees realistic demand.",
+      "id": "py-random-3",
+      "answer": "False",
+      "explanation": "Realism depends on modeling assumptions.",
+      "topic": "Simulate demand reproducibly",
+      "lesson": "py-random",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A simulation already records the generator and seed. Which two additional details help reproduce the draws?",
+      "id": "py-random-4",
+      "answer": "Library version · Sequence of calls",
+      "explanation": "Keep the library version and sequence of calls, including shapes. An extra draw can shift all later values even with an identical seed.",
+      "topic": "Simulate demand reproducibly",
+      "lesson": "py-random",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Library version",
+        "Sequence of calls",
+        "The order in which completed charts were saved"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Library version",
+        "Sequence of calls"
+      ]
+    },
+    {
+      "prompt": "Which keyword controls output dimensions in integers?",
+      "id": "py-random-5",
+      "answer": "size",
+      "explanation": "It accepts a count or shape.",
+      "topic": "Simulate demand reproducibly",
+      "lesson": "py-random",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Can a single generator advance between draws?",
+      "id": "py-random-6",
+      "answer": "Yes",
+      "explanation": "A draw changes its state.",
+      "topic": "Simulate demand reproducibly",
+      "lesson": "py-random",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "How many different integers can rng.integers(2, 7) draw with the default endpoint setting?",
+      "id": "py-random-7",
+      "answer": "5",
+      "explanation": "Values 2, 3, 4, 5 and 6 are possible. The upper bound 7 is excluded, so there are five possibilities.",
+      "topic": "Simulate demand reproducibly",
+      "lesson": "py-random",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-random-trace-first",
+      "lesson": "py-random",
+      "topic": "Simulate demand reproducibly",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport numpy as np\nprint(np.random.default_rng(3).integers(0,10,size=5).tolist())",
+      "source": "import numpy as np\nprint(np.random.default_rng(3).integers(0,10,size=5).tolist())",
+      "answer": "[8, 0, 1, 2, 1]",
+      "explanation": "The upper bound is excluded."
+    },
+    {
+      "id": "py-random-trace-second",
+      "lesson": "py-random",
+      "topic": "Simulate demand reproducibly",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "A simulation should include 12 as its largest possible order count. Which exclusive high argument should be supplied?",
+      "answer": "13",
+      "explanation": "The upper limit itself is omitted."
+    },
+    {
+      "id": "py-random-trace-third",
+      "lesson": "py-random",
+      "topic": "Simulate demand reproducibly",
+      "difficulty": "Hard",
+      "format": "choice",
+      "prompt": "Which comparison tests sensitivity to random variation?",
+      "answer": "Repeat with multiple documented seeds",
+      "explanation": "A range of seeds explores simulation variability.",
+      "choices": [
+        "Repeat with multiple documented seeds",
+        "Repeat the identical sequence only"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Use a seeded random generator and distinguish a scenario from a forecast.",
+      "starter": "import numpy as np\nrng = np.random.default_rng(7)\norders = rng.integers(10,20,size=4)\nprint(____)",
+      "solution": "import numpy as np\nrng = np.random.default_rng(7)\norders = rng.integers(10,20,size=4)\nprint(orders.tolist(), orders.sum())",
+      "result": "[19, 16, 16, 18] 69",
+      "why": "Display the scenario and its total.",
+      "expected": "Compare with [19, 16, 16, 18] 69. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. np.random.default_rng(seed) constructs a generator. rng.integers(low, high, size=n) includes low and excludes high by default. Use high one greater than the desired maximum.",
+      "hints": [
+        "A draw is one simulated value. A seed initializes state. A uniform integer model gives each allowed integer the same probability.",
+        "Use default_rng() and check the inputs against the formula.",
+        "import numpy as np\nrng = np.random.default_rng(____)\norders = rng.integers(10,20,size=4)\nprint(orders.tolist(), orders.sum())"
+      ]
+    },
+    "first": {
+      "problem": "Simulate five counts from 0 through 9 with seed 3.",
+      "starter": "",
+      "solution": "import numpy as np\nprint(np.random.default_rng(3).integers(0,10,size=5).tolist())",
+      "result": "[8, 0, 1, 2, 1]",
+      "why": "The upper bound is excluded.",
+      "expected": "Compare with [8, 0, 1, 2, 1]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. np.random.default_rng(seed) constructs a generator. rng.integers(low, high, size=n) includes low and excludes high by default. Use high one greater than the desired maximum.",
+      "hints": [
+        "The upper bound is excluded.",
+        "Use default_rng() and check the inputs against the formula.",
+        "import numpy as np\nprint(np.random.default_rng(____).integers(0,10,size=5).tolist())"
+      ]
+    },
+    "second": {
+      "problem": "Produce the shape of two weeks of seven daily draws each.",
+      "starter": "",
+      "solution": "import numpy as np\nprint(np.random.default_rng(1).integers(1,9,size=(2,7)).shape)",
+      "result": "(2, 7)",
+      "why": "A tuple controls the output layout.",
+      "expected": "Compare with (2, 7). Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. np.random.default_rng(seed) constructs a generator. rng.integers(low, high, size=n) includes low and excludes high by default. Use high one greater than the desired maximum.",
+      "hints": [
+        "A tuple controls the output layout.",
+        "Use default_rng() and check the inputs against the formula.",
+        "import numpy as np\nprint(np.random.default_rng(____).integers(1,9,size=(2,7)).shape)"
+      ]
+    },
+    "third": {
+      "problem": "Test whether identically seeded four-draw scenarios from 10 to 19 match.",
+      "starter": "",
+      "solution": "import numpy as np\na=np.random.default_rng(7).integers(10,20,size=4)\nb=np.random.default_rng(7).integers(10,20,size=4)\nprint(np.array_equal(a,b))",
+      "result": "True",
+      "why": "Both generators start at the same state.",
+      "expected": "Compare with True. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. np.random.default_rng(seed) constructs a generator. rng.integers(low, high, size=n) includes low and excludes high by default. Use high one greater than the desired maximum.",
+      "hints": [
+        "Both generators start at the same state.",
+        "Use default_rng() and check the inputs against the formula.",
+        "import numpy as np\na=np.random.default_rng(____).integers(10,20,size=4)\nb=np.random.default_rng(7).integers(10,20,size=4)\nprint(np.array_equal(a,b))"
+      ]
+    },
+    "challenge": {
+      "problem": "Count stockouts if capacity is 17 and the four seed-7 draws represent demand.",
+      "starter": "",
+      "solution": "import numpy as np\nx=np.random.default_rng(7).integers(10,20,size=4)\nprint(np.sum(x>17))",
+      "result": "2",
+      "why": "Only 19 and 18 exceed capacity.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. np.random.default_rng(seed) constructs a generator. rng.integers(low, high, size=n) includes low and excludes high by default. Use high one greater than the desired maximum.",
+      "hints": [
+        "Only 19 and 18 exceed capacity.",
+        "Use default_rng() and check the inputs against the formula.",
+        "import numpy as np\nx=np.random.default_rng(____).integers(10,20,size=4)\nprint(np.sum(x>17))"
+      ]
+    },
+    "debug": {
+      "problem": "Generate a guaranteed count of 10 using the exclusive integer upper limit. Diagnose the faulty expression and repair it.",
+      "starter": "import numpy as np\nprint(np.random.default_rng(7).integers(10,10))",
+      "solution": "import numpy as np\nprint(np.random.default_rng(7).integers(10,11))",
+      "result": "10",
+      "why": "Equal bounds leave an empty interval and raise ValueError.",
+      "expected": "Observed ValueError: low >= high. Expected 10. Explain the difference.",
+      "alternative": "Check by hand before rounding. np.random.default_rng(seed) constructs a generator. rng.integers(low, high, size=n) includes low and excludes high by default. Use high one greater than the desired maximum.",
+      "hints": [
+        "np.random.default_rng(seed) constructs a generator. rng.integers(low, high, size=n) includes low and excludes high by default. Use high one greater than the desired maximum.",
+        "Use default_rng() and check the inputs against the formula.",
+        "import numpy as np\nprint(np.random.default_rng(____).integers(10,11))"
+      ]
+    },
+    "business": {
+      "problem": "Should the manager order based only on a single seeded run? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import numpy as np\na = np.random.default_rng(42).integers(1,7,size=5)\nb = np.random.default_rng(42).integers(1,7,size=5)\nprint(a.tolist(), np.array_equal(a,b))",
+      "result": "[1, 5, 4, 3, 3] True",
+      "why": "Use it to test the workflow. Compare many runs, estimate realistic demand from actual records and document the inventory cost tradeoff.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check by hand before rounding. np.random.default_rng(seed) constructs a generator. rng.integers(low, high, size=n) includes low and excludes high by default. Use high one greater than the desired maximum.",
+      "hints": [
+        "A draw is one simulated value. A seed initializes state. A uniform integer model gives each allowed integer the same probability.",
+        "Use default_rng() and check the inputs against the formula.",
+        "import numpy as np\na = np.random.default_rng(____).integers(1,7,size=5)\nb = np.random.default_rng(42).integers(1,7,size=5)\nprint(a.tolist(), np.array_equal(a,b))"
+      ]
+    }
+  },
+  "summary": "Use it to test the workflow. Compare many runs, estimate realistic demand from actual records and document the inventory cost tradeoff.",
+  "tip": "Equal bounds leave an empty interval and raise ValueError."
+}

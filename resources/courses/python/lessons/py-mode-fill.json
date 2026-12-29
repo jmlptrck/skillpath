@@ -1,0 +1,394 @@
+{
+  "slug": "py-mode-fill",
+  "title": "Handle common categories and ties",
+  "topic": "Handle common categories and ties",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-median-fill",
+  "goal": "Use a mode only when a unique winner supports a planning scenario.",
+  "intro": "A kiosk needs a provisional count of takeaway orders for packaging. The cashier missed one selection. Three recorded orders are takeaway and one is dine-in.",
+  "discussion": "Count the actual labels first. A mode is easy to explain for unordered categories, but every assignment to the leading group increases its apparent dominance. Require a unique winner, an approved low-stakes use and comparable observations. Preserve an Unknown group in official preference reports. A tie or an empty sample gives no defensible automatic choice.",
+  "terms": "The mode is a most frequent value. A tie means several categories share the highest count.",
+  "analogy": "A vote can have joint winners. Alphabetical order cannot break a business tie.",
+  "syntax": "Only a single winner permits this planning rule. iloc[0] retrieves that label. The else branch preserves gaps for ties or an empty result.",
+  "manual": "Takeaway has 3 of 4 known votes, or 75%. One provisional fill makes 4 of 5, or 80%. If the missing order was dine-in, the actual share is 3 of 5, or 60%.",
+  "decision": "Should purchasing describe an increase in takeaway preference?",
+  "summary": "Budget up to four boxes for this batch. Keep one choice unknown in reporting because the change from 75% to 80% came entirely from imputation.",
+  "tip": "Defaulting to the second category changes box demand without following the authorized rule.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "mode",
+    "print",
+    "fillna",
+    "to_dict",
+    "tolist",
+    "sum",
+    "len",
+    "iloc",
+    "value_counts",
+    "isna",
+    "pd.Series"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nafter = before.copy()\nwinners = before[\"service\"].mode()\nafter[\"service\"] = before[\"service\"].fillna(winners.iloc[0]) if len(winners)==1 else before[\"service\"]\nprint(after[\"service\"].value_counts().to_dict())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Count the most common labels and return every tied winner.",
+        "Only a single winner permits this planning rule. iloc[0] retrieves that label. The else branch preserves gaps for ties or an empty result.",
+        "Count each category in the packaging scenario."
+      ],
+      "output": "{'takeaway': 4, 'dine-in': 1}"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(before[\"service\"].isna().sum(),(before[\"service\"]==\"takeaway\").sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Count uncertain orders separately from confirmed takeaway demand."
+      ],
+      "output": "1 3"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Use a mode only when a unique winner supports a planning scenario.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nafter = before.copy()\nwinners = before[\"service\"].mode()\n____\nprint(after[\"service\"].value_counts().to_dict())",
+      "expected": "Check your result against {'takeaway': 4, 'dine-in': 1}. Explain what changed and what stayed the same.",
+      "hints": [
+        "The mode is a most frequent value. A tie means several categories share the highest count.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nafter = before.copy()\nwinners = before[\"service\"].mode()\nafter[\"service\"] = ____\nprint(after[\"service\"].value_counts().to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nafter = before.copy()\nwinners = before[\"service\"].mode()\nafter[\"service\"] = before[\"service\"].fillna(winners.iloc[0]) if len(winners)==1 else before[\"service\"]\nprint(after[\"service\"].value_counts().to_dict())",
+      "result": "{'takeaway': 4, 'dine-in': 1}",
+      "why": "Only a single winner permits this planning rule. iloc[0] retrieves that label. The else branch preserves gaps for ties or an empty result.",
+      "alternative": "Count uncertain orders separately from confirmed takeaway demand."
+    },
+    "first": {
+      "problem": "List every winning service type.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(____)",
+      "expected": "Check your result against ['takeaway']. Explain what changed and what stayed the same.",
+      "hints": [
+        "The result can hold several labels.",
+        "Try mode(). s.mode(dropna=True) lists all most common values, so A,A,B gives a Series containing A.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(before[\"service\"].____().tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(before[\"service\"].mode().tolist())",
+      "result": "['takeaway']",
+      "why": "The result can hold several labels.",
+      "alternative": "Takeaway has 3 of 4 known votes, or 75%. One provisional fill makes 4 of 5, or 80%. If the missing order was dine-in, the actual share is 3 of 5, or 60%."
+    },
+    "second": {
+      "problem": "Produce a frequency report with an explicit Unknown category.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(____)",
+      "expected": "Check your result against {'takeaway': 3, 'dine-in': 1, 'Unknown': 1}. Explain what changed and what stayed the same.",
+      "hints": [
+        "Separate uncertainty from preference.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(before[\"service\"].____(\"Unknown\").value_counts().to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(before[\"service\"].fillna(\"Unknown\").value_counts().to_dict())",
+      "result": "{'takeaway': 3, 'dine-in': 1, 'Unknown': 1}",
+      "why": "Separate uncertainty from preference.",
+      "alternative": "Takeaway has 3 of 4 known votes, or 75%. One provisional fill makes 4 of 5, or 80%. If the missing order was dine-in, the actual share is 3 of 5, or 60%."
+    },
+    "third": {
+      "problem": "Count confirmed dine-in orders.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare each raw label with the exact spelling.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint((before[\"service\"]==\"dine-in\").____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint((before[\"service\"]==\"dine-in\").sum())",
+      "result": "1",
+      "why": "Compare each raw label with the exact spelling.",
+      "alternative": "Takeaway has 3 of 4 known votes, or 75%. One provisional fill makes 4 of 5, or 80%. If the missing order was dine-in, the actual share is 3 of 5, or 60%."
+    },
+    "challenge": {
+      "problem": "Test a tie between pickup and delivery. Print the number of winners.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Do not use a first-position tie breaker.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(len(pd.Series([\"pickup\",\"delivery\"]).____()))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(len(pd.Series([\"pickup\",\"delivery\"]).mode()))",
+      "result": "2",
+      "why": "Do not use a first-position tie breaker.",
+      "alternative": "Takeaway has 3 of 4 known votes, or 75%. One provisional fill makes 4 of 5, or 80%. If the missing order was dine-in, the actual share is 3 of 5, or 60%."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Use a mode only when a unique winner supports a planning scenario.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nafter = before.copy()\nwinners = before[\"service\"].mode()\nafter[\"service\"] = before[\"service\"].fillna(\"dine-in\")\nprint(after[\"service\"].value_counts().to_dict())",
+      "expected": "Observed {'takeaway': 3, 'dine-in': 2}. Expected {'takeaway': 4, 'dine-in': 1}. Identify the cause and explain the business risk.",
+      "hints": [
+        "The mode is a most frequent value. A tie means several categories share the highest count.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nafter = before.copy()\nwinners = before[\"service\"].mode()\n____\nprint(after[\"service\"].value_counts().to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nafter = before.copy()\nwinners = before[\"service\"].mode()\nafter[\"service\"] = before[\"service\"].fillna(winners.iloc[0]) if len(winners)==1 else before[\"service\"]\nprint(after[\"service\"].value_counts().to_dict())",
+      "result": "{'takeaway': 4, 'dine-in': 1}",
+      "why": "Defaulting to the second category changes box demand without following the authorized rule.",
+      "alternative": "Only a single winner permits this planning rule. iloc[0] retrieves that label. The else branch preserves gaps for ties or an empty result."
+    },
+    "business": {
+      "problem": "Should purchasing describe an increase in takeaway preference? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Count uncertain orders separately from confirmed takeaway demand.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(before[\"service\"].isna().sum(),(before[\"service\"]==\"takeaway\").sum())",
+      "result": "1 3",
+      "why": "Budget up to four boxes for this batch. Keep one choice unknown in reporting because the change from 75% to 80% came entirely from imputation.",
+      "alternative": "Takeaway has 3 of 4 known votes, or 75%. One provisional fill makes 4 of 5, or 80%. If the missing order was dine-in, the actual share is 3 of 5, or 60%."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-mode-fill-1",
+      "lesson": "py-mode-fill",
+      "topic": "Handle common categories and ties",
+      "prompt": "Which statistic identifies the most frequent service?",
+      "answer": "mode",
+      "explanation": "Categories can be counted without ordering.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-mode-fill-2",
+      "lesson": "py-mode-fill",
+      "topic": "Handle common categories and ties",
+      "prompt": "How many confirmed takeaway orders exist?",
+      "answer": "3",
+      "explanation": "Count the original labels only.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-mode-fill-3",
+      "lesson": "py-mode-fill",
+      "topic": "Handle common categories and ties",
+      "prompt": "Does mode always return a scalar in Pandas?",
+      "answer": "No",
+      "explanation": "It returns a Series of winners.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-mode-fill-4",
+      "lesson": "py-mode-fill",
+      "topic": "Handle common categories and ties",
+      "prompt": "What conditions block this kiosk fill?",
+      "answer": "No observed labels · A tie",
+      "explanation": "Neither case provides a unique category.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "No observed labels",
+        "A tie",
+        "One clear winner with authorization"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "No observed labels",
+        "A tie"
+      ]
+    },
+    {
+      "id": "py-mode-fill-5",
+      "lesson": "py-mode-fill",
+      "topic": "Handle common categories and ties",
+      "prompt": "What is the upper box count here?",
+      "answer": "4",
+      "explanation": "The gap could add one box.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-mode-fill-6",
+      "lesson": "py-mode-fill",
+      "topic": "Handle common categories and ties",
+      "prompt": "What does iloc[0] alone do in a tie?",
+      "answer": "Selects the first returned label",
+      "explanation": "Ordering cannot resolve uncertainty.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Selects the first returned label",
+        "Finds a stronger winner"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-mode-fill-7",
+      "lesson": "py-mode-fill",
+      "topic": "Handle common categories and ties",
+      "prompt": "What percent of known orders are takeaway?",
+      "answer": "75",
+      "explanation": "Three of four known choices are takeaway.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-mode-fill-8",
+      "lesson": "py-mode-fill",
+      "topic": "Handle common categories and ties",
+      "prompt": "Why preserve Unknown for preference reporting?",
+      "answer": "It exposes coverage",
+      "explanation": "The true choice is unobserved.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "It exposes coverage",
+        "It increases the winner count"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-mode-fill-trace-first",
+      "lesson": "py-mode-fill",
+      "topic": "Handle common categories and ties",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(before[\"service\"].mode().tolist())",
+      "answer": "['takeaway']",
+      "explanation": "The result can hold several labels.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint(before[\"service\"].mode().tolist())"
+    },
+    {
+      "id": "py-mode-fill-trace-third",
+      "lesson": "py-mode-fill",
+      "topic": "Handle common categories and ties",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint((before[\"service\"]==\"dine-in\").sum())",
+      "answer": "1",
+      "explanation": "Compare each raw label with the exact spelling.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"service\":[\"takeaway\",\"dine-in\",None,\"takeaway\",\"takeaway\"]})\nprint((before[\"service\"]==\"dine-in\").sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "service"
+      ],
+      "types": [
+        "object"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "takeaway"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "dine-in"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "takeaway"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "takeaway"
+          ],
+          "duplicate": true,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "service"
+      ],
+      "types": [
+        "object"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "takeaway"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "dine-in"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "takeaway"
+          ],
+          "duplicate": true,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "takeaway"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "takeaway"
+          ],
+          "duplicate": true,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

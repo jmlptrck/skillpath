@@ -1,0 +1,260 @@
+{
+  "slug": "blade-props",
+  "title": "Pass props and merge HTML attributes",
+  "topic": "Pass props and merge HTML attributes",
+  "language": "php",
+  "minutes": 45,
+  "requires": "blade-component",
+  "goal": "Use dynamic component data and preserve caller classes.",
+  "intro": "A label should have a default class while each page can supply its own emphasis.",
+  "discussion": "Use public constructor parameters for class component inputs. A plain attribute supplies a literal. A colon before the attribute evaluates a PHP expression in the caller. Extra attributes enter the attribute bag. Merge a default class with the caller’s class so both can apply. Keep arbitrary untrusted attribute names out of templates. Compare the HTML emitted in the practice console.",
+  "terms": "Props configure a component. An attribute bag holds additional HTML attributes.",
+  "analogy": "A uniform has a standard design and a separate space for a personal name.",
+  "syntax": "Pass a dynamic label to the calling template.",
+  "examples": [
+    {
+      "code": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill />', $data));",
+      "log": [
+        "<span class=\"pill\">New</span>"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Give this class a qualified name so Blade can resolve it as a class component.",
+        "Import the facade for rendering a trusted Blade template.",
+        "Load the installed framework in the isolated practice process.",
+        "Declare the practice component.",
+        "Make the label available to the template.",
+        "Merge the default class and escape the label.",
+        "End the class.",
+        "Register the tag alias.",
+        "Pass a dynamic label to the calling template.",
+        "Omitting the prop uses the constructor default."
+      ],
+      "output": "<span class=\"pill\">New</span>"
+    },
+    {
+      "code": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill :label=\"$name\" />', $data));",
+      "log": [
+        "<span class=\"pill\">Open</span>"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Give this class a qualified name so Blade can resolve it as a class component.",
+        "Import the facade for rendering a trusted Blade template.",
+        "Load the installed framework in the isolated practice process.",
+        "Declare the practice component.",
+        "Make the label available to the template.",
+        "Merge the default class and escape the label.",
+        "End the class.",
+        "Register the tag alias.",
+        "Pass a dynamic label to the calling template.",
+        "Bind a PHP variable with a colon."
+      ],
+      "output": "<span class=\"pill\">Open</span>"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Omitting the prop uses the constructor default.",
+      "starter": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill />', ____",
+      "solution": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill />', $data));",
+      "expected": "<span class=\"pill\">New</span>",
+      "why": "Omitting the prop uses the constructor default.",
+      "hints": [
+        "Props configure a component. An attribute bag holds additional HTML attributes.",
+        "Omitting the prop uses the constructor default.",
+        "echo trim(Blade::render…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Bind a PHP variable with a colon."
+    },
+    "first": {
+      "problem": "Pass the literal label Done.",
+      "starter": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\n",
+      "solution": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill label=\"Done\" />', $data));",
+      "expected": "<span class=\"pill\">Done</span>",
+      "why": "A literal attribute supplies fixed text.",
+      "hints": [
+        "Props configure a component. An attribute bag holds additional HTML attributes.",
+        "A literal attribute supplies fixed text.",
+        "echo trim(Blade::render('<x-p…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Bind a PHP variable with a colon."
+    },
+    "second": {
+      "problem": "Add the extra class muted to the default pill.",
+      "starter": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\n",
+      "solution": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill class=\"muted\" />', $data));",
+      "expected": "<span class=\"pill muted\">New</span>",
+      "why": "Class merging retains both values.",
+      "hints": [
+        "Props configure a component. An attribute bag holds additional HTML attributes.",
+        "Class merging retains both values.",
+        "echo trim(Blade::render('<x-pi…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Bind a PHP variable with a colon."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill label=\"name\" />', $data));",
+      "solution": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill :label=\"$name\" />', $data));",
+      "expected": "<span class=\"pill\">Open</span>",
+      "why": "Literal text differs from an evaluated PHP variable.",
+      "hints": [
+        "Props configure a component. An attribute bag holds additional HTML attributes.",
+        "Literal text differs from an evaluated PHP variable.",
+        "echo trim(Blade::render('<x-pi…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Bind a PHP variable with a colon."
+    },
+    "challenge": {
+      "problem": "Render a dynamic label inside a pill with the class ready.",
+      "starter": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\n",
+      "solution": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill :label=\"$name\" class=\"ready\" />', $data));",
+      "expected": "<span class=\"pill ready\">Open</span>",
+      "why": "The prop and the extra attribute follow different paths.",
+      "hints": [
+        "Props configure a component. An attribute bag holds additional HTML attributes.",
+        "The prop and the extra attribute follow different paths.",
+        "echo trim(Blade::render('<x-pill :lab…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Bind a PHP variable with a colon."
+    }
+  },
+  "tip": "Literal text differs from an evaluated PHP variable.",
+  "summary": "Use public constructor parameters for class component inputs. Omitting the prop uses the constructor default.",
+  "questions": [
+    {
+      "prompt": "What signals a dynamic value in :label?",
+      "answer": "Colon",
+      "lesson": "blade-props",
+      "topic": "Pass props and merge HTML attributes",
+      "difficulty": "Easy",
+      "explanation": "The prefix requests expression evaluation.",
+      "format": "choice",
+      "choices": [
+        "Colon",
+        "Period"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "blade-props-1"
+    },
+    {
+      "prompt": "Which variable contains extra component attributes?",
+      "answer": "$attributes",
+      "lesson": "blade-props",
+      "topic": "Pass props and merge HTML attributes",
+      "difficulty": "Easy",
+      "explanation": "The bag handles HTML attributes.",
+      "format": "choice",
+      "choices": [
+        "$attributes",
+        "$slot"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "blade-props-2"
+    },
+    {
+      "prompt": "Which label is used when the pill prop is absent?",
+      "answer": "New",
+      "lesson": "blade-props",
+      "topic": "Pass props and merge HTML attributes",
+      "difficulty": "Easy",
+      "explanation": "The constructor specifies the fallback.",
+      "format": "choice",
+      "choices": [
+        "New",
+        "Open"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "blade-props-3"
+    },
+    {
+      "prompt": "Which attribute receives special merging behavior in the example?",
+      "answer": "class",
+      "lesson": "blade-props",
+      "topic": "Pass props and merge HTML attributes",
+      "difficulty": "Moderate",
+      "explanation": "Class names are combined.",
+      "format": "choice",
+      "choices": [
+        "class",
+        "label"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "blade-props-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill label=\"Done\" />', $data));",
+      "answer": "<span class=\"pill\">Done</span>",
+      "lesson": "blade-props",
+      "topic": "Pass props and merge HTML attributes",
+      "difficulty": "Moderate",
+      "explanation": "A literal attribute supplies fixed text.",
+      "format": "text",
+      "source": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill label=\"Done\" />', $data));",
+      "id": "blade-props-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill class=\"muted\" />', $data));",
+      "answer": "<span class=\"pill muted\">New</span>",
+      "lesson": "blade-props",
+      "topic": "Pass props and merge HTML attributes",
+      "difficulty": "Moderate",
+      "explanation": "Class merging retains both values.",
+      "format": "text",
+      "source": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill class=\"muted\" />', $data));",
+      "id": "blade-props-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill :label=\"$name\" class=\"ready\" />', $data));",
+      "answer": "<span class=\"pill ready\">Open</span>",
+      "lesson": "blade-props",
+      "topic": "Pass props and merge HTML attributes",
+      "difficulty": "Moderate",
+      "explanation": "The prop and the extra attribute follow different paths.",
+      "format": "text",
+      "source": "<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill :label=\"$name\" class=\"ready\" />', $data));",
+      "id": "blade-props-7"
+    },
+    {
+      "prompt": "Pass props and merge HTML attributes · Which ending gives <span class=\"pill\">Open</span>?\n<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];",
+      "answer": "echo trim(Blade::render('<x-pill :label=\"$name\" />', $data));",
+      "lesson": "blade-props",
+      "topic": "Pass props and merge HTML attributes",
+      "difficulty": "Hard",
+      "explanation": "Literal text differs from an evaluated PHP variable.",
+      "format": "choice",
+      "choices": [
+        "echo trim(Blade::render('<x-pill :label=\"$name\" />', $data));",
+        "echo trim(Blade::render('<x-pill label=\"name\" />', $data));"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "blade-props-8"
+    },
+    {
+      "prompt": "Supply the missing token for output <span class=\"pill\">New</span>. Keep the spelling used in the first worked example.\n<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<____ />', $data));",
+      "answer": "x-pill",
+      "lesson": "blade-props",
+      "topic": "Pass props and merge HTML attributes",
+      "difficulty": "Hard",
+      "explanation": "Omitting the prop uses the constructor default.",
+      "format": "text",
+      "id": "blade-props-9"
+    },
+    {
+      "prompt": "Supply the missing token for output <span class=\"pill\">Open</span>. Keep the spelling used in the second worked example.\n<?php\nnamespace Practice;\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pill extends \\Illuminate\\View\\Component {\n    public function __construct(public string $label = \"New\") {}\n    public function render() { return '<span {{ $attributes->merge([\"class\"=>\"pill\"]) }}>{{ $label }}</span>'; }\n}\nBlade::component(Pill::class, \"pill\");\n$data = [\"name\"=>\"Open\"];\necho trim(Blade::render('<x-pill :____=\"$name\" />', $data));",
+      "answer": "label",
+      "lesson": "blade-props",
+      "topic": "Pass props and merge HTML attributes",
+      "difficulty": "Hard",
+      "explanation": "Bind a PHP variable with a colon.",
+      "format": "text",
+      "id": "blade-props-10"
+    }
+  ],
+  "flow": [
+    "namespace Practice;",
+    "echo trim(Blade::render('<x-pill />', $data));",
+    "<span class=\"pill\">New</span>"
+  ]
+}

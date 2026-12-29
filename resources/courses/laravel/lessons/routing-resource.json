@@ -1,0 +1,260 @@
+{
+  "slug": "routing-resource",
+  "title": "Map resource actions and test missing routes",
+  "topic": "Map resource actions and test missing routes",
+  "language": "php",
+  "minutes": 45,
+  "requires": "routing-middleware",
+  "goal": "Register a limited resource and inspect its generated routes.",
+  "intro": "A catalog should allow browsing but expose no create or delete endpoints.",
+  "discussion": "Resource routing assigns conventional verbs, paths and names. index lists records, show reads one, create and edit display forms, store saves a new record, update changes it and destroy removes it. Register only actions that are implemented. A missing path and a path that rejects the verb are different failures. Verify the registered surface with php artisan route:list in a real project. Limited routes still require permission checks.",
+  "terms": "A resource controller follows naming conventions. A route collection contains the registered mappings.",
+  "analogy": "A service directory should list only the counters actually operating today.",
+  "syntax": "Dispatch a simulated GET request through the local router and return its response.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items\")->getContent();",
+      "log": [
+        "All"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Create a small catalog controller.",
+        "Return a list label.",
+        "Display a selected entry.",
+        "End the controller.",
+        "Register only two read actions in the isolated router.",
+        "Make the generated names available to this standalone test.",
+        "Dispatch a simulated GET request through the local router and return its response.",
+        "The collection path invokes index."
+      ],
+      "output": "All"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items/14\")->getContent();",
+      "log": [
+        "Item 14"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Create a small catalog controller.",
+        "Return a list label.",
+        "Display a selected entry.",
+        "End the controller.",
+        "Register only two read actions in the isolated router.",
+        "Make the generated names available to this standalone test.",
+        "Dispatch a simulated GET request through the local router and return its response.",
+        "The individual path invokes show."
+      ],
+      "output": "Item 14"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. The collection path invokes index.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho ____",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items\")->getContent();",
+      "expected": "All",
+      "why": "The collection path invokes index.",
+      "hints": [
+        "A resource controller follows naming conventions. A route collection contains the registered mappings.",
+        "The collection path invokes index.",
+        "echo $get(\"/items…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The individual path invokes show."
+    },
+    "first": {
+      "problem": "Check whether an items.destroy route was registered.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $router->has(\"items.destroy\") ? \"present\" : \"absent\";",
+      "expected": "absent",
+      "why": "The allowlist limits generated routes.",
+      "hints": [
+        "A resource controller follows naming conventions. A route collection contains the registered mappings.",
+        "The allowlist limits generated routes.",
+        "echo $router->has(\"items.dest…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The individual path invokes show."
+    },
+    "second": {
+      "problem": "Generate a relative address for item five.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho route(\"items.show\", [\"item\"=>5], false);",
+      "expected": "/items/5",
+      "why": "Laravel uses the singular resource parameter.",
+      "hints": [
+        "A resource controller follows naming conventions. A route collection contains the registered mappings.",
+        "Laravel uses the singular resource parameter.",
+        "echo route(\"items.show…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The individual path invokes show."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $router->has(\"items.store\") ? \"yes\" : \"no\";",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $router->has(\"items.index\") ? \"yes\" : \"no\";",
+      "expected": "yes",
+      "why": "Use the included read action when checking the directory.",
+      "hints": [
+        "A resource controller follows naming conventions. A route collection contains the registered mappings.",
+        "Use the included read action when checking the directory.",
+        "echo $router->has(\"items…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The individual path invokes show."
+    },
+    "challenge": {
+      "problem": "Request an unrelated missing path and display the caught HTTP status.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\ntry { $get(\"/unknown\"); } catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { echo $e->getStatusCode(); }",
+      "expected": "404",
+      "why": "The router cannot find a matching URL.",
+      "hints": [
+        "A resource controller follows naming conventions. A route collection contains the registered mappings.",
+        "The router cannot find a matching URL.",
+        "try { $get(\"/unknown\"); } catch (Symfony\\Component\\HttpKernel\\E…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The individual path invokes show."
+    }
+  },
+  "tip": "Use the included read action when checking the directory.",
+  "summary": "Resource routing assigns conventional verbs, paths and names. The collection path invokes index.",
+  "questions": [
+    {
+      "prompt": "Which resource action persists a new record?",
+      "answer": "store",
+      "lesson": "routing-resource",
+      "topic": "Map resource actions and test missing routes",
+      "difficulty": "Easy",
+      "explanation": "Create normally displays the form.",
+      "format": "choice",
+      "choices": [
+        "store",
+        "create"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-resource-1"
+    },
+    {
+      "prompt": "Which action removes a resource by convention?",
+      "answer": "destroy",
+      "lesson": "routing-resource",
+      "topic": "Map resource actions and test missing routes",
+      "difficulty": "Easy",
+      "explanation": "Destroy handles deletion.",
+      "format": "choice",
+      "choices": [
+        "destroy",
+        "edit"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-resource-2"
+    },
+    {
+      "prompt": "Which option restricts resource registration to specified actions?",
+      "answer": "only",
+      "lesson": "routing-resource",
+      "topic": "Map resource actions and test missing routes",
+      "difficulty": "Easy",
+      "explanation": "Only includes the explicitly listed actions.",
+      "format": "choice",
+      "choices": [
+        "only",
+        "except"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-resource-3"
+    },
+    {
+      "prompt": "What is the generated collection name for items?",
+      "answer": "items.index",
+      "lesson": "routing-resource",
+      "topic": "Map resource actions and test missing routes",
+      "difficulty": "Moderate",
+      "explanation": "The index lists records.",
+      "format": "choice",
+      "choices": [
+        "items.index",
+        "items.show"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-resource-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $router->has(\"items.destroy\") ? \"present\" : \"absent\";",
+      "answer": "absent",
+      "lesson": "routing-resource",
+      "topic": "Map resource actions and test missing routes",
+      "difficulty": "Moderate",
+      "explanation": "The allowlist limits generated routes.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $router->has(\"items.destroy\") ? \"present\" : \"absent\";",
+      "id": "routing-resource-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho route(\"items.show\", [\"item\"=>5], false);",
+      "answer": "/items/5",
+      "lesson": "routing-resource",
+      "topic": "Map resource actions and test missing routes",
+      "difficulty": "Moderate",
+      "explanation": "Laravel uses the singular resource parameter.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho route(\"items.show\", [\"item\"=>5], false);",
+      "id": "routing-resource-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\ntry { $get(\"/unknown\"); } catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { echo $e->getStatusCode(); }",
+      "answer": "404",
+      "lesson": "routing-resource",
+      "topic": "Map resource actions and test missing routes",
+      "difficulty": "Moderate",
+      "explanation": "The router cannot find a matching URL.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\ntry { $get(\"/unknown\"); } catch (Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException $e) { echo $e->getStatusCode(); }",
+      "id": "routing-resource-7"
+    },
+    {
+      "prompt": "Map resource actions and test missing routes · Which ending gives yes?\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));",
+      "answer": "echo $router->has(\"items.index\") ? \"yes\" : \"no\";",
+      "lesson": "routing-resource",
+      "topic": "Map resource actions and test missing routes",
+      "difficulty": "Hard",
+      "explanation": "Use the included read action when checking the directory.",
+      "format": "choice",
+      "choices": [
+        "echo $router->has(\"items.index\") ? \"yes\" : \"no\";",
+        "echo $router->has(\"items.store\") ? \"yes\" : \"no\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-resource-8"
+    },
+    {
+      "prompt": "Supply the missing token for output All. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/____\")->getContent();",
+      "answer": "items",
+      "lesson": "routing-resource",
+      "topic": "Map resource actions and test missing routes",
+      "difficulty": "Hard",
+      "explanation": "The collection path invokes index.",
+      "format": "text",
+      "id": "routing-resource-9"
+    },
+    {
+      "prompt": "Supply the missing token for output Item 14. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass CatalogController {\n    public function index() { return \"All\"; }\n    public function show(string $item) { return \"Item \" . $item; }\n}\n$router->resource(\"items\", CatalogController::class, [\"only\"=>[\"index\",\"show\"]]);\n$router->getRoutes()->refreshNameLookups();\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items/____\")->getContent();",
+      "answer": "14",
+      "lesson": "routing-resource",
+      "topic": "Map resource actions and test missing routes",
+      "difficulty": "Hard",
+      "explanation": "The individual path invokes show.",
+      "format": "text",
+      "id": "routing-resource-10"
+    }
+  ],
+  "flow": [
+    "use Illuminate\\Http\\Request;",
+    "echo $get(\"/items\")->getContent();",
+    "All"
+  ]
+}

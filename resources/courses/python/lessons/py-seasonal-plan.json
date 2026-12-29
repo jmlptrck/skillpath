@@ -1,0 +1,530 @@
+{
+  "slug": "py-seasonal-plan",
+  "title": "Backtest moving averages against seasonality",
+  "topic": "Backtest moving averages against seasonality",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-apriori-search",
+  "goal": "Create one-step forecasts using past information and evaluate common dates.",
+  "intro": "A stall sells more on alternating market days. Eight consecutive demand observations are available. A season here is two trading days. A real weekly forecast might use a lag of seven days for a complete daily calendar.",
+  "discussion": "A moving average smooths recent fluctuations. It can lag a trend or flatten recurring seasonal peaks. A seasonal naive forecast repeats the corresponding value from the prior cycle. A backtest simulates earlier decisions using only information available then. Compare both methods on the same eligible days and revisit assumptions after promotions or stockouts.",
+  "terms": "For time t the two-day forecast is (demand at t−1 + demand at t−2) ÷ 2. The seasonal forecast is demand at t−s where s counts periods in a cycle. MAE averages absolute misses.",
+  "analogy": "Plan market-day supplies by comparing the last two trading days with the last matching market day.",
+  "syntax": "Use the previous matching day in the two-period cycle. The first two rows lack sufficient history and remain visible for audit.",
+  "manual": "Demand starts 10, 20, 12, 22. For day three the average forecast is 15 and the seasonal forecast 10. Errors are 3 and 2. For day four the average is 16 and the seasonal forecast 20. Errors are 6 and 2.",
+  "decision": "Which forecast should be piloted on the next cycle?",
+  "summary": "Try the seasonal rule because it misses by two units on each eligible day. Verify the recurring schedule on additional cycles. A promotion could break this pattern.",
+  "tip": "A negative shift reads future demand. Check every forecast against its information cutoff.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "mean",
+    "shift",
+    "print",
+    "tolist",
+    "sum",
+    "list",
+    "rolling",
+    "iloc",
+    "range",
+    "abs",
+    "notna"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(after[\"seasonal\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Select the ordered demand history after verifying a complete calendar.",
+        "Move values forward one row so each calculation ends yesterday. Average the previous two days.",
+        "Use the previous matching day in the two-period cycle. The first two rows lack sufficient history and remain visible for audit.",
+        "Compare each forecast with the observation two positions earlier."
+      ],
+      "output": "[nan, nan, 10.0, 20.0, 12.0, 22.0, 14.0, 24.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint((after[\"demand\"]-after[\"seasonal\"]).iloc[2:].abs().mean())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Select the ordered demand history after verifying a complete calendar.",
+        "Move values forward one row so each calculation ends yesterday. Average the previous two days.",
+        "Use the previous matching day in the two-period cycle. The first two rows lack sufficient history and remain visible for audit.",
+        "Exclude only the defined warm-up rows from scoring both methods."
+      ],
+      "output": "2.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Create one-step forecasts using past information and evaluate common dates.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\n____\nprint(after[\"seasonal\"].tolist())",
+      "expected": "Check your result against [nan, nan, 10.0, 20.0, 12.0, 22.0, 14.0, 24.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "For time t the two-day forecast is (demand at t−1 + demand at t−2) ÷ 2. The seasonal forecast is demand at t−s where s counts periods in a cycle. MAE averages absolute misses.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = ____\nprint(after[\"seasonal\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(after[\"seasonal\"].tolist())",
+      "result": "[nan, nan, 10.0, 20.0, 12.0, 22.0, 14.0, 24.0]",
+      "why": "Use the previous matching day in the two-period cycle. The first two rows lack sufficient history and remain visible for audit.",
+      "alternative": "Exclude only the defined warm-up rows from scoring both methods."
+    },
+    "first": {
+      "problem": "Find the average forecast for day three.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(____)",
+      "expected": "Check your result against 15.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The first two observations provide the input.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(after[\"average\"].____[2])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(after[\"average\"].iloc[2])",
+      "result": "15.0",
+      "why": "The first two observations provide the input.",
+      "alternative": "Demand starts 10, 20, 12, 22. For day three the average forecast is 15 and the seasonal forecast 10. Errors are 3 and 2. For day four the average is 16 and the seasonal forecast 20. Errors are 6 and 2."
+    },
+    "second": {
+      "problem": "Compute average-rule MAE on the six common days.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(____)",
+      "expected": "Check your result against 4.5. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use absolute misses from day three forward.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint((after[\"demand\"]-after[\"average\"]).____[2:].abs().mean())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint((after[\"demand\"]-after[\"average\"]).iloc[2:].abs().mean())",
+      "result": "4.5",
+      "why": "Use absolute misses from day three forward.",
+      "alternative": "Demand starts 10, 20, 12, 22. For day three the average forecast is 15 and the seasonal forecast 10. Errors are 3 and 2. For day four the average is 16 and the seasonal forecast 20. Errors are 6 and 2."
+    },
+    "third": {
+      "problem": "How many seasonal predictions have enough history?",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(____)",
+      "expected": "Check your result against 6. Explain what changed and what stayed the same.",
+      "hints": [
+        "Two days precede the first forecast.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(after[\"seasonal\"].____().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(after[\"seasonal\"].notna().sum())",
+      "result": "6",
+      "why": "Two days precede the first forecast.",
+      "alternative": "Demand starts 10, 20, 12, 22. For day three the average forecast is 15 and the seasonal forecast 10. Errors are 3 and 2. For day four the average is 16 and the seasonal forecast 20. Errors are 6 and 2."
+    },
+    "challenge": {
+      "problem": "Prepare the next day's seasonal prediction from the last matching day.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nprint(____)",
+      "expected": "Check your result against 16. Explain what changed and what stayed the same.",
+      "hints": [
+        "Day nine repeats day seven under this rule.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nprint(before[\"demand\"].____[-2])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nprint(before[\"demand\"].iloc[-2])",
+      "result": "16",
+      "why": "Day nine repeats day seven under this rule.",
+      "alternative": "Demand starts 10, 20, 12, 22. For day three the average forecast is 15 and the seasonal forecast 10. Errors are 3 and 2. For day four the average is 16 and the seasonal forecast 20. Errors are 6 and 2."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Create one-step forecasts using past information and evaluate common dates.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(-2)\nprint(after[\"seasonal\"].tolist())",
+      "expected": "Observed [12.0, 22.0, 14.0, 24.0, 16.0, 26.0, nan, nan]. Expected [nan, nan, 10.0, 20.0, 12.0, 22.0, 14.0, 24.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "For time t the two-day forecast is (demand at t−1 + demand at t−2) ÷ 2. The seasonal forecast is demand at t−s where s counts periods in a cycle. MAE averages absolute misses.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\n____\nprint(after[\"seasonal\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(after[\"seasonal\"].tolist())",
+      "result": "[nan, nan, 10.0, 20.0, 12.0, 22.0, 14.0, 24.0]",
+      "why": "A negative shift reads future demand. Check every forecast against its information cutoff.",
+      "alternative": "Use the previous matching day in the two-period cycle. The first two rows lack sufficient history and remain visible for audit."
+    },
+    "business": {
+      "problem": "Which forecast should be piloted on the next cycle? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Exclude only the defined warm-up rows from scoring both methods.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint((after[\"demand\"]-after[\"seasonal\"]).iloc[2:].abs().mean())",
+      "result": "2.0",
+      "why": "Try the seasonal rule because it misses by two units on each eligible day. Verify the recurring schedule on additional cycles. A promotion could break this pattern.",
+      "alternative": "Demand starts 10, 20, 12, 22. For day three the average forecast is 15 and the seasonal forecast 10. Errors are 3 and 2. For day four the average is 16 and the seasonal forecast 20. Errors are 6 and 2."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-seasonal-plan-1",
+      "lesson": "py-seasonal-plan",
+      "topic": "Backtest moving averages against seasonality",
+      "prompt": "What does s represent in a seasonal lag?",
+      "answer": "Cycle length",
+      "explanation": "It counts trading periods between comparable observations.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Cycle length",
+        "Error magnitude"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-seasonal-plan-2",
+      "lesson": "py-seasonal-plan",
+      "topic": "Backtest moving averages against seasonality",
+      "prompt": "Why shift before rolling for next-day evaluation?",
+      "answer": "Exclude current demand",
+      "explanation": "The outcome is unknown when planning.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Exclude current demand",
+        "Include tomorrow's outcome"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-seasonal-plan-3",
+      "lesson": "py-seasonal-plan",
+      "topic": "Backtest moving averages against seasonality",
+      "prompt": "Demand alternates low and high in a two-day cycle. Which method preserves this rhythm using the value from two days ago?",
+      "answer": "Seasonal naive",
+      "explanation": "The matching day carries the pattern.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Seasonal naive",
+        "Two-day average"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-seasonal-plan-4",
+      "lesson": "py-seasonal-plan",
+      "topic": "Backtest moving averages against seasonality",
+      "prompt": "Which issues can disrupt this backtest?",
+      "answer": "Missing dates · Unrecorded stockouts",
+      "explanation": "Both can change measured demand or timing.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Missing dates",
+        "Unrecorded stockouts",
+        "A verified day index"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Missing dates",
+        "Unrecorded stockouts"
+      ]
+    },
+    {
+      "id": "py-seasonal-plan-5",
+      "lesson": "py-seasonal-plan",
+      "topic": "Backtest moving averages against seasonality",
+      "prompt": "Demand on days one to three is 10, 20 and 12. What is the two-day moving average forecast for day four?",
+      "answer": "16",
+      "explanation": "Average 20 and 12.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-seasonal-plan-6",
+      "lesson": "py-seasonal-plan",
+      "topic": "Backtest moving averages against seasonality",
+      "prompt": "Comparing a two-day moving average with a lag of two days, how many days of history do you need before the first forecast?",
+      "answer": "2",
+      "explanation": "Both methods require two prior positions.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-seasonal-plan-7",
+      "lesson": "py-seasonal-plan",
+      "topic": "Backtest moving averages against seasonality",
+      "prompt": "Is comparing errors on different windows fair by default?",
+      "answer": "No",
+      "explanation": "One period might be easier to predict.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-seasonal-plan-8",
+      "lesson": "py-seasonal-plan",
+      "topic": "Backtest moving averages against seasonality",
+      "prompt": "Demand on days five, six and seven is 14, 24 and 16. Using a two-day seasonal lag, what is the day eight forecast?",
+      "answer": "24",
+      "explanation": "It comes from day six.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-seasonal-plan-trace-first",
+      "lesson": "py-seasonal-plan",
+      "topic": "Backtest moving averages against seasonality",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(after[\"average\"].iloc[2])",
+      "answer": "15.0",
+      "explanation": "The first two observations provide the input.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(after[\"average\"].iloc[2])"
+    },
+    {
+      "id": "py-seasonal-plan-trace-third",
+      "lesson": "py-seasonal-plan",
+      "topic": "Backtest moving averages against seasonality",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(after[\"seasonal\"].notna().sum())",
+      "answer": "6",
+      "explanation": "Two days precede the first forecast.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"day\":list(range(1,9)),\"demand\":[10,20,12,22,14,24,16,26]})\nafter = before.copy()\ns = before[\"demand\"]\nafter[\"average\"] = s.shift(1).rolling(2).mean()\nafter[\"seasonal\"] = s.shift(2)\nprint(after[\"seasonal\"].notna().sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "day",
+        "demand"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2",
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3",
+            "12"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "4",
+            "22"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "5",
+            "14"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "6",
+            "24"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "7",
+            "16"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "7",
+          "cells": [
+            "8",
+            "26"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "day",
+        "demand",
+        "average",
+        "seasonal"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "float64",
+        "float64"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1.0",
+            "10.0",
+            "",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2.0",
+            "20.0",
+            "",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3.0",
+            "12.0",
+            "15.0",
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "4.0",
+            "22.0",
+            "16.0",
+            "20.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "5.0",
+            "14.0",
+            "17.0",
+            "12.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "6.0",
+            "24.0",
+            "18.0",
+            "22.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "6",
+          "cells": [
+            "7.0",
+            "16.0",
+            "19.0",
+            "14.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "7",
+          "cells": [
+            "8.0",
+            "26.0",
+            "20.0",
+            "24.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

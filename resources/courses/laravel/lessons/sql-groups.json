@@ -1,0 +1,246 @@
+{
+  "slug": "sql-groups",
+  "title": "Compare branch groups",
+  "topic": "Compare branch groups",
+  "language": "php",
+  "minutes": 45,
+  "requires": "sql-aggregate",
+  "goal": "Filter records before aggregation and groups afterward.",
+  "intro": "Finance wants branches with net receipts over 90 pesos.",
+  "discussion": "GROUP BY divides events into groups before calculating SUM for each one. WHERE filters individual transactions beforehand. HAVING tests a completed aggregate. North has a sale of 100 and a confirmed refund of 20, leaving 80. South keeps 95. Removing the refund would incorrectly include North. Select only grouping keys and aggregates when writing a portable summary.",
+  "terms": "A group shares a key. HAVING filters summaries. A signed refund reduces net sales.",
+  "analogy": "Sort receipts into branch envelopes before comparing envelope totals.",
+  "syntax": "Store one cash event per row. Branch names repeat because a branch can have several events.",
+  "examples": [
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT branch FROM sales GROUP BY branch HAVING SUM(php)>90\")->fetchColumn();",
+      "log": [
+        "South"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Store one cash event per row. Branch names repeat because a branch can have several events.",
+        "Compare the two net totals against ninety."
+      ],
+      "output": "South"
+    },
+    {
+      "code": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT branch FROM sales GROUP BY branch HAVING COUNT(*)>1\")->fetchColumn();",
+      "log": [
+        "North"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Open a separate SQLite database in memory. Closing the script discards the practice data.",
+        "Store one cash event per row. Branch names repeat because a branch can have several events.",
+        "Only North has more than one event."
+      ],
+      "output": "North"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Compare the two net totals against ninety.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT branch FROM sales GROUP BY branch HAVING ____",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT branch FROM sales GROUP BY branch HAVING SUM(php)>90\")->fetchColumn();",
+      "expected": "South",
+      "why": "Compare the two net totals against ninety.",
+      "hints": [
+        "A group shares a key. HAVING filters summaries. A signed refund reduces net sales.",
+        "Compare the two net totals against ninety.",
+        "echo $db->query(\"SELECT branch FROM sales GROUP…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only North has more than one event."
+    },
+    "first": {
+      "problem": "Find the total from North including its reversal.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT SUM(php) FROM sales WHERE branch='North'\")->fetchColumn();",
+      "expected": "80",
+      "why": "Filter events by branch before adding.",
+      "hints": [
+        "A group shares a key. HAVING filters summaries. A signed refund reduces net sales.",
+        "Filter events by branch before adding.",
+        "echo $db->query(\"SELECT SUM(php) FROM sal…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only North has more than one event."
+    },
+    "second": {
+      "problem": "Count distinct branches represented.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT COUNT(DISTINCT branch) FROM sales\")->fetchColumn();",
+      "expected": "2",
+      "why": "Count branch labels once each.",
+      "hints": [
+        "A group shares a key. HAVING filters summaries. A signed refund reduces net sales.",
+        "Count branch labels once each.",
+        "echo $db->query(\"SELECT COUNT(DISTINC…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only North has more than one event."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT SUM(php) FROM sales WHERE php>0\")->fetchColumn();",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT SUM(php) FROM sales\")->fetchColumn();",
+      "expected": "175",
+      "why": "Net company receipts include confirmed negative events.",
+      "hints": [
+        "A group shares a key. HAVING filters summaries. A signed refund reduces net sales.",
+        "Net company receipts include confirmed negative events.",
+        "echo $db->query(\"SELECT SUM(ph…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only North has more than one event."
+    },
+    "challenge": {
+      "problem": "Find the largest branch net using a sorted grouped summary.",
+      "starter": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\n",
+      "solution": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT SUM(php) FROM sales GROUP BY branch ORDER BY SUM(php) DESC LIMIT 1\")->fetchColumn();",
+      "expected": "95",
+      "why": "Sort the totals instead of the individual events.",
+      "hints": [
+        "A group shares a key. HAVING filters summaries. A signed refund reduces net sales.",
+        "Sort the totals instead of the individual events.",
+        "echo $db->query(\"SELECT SUM(php) FROM sales GROUP BY b…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Only North has more than one event."
+    }
+  },
+  "tip": "Net company receipts include confirmed negative events.",
+  "summary": "GROUP BY divides events into groups before calculating SUM for each one. Compare the two net totals against ninety.",
+  "questions": [
+    {
+      "prompt": "Which clause tests completed group totals?",
+      "answer": "HAVING",
+      "lesson": "sql-groups",
+      "topic": "Compare branch groups",
+      "difficulty": "Easy",
+      "explanation": "HAVING sees the aggregate.",
+      "format": "choice",
+      "choices": [
+        "HAVING",
+        "WHERE"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-groups-1"
+    },
+    {
+      "prompt": "What defines a branch group?",
+      "answer": "Shared branch name",
+      "lesson": "sql-groups",
+      "topic": "Compare branch groups",
+      "difficulty": "Easy",
+      "explanation": "The branch key determines membership.",
+      "format": "choice",
+      "choices": [
+        "Shared branch name",
+        "Equal event amount"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-groups-2"
+    },
+    {
+      "prompt": "What does an approved negative receipt do to net?",
+      "answer": "Reduces it",
+      "lesson": "sql-groups",
+      "topic": "Compare branch groups",
+      "difficulty": "Easy",
+      "explanation": "Keep its signed amount.",
+      "format": "choice",
+      "choices": [
+        "Reduces it",
+        "Increases it"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-groups-3"
+    },
+    {
+      "prompt": "Which filter runs before grouping?",
+      "answer": "WHERE",
+      "lesson": "sql-groups",
+      "topic": "Compare branch groups",
+      "difficulty": "Moderate",
+      "explanation": "It restricts the input rows.",
+      "format": "choice",
+      "choices": [
+        "WHERE",
+        "HAVING"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-groups-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT SUM(php) FROM sales WHERE branch='North'\")->fetchColumn();",
+      "answer": "80",
+      "lesson": "sql-groups",
+      "topic": "Compare branch groups",
+      "difficulty": "Moderate",
+      "explanation": "Filter events by branch before adding.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT SUM(php) FROM sales WHERE branch='North'\")->fetchColumn();",
+      "id": "sql-groups-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT COUNT(DISTINCT branch) FROM sales\")->fetchColumn();",
+      "answer": "2",
+      "lesson": "sql-groups",
+      "topic": "Compare branch groups",
+      "difficulty": "Moderate",
+      "explanation": "Count branch labels once each.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT COUNT(DISTINCT branch) FROM sales\")->fetchColumn();",
+      "id": "sql-groups-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT SUM(php) FROM sales GROUP BY branch ORDER BY SUM(php) DESC LIMIT 1\")->fetchColumn();",
+      "answer": "95",
+      "lesson": "sql-groups",
+      "topic": "Compare branch groups",
+      "difficulty": "Moderate",
+      "explanation": "Sort the totals instead of the individual events.",
+      "format": "text",
+      "source": "<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT SUM(php) FROM sales GROUP BY branch ORDER BY SUM(php) DESC LIMIT 1\")->fetchColumn();",
+      "id": "sql-groups-7"
+    },
+    {
+      "prompt": "Compare branch groups · Which ending gives 175?\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");",
+      "answer": "echo $db->query(\"SELECT SUM(php) FROM sales\")->fetchColumn();",
+      "lesson": "sql-groups",
+      "topic": "Compare branch groups",
+      "difficulty": "Hard",
+      "explanation": "Net company receipts include confirmed negative events.",
+      "format": "choice",
+      "choices": [
+        "echo $db->query(\"SELECT SUM(php) FROM sales\")->fetchColumn();",
+        "echo $db->query(\"SELECT SUM(php) FROM sales WHERE php>0\")->fetchColumn();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "sql-groups-8"
+    },
+    {
+      "prompt": "Supply the missing token for output South. Keep the spelling used in the first worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT branch FROM sales GROUP BY branch ____ SUM(php)>90\")->fetchColumn();",
+      "answer": "HAVING",
+      "lesson": "sql-groups",
+      "topic": "Compare branch groups",
+      "difficulty": "Hard",
+      "explanation": "Compare the two net totals against ninety.",
+      "format": "text",
+      "id": "sql-groups-9"
+    },
+    {
+      "prompt": "Supply the missing token for output North. Keep the spelling used in the second worked example.\n<?php\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE sales(branch TEXT, php INTEGER); INSERT INTO sales VALUES('North',100),('North',-20),('South',95)\");\necho $db->query(\"SELECT branch FROM sales GROUP BY branch HAVING ____(*)>1\")->fetchColumn();",
+      "answer": "COUNT",
+      "lesson": "sql-groups",
+      "topic": "Compare branch groups",
+      "difficulty": "Hard",
+      "explanation": "Only North has more than one event.",
+      "format": "text",
+      "id": "sql-groups-10"
+    }
+  ],
+  "flow": [
+    "Temporary SQLite database",
+    "echo $db->query(\"SELECT branch FROM sales GROUP BY branch HAVING SUM(php)>90\")->fetchColumn();",
+    "South"
+  ]
+}

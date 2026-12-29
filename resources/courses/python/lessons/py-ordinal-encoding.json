@@ -1,0 +1,386 @@
+{
+  "slug": "py-ordinal-encoding",
+  "title": "Encode an approved order for service levels",
+  "topic": "Encode an approved order for service levels",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-nominal-encoding",
+  "goal": "Represent ranked service bands while separating unfamiliar labels.",
+  "intro": "A call center prioritizes Basic, Plus and Elite accounts. Alphabetical order places Elite before Plus even though operations gives Elite the highest priority.",
+  "discussion": "Set the order from the service agreement. An ordinal encoder represents progression in one column. It cannot prove that the difference in benefits between successive levels is equal. Tree models can split at ranks. Distance-based models might prefer separate indicators if rank gaps are not meaningful. Hold unknown ranks for explicit review.",
+  "terms": "An ordinal variable has a meaningful sequence. A sentinel is a reserved code for an exceptional state.",
+  "analogy": "A podium identifies first, second and third without showing the time gaps between them.",
+  "syntax": "Select all transformed rows and the first feature column. The trained mapping is stable across batches. Handle rank −1 before comparing service priorities.",
+  "manual": "Basic maps to 0, Plus to 1 and Elite to 2. The difference of 2 between Basic and Elite counts rank steps, not pesos of benefits.",
+  "decision": "Should a new VIP account encoded as −1 be served last?",
+  "summary": "Route it to policy review. Minus one marks an unknown category and carries no approved priority. Keep service order and fallback rules separate.",
+  "tip": "Automatic alphabetical ordering puts Plus above Elite. Specify the business sequence before training.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fit",
+    "print",
+    "transform",
+    "tolist",
+    "sum",
+    "sorted",
+    "OrdinalEncoder",
+    "inverse_transform",
+    "sort_values"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(after[\"rank\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load the transformer for ordered feature columns.",
+        "Define one inner category list for the one feature.",
+        "Fit only the training records using the approved order and a separate exception code.",
+        "Select all transformed rows and the first feature column. The trained mapping is stable across batches. Handle rank −1 before comparing service priorities.",
+        "Check Plus, Basic and Elite against the agreement."
+      ],
+      "output": "[1, 0, 2]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(model.transform(pd.DataFrame({\"tier\":[\"VIP\"]})).tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Load the transformer for ordered feature columns.",
+        "Define one inner category list for the one feature.",
+        "Fit only the training records using the approved order and a separate exception code.",
+        "Select all transformed rows and the first feature column. The trained mapping is stable across batches. Handle rank −1 before comparing service priorities.",
+        "Test the exception code with an unsupported label."
+      ],
+      "output": "[[-1]]"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Represent ranked service bands while separating unfamiliar labels.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\n____\nprint(after[\"rank\"].tolist())",
+      "expected": "Check your result against [1, 0, 2]. Explain what changed and what stayed the same.",
+      "hints": [
+        "An ordinal variable has a meaningful sequence. A sentinel is a reserved code for an exceptional state.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = ____\nprint(after[\"rank\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(after[\"rank\"].tolist())",
+      "result": "[1, 0, 2]",
+      "why": "Select all transformed rows and the first feature column. The trained mapping is stable across batches. Handle rank −1 before comparing service priorities.",
+      "alternative": "Test the exception code with an unsupported label."
+    },
+    "first": {
+      "problem": "List tiers in approved ascending order using the rank field.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(____)",
+      "expected": "Check your result against ['Basic', 'Plus', 'Elite']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Sort by the approved feature instead of spelling.",
+        "Try sort_values(). df.sort_values(['qty','id'], ascending=[False,True]) ranks larger quantities first and breaks ties by increasing ID.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(after.____(\"rank\")[\"tier\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(after.sort_values(\"rank\")[\"tier\"].tolist())",
+      "result": "['Basic', 'Plus', 'Elite']",
+      "why": "Sort by the approved feature instead of spelling.",
+      "alternative": "Basic maps to 0, Plus to 1 and Elite to 2. The difference of 2 between Basic and Elite counts rank steps, not pesos of benefits."
+    },
+    "second": {
+      "problem": "Decode the ranks 2 and 0 in this order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(____)",
+      "expected": "Check your result against [['Elite'], ['Basic']]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Each nested list supplies a single-feature row.",
+        "Try inverse_transform(). model.inverse_transform(values) uses the fitted dictionary or scale to reverse a transform.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(model.____([[2],[0]]).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(model.inverse_transform([[2],[0]]).tolist())",
+      "result": "[['Elite'], ['Basic']]",
+      "why": "Each nested list supplies a single-feature row.",
+      "alternative": "Basic maps to 0, Plus to 1 and Elite to 2. The difference of 2 between Basic and Elite counts rank steps, not pesos of benefits."
+    },
+    "third": {
+      "problem": "Count records at Plus or higher.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "The threshold includes the middle level.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint((after[\"rank\"]>=1).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint((after[\"rank\"]>=1).sum())",
+      "result": "2",
+      "why": "The threshold includes the middle level.",
+      "alternative": "Basic maps to 0, Plus to 1 and Elite to 2. The difference of 2 between Basic and Elite counts rank steps, not pesos of benefits."
+    },
+    "challenge": {
+      "problem": "Compare alphabetical sorting with rank sorting.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(____)",
+      "expected": "Check your result against ['Basic', 'Elite', 'Plus'] ['Basic', 'Plus', 'Elite']. Explain what changed and what stayed the same.",
+      "hints": [
+        "An ordering test should include all three categories.",
+        "Try sorted(). Use sorted(items, key=None, reverse=False) for a new ordered list.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(sorted(before[\"tier\"].____()),after.sort_values(\"rank\")[\"tier\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(sorted(before[\"tier\"].tolist()),after.sort_values(\"rank\")[\"tier\"].tolist())",
+      "result": "['Basic', 'Elite', 'Plus'] ['Basic', 'Plus', 'Elite']",
+      "why": "An ordering test should include all three categories.",
+      "alternative": "Basic maps to 0, Plus to 1 and Elite to 2. The difference of 2 between Basic and Elite counts rank steps, not pesos of benefits."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Represent ranked service bands while separating unfamiliar labels.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = OrdinalEncoder(dtype=int).fit_transform(before[[\"tier\"]])[:,0]\nprint(after[\"rank\"].tolist())",
+      "expected": "Observed [2, 0, 1]. Expected [1, 0, 2]. Identify the cause and explain the business risk.",
+      "hints": [
+        "An ordinal variable has a meaningful sequence. A sentinel is a reserved code for an exceptional state.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\n____\nprint(after[\"rank\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(after[\"rank\"].tolist())",
+      "result": "[1, 0, 2]",
+      "why": "Automatic alphabetical ordering puts Plus above Elite. Specify the business sequence before training.",
+      "alternative": "Select all transformed rows and the first feature column. The trained mapping is stable across batches. Handle rank −1 before comparing service priorities."
+    },
+    "business": {
+      "problem": "Should a new VIP account encoded as −1 be served last? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Test the exception code with an unsupported label.",
+        "Try transform(). model.transform(X) applies fitted rules to data in the training column order.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(model.transform(pd.DataFrame({\"tier\":[\"VIP\"]})).tolist())",
+      "result": "[[-1]]",
+      "why": "Route it to policy review. Minus one marks an unknown category and carries no approved priority. Keep service order and fallback rules separate.",
+      "alternative": "Basic maps to 0, Plus to 1 and Elite to 2. The difference of 2 between Basic and Elite counts rank steps, not pesos of benefits."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-ordinal-encoding-1",
+      "lesson": "py-ordinal-encoding",
+      "topic": "Encode an approved order for service levels",
+      "prompt": "What controls the approved tier order?",
+      "answer": "Service agreement",
+      "explanation": "The agreement defines priority.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Service agreement",
+        "Default spelling order"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ordinal-encoding-2",
+      "lesson": "py-ordinal-encoding",
+      "topic": "Encode an approved order for service levels",
+      "prompt": "Which rank represents Plus?",
+      "answer": "1",
+      "explanation": "It is the middle band.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-ordinal-encoding-3",
+      "lesson": "py-ordinal-encoding",
+      "topic": "Encode an approved order for service levels",
+      "prompt": "Does a two-step rank gap measure twice the customer value?",
+      "answer": "No",
+      "explanation": "Rank spacing does not measure benefits.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ordinal-encoding-4",
+      "lesson": "py-ordinal-encoding",
+      "topic": "Encode an approved order for service levels",
+      "prompt": "Which tiers are above Basic?",
+      "answer": "Plus · Elite",
+      "explanation": "The contract names both.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Plus",
+        "Elite",
+        "Unknown"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Plus",
+        "Elite"
+      ]
+    },
+    {
+      "id": "py-ordinal-encoding-5",
+      "lesson": "py-ordinal-encoding",
+      "topic": "Encode an approved order for service levels",
+      "prompt": "What rank is reserved for unsupported labels?",
+      "answer": "-1",
+      "explanation": "It must be handled separately.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-ordinal-encoding-6",
+      "lesson": "py-ordinal-encoding",
+      "topic": "Encode an approved order for service levels",
+      "prompt": "Why nest the categories list?",
+      "answer": "One ordered list per feature",
+      "explanation": "Each field needs its own domain.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "One ordered list per feature",
+        "One list per customer"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ordinal-encoding-7",
+      "lesson": "py-ordinal-encoding",
+      "topic": "Encode an approved order for service levels",
+      "prompt": "Which class transforms ranked feature columns?",
+      "answer": "OrdinalEncoder",
+      "explanation": "The input is an ordered feature.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "OrdinalEncoder",
+        "LabelEncoder for targets"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ordinal-encoding-8",
+      "lesson": "py-ordinal-encoding",
+      "topic": "Encode an approved order for service levels",
+      "prompt": "What mistake can alphabetical categories create?",
+      "answer": "Rank inversion",
+      "explanation": "Elite sorts before Plus.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Rank inversion",
+        "Missing rows by default"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ordinal-encoding-trace-first",
+      "lesson": "py-ordinal-encoding",
+      "topic": "Encode an approved order for service levels",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(after.sort_values(\"rank\")[\"tier\"].tolist())",
+      "answer": "['Basic', 'Plus', 'Elite']",
+      "explanation": "Sort by the approved feature instead of spelling.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint(after.sort_values(\"rank\")[\"tier\"].tolist())"
+    },
+    {
+      "id": "py-ordinal-encoding-trace-third",
+      "lesson": "py-ordinal-encoding",
+      "topic": "Encode an approved order for service levels",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint((after[\"rank\"]>=1).sum())",
+      "answer": "2",
+      "explanation": "The threshold includes the middle level.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"tier\":[\"Plus\",\"Basic\",\"Elite\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import OrdinalEncoder\nlevels = [[\"Basic\",\"Plus\",\"Elite\"]]\nmodel = OrdinalEncoder(categories=levels,handle_unknown=\"use_encoded_value\",unknown_value=-1,dtype=int).fit(before[[\"tier\"]])\nafter[\"rank\"] = model.transform(before[[\"tier\"]])[:,0]\nprint((after[\"rank\"]>=1).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "tier"
+      ],
+      "types": [
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Plus"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Basic"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "Elite"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "tier",
+        "rank"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Plus",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Basic",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "Elite",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

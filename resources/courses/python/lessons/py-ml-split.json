@@ -1,0 +1,516 @@
+{
+  "slug": "py-ml-split",
+  "title": "Reserve independent test examples",
+  "topic": "Reserve independent test examples",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-ml-cutoff",
+  "goal": "Create a reproducible holdout and audit membership without choosing a favorable seed.",
+  "intro": "A retailer has eight independent shoppers from the same collection period. The goal is to predict another shopper from this population. Reserve two shoppers before estimating any parameters. These tiny numbers are for tracing the split only.",
+  "discussion": "The training set teaches the rule. A validation set or cross-validation helps select a design. A test set stays untouched until the design is frozen. Use a fixed integer for random_state to repeat the shuffle on unchanged inputs. For rare classes stratify by label when counts permit. Use customer groups for repeated shoppers and a time boundary for future periods.",
+  "terms": "A holdout is a reserved subset. A seed fixes a random sequence. Stratification tries to preserve proportions in both sets.",
+  "analogy": "Seal a few receipts in an envelope before practicing reconciliation. Open it once to judge the finished procedure.",
+  "syntax": "Flag held-out row labels with True. Row indexes are unique here. Split whole records or pass X and y together in one call so their order stays aligned.",
+  "manual": "Eight records times 0.25 gives two test shoppers and six training shoppers. The intersection of the two ID sets should have size zero.",
+  "decision": "Will splitting rows at random work if every shopper later contributes ten visits?",
+  "summary": "No. An ID check must show no overlap for an unseen-shopper evaluation. Split by shopper so repeated visits remain together.",
+  "tip": "The flag now selects training rows. Compare the number of True values against the planned test size.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "train_test_split",
+    "isin",
+    "print",
+    "tolist",
+    "sum",
+    "mean",
+    "nunique",
+    "max",
+    "list",
+    "loc",
+    "groupby"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(after[\"role\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a splitter that can keep whole records together.",
+        "Assign three quarters of the shuffled rows to training and keep the remainder for final evaluation.",
+        "Flag held-out row labels with True. Row indexes are unique here. Split whole records or pass X and y together in one call so their order stays aligned.",
+        "Read True as reserved and False as training."
+      ],
+      "output": "[False, False, True, False, False, True, False, False]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(after.groupby(\"shopper\")[\"role\"].nunique().max())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import a splitter that can keep whole records together.",
+        "Assign three quarters of the shuffled rows to training and keep the remainder for final evaluation.",
+        "Flag held-out row labels with True. Row indexes are unique here. Split whole records or pass X and y together in one call so their order stays aligned.",
+        "A maximum of one role per shopper confirms no shopper crosses the boundary."
+      ],
+      "output": "1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Create a reproducible holdout and audit membership without choosing a favorable seed.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\n____\nprint(after[\"role\"].tolist())",
+      "expected": "Check your result against [False, False, True, False, False, True, False, False]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A holdout is a reserved subset. A seed fixes a random sequence. Stratification tries to preserve proportions in both sets.",
+        "Try train_test_split(). train_test_split(X, y, test_size=.25, random_state=7) returns training X, test X, training y and test y in that order.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = ____\nprint(after[\"role\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(after[\"role\"].tolist())",
+      "result": "[False, False, True, False, False, True, False, False]",
+      "why": "Flag held-out row labels with True. Row indexes are unique here. Split whole records or pass X and y together in one call so their order stays aligned.",
+      "alternative": "A maximum of one role per shopper confirms no shopper crosses the boundary."
+    },
+    "first": {
+      "problem": "Count training rows from the role flag.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(____)",
+      "expected": "Check your result against 6. Explain what changed and what stayed the same.",
+      "hints": [
+        "Invert the test indicator.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint((~after[\"role\"]).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint((~after[\"role\"]).sum())",
+      "result": "6",
+      "why": "Invert the test indicator.",
+      "alternative": "Eight records times 0.25 gives two test shoppers and six training shoppers. The intersection of the two ID sets should have size zero."
+    },
+    "second": {
+      "problem": "Print the IDs reserved for testing in source order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(____)",
+      "expected": "Check your result against ['C', 'F']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the Boolean column to select held-out shoppers.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(after.____[after[\"role\"],\"shopper\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(after.loc[after[\"role\"],\"shopper\"].tolist())",
+      "result": "['C', 'F']",
+      "why": "Use the Boolean column to select held-out shoppers.",
+      "alternative": "Eight records times 0.25 gives two test shoppers and six training shoppers. The intersection of the two ID sets should have size zero."
+    },
+    "third": {
+      "problem": "Check the test proportion.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(____)",
+      "expected": "Check your result against 0.25. Explain what changed and what stayed the same.",
+      "hints": [
+        "The mean of a Boolean column equals its True fraction.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(after[\"role\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(after[\"role\"].mean())",
+      "result": "0.25",
+      "why": "The mean of a Boolean column equals its True fraction.",
+      "alternative": "Eight records times 0.25 gives two test shoppers and six training shoppers. The intersection of the two ID sets should have size zero."
+    },
+    "challenge": {
+      "problem": "Verify that the assignment accounts for all distinct shoppers.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(____)",
+      "expected": "Check your result against 8. Explain what changed and what stayed the same.",
+      "hints": [
+        "One unique shopper per source row is an assumption to verify.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(after[\"shopper\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(after[\"shopper\"].nunique())",
+      "result": "8",
+      "why": "One unique shopper per source row is an assumption to verify.",
+      "alternative": "Eight records times 0.25 gives two test shoppers and six training shoppers. The intersection of the two ID sets should have size zero."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Create a reproducible holdout and audit membership without choosing a favorable seed.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(train.index)\nprint(after[\"role\"].tolist())",
+      "expected": "Observed [True, True, False, True, True, False, True, True]. Expected [False, False, True, False, False, True, False, False]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A holdout is a reserved subset. A seed fixes a random sequence. Stratification tries to preserve proportions in both sets.",
+        "Try train_test_split(). train_test_split(X, y, test_size=.25, random_state=7) returns training X, test X, training y and test y in that order.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\n____\nprint(after[\"role\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(after[\"role\"].tolist())",
+      "result": "[False, False, True, False, False, True, False, False]",
+      "why": "The flag now selects training rows. Compare the number of True values against the planned test size.",
+      "alternative": "Flag held-out row labels with True. Row indexes are unique here. Split whole records or pass X and y together in one call so their order stays aligned."
+    },
+    "business": {
+      "problem": "Will splitting rows at random work if every shopper later contributes ten visits? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "A maximum of one role per shopper confirms no shopper crosses the boundary.",
+        "Try max(). Use max(values) to find a peak.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(after.groupby(\"shopper\")[\"role\"].nunique().max())",
+      "result": "1",
+      "why": "No. An ID check must show no overlap for an unseen-shopper evaluation. Split by shopper so repeated visits remain together.",
+      "alternative": "Eight records times 0.25 gives two test shoppers and six training shoppers. The intersection of the two ID sets should have size zero."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-ml-split-1",
+      "lesson": "py-ml-split",
+      "topic": "Reserve independent test examples",
+      "prompt": "What fraction is held out in this design?",
+      "answer": "One quarter",
+      "explanation": "The test_size parameter is 0.25.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "One quarter",
+        "One half"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-split-2",
+      "lesson": "py-ml-split",
+      "topic": "Reserve independent test examples",
+      "prompt": "Which parameter sets the shuffle seed?",
+      "answer": "random_state",
+      "explanation": "An integer makes repeated splits reproducible with the same setup.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-split-3",
+      "lesson": "py-ml-split",
+      "topic": "Reserve independent test examples",
+      "prompt": "Does choosing the best of 100 test splits give an honest final evaluation?",
+      "answer": "No",
+      "explanation": "Selection used the test results.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-split-4",
+      "lesson": "py-ml-split",
+      "topic": "Reserve independent test examples",
+      "prompt": "What should stay together during a split?",
+      "answer": "Each input and its target · All visits for a new-customer holdout by shopper",
+      "explanation": "Preserve the pairs and the independent unit.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Each input and its target",
+        "All visits for a new-customer holdout by shopper",
+        "Every positive label in training only"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Each input and its target",
+        "All visits for a new-customer holdout by shopper"
+      ]
+    },
+    {
+      "id": "py-ml-split-5",
+      "lesson": "py-ml-split",
+      "topic": "Reserve independent test examples",
+      "prompt": "Which set should drive repeated model selection?",
+      "answer": "Validation",
+      "explanation": "Testing comes after design decisions.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Validation",
+        "Final test"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-split-6",
+      "lesson": "py-ml-split",
+      "topic": "Reserve independent test examples",
+      "prompt": "What can help preserve class proportions during a random split?",
+      "answer": "stratify",
+      "explanation": "Pass the corresponding labels when each class is large enough.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-split-7",
+      "lesson": "py-ml-split",
+      "topic": "Reserve independent test examples",
+      "prompt": "How many training shoppers remain after holding out two of eight?",
+      "answer": "6",
+      "explanation": "Subtract the reserved cases.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-split-8",
+      "lesson": "py-ml-split",
+      "topic": "Reserve independent test examples",
+      "prompt": "Why save the original split IDs as well as the seed?",
+      "answer": "Row order can change",
+      "explanation": "A shuffled source changes which records occupy selected positions.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Row order can change",
+        "Seeds store row names"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-split-trace-first",
+      "lesson": "py-ml-split",
+      "topic": "Reserve independent test examples",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint((~after[\"role\"]).sum())",
+      "answer": "6",
+      "explanation": "Invert the test indicator.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint((~after[\"role\"]).sum())"
+    },
+    {
+      "id": "py-ml-split-trace-third",
+      "lesson": "py-ml-split",
+      "topic": "Reserve independent test examples",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(after[\"role\"].mean())",
+      "answer": "0.25",
+      "explanation": "The mean of a Boolean column equals its True fraction.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"shopper\":list(\"ABCDEFGH\"),\"items\":[2,3,4,1,7,3,1,5],\"repeat\":[1,0,1,0,1,0,0,1]})\nafter = before.copy()\nfrom sklearn.model_selection import train_test_split\ntrain, test = train_test_split(before,test_size=.25,random_state=7)\nafter[\"role\"] = before.index.isin(test.index)\nprint(after[\"role\"].mean())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "shopper",
+        "items",
+        "repeat"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "2",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "3",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "4",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "E",
+            "7",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "5",
+          "cells": [
+            "F",
+            "3",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "6",
+          "cells": [
+            "G",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "7",
+          "cells": [
+            "H",
+            "5",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "shopper",
+        "items",
+        "repeat",
+        "role"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "bool"
+      ],
+      "count": 8,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "2",
+            "1",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "3",
+            "0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "4",
+            "1",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "1",
+            "0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "E",
+            "7",
+            "1",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "F",
+            "3",
+            "0",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "6",
+          "cells": [
+            "G",
+            "1",
+            "0",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "7",
+          "cells": [
+            "H",
+            "5",
+            "1",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

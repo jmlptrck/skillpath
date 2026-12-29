@@ -1,0 +1,356 @@
+{
+  "slug": "py-raw-copy",
+  "title": "Protect the original and log a reversible correction",
+  "topic": "Protect the original and log a reversible correction",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-quality-report",
+  "goal": "Preserve evidence, make a working copy and document a correction that a reviewer can reverse.",
+  "intro": "A Cainta bakery has 10 and 12 loaves on two dispatch tickets. The second ticket shows 120 in the spreadsheet. Before changing it, the dispatcher sends the signed slip and confirms in writing that 12 is correct. How will you prove what changed?",
+  "discussion": "Save the received file unchanged in a dated, access-controlled raw folder. Record the original name, export time, source owner and delivery count. Work in a new folder and use a new output filename for each reviewed release. Check the ticket key before updating one specific cell. Log the old value, proposed value, reason, evidence, reviewer and effect on totals. An in-memory copy protects a running session from ordinary edits, but it cannot recover an overwritten source file. If proof is unavailable, leave the value unchanged with a review flag. A confirmed correction improves accuracy but must stay traceable.",
+  "analogy": "Write a correction on a transparent sheet over a printed invoice. Anyone can lift it to check the original number and the reason for changing it.",
+  "terms": "Raw data is the untouched delivery. A working copy holds proposed changes. An audit trail links every decision to its source evidence. A control total checks that the combined effect matches the approved changes.",
+  "syntax": "after = before.copy(deep=True) creates a separate DataFrame. The dot selects its copy method. Parentheses call the method. deep=True copies table data and index, including these numeric cells. Nested lists inside cells can still be shared. after.loc[\"T2\",\"loaves\"] selects one ticket and one field by label.",
+  "dataframe": true,
+  "manual": "The raw count is 10 + 120 = 130. The verified change is 12 − 120 = −108. Expected revised count is 130 − 108 = 22. Check both the revised sum and the original total after editing. If T2 had been a legitimate wholesale order, dividing by ten would hide 108 loaves.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "copy",
+    "sum",
+    "equals",
+    "to_dict",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Would the unusual size alone justify reducing T2 to 12?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"loaves\":[10,120]},index=[\"T1\",\"T2\"])\nafter=before.copy(deep=True)\nafter.loc[\"T2\",\"loaves\"]=12\nprint(before[\"loaves\"].sum(),after[\"loaves\"].sum())",
+      "output": "130 22",
+      "lines": [
+        "Load Pandas.",
+        "Recreate the untouched source with one distinct index label per ticket.",
+        "Allocate separate storage for this working table.",
+        "Use the signed slip to update the confirmed ticket only.",
+        "Compare both totals to the approved arithmetic."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nraw=pd.DataFrame({\"loaves\":[10,120]},index=[\"T1\",\"T2\"])\nwork=raw.copy()\nwork.loc[\"T2\",\"loaves\"]=12\nprint((work[\"loaves\"]-raw[\"loaves\"]).to_dict())",
+      "output": "{'T1': 0, 'T2': -108}",
+      "lines": [
+        "Import Pandas.",
+        "Attach source values to verified ticket IDs.",
+        "Use the default deep copy.",
+        "Enter the signed correction by label.",
+        "Align by ticket, subtract the source and print the effect for each record."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which file should preserve the original 120 entry?",
+      "id": "py-raw-copy-1",
+      "answer": "Received export",
+      "explanation": "Source evidence must survive review.",
+      "topic": "Protect the original and log a reversible correction",
+      "lesson": "py-raw-copy",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Received export",
+        "Corrected release only"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which DataFrame method creates an independent table for the numeric edits here?",
+      "id": "py-raw-copy-2",
+      "answer": "copy",
+      "explanation": "Use its default deep behavior.",
+      "topic": "Protect the original and log a reversible correction",
+      "lesson": "py-raw-copy",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "A statement work=raw saves a backup.",
+      "id": "py-raw-copy-3",
+      "answer": "False",
+      "explanation": "Both names refer to one table.",
+      "topic": "Protect the original and log a reversible correction",
+      "lesson": "py-raw-copy",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which two pieces of information let you locate one edited row and restore its earlier amount after sorting?",
+      "id": "py-raw-copy-4",
+      "answer": "Record key · Original value",
+      "explanation": "A stable record key survives sorting. Pair it with the original value for a reversible correction. The current row position may no longer match the source.",
+      "topic": "Protect the original and log a reversible correction",
+      "lesson": "py-raw-copy",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Record key",
+        "Original value",
+        "Position after sorting"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Record key",
+        "Original value"
+      ]
+    },
+    {
+      "prompt": "A signed slip corrects a bakery line from 120 to 12 loaves. The only other line has 10. What is the corrected total in loaves?",
+      "id": "py-raw-copy-5",
+      "answer": "22",
+      "explanation": "Replace the erroneous quantity once. The signed total moves from 130 to 22, a reduction of 108.",
+      "topic": "Protect the original and log a reversible correction",
+      "lesson": "py-raw-copy",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Why is the signed slip important?",
+      "id": "py-raw-copy-6",
+      "answer": "It independently verifies quantity",
+      "explanation": "An unusual amount alone is insufficient evidence.",
+      "topic": "Protect the original and log a reversible correction",
+      "lesson": "py-raw-copy",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "It independently verifies quantity",
+        "It makes every large ticket invalid"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What does a signed change of minus 108 represent?",
+      "id": "py-raw-copy-7",
+      "answer": "A reduction of 108 loaves",
+      "explanation": "Only one cell was corrected.",
+      "topic": "Protect the original and log a reversible correction",
+      "lesson": "py-raw-copy",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "A reduction of 108 loaves",
+        "108 removed records"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What must be true before a single-ticket loc update?",
+      "id": "py-raw-copy-8",
+      "answer": "The target label identifies one record",
+      "explanation": "A repeated label could affect extra records.",
+      "topic": "Protect the original and log a reversible correction",
+      "lesson": "py-raw-copy",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "The target label identifies one record",
+        "Every quantity must be unique"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Why might a deep Pandas copy still share a nested list?",
+      "id": "py-raw-copy-9",
+      "answer": "Object contents are not recursively copied",
+      "explanation": "Mutable objects inside cells need additional care.",
+      "topic": "Protect the original and log a reversible correction",
+      "lesson": "py-raw-copy",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Object contents are not recursively copied",
+        "All numeric columns always remain linked"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-raw-copy-trace-first",
+      "lesson": "py-raw-copy",
+      "topic": "Protect the original and log a reversible correction",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nraw=pd.DataFrame({\"units\":[8]})\nwork=raw.copy()\nwork.loc[0,\"units\"]=7\nprint(raw.loc[0,\"units\"],work.loc[0,\"units\"])",
+      "source": "import pandas as pd\nraw=pd.DataFrame({\"units\":[8]})\nwork=raw.copy()\nwork.loc[0,\"units\"]=7\nprint(raw.loc[0,\"units\"],work.loc[0,\"units\"])",
+      "answer": "8 7",
+      "explanation": "Two names must point to independently editable numeric data."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Preserve evidence, make a working copy and document a correction that a reviewer can reverse.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"loaves\":[10,120]},index=[\"T1\",\"T2\"])\nafter=before.copy(deep=True)\nafter.loc[\"T2\",\"loaves\"]=12\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"loaves\":[10,120]},index=[\"T1\",\"T2\"])\nafter=before.copy(deep=True)\nafter.loc[\"T2\",\"loaves\"]=12\nprint(before[\"loaves\"].sum(),after[\"loaves\"].sum())",
+      "result": "130 22",
+      "why": "Compare both totals to the approved arithmetic.",
+      "expected": "Compare with 130 22. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. after = before.copy(deep=True) creates a separate DataFrame. The dot selects its copy method. Parentheses call the method. deep=True copies table data and index, including these numeric cells. Nested lists inside cells can still be shared. after.loc[\"T2\",\"loaves\"] selects one ticket and one field by label.",
+      "hints": [
+        "Raw data is the untouched delivery. A working copy holds proposed changes. An audit trail links every decision to its source evidence. A control total checks that the combined effect matches the approved changes.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"loaves\":[10,120]},index=[\"T1\",\"T2\"])\nafter=before.____(deep=True)\nafter.loc[\"T2\",\"loaves\"]=12\nprint(before[\"loaves\"].sum(),after[\"loaves\"].sum())"
+      ]
+    },
+    "first": {
+      "problem": "Create a working copy of an eight-unit stock row. A recount confirms seven. Print the raw value then the corrected value.",
+      "starter": "",
+      "solution": "import pandas as pd\nraw=pd.DataFrame({\"units\":[8]})\nwork=raw.copy()\nwork.loc[0,\"units\"]=7\nprint(raw.loc[0,\"units\"],work.loc[0,\"units\"])",
+      "result": "8 7",
+      "why": "Two names must point to independently editable numeric data.",
+      "expected": "Compare with 8 7. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. after = before.copy(deep=True) creates a separate DataFrame. The dot selects its copy method. Parentheses call the method. deep=True copies table data and index, including these numeric cells. Nested lists inside cells can still be shared. after.loc[\"T2\",\"loaves\"] selects one ticket and one field by label.",
+      "hints": [
+        "Two names must point to independently editable numeric data.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nraw=pd.DataFrame({\"units\":[8]})\nwork=raw.____()\nwork.loc[0,\"units\"]=7\nprint(raw.loc[0,\"units\"],work.loc[0,\"units\"])"
+      ]
+    },
+    "second": {
+      "problem": "Create a correction log dictionary for record M5 with old value 42, new value 24 and evidence slip-8. Print the evidence and the signed change.",
+      "starter": "",
+      "solution": "log={\"id\":\"M5\",\"old\":42,\"new\":24,\"evidence\":\"slip-8\"}\nprint(log[\"evidence\"],log[\"new\"]-log[\"old\"])",
+      "result": "slip-8 -18",
+      "why": "Signed change is the proposed value minus the original.",
+      "expected": "Compare with slip-8 -18. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. after = before.copy(deep=True) creates a separate DataFrame. The dot selects its copy method. Parentheses call the method. deep=True copies table data and index, including these numeric cells. Nested lists inside cells can still be shared. after.loc[\"T2\",\"loaves\"] selects one ticket and one field by label.",
+      "hints": [
+        "Signed change is the proposed value minus the original.",
+        "Use print() and check the inputs against the formula.",
+        "log={\"id\":\"M5\",\"old\":42,\"new\":24,\"evidence\":\"slip-8\"}\n____(log[\"evidence\"],log[\"new\"]-log[\"old\"])"
+      ]
+    },
+    "third": {
+      "problem": "Test whether ticket labels T1,T2,T2 are safe for a unique update. Print the is_unique property.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"qty\":[1,2,3]},index=[\"T1\",\"T2\",\"T2\"])\nprint(d.index.is_unique)",
+      "result": "False",
+      "why": "A repeated label can update multiple tickets at once.",
+      "expected": "Compare with False. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. after = before.copy(deep=True) creates a separate DataFrame. The dot selects its copy method. Parentheses call the method. deep=True copies table data and index, including these numeric cells. Nested lists inside cells can still be shared. after.loc[\"T2\",\"loaves\"] selects one ticket and one field by label.",
+      "hints": [
+        "A repeated label can update multiple tickets at once.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\nd=____({\"qty\":[1,2,3]},index=[\"T1\",\"T2\",\"T2\"])\nprint(d.index.is_unique)"
+      ]
+    },
+    "challenge": {
+      "problem": "A two-ticket file changes from 8,12 to 9,11. Compare total equality with complete table equality.",
+      "starter": "",
+      "solution": "import pandas as pd\nx=pd.DataFrame({\"q\":[8,12]})\ny=pd.DataFrame({\"q\":[9,11]})\nprint(x[\"q\"].sum()==y[\"q\"].sum(),x.equals(y))",
+      "result": "True False",
+      "why": "Two errors can cancel. Reconcile individual keys as well as totals.",
+      "expected": "Compare with True False. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. after = before.copy(deep=True) creates a separate DataFrame. The dot selects its copy method. Parentheses call the method. deep=True copies table data and index, including these numeric cells. Nested lists inside cells can still be shared. after.loc[\"T2\",\"loaves\"] selects one ticket and one field by label.",
+      "hints": [
+        "Two errors can cancel. Reconcile individual keys as well as totals.",
+        "Use equals() and check the inputs against the formula.",
+        "import pandas as pd\nx=pd.DataFrame({\"q\":[8,12]})\ny=pd.DataFrame({\"q\":[9,11]})\nprint(x[\"q\"].sum()==y[\"q\"].sum(),x.____(y))"
+      ]
+    },
+    "debug": {
+      "problem": "Preserve the incoming value of 6 while correcting a second copy to 9. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nraw=pd.DataFrame({\"qty\":[6]})\nwork=raw\nwork.loc[0,\"qty\"]=9\nprint(raw.loc[0,\"qty\"])",
+      "solution": "import pandas as pd\nraw=pd.DataFrame({\"qty\":[6]})\nwork=raw.copy()\nwork.loc[0,\"qty\"]=9\nprint(raw.loc[0,\"qty\"])",
+      "result": "6",
+      "why": "Simple assignment creates another name for the same table. Confirm the original after every trial correction.",
+      "expected": "Observed 9. Expected 6. Explain the difference.",
+      "alternative": "Check one source row by hand. after = before.copy(deep=True) creates a separate DataFrame. The dot selects its copy method. Parentheses call the method. deep=True copies table data and index, including these numeric cells. Nested lists inside cells can still be shared. after.loc[\"T2\",\"loaves\"] selects one ticket and one field by label.",
+      "hints": [
+        "after = before.copy(deep=True) creates a separate DataFrame. The dot selects its copy method. Parentheses call the method. deep=True copies table data and index, including these numeric cells. Nested lists inside cells can still be shared. after.loc[\"T2\",\"loaves\"] selects one ticket and one field by label.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nraw=pd.DataFrame({\"qty\":[6]})\nwork=raw.____()\nwork.loc[0,\"qty\"]=9\nprint(raw.loc[0,\"qty\"])"
+      ]
+    },
+    "business": {
+      "problem": "Would the unusual size alone justify reducing T2 to 12? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nraw=pd.DataFrame({\"loaves\":[10,120]},index=[\"T1\",\"T2\"])\nwork=raw.copy()\nwork.loc[\"T2\",\"loaves\"]=12\nprint((work[\"loaves\"]-raw[\"loaves\"]).to_dict())",
+      "result": "{'T1': 0, 'T2': -108}",
+      "why": "No. Retain 120 until dispatch confirms the signed slip. With that evidence, record the 108-loaf reduction, confirm only T2 changed and preserve both files for review.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. after = before.copy(deep=True) creates a separate DataFrame. The dot selects its copy method. Parentheses call the method. deep=True copies table data and index, including these numeric cells. Nested lists inside cells can still be shared. after.loc[\"T2\",\"loaves\"] selects one ticket and one field by label.",
+      "hints": [
+        "Raw data is the untouched delivery. A working copy holds proposed changes. An audit trail links every decision to its source evidence. A control total checks that the combined effect matches the approved changes.",
+        "Use copy() and check the inputs against the formula.",
+        "import pandas as pd\nraw=pd.DataFrame({\"loaves\":[10,120]},index=[\"T1\",\"T2\"])\nwork=raw.____()\nwork.loc[\"T2\",\"loaves\"]=12\nprint((work[\"loaves\"]-raw[\"loaves\"]).to_dict())"
+      ]
+    }
+  },
+  "summary": "No. Retain 120 until dispatch confirms the signed slip. With that evidence, record the 108-loaf reduction, confirm only T2 changed and preserve both files for review.",
+  "tip": "Simple assignment creates another name for the same table. Confirm the original after every trial correction.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "loaves"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "T1",
+          "cells": [
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "T2",
+          "cells": [
+            "120"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "loaves"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "T1",
+          "cells": [
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "T2",
+          "cells": [
+            "12"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

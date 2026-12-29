@@ -1,0 +1,421 @@
+{
+  "slug": "py-stock-coverage",
+  "title": "Connect forecasts with inventory decisions",
+  "topic": "Connect forecasts with inventory decisions",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-seasonal-plan",
+  "goal": "Compute inventory position, reorder point and a replenishment review queue.",
+  "intro": "A pharmacy supply store reviews nonmedical packaging inventory daily. Use expected daily demand, lead time and an approved buffer to determine when to review a purchase. The buyer has confirmed open orders and outstanding customer commitments.",
+  "discussion": "Inventory position counts available units and confirmed incoming supply less unfilled commitments. The reorder point covers expected demand during replenishment plus a safety allowance. Trigger a review at or below that point. This simplified continuous-review rule assumes reliable inbound timing and compatible day units. A review threshold alone cannot determine order size.",
+  "terms": "Position = on hand + on order − backorders. Reorder point = daily demand × lead days + safety stock. Headroom equals position minus reorder point. Negative headroom signals a shortfall relative to policy.",
+  "analogy": "Decide when to refill a water tank using daily consumption, time until delivery and a buffer for delay.",
+  "syntax": "Compare like units for each product. Headroom at or below zero calls for a buyer check. A late inbound order may leave an earlier physical stockout despite sufficient position.",
+  "manual": "Boxes have 45 + 10 − 5 = 50 available on a position basis. Demand during five days is 9 × 5 = 45. With a buffer of ten the trigger is 55, leaving −5 units of headroom.",
+  "decision": "Which product should the buyer review first?",
+  "summary": "Review boxes with five units below their threshold. Confirm arrival dates before placing an order. The shortage against a trigger is separate from a complete replenishment quantity.",
+  "tip": "Adding the trigger obscures shortages. Verify the sign with an item exactly at the trigger.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "iloc",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint(after[\"room\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Include confirmed purchase orders once and subtract outstanding commitments.",
+        "Multiply units per day by lead days, then add units of safety stock.",
+        "Compare like units for each product. Headroom at or below zero calls for a buyer check. A late inbound order may leave an earlier physical stockout despite sufficient position.",
+        "Read negative headroom as a review condition."
+      ],
+      "output": "[-5, 30]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint(after.loc[after[\"room\"]<=0,\"sku\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Include confirmed purchase orders once and subtract outstanding commitments.",
+        "Multiply units per day by lead days, then add units of safety stock.",
+        "Compare like units for each product. Headroom at or below zero calls for a buyer check. A late inbound order may leave an earlier physical stockout despite sufficient position.",
+        "Extract the product names meeting the review rule."
+      ],
+      "output": "['Boxes']"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compute inventory position, reorder point and a replenishment review queue.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\n____\nprint(after[\"room\"].tolist())",
+      "expected": "Check your result against [-5, 30]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Position = on hand + on order − backorders. Reorder point = daily demand × lead days + safety stock. Headroom equals position minus reorder point. Negative headroom signals a shortfall relative to policy.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = ____\nprint(after[\"room\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint(after[\"room\"].tolist())",
+      "result": "[-5, 30]",
+      "why": "Compare like units for each product. Headroom at or below zero calls for a buyer check. A late inbound order may leave an earlier physical stockout despite sufficient position.",
+      "alternative": "Extract the product names meeting the review rule."
+    },
+    "first": {
+      "problem": "Read the label reorder point.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint(____)",
+      "expected": "Check your result against 90. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the second product's lead time and buffer.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint(after[\"trigger\"].____[1])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint(after[\"trigger\"].iloc[1])",
+      "result": "90",
+      "why": "Use the second product's lead time and buffer.",
+      "alternative": "Boxes have 45 + 10 − 5 = 50 available on a position basis. Demand during five days is 9 × 5 = 45. With a buffer of ten the trigger is 55, leaving −5 units of headroom."
+    },
+    "second": {
+      "problem": "Compute the boxes position independently.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nprint(____)",
+      "expected": "Check your result against 50. Explain what changed and what stayed the same.",
+      "hints": [
+        "Subtract units already owed.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nprint(before[\"hand\"].____[0]+before[\"inbound\"].iloc[0]-before[\"backlog\"].iloc[0])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nprint(before[\"hand\"].iloc[0]+before[\"inbound\"].iloc[0]-before[\"backlog\"].iloc[0])",
+      "result": "50",
+      "why": "Subtract units already owed.",
+      "alternative": "Boxes have 45 + 10 − 5 = 50 available on a position basis. Demand during five days is 9 × 5 = 45. With a buffer of ten the trigger is 55, leaving −5 units of headroom."
+    },
+    "third": {
+      "problem": "Count products needing a review.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Include products exactly at the boundary.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint((after[\"room\"]<=0).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint((after[\"room\"]<=0).sum())",
+      "result": "1",
+      "why": "Include products exactly at the boundary.",
+      "alternative": "Boxes have 45 + 10 − 5 = 50 available on a position basis. Demand during five days is 9 × 5 = 45. With a buffer of ten the trigger is 55, leaving −5 units of headroom."
+    },
+    "challenge": {
+      "problem": "Calculate headroom for both products if each delivery takes one extra day.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint(____)",
+      "expected": "Check your result against [-14, 10]. Explain what changed and what stayed the same.",
+      "hints": [
+        "One additional day raises each trigger by one daily demand amount.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint((after[\"room\"]-after[\"daily\"]).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint((after[\"room\"]-after[\"daily\"]).tolist())",
+      "result": "[-14, 10]",
+      "why": "One additional day raises each trigger by one daily demand amount.",
+      "alternative": "Boxes have 45 + 10 − 5 = 50 available on a position basis. Demand during five days is 9 × 5 = 45. With a buffer of ten the trigger is 55, leaving −5 units of headroom."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compute inventory position, reorder point and a replenishment review queue.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]+after[\"trigger\"]\nprint(after[\"room\"].tolist())",
+      "expected": "Observed [105, 210]. Expected [-5, 30]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Position = on hand + on order − backorders. Reorder point = daily demand × lead days + safety stock. Headroom equals position minus reorder point. Negative headroom signals a shortfall relative to policy.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\n____\nprint(after[\"room\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint(after[\"room\"].tolist())",
+      "result": "[-5, 30]",
+      "why": "Adding the trigger obscures shortages. Verify the sign with an item exactly at the trigger.",
+      "alternative": "Compare like units for each product. Headroom at or below zero calls for a buyer check. A late inbound order may leave an earlier physical stockout despite sufficient position."
+    },
+    "business": {
+      "problem": "Which product should the buyer review first? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Extract the product names meeting the review rule.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint(after.loc[after[\"room\"]<=0,\"sku\"].tolist())",
+      "result": "['Boxes']",
+      "why": "Review boxes with five units below their threshold. Confirm arrival dates before placing an order. The shortage against a trigger is separate from a complete replenishment quantity.",
+      "alternative": "Boxes have 45 + 10 − 5 = 50 available on a position basis. Demand during five days is 9 × 5 = 45. With a buffer of ten the trigger is 55, leaving −5 units of headroom."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-stock-coverage-1",
+      "lesson": "py-stock-coverage",
+      "topic": "Connect forecasts with inventory decisions",
+      "prompt": "What is the unit of a reorder point?",
+      "answer": "Stock units",
+      "explanation": "Demand during lead time and safety stock use units.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Stock units",
+        "Currency percentage"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-stock-coverage-2",
+      "lesson": "py-stock-coverage",
+      "topic": "Connect forecasts with inventory decisions",
+      "prompt": "Which quantity reduces inventory position?",
+      "answer": "Backorders",
+      "explanation": "Earlier commitments consume supply.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Backorders",
+        "Confirmed inbound units"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-stock-coverage-3",
+      "lesson": "py-stock-coverage",
+      "topic": "Connect forecasts with inventory decisions",
+      "prompt": "Expected demand during lead time is 45 boxes. At nine boxes a day, how many days elapse until replenishment?",
+      "answer": "5",
+      "explanation": "45 ÷ 9 = 5 days. The safety buffer is separate from lead-time demand.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-stock-coverage-4",
+      "lesson": "py-stock-coverage",
+      "topic": "Connect forecasts with inventory decisions",
+      "prompt": "What belongs in this simplified reorder point?",
+      "answer": "Expected lead-time demand · Safety stock",
+      "explanation": "The two components cover expected and unexpected demand.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Expected lead-time demand",
+        "Safety stock",
+        "Customer account code"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Expected lead-time demand",
+        "Safety stock"
+      ]
+    },
+    {
+      "id": "py-stock-coverage-5",
+      "lesson": "py-stock-coverage",
+      "topic": "Connect forecasts with inventory decisions",
+      "prompt": "A buyer reviews when position <= trigger. Should an item exactly at the trigger be reviewed?",
+      "answer": "Yes",
+      "explanation": "Equality is included.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-stock-coverage-6",
+      "lesson": "py-stock-coverage",
+      "topic": "Connect forecasts with inventory decisions",
+      "prompt": "The inventory position for boxes is 50 units and the trigger is 55. What is headroom in units using position minus trigger?",
+      "answer": "-5",
+      "explanation": "Fifty minus fifty-five equals negative five.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-stock-coverage-7",
+      "lesson": "py-stock-coverage",
+      "topic": "Connect forecasts with inventory decisions",
+      "prompt": "Does a reorder point specify the purchase quantity?",
+      "answer": "No",
+      "explanation": "It answers when to act.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-stock-coverage-8",
+      "lesson": "py-stock-coverage",
+      "topic": "Connect forecasts with inventory decisions",
+      "prompt": "Boxes have position 50 and trigger 55. Labels have position 120 and trigger 90. Which item has positive headroom?",
+      "answer": "Labels",
+      "explanation": "Its position of 120 exceeds 90.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Labels",
+        "Boxes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-stock-coverage-trace-first",
+      "lesson": "py-stock-coverage",
+      "topic": "Connect forecasts with inventory decisions",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint(after[\"trigger\"].iloc[1])",
+      "answer": "90",
+      "explanation": "Use the second product's lead time and buffer.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint(after[\"trigger\"].iloc[1])"
+    },
+    {
+      "id": "py-stock-coverage-trace-third",
+      "lesson": "py-stock-coverage",
+      "topic": "Connect forecasts with inventory decisions",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint((after[\"room\"]<=0).sum())",
+      "answer": "1",
+      "explanation": "Include products exactly at the boundary.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"sku\":[\"Boxes\",\"Labels\"],\"hand\":[45,100],\"inbound\":[10,20],\"backlog\":[5,0],\"daily\":[9,20],\"days\":[5,4],\"buffer\":[10,10]})\nafter = before.copy()\nafter[\"position\"] = before[\"hand\"]+before[\"inbound\"]-before[\"backlog\"]\nafter[\"trigger\"] = before[\"daily\"]*before[\"days\"]+before[\"buffer\"]\nafter[\"room\"] = after[\"position\"]-after[\"trigger\"]\nprint((after[\"room\"]<=0).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "sku",
+        "hand",
+        "inbound",
+        "backlog",
+        "daily",
+        "days",
+        "buffer"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Boxes",
+            "45",
+            "10",
+            "5",
+            "9",
+            "5",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Labels",
+            "100",
+            "20",
+            "0",
+            "20",
+            "4",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "sku",
+        "hand",
+        "inbound",
+        "backlog",
+        "daily",
+        "days",
+        "buffer",
+        "position",
+        "trigger",
+        "room"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "int64",
+        "int64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Boxes",
+            "45",
+            "10",
+            "5",
+            "9",
+            "5",
+            "10",
+            "50",
+            "55",
+            "-5"
+          ],
+          "duplicate": false,
+          "changed": [
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Labels",
+            "100",
+            "20",
+            "0",
+            "20",
+            "4",
+            "10",
+            "120",
+            "90",
+            "30"
+          ],
+          "duplicate": false,
+          "changed": [
+            7,
+            8,
+            9
+          ]
+        }
+      ]
+    }
+  ]
+}

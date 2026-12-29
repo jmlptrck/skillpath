@@ -1,0 +1,250 @@
+{
+  "slug": "blade-tests",
+  "title": "Test rendered output and form structure",
+  "topic": "Test rendered output and form structure",
+  "language": "php",
+  "minutes": 45,
+  "requires": "blade-props",
+  "goal": "Verify a receipt form by checking meaningful HTML features.",
+  "intro": "The checkout looks correct but the submitted quantity never reaches the controller.",
+  "discussion": "Name a control so it participates in form submission. Associate the label with the input ID. Use a POST form for changes and include the Blade CSRF directive in an application using web middleware. This isolated template exercises rendering only and has no live session or submit control. Test the rendered name, value and escaping independently. A real feature test should also cover validation failure, permissions and successful persistence.",
+  "terms": "An assertion checks an expectation. A rendering test inspects markup. A feature test exercises a larger request path.",
+  "analogy": "Inspect the boxes on a delivery slip before testing the entire delivery route.",
+  "syntax": "Connect the visible label to an ID, supply a submitted name and escape the value.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho str_contains($html, 'name=\"qty\"') ? \"named\" : \"missing\";",
+      "log": [
+        "named"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for rendering a trusted Blade template.",
+        "Load the installed framework in the isolated practice process.",
+        "Supply a quantity to redisplay.",
+        "Connect the visible label to an ID, supply a submitted name and escape the value.",
+        "Check the field name the controller will receive."
+      ],
+      "output": "named"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho str_contains($html, 'value=\"3\"') ? \"retained\" : \"lost\";",
+      "log": [
+        "retained"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the facade for rendering a trusted Blade template.",
+        "Load the installed framework in the isolated practice process.",
+        "Supply a quantity to redisplay.",
+        "Connect the visible label to an ID, supply a submitted name and escape the value.",
+        "Check that the quantity appears as the current input value."
+      ],
+      "output": "retained"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Check the field name the controller will receive.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho str_contains($html, 'name=\"qty\"') ? \"named\" : ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho str_contains($html, 'name=\"qty\"') ? \"named\" : \"missing\";",
+      "expected": "named",
+      "why": "Check the field name the controller will receive.",
+      "hints": [
+        "An assertion checks an expectation. A rendering test inspects markup. A feature test exercises a larger request path.",
+        "Check the field name the controller will receive.",
+        "echo str_contains($html, 'name…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check that the quantity appears as the current input value."
+    },
+    "first": {
+      "problem": "Count input elements in the fixed HTML fragment.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho substr_count($html, \"<input\");",
+      "expected": "1",
+      "why": "The known template has one input opening tag.",
+      "hints": [
+        "An assertion checks an expectation. A rendering test inspects markup. A feature test exercises a larger request path.",
+        "The known template has one input opening tag.",
+        "echo substr_count…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check that the quantity appears as the current input value."
+    },
+    "second": {
+      "problem": "Check the label points to units.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho str_contains($html, 'for=\"units\"') ? \"linked\" : \"unlinked\";",
+      "expected": "linked",
+      "why": "The for attribute must match the input ID.",
+      "hints": [
+        "An assertion checks an expectation. A rendering test inspects markup. A feature test exercises a larger request path.",
+        "The for attribute must match the input ID.",
+        "echo str_contains($html, 'for=\"u…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check that the quantity appears as the current input value."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho str_contains($html, 'id=\"qty\"') ? \"ok\" : \"missing\";",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho str_contains($html, 'name=\"qty\"') ? \"ok\" : \"missing\";",
+      "expected": "ok",
+      "why": "The submitted key is the name. An ID is used to link the label.",
+      "hints": [
+        "An assertion checks an expectation. A rendering test inspects markup. A feature test exercises a larger request path.",
+        "The submitted key is the name. An ID is used to link the label.",
+        "echo str_contains($html, 'nam…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check that the quantity appears as the current input value."
+    },
+    "challenge": {
+      "problem": "Verify that a quoted value is escaped when redisplayed in the attribute.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\n$data[\"qty\"] = '\"'; echo trim(Blade::render('<input value=\"{{ $qty }}\">', $data));",
+      "expected": "<input value=\"&quot;\">",
+      "why": "An embedded double quote becomes an HTML entity.",
+      "hints": [
+        "An assertion checks an expectation. A rendering test inspects markup. A feature test exercises a larger request path.",
+        "An embedded double quote becomes an HTML entity.",
+        "$data[\"qty\"] = '\"'; echo trim(Blade::rend…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check that the quantity appears as the current input value."
+    }
+  },
+  "tip": "The submitted key is the name. An ID is used to link the label.",
+  "summary": "Name a control so it participates in form submission. Check the field name the controller will receive.",
+  "questions": [
+    {
+      "prompt": "Which control attribute supplies the submitted key?",
+      "answer": "name",
+      "lesson": "blade-tests",
+      "topic": "Test rendered output and form structure",
+      "difficulty": "Easy",
+      "explanation": "The request uses the field name.",
+      "format": "choice",
+      "choices": [
+        "name",
+        "id"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "blade-tests-1"
+    },
+    {
+      "prompt": "Which attribute should a label for value match?",
+      "answer": "Input ID",
+      "lesson": "blade-tests",
+      "topic": "Test rendered output and form structure",
+      "difficulty": "Easy",
+      "explanation": "The ID connects the label to the control.",
+      "format": "choice",
+      "choices": [
+        "Input ID",
+        "Input type"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "blade-tests-2"
+    },
+    {
+      "prompt": "Does a template test prove the database was updated?",
+      "answer": "No",
+      "lesson": "blade-tests",
+      "topic": "Test rendered output and form structure",
+      "difficulty": "Easy",
+      "explanation": "Rendering alone performs no persistence.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "blade-tests-3"
+    },
+    {
+      "prompt": "Which function checks for an HTML substring?",
+      "answer": "str_contains",
+      "lesson": "blade-tests",
+      "topic": "Test rendered output and form structure",
+      "difficulty": "Moderate",
+      "explanation": "It returns a boolean.",
+      "format": "choice",
+      "choices": [
+        "str_contains",
+        "strlen"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "blade-tests-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho substr_count($html, \"<input\");",
+      "answer": "1",
+      "lesson": "blade-tests",
+      "topic": "Test rendered output and form structure",
+      "difficulty": "Moderate",
+      "explanation": "The known template has one input opening tag.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho substr_count($html, \"<input\");",
+      "id": "blade-tests-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho str_contains($html, 'for=\"units\"') ? \"linked\" : \"unlinked\";",
+      "answer": "linked",
+      "lesson": "blade-tests",
+      "topic": "Test rendered output and form structure",
+      "difficulty": "Moderate",
+      "explanation": "The for attribute must match the input ID.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho str_contains($html, 'for=\"units\"') ? \"linked\" : \"unlinked\";",
+      "id": "blade-tests-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\n$data[\"qty\"] = '\"'; echo trim(Blade::render('<input value=\"{{ $qty }}\">', $data));",
+      "answer": "<input value=\"&quot;\">",
+      "lesson": "blade-tests",
+      "topic": "Test rendered output and form structure",
+      "difficulty": "Moderate",
+      "explanation": "An embedded double quote becomes an HTML entity.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\n$data[\"qty\"] = '\"'; echo trim(Blade::render('<input value=\"{{ $qty }}\">', $data));",
+      "id": "blade-tests-7"
+    },
+    {
+      "prompt": "Test rendered output and form structure · Which ending gives ok?\n<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);",
+      "answer": "echo str_contains($html, 'name=\"qty\"') ? \"ok\" : \"missing\";",
+      "lesson": "blade-tests",
+      "topic": "Test rendered output and form structure",
+      "difficulty": "Hard",
+      "explanation": "The submitted key is the name. An ID is used to link the label.",
+      "format": "choice",
+      "choices": [
+        "echo str_contains($html, 'name=\"qty\"') ? \"ok\" : \"missing\";",
+        "echo str_contains($html, 'id=\"qty\"') ? \"ok\" : \"missing\";"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "blade-tests-8"
+    },
+    {
+      "prompt": "Supply the missing token for output named. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho str_contains($html, 'name=\"qty\"') ? \"____d\" : \"missing\";",
+      "answer": "name",
+      "lesson": "blade-tests",
+      "topic": "Test rendered output and form structure",
+      "difficulty": "Hard",
+      "explanation": "Check the field name the controller will receive.",
+      "format": "text",
+      "id": "blade-tests-9"
+    },
+    {
+      "prompt": "Supply the missing token for output retained. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\Blade;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$data = [\"qty\"=>3];\n$html = Blade::render('<label for=\"units\">Units</label><input id=\"units\" name=\"qty\" value=\"{{ $qty }}\">', $data);\necho str_contains($html, '____=\"3\"') ? \"retained\" : \"lost\";",
+      "answer": "value",
+      "lesson": "blade-tests",
+      "topic": "Test rendered output and form structure",
+      "difficulty": "Hard",
+      "explanation": "Check that the quantity appears as the current input value.",
+      "format": "text",
+      "id": "blade-tests-10"
+    }
+  ],
+  "flow": [
+    "use Illuminate\\Support\\Facades\\Blade;",
+    "echo str_contains($html, 'name=\"qty\"') ? \"named\" : \"missing\";",
+    "named"
+  ]
+}

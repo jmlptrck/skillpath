@@ -1,0 +1,254 @@
+{
+  "slug": "laravel-providers",
+  "title": "Understand the provider lifecycle",
+  "topic": "Understand the provider lifecycle",
+  "language": "php",
+  "minutes": 45,
+  "requires": "laravel-bindings",
+  "goal": "Register a service and observe its boot step.",
+  "intro": "A report must announce when its calculator is ready.",
+  "discussion": "Laravel registers its providers before booting them in a normal startup. Put container registrations in register. Use boot for work that relies on other registered services. Application providers are listed in bootstrap/providers.php. This CLI exercise adds a provider to an already booted application, so its boot method runs immediately after registration. Keep providers light because they can affect every request.",
+  "terms": "A service provider organizes setup. Booting starts behavior that needs registered services.",
+  "analogy": "A kitchen stocks its stations before it starts taking orders.",
+  "syntax": "Register the provider in this already booted practice application.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho app(\"desk.label\");",
+      "log": [
+        "East"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Subclass the Laravel provider base.",
+        "Bind a ready-made value under a string key.",
+        "Mark startup complete in configuration.",
+        "End the provider.",
+        "Register the provider in this already booted practice application.",
+        "Resolve the value registered by the provider."
+      ],
+      "output": "East"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho config(\"desk.ready\") ? \"ready\" : \"waiting\";",
+      "log": [
+        "ready"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the installed framework in the isolated practice process.",
+        "Subclass the Laravel provider base.",
+        "Bind a ready-made value under a string key.",
+        "Mark startup complete in configuration.",
+        "End the provider.",
+        "Register the provider in this already booted practice application.",
+        "Inspect the result of the boot method."
+      ],
+      "output": "ready"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Resolve the value registered by the provider.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho app(\"desk.label\");",
+      "expected": "East",
+      "why": "Resolve the value registered by the provider.",
+      "hints": [
+        "A service provider organizes setup. Booting starts behavior that needs registered services.",
+        "Resolve the value registered by the provider.",
+        "echo app(\"d…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the result of the boot method."
+    },
+    "first": {
+      "problem": "Check the provider’s registered label with bound.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho $app->bound(\"desk.label\") ? \"yes\" : \"no\";",
+      "expected": "yes",
+      "why": "The register method supplied the entry.",
+      "hints": [
+        "A service provider organizes setup. Booting starts behavior that needs registered services.",
+        "The register method supplied the entry.",
+        "echo $app->bound(\"desk.…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the result of the boot method."
+    },
+    "second": {
+      "problem": "Print the provider’s short class name using getProvider.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho class_basename($app->getProvider(DeskProvider::class));",
+      "expected": "DeskProvider",
+      "why": "Retrieve the registered provider by type.",
+      "hints": [
+        "A service provider organizes setup. Booting starts behavior that needs registered services.",
+        "Retrieve the registered provider by type.",
+        "echo class_basename($app->getP…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the result of the boot method."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho config(\"desk.label\", \"missing\");",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho app(\"desk.label\");",
+      "expected": "East",
+      "why": "The label is in the container, while readiness is a separate configuration value.",
+      "hints": [
+        "A service provider organizes setup. Booting starts behavior that needs registered services.",
+        "The label is in the container, while readiness is a separate configuration value.",
+        "echo app(\"d…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the result of the boot method."
+    },
+    "challenge": {
+      "problem": "Print the label only when the desk is ready and append open.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho config(\"desk.ready\") ? app(\"desk.label\") . \" open\" : \"closed\";",
+      "expected": "East open",
+      "why": "Check boot state before displaying the registered label.",
+      "hints": [
+        "A service provider organizes setup. Booting starts behavior that needs registered services.",
+        "Check boot state before displaying the registered label.",
+        "echo config(\"desk.ready\") ? app(\"…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Inspect the result of the boot method."
+    }
+  },
+  "tip": "The label is in the container, while readiness is a separate configuration value.",
+  "summary": "Laravel registers its providers before booting them in a normal startup. Resolve the value registered by the provider.",
+  "questions": [
+    {
+      "prompt": "Which provider method should define bindings?",
+      "answer": "register",
+      "lesson": "laravel-providers",
+      "topic": "Understand the provider lifecycle",
+      "difficulty": "Easy",
+      "explanation": "Register sets up the service definitions.",
+      "format": "choice",
+      "choices": [
+        "register",
+        "boot"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-providers-1"
+    },
+    {
+      "prompt": "Which provider method can use other registered services at ordinary startup?",
+      "answer": "boot",
+      "lesson": "laravel-providers",
+      "topic": "Understand the provider lifecycle",
+      "difficulty": "Easy",
+      "explanation": "Boot follows registration.",
+      "format": "choice",
+      "choices": [
+        "boot",
+        "Constructor before registration"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-providers-2"
+    },
+    {
+      "prompt": "Which file lists application service providers in Laravel 13?",
+      "answer": "bootstrap/providers.php",
+      "lesson": "laravel-providers",
+      "topic": "Understand the provider lifecycle",
+      "difficulty": "Easy",
+      "explanation": "Bootstrap supplies the provider list.",
+      "format": "choice",
+      "choices": [
+        "bootstrap/providers.php",
+        "routes/console.php"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-providers-3"
+    },
+    {
+      "prompt": "Does the practice boot flag persist after the script exits?",
+      "answer": "No",
+      "lesson": "laravel-providers",
+      "topic": "Understand the provider lifecycle",
+      "difficulty": "Moderate",
+      "explanation": "The setting lives in memory.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-providers-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho $app->bound(\"desk.label\") ? \"yes\" : \"no\";",
+      "answer": "yes",
+      "lesson": "laravel-providers",
+      "topic": "Understand the provider lifecycle",
+      "difficulty": "Moderate",
+      "explanation": "The register method supplied the entry.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho $app->bound(\"desk.label\") ? \"yes\" : \"no\";",
+      "id": "laravel-providers-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho class_basename($app->getProvider(DeskProvider::class));",
+      "answer": "DeskProvider",
+      "lesson": "laravel-providers",
+      "topic": "Understand the provider lifecycle",
+      "difficulty": "Moderate",
+      "explanation": "Retrieve the registered provider by type.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho class_basename($app->getProvider(DeskProvider::class));",
+      "id": "laravel-providers-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho config(\"desk.ready\") ? app(\"desk.label\") . \" open\" : \"closed\";",
+      "answer": "East open",
+      "lesson": "laravel-providers",
+      "topic": "Understand the provider lifecycle",
+      "difficulty": "Moderate",
+      "explanation": "Check boot state before displaying the registered label.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho config(\"desk.ready\") ? app(\"desk.label\") . \" open\" : \"closed\";",
+      "id": "laravel-providers-7"
+    },
+    {
+      "prompt": "Understand the provider lifecycle · Which ending gives East?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);",
+      "answer": "echo app(\"desk.label\");",
+      "lesson": "laravel-providers",
+      "topic": "Understand the provider lifecycle",
+      "difficulty": "Hard",
+      "explanation": "The label is in the container, while readiness is a separate configuration value.",
+      "format": "choice",
+      "choices": [
+        "echo app(\"desk.label\");",
+        "echo config(\"desk.label\", \"missing\");"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "laravel-providers-8"
+    },
+    {
+      "prompt": "Supply the missing token for output East. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho ____(\"desk.label\");",
+      "answer": "app",
+      "lesson": "laravel-providers",
+      "topic": "Understand the provider lifecycle",
+      "difficulty": "Hard",
+      "explanation": "Resolve the value registered by the provider.",
+      "format": "text",
+      "id": "laravel-providers-9"
+    },
+    {
+      "prompt": "Supply the missing token for output ready. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskProvider extends Illuminate\\Support\\ServiceProvider {\n    public function register(): void { $this->app->instance(\"desk.label\", \"East\"); }\n    public function boot(): void { config([\"desk.ready\" => true]); }\n}\n$app->register(DeskProvider::class);\necho config(\"desk.ready\") ? \"____\" : \"waiting\";",
+      "answer": "ready",
+      "lesson": "laravel-providers",
+      "topic": "Understand the provider lifecycle",
+      "difficulty": "Hard",
+      "explanation": "Inspect the result of the boot method.",
+      "format": "text",
+      "id": "laravel-providers-10"
+    }
+  ],
+  "flow": [
+    "require getenv(\"SKILLPATH_PRACTICE\");",
+    "echo app(\"desk.label\");",
+    "East"
+  ]
+}

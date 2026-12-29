@@ -1,0 +1,421 @@
+{
+  "slug": "py-rolling-load",
+  "title": "Create a trailing moving average without future leakage",
+  "topic": "Create a trailing moving average without future leakage",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-wide-long",
+  "goal": "Smooth daily demand and distinguish end-of-day reporting from a next-day forecast.",
+  "intro": "A bakery records daily bread orders on four consecutive days. The supervisor wants a smooth trend at closing and a quantity suggestion made before opening.",
+  "discussion": "Sort by time and separate products before computing a rolling window. Choose a row window only when consecutive observations match the desired calendar interval. A trailing average reduces random fluctuation but lags a real demand shift. Require a complete window for comparable values. For a forecast made before today’s sales, shift the input by one day first. Test performance on later days.",
+  "terms": "A window is a selected neighborhood of observations. A lag moves earlier information onto a later record.",
+  "analogy": "A coach uses the last three finished games to prepare for the next match.",
+  "syntax": "shift(1) makes the current input yesterday’s value. Requiring three observations leaves the first three opening predictions unavailable.",
+  "manual": "Days 1 to 4 record 10, 13, 16 and 25 orders. Closing means are (10 + 13 + 16) ÷ 3 = 13 on day 3 and (13 + 16 + 25) ÷ 3 = 18 on day 4. Before day 4 only the first mean is available.",
+  "decision": "Should the bakery claim it predicted 18 orders for day four?",
+  "summary": "The legitimate start-of-day baseline was 13. The actual 25 exceeded that by 12. The closing average of 18 can inform day five if conditions are stable.",
+  "tip": "A closing indicator includes today’s demand. Lag it before using it at opening.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "mean",
+    "print",
+    "tolist",
+    "abs",
+    "count",
+    "rolling",
+    "iloc",
+    "loc",
+    "shift"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(after[\"opening\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Average each complete trailing group of three daily values.",
+        "shift(1) makes the current input yesterday’s value. Requiring three observations leaves the first three opening predictions unavailable.",
+        "Find the first opening estimate with a complete history."
+      ],
+      "output": "[nan, nan, nan, 13.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(after.loc[3,\"close\"],after.loc[3,\"opening\"])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Average each complete trailing group of three daily values.",
+        "shift(1) makes the current input yesterday’s value. Requiring three observations leaves the first three opening predictions unavailable.",
+        "Compare the day-four closing indicator with its earlier forecast."
+      ],
+      "output": "18.0 13.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Smooth daily demand and distinguish end-of-day reporting from a next-day forecast.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\n____\nprint(after[\"opening\"].tolist())",
+      "expected": "Check your result against [nan, nan, nan, 13.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A window is a selected neighborhood of observations. A lag moves earlier information onto a later record.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = ____\nprint(after[\"opening\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(after[\"opening\"].tolist())",
+      "result": "[nan, nan, nan, 13.0]",
+      "why": "shift(1) makes the current input yesterday’s value. Requiring three observations leaves the first three opening predictions unavailable.",
+      "alternative": "Compare the day-four closing indicator with its earlier forecast."
+    },
+    "first": {
+      "problem": "Calculate the final two-day closing average.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nprint(____)",
+      "expected": "Check your result against 20.5. Explain what changed and what stayed the same.",
+      "hints": [
+        "A shorter window reacts faster to the last jump.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nprint(before[\"orders\"].____(2).mean().iloc[-1])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nprint(before[\"orders\"].rolling(2).mean().iloc[-1])",
+      "result": "20.5",
+      "why": "A shorter window reacts faster to the last jump.",
+      "alternative": "Days 1 to 4 record 10, 13, 16 and 25 orders. Closing means are (10 + 13 + 16) ÷ 3 = 13 on day 3 and (13 + 16 + 25) ÷ 3 = 18 on day 4. Before day 4 only the first mean is available."
+    },
+    "second": {
+      "problem": "Find the day-four absolute forecast error.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(____)",
+      "expected": "Check your result against 12.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the estimate actually available at opening.",
+        "Try abs(). Use abs(number) when only size matters.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(abs(before.____[3,\"orders\"]-after.loc[3,\"opening\"]))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(abs(before.loc[3,\"orders\"]-after.loc[3,\"opening\"]))",
+      "result": "12.0",
+      "why": "Use the estimate actually available at opening.",
+      "alternative": "Days 1 to 4 record 10, 13, 16 and 25 orders. Closing means are (10 + 13 + 16) ÷ 3 = 13 on day 3 and (13 + 16 + 25) ÷ 3 = 18 on day 4. Before day 4 only the first mean is available."
+    },
+    "third": {
+      "problem": "Count available three-day closing values.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "The first two rows lack enough history.",
+        "Try count(). s.count() gives the number of observed values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(after[\"close\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(after[\"close\"].count())",
+      "result": "2",
+      "why": "The first two rows lack enough history.",
+      "alternative": "Days 1 to 4 record 10, 13, 16 and 25 orders. Closing means are (10 + 13 + 16) ÷ 3 = 13 on day 3 and (13 + 16 + 25) ÷ 3 = 18 on day 4. Before day 4 only the first mean is available."
+    },
+    "challenge": {
+      "problem": "Compare the final three-day mean to the full four-day mean.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(____)",
+      "expected": "Check your result against 18.0 16.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The shorter history responds more strongly to the recent increase.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(after[\"close\"].____[-1],before[\"orders\"].mean())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(after[\"close\"].iloc[-1],before[\"orders\"].mean())",
+      "result": "18.0 16.0",
+      "why": "The shorter history responds more strongly to the recent increase.",
+      "alternative": "Days 1 to 4 record 10, 13, 16 and 25 orders. Closing means are (10 + 13 + 16) ÷ 3 = 13 on day 3 and (13 + 16 + 25) ÷ 3 = 18 on day 4. Before day 4 only the first mean is available."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Smooth daily demand and distinguish end-of-day reporting from a next-day forecast.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = after[\"close\"]\nprint(after[\"opening\"].tolist())",
+      "expected": "Observed [nan, nan, 13.0, 18.0]. Expected [nan, nan, nan, 13.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A window is a selected neighborhood of observations. A lag moves earlier information onto a later record.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\n____\nprint(after[\"opening\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(after[\"opening\"].tolist())",
+      "result": "[nan, nan, nan, 13.0]",
+      "why": "A closing indicator includes today’s demand. Lag it before using it at opening.",
+      "alternative": "shift(1) makes the current input yesterday’s value. Requiring three observations leaves the first three opening predictions unavailable."
+    },
+    "business": {
+      "problem": "Should the bakery claim it predicted 18 orders for day four? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare the day-four closing indicator with its earlier forecast.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(after.loc[3,\"close\"],after.loc[3,\"opening\"])",
+      "result": "18.0 13.0",
+      "why": "The legitimate start-of-day baseline was 13. The actual 25 exceeded that by 12. The closing average of 18 can inform day five if conditions are stable.",
+      "alternative": "Days 1 to 4 record 10, 13, 16 and 25 orders. Closing means are (10 + 13 + 16) ÷ 3 = 13 on day 3 and (13 + 16 + 25) ÷ 3 = 18 on day 4. Before day 4 only the first mean is available."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-rolling-load-1",
+      "lesson": "py-rolling-load",
+      "topic": "Create a trailing moving average without future leakage",
+      "prompt": "What does the window size three count in this implementation?",
+      "answer": "Rows",
+      "explanation": "The argument is a row count.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Rows",
+        "Months automatically"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-rolling-load-2",
+      "lesson": "py-rolling-load",
+      "topic": "Create a trailing moving average without future leakage",
+      "prompt": "What Series method moves yesterday’s closing value to today’s row with periods=1 and no frequency?",
+      "answer": "shift",
+      "explanation": "shift delays values by one row in the current order. Confirm there is one row per day before interpreting a row lag as a calendar lag.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-rolling-load-3",
+      "lesson": "py-rolling-load",
+      "topic": "Create a trailing moving average without future leakage",
+      "prompt": "Can the day-four forecast use day-four sales at opening?",
+      "answer": "No",
+      "explanation": "They have not occurred yet.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-rolling-load-4",
+      "lesson": "py-rolling-load",
+      "topic": "Create a trailing moving average without future leakage",
+      "prompt": "Which checks precede daily rolling features?",
+      "answer": "Time order · Calendar completeness",
+      "explanation": "Row windows need consistent spacing.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Time order",
+        "Calendar completeness",
+        "Highest ticket ID"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Time order",
+        "Calendar completeness"
+      ]
+    },
+    {
+      "id": "py-rolling-load-5",
+      "lesson": "py-rolling-load",
+      "topic": "Create a trailing moving average without future leakage",
+      "prompt": "What is the first complete closing average?",
+      "answer": "13",
+      "explanation": "Thirty-nine divided by three gives 13.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-rolling-load-6",
+      "lesson": "py-rolling-load",
+      "topic": "Create a trailing moving average without future leakage",
+      "prompt": "Which parameter enforces minimum support?",
+      "answer": "min_periods",
+      "explanation": "It controls the number of observations required.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-rolling-load-7",
+      "lesson": "py-rolling-load",
+      "topic": "Create a trailing moving average without future leakage",
+      "prompt": "What is the actual fourth-day demand?",
+      "answer": "25",
+      "explanation": "It appears in the last observed row.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-rolling-load-8",
+      "lesson": "py-rolling-load",
+      "topic": "Create a trailing moving average without future leakage",
+      "prompt": "What risk accompanies a longer smoothing window?",
+      "answer": "Slower response to change",
+      "explanation": "Old observations receive more influence.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Slower response to change",
+        "Guaranteed better accuracy"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-rolling-load-trace-first",
+      "lesson": "py-rolling-load",
+      "topic": "Create a trailing moving average without future leakage",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nprint(before[\"orders\"].rolling(2).mean().iloc[-1])",
+      "answer": "20.5",
+      "explanation": "A shorter window reacts faster to the last jump.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nprint(before[\"orders\"].rolling(2).mean().iloc[-1])"
+    },
+    {
+      "id": "py-rolling-load-trace-third",
+      "lesson": "py-rolling-load",
+      "topic": "Create a trailing moving average without future leakage",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(after[\"close\"].count())",
+      "answer": "2",
+      "explanation": "The first two rows lack enough history.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"day\":[1,2,3,4],\"orders\":[10,13,16,25]})\nafter = before.copy()\nafter[\"close\"] = before[\"orders\"].rolling(3,min_periods=3).mean()\nafter[\"opening\"] = before[\"orders\"].shift(1).rolling(3,min_periods=3).mean()\nprint(after[\"close\"].count())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "day",
+        "orders"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2",
+            "13"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3",
+            "16"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "4",
+            "25"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "day",
+        "orders",
+        "close",
+        "opening"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "float64",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1.0",
+            "10.0",
+            "",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "2.0",
+            "13.0",
+            "",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "3.0",
+            "16.0",
+            "13.0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "4.0",
+            "25.0",
+            "18.0",
+            "13.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

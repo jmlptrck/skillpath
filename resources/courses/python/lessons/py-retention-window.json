@@ -1,0 +1,427 @@
+{
+  "slug": "py-retention-window",
+  "title": "Measure retention and churn on one cohort",
+  "topic": "Measure retention and churn on one cohort",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-rfm-profiles",
+  "goal": "Separate retained customers from acquisitions and unresolved follow-up.",
+  "intro": "A prepaid service has four customers active at the beginning of July. The August file also contains a new signup. Define retention as being active at the end of the month among the starting members. Everyone has complete follow-up here.",
+  "discussion": "Freeze the starting cohort and count the same IDs at the endpoint. New members matter for growth but cannot be retained from before they joined. Churn is the complement of retention only when statuses are complete and exclusive. An end-of-period measure can miss temporary lapses and reactivations. State whether these count as retained.",
+  "terms": "Retention = retained starting members ÷ starting members. Churn = lost starting members ÷ starting members. A cohort is a set sharing a defined starting condition.",
+  "analogy": "Take attendance twice in the same class. Students joining after the first roll call cannot be returning members of that original class.",
+  "syntax": "For each original member, identify a known inactive end status. Keep missing endpoints separate in a real extract. A Boolean mean estimates the lost share.",
+  "manual": "A, B, C and D start active. A, C and D remain. E is new. Retention = 3 ÷ 4 = 75% and churn = 1 ÷ 4 = 25%. The total active count stays four despite the loss.",
+  "decision": "Can management say nobody churned because the active count stayed flat?",
+  "summary": "No. B left and E replaced B in the headline count. Investigate B's experience without assuming that an isolated exit predicts a widespread trend.",
+  "tip": "Active at the end means retained. The reversed flag reports retention as loss.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "list",
+    "mean",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(after[\"lost\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Restrict the denominator to starting members with confirmed follow-up.",
+        "For each original member, identify a known inactive end status. Keep missing endpoints separate in a real extract. A Boolean mean estimates the lost share.",
+        "Each flag belongs to a member of the original cohort."
+      ],
+      "output": "[False, True, False, False]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(after.loc[after[\"lost\"],\"id\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Restrict the denominator to starting members with confirmed follow-up.",
+        "For each original member, identify a known inactive end status. Keep missing endpoints separate in a real extract. A Boolean mean estimates the lost share.",
+        "Name the original member absent at the endpoint for follow-up."
+      ],
+      "output": "['B']"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Separate retained customers from acquisitions and unresolved follow-up.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\n____\nprint(after[\"lost\"].tolist())",
+      "expected": "Check your result against [False, True, False, False]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Retention = retained starting members ÷ starting members. Churn = lost starting members ÷ starting members. A cohort is a set sharing a defined starting condition.",
+        "Try list(). Use list(items) to collect an iterable.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = ____\nprint(after[\"lost\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(after[\"lost\"].tolist())",
+      "result": "[False, True, False, False]",
+      "why": "For each original member, identify a known inactive end status. Keep missing endpoints separate in a real extract. A Boolean mean estimates the lost share.",
+      "alternative": "Name the original member absent at the endpoint for follow-up."
+    },
+    "first": {
+      "problem": "Count original members.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nprint(____)",
+      "expected": "Check your result against 4. Explain what changed and what stayed the same.",
+      "hints": [
+        "The starting indicator is binary.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nprint(before[\"start\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nprint(before[\"start\"].sum())",
+      "result": "4",
+      "why": "The starting indicator is binary.",
+      "alternative": "A, B, C and D start active. A, C and D remain. E is new. Retention = 3 ÷ 4 = 75% and churn = 1 ÷ 4 = 25%. The total active count stays four despite the loss."
+    },
+    "second": {
+      "problem": "Calculate retention as a percentage.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(____)",
+      "expected": "Check your result against 75.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Within the starting cohort, average the active endpoint status.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(100*after[\"end\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(100*after[\"end\"].mean())",
+      "result": "75.0",
+      "why": "Within the starting cohort, average the active endpoint status.",
+      "alternative": "A, B, C and D start active. A, C and D remain. E is new. Retention = 3 ÷ 4 = 75% and churn = 1 ÷ 4 = 25%. The total active count stays four despite the loss."
+    },
+    "third": {
+      "problem": "Find the churn percentage.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(____)",
+      "expected": "Check your result against 25.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Each lost member contributes one.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(100*after[\"lost\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(100*after[\"lost\"].mean())",
+      "result": "25.0",
+      "why": "Each lost member contributes one.",
+      "alternative": "A, B, C and D start active. A, C and D remain. E is new. Retention = 3 ÷ 4 = 75% and churn = 1 ÷ 4 = 25%. The total active count stays four despite the loss."
+    },
+    "challenge": {
+      "problem": "List new active accounts excluded from retention.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nprint(____)",
+      "expected": "Check your result against ['E']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Select end-active IDs outside the original base.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nprint(before.____[(before[\"start\"]==0) & (before[\"end\"]==1),\"id\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nprint(before.loc[(before[\"start\"]==0) & (before[\"end\"]==1),\"id\"].tolist())",
+      "result": "['E']",
+      "why": "Select end-active IDs outside the original base.",
+      "alternative": "A, B, C and D start active. A, C and D remain. E is new. Retention = 3 ÷ 4 = 75% and churn = 1 ÷ 4 = 25%. The total active count stays four despite the loss."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Separate retained customers from acquisitions and unresolved follow-up.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==1\nprint(after[\"lost\"].tolist())",
+      "expected": "Observed [True, False, True, True]. Expected [False, True, False, False]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Retention = retained starting members ÷ starting members. Churn = lost starting members ÷ starting members. A cohort is a set sharing a defined starting condition.",
+        "Try list(). Use list(items) to collect an iterable.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\n____\nprint(after[\"lost\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(after[\"lost\"].tolist())",
+      "result": "[False, True, False, False]",
+      "why": "Active at the end means retained. The reversed flag reports retention as loss.",
+      "alternative": "For each original member, identify a known inactive end status. Keep missing endpoints separate in a real extract. A Boolean mean estimates the lost share."
+    },
+    "business": {
+      "problem": "Can management say nobody churned because the active count stayed flat? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Name the original member absent at the endpoint for follow-up.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(after.loc[after[\"lost\"],\"id\"].tolist())",
+      "result": "['B']",
+      "why": "No. B left and E replaced B in the headline count. Investigate B's experience without assuming that an isolated exit predicts a widespread trend.",
+      "alternative": "A, B, C and D start active. A, C and D remain. E is new. Retention = 3 ÷ 4 = 75% and churn = 1 ÷ 4 = 25%. The total active count stays four despite the loss."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-retention-window-1",
+      "lesson": "py-retention-window",
+      "topic": "Measure retention and churn on one cohort",
+      "prompt": "What defines the denominator of this retention rate?",
+      "answer": "Starting members",
+      "explanation": "Freeze the base before observing outcomes.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Starting members",
+        "End members"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-retention-window-2",
+      "lesson": "py-retention-window",
+      "topic": "Measure retention and churn on one cohort",
+      "prompt": "The starting membership is A, B, C and D. The ending membership is A, C, D and E. Which ID is a new acquisition during the window?",
+      "answer": "E",
+      "explanation": "Only E appears at the end without being a starting member. Keep E out of the original retention denominator.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-retention-window-3",
+      "lesson": "py-retention-window",
+      "topic": "Measure retention and churn on one cohort",
+      "prompt": "Members A, B, C and D start the month. A, C, D and E finish active. How many starting members were retained?",
+      "answer": "3",
+      "explanation": "A, C and D remain.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-retention-window-4",
+      "lesson": "py-retention-window",
+      "topic": "Measure retention and churn on one cohort",
+      "prompt": "When can churn and retention sum to one?",
+      "answer": "Complete follow-up · Mutually exclusive exhaustive outcomes",
+      "explanation": "Every original member must be classified once.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Complete follow-up",
+        "Mutually exclusive exhaustive outcomes",
+        "Unresolved endpoint status"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Complete follow-up",
+        "Mutually exclusive exhaustive outcomes"
+      ]
+    },
+    {
+      "id": "py-retention-window-5",
+      "lesson": "py-retention-window",
+      "topic": "Measure retention and churn on one cohort",
+      "prompt": "Can the active total stay flat during churn?",
+      "answer": "Yes",
+      "explanation": "New signups can replace losses.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-retention-window-6",
+      "lesson": "py-retention-window",
+      "topic": "Measure retention and churn on one cohort",
+      "prompt": "Members A, B, C and D start active. A, C, D and E finish active. Which starting member was lost under endpoint retention?",
+      "answer": "B",
+      "explanation": "B is absent at the end. E joined during the month, so the unchanged headcount hides a departure.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-retention-window-7",
+      "lesson": "py-retention-window",
+      "topic": "Measure retention and churn on one cohort",
+      "prompt": "What does an endpoint snapshot fail to capture?",
+      "answer": "Temporary interruptions",
+      "explanation": "Intermediate events need event history.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Temporary interruptions",
+        "The final recorded status"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-retention-window-8",
+      "lesson": "py-retention-window",
+      "topic": "Measure retention and churn on one cohort",
+      "prompt": "Is a missing endpoint automatically lost?",
+      "answer": "No",
+      "explanation": "The export may be incomplete.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-retention-window-trace-first",
+      "lesson": "py-retention-window",
+      "topic": "Measure retention and churn on one cohort",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nprint(before[\"start\"].sum())",
+      "answer": "4",
+      "explanation": "The starting indicator is binary.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nprint(before[\"start\"].sum())"
+    },
+    {
+      "id": "py-retention-window-trace-third",
+      "lesson": "py-retention-window",
+      "topic": "Measure retention and churn on one cohort",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(100*after[\"lost\"].mean())",
+      "answer": "25.0",
+      "explanation": "Each lost member contributes one.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"id\":list(\"ABCDE\"),\"start\":[1,1,1,1,0],\"end\":[1,0,1,1,1]})\nafter = before.copy()\nafter = before.loc[before[\"start\"]==1].copy()\nafter[\"lost\"] = after[\"end\"]==0\nprint(100*after[\"lost\"].mean())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "id",
+        "start",
+        "end"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "1",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "E",
+            "0",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "id",
+        "start",
+        "end",
+        "lost"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "bool"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "A",
+            "1",
+            "1",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "B",
+            "1",
+            "0",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "C",
+            "1",
+            "1",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            "1",
+            "1",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

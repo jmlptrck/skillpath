@@ -1,0 +1,414 @@
+{
+  "slug": "py-eda-pairs",
+  "title": "Investigate a bivariate relationship",
+  "topic": "Investigate a bivariate relationship",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-eda-frequency",
+  "goal": "Measure an association and test whether one unusual pair drives it.",
+  "intro": "A merchant sees higher revenue on days with more visitors. One promotional day draws a crowd but a payment outage suppresses sales.",
+  "discussion": "Start with matched observations for the same site and time. Inspect each pair and confirm that blank amounts are distinguished from zero. Pearson correlation summarizes linear co-movement. Compare an all-days result with a labeled sensitivity analysis for the outage. A small sample can change sharply. Never delete a day just to improve a coefficient. A controlled test is needed to estimate effects.",
+  "terms": "Bivariate analysis compares two variables. A sensitivity analysis varies a stated assumption to see how conclusions change.",
+  "analogy": "A busy road often carries more passengers, but a roadblock can break the pattern.",
+  "syntax": "Divide each day’s receipts by positive footfall from the same interval. Keep the outage flag visible for interpretation.",
+  "manual": "The first three days show 10, 20, 30 visitors and 100, 200, 300 pesos, exactly ten pesos per visitor. The outage day adds 40 visitors and just 40 pesos. Its rate is 1 peso per visitor.",
+  "decision": "Should the analyst report only the perfect relationship?",
+  "summary": "Show all four dates and the separate regular-day analysis. Investigate payment failures before using foot traffic to plan revenue.",
+  "tip": "Reversing the ratio produces visitors per peso. Check the desired unit before interpreting association.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "round",
+    "min",
+    "corr",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nafter = before.copy()\nafter[\"per_visit\"] = before[\"php\"]/before[\"visits\"]\nprint(after[\"per_visit\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Divide each day’s receipts by positive footfall from the same interval. Keep the outage flag visible for interpretation.",
+        "Inspect the exceptional final ratio."
+      ],
+      "output": "[10.0, 10.0, 10.0, 1.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(round(before[\"visits\"].corr(before[\"php\"]),3))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Compute Pearson correlation on the original paired observations and round only the display."
+      ],
+      "output": "-0.09"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Measure an association and test whether one unusual pair drives it.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nafter = before.copy()\n____\nprint(after[\"per_visit\"].tolist())",
+      "expected": "Check your result against [10.0, 10.0, 10.0, 1.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Bivariate analysis compares two variables. A sensitivity analysis varies a stated assumption to see how conclusions change.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nafter = before.copy()\nafter[\"per_visit\"] = ____\nprint(after[\"per_visit\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nafter = before.copy()\nafter[\"per_visit\"] = before[\"php\"]/before[\"visits\"]\nprint(after[\"per_visit\"].tolist())",
+      "result": "[10.0, 10.0, 10.0, 1.0]",
+      "why": "Divide each day’s receipts by positive footfall from the same interval. Keep the outage flag visible for interpretation.",
+      "alternative": "Compute Pearson correlation on the original paired observations and round only the display."
+    },
+    "first": {
+      "problem": "Count dates with confirmed outages.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Count flagged observations.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(before[\"outage\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(before[\"outage\"].sum())",
+      "result": "1",
+      "why": "Count flagged observations.",
+      "alternative": "The first three days show 10, 20, 30 visitors and 100, 200, 300 pesos, exactly ten pesos per visitor. The outage day adds 40 visitors and just 40 pesos. Its rate is 1 peso per visitor."
+    },
+    "second": {
+      "problem": "Calculate correlation on regular dates only.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(____)",
+      "expected": "Check your result against 1.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The sensitivity population must be declared.",
+        "Try corr(). x.corr(y,method=\"pearson\") aligns matching labels and estimates linear association.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(round(before.____[before[\"outage\"]==False,\"visits\"].corr(before.loc[before[\"outage\"]==False,\"php\"]),3))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(round(before.loc[before[\"outage\"]==False,\"visits\"].corr(before.loc[before[\"outage\"]==False,\"php\"]),3))",
+      "result": "1.0",
+      "why": "The sensitivity population must be declared.",
+      "alternative": "The first three days show 10, 20, 30 visitors and 100, 200, 300 pesos, exactly ten pesos per visitor. The outage day adds 40 visitors and just 40 pesos. Its rate is 1 peso per visitor."
+    },
+    "third": {
+      "problem": "Report the smallest amount earned per visit.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nafter = before.copy()\nafter[\"per_visit\"] = before[\"php\"]/before[\"visits\"]\nprint(____)",
+      "expected": "Check your result against 1.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The low conversion day matters.",
+        "Try min(). Use min(a, b) to find the smaller limit or min(values) for a collection.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nafter = before.copy()\nafter[\"per_visit\"] = before[\"php\"]/before[\"visits\"]\nprint(after[\"per_visit\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nafter = before.copy()\nafter[\"per_visit\"] = before[\"php\"]/before[\"visits\"]\nprint(after[\"per_visit\"].min())",
+      "result": "1.0",
+      "why": "The low conversion day matters.",
+      "alternative": "The first three days show 10, 20, 30 visitors and 100, 200, 300 pesos, exactly ten pesos per visitor. The outage day adds 40 visitors and just 40 pesos. Its rate is 1 peso per visitor."
+    },
+    "challenge": {
+      "problem": "Compute total pesos per visitor across all four dates.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(____)",
+      "expected": "Check your result against 6.4. Explain what changed and what stayed the same.",
+      "hints": [
+        "Higher-traffic dates carry more weight.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(before[\"php\"].____()/before[\"visits\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(before[\"php\"].sum()/before[\"visits\"].sum())",
+      "result": "6.4",
+      "why": "Higher-traffic dates carry more weight.",
+      "alternative": "The first three days show 10, 20, 30 visitors and 100, 200, 300 pesos, exactly ten pesos per visitor. The outage day adds 40 visitors and just 40 pesos. Its rate is 1 peso per visitor."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Measure an association and test whether one unusual pair drives it.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nafter = before.copy()\nafter[\"per_visit\"] = before[\"visits\"]/before[\"php\"]\nprint(after[\"per_visit\"].tolist())",
+      "expected": "Observed [0.1, 0.1, 0.1, 1.0]. Expected [10.0, 10.0, 10.0, 1.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Bivariate analysis compares two variables. A sensitivity analysis varies a stated assumption to see how conclusions change.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nafter = before.copy()\n____\nprint(after[\"per_visit\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nafter = before.copy()\nafter[\"per_visit\"] = before[\"php\"]/before[\"visits\"]\nprint(after[\"per_visit\"].tolist())",
+      "result": "[10.0, 10.0, 10.0, 1.0]",
+      "why": "Reversing the ratio produces visitors per peso. Check the desired unit before interpreting association.",
+      "alternative": "Divide each day’s receipts by positive footfall from the same interval. Keep the outage flag visible for interpretation."
+    },
+    "business": {
+      "problem": "Should the analyst report only the perfect relationship? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compute Pearson correlation on the original paired observations and round only the display.",
+        "Try corr(). x.corr(y,method=\"pearson\") aligns matching labels and estimates linear association.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(round(before[\"visits\"].corr(before[\"php\"]),3))",
+      "result": "-0.09",
+      "why": "Show all four dates and the separate regular-day analysis. Investigate payment failures before using foot traffic to plan revenue.",
+      "alternative": "The first three days show 10, 20, 30 visitors and 100, 200, 300 pesos, exactly ten pesos per visitor. The outage day adds 40 visitors and just 40 pesos. Its rate is 1 peso per visitor."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-eda-pairs-1",
+      "lesson": "py-eda-pairs",
+      "topic": "Investigate a bivariate relationship",
+      "prompt": "Which two fields form the visit and spending pair?",
+      "answer": "visits · php",
+      "explanation": "Compare visit count and peso spending for the same customer and period. A customer code identifies the row.",
+      "difficulty": "Easy",
+      "format": "multi",
+      "choices": [
+        "visits",
+        "php",
+        "customer_id"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "visits",
+        "php"
+      ]
+    },
+    {
+      "id": "py-eda-pairs-2",
+      "lesson": "py-eda-pairs",
+      "topic": "Investigate a bivariate relationship",
+      "prompt": "What shape does Pearson correlation summarize?",
+      "answer": "Linear",
+      "explanation": "Curvature can be missed.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Linear",
+        "Every possible pattern"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-pairs-3",
+      "lesson": "py-eda-pairs",
+      "topic": "Investigate a bivariate relationship",
+      "prompt": "Does a strong correlation establish a causal effect of advertising?",
+      "answer": "No",
+      "explanation": "Other factors can drive both variables.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-pairs-4",
+      "lesson": "py-eda-pairs",
+      "topic": "Investigate a bivariate relationship",
+      "prompt": "Which event changes the regular-day pattern?",
+      "answer": "Payment outage",
+      "explanation": "Transactions failed despite high traffic.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Payment outage",
+        "Steady ten-peso spending"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-pairs-5",
+      "lesson": "py-eda-pairs",
+      "topic": "Investigate a bivariate relationship",
+      "prompt": "During a till outage 40 visitors generated ₱40 in completed sales. How many pesos did the shop earn per visitor?",
+      "answer": "1",
+      "explanation": "Divide total sales by all 40 visitors, including people who did not convert. That gives one peso per visitor.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-pairs-6",
+      "lesson": "py-eda-pairs",
+      "topic": "Investigate a bivariate relationship",
+      "prompt": "Which method computes Series correlation?",
+      "answer": "corr",
+      "explanation": "The second Series supplies aligned paired values.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-pairs-7",
+      "lesson": "py-eda-pairs",
+      "topic": "Investigate a bivariate relationship",
+      "prompt": "What is the regular-day correlation here?",
+      "answer": "1",
+      "explanation": "The observations lie on a positive straight line.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-pairs-8",
+      "lesson": "py-eda-pairs",
+      "topic": "Investigate a bivariate relationship",
+      "prompt": "Why show the all-day result?",
+      "answer": "It includes an operational risk",
+      "explanation": "The outage affected real sales.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "It includes an operational risk",
+        "It guarantees a higher coefficient"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-pairs-trace-first",
+      "lesson": "py-eda-pairs",
+      "topic": "Investigate a bivariate relationship",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(before[\"outage\"].sum())",
+      "answer": "1",
+      "explanation": "Count flagged observations.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nprint(before[\"outage\"].sum())"
+    },
+    {
+      "id": "py-eda-pairs-trace-third",
+      "lesson": "py-eda-pairs",
+      "topic": "Investigate a bivariate relationship",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nafter = before.copy()\nafter[\"per_visit\"] = before[\"php\"]/before[\"visits\"]\nprint(after[\"per_visit\"].min())",
+      "answer": "1.0",
+      "explanation": "The low conversion day matters.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"visits\":[10,20,30,40],\"php\":[100,200,300,40],\"outage\":[False,False,False,True]})\nafter = before.copy()\nafter[\"per_visit\"] = before[\"php\"]/before[\"visits\"]\nprint(after[\"per_visit\"].min())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "visits",
+        "php",
+        "outage"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "bool"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10",
+            "100",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "20",
+            "200",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "30",
+            "300",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "40",
+            "40",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "visits",
+        "php",
+        "outage",
+        "per_visit"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "bool",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10",
+            "100",
+            "False",
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "20",
+            "200",
+            "False",
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "30",
+            "300",
+            "False",
+            "10.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "40",
+            "40",
+            "True",
+            "1.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

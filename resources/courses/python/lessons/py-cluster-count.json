@@ -1,0 +1,417 @@
+{
+  "slug": "py-cluster-count",
+  "title": "Evaluate an elbow and silhouette scores",
+  "topic": "Evaluate an elbow and silhouette scores",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-kmeans",
+  "goal": "Compare compactness gains with separation before choosing a segment count.",
+  "intro": "A store tests several values of k on one weekly order feature. Selling teams would need a separate offer for each group. Check whether adding a group buys a meaningful reduction in dispersion and whether customers are closer to their own peers.",
+  "discussion": "An elbow is a bend where additional groups buy much smaller improvements. WCSS can keep dropping even for arbitrary divisions. Silhouette compares each member with its own group and its nearest alternative group. Values near one show strong separation, near zero suggest overlap and negative values suggest another group may be closer. Check stability and offer cost. A high score on tiny groups warrants caution.",
+  "terms": "For one nonsingleton point let a be mean distance to its other group members and b be the smallest mean distance to any competing group. Silhouette s = (b − a) ÷ max(a,b). Average the point scores. Scikit-learn assigns zero to singletons.",
+  "analogy": "A seat feels well placed when nearby teammates are much closer than the nearest competing team.",
+  "syntax": "Pass features separately from labels. Use the Euclidean metric used for assignment. Inspect individual values and compare the mean across candidate partitions on the same sample.",
+  "manual": "For 1, 3, 8, 10 the single mean is 5.5. WCSS is 20.25 + 6.25 + 6.25 + 20.25 = 53. At two groups WCSS is 4. At three it is 2. The first shopper has a = 2 and b = (7 + 9) ÷ 2 = 8 so s = 6 ÷ 8 = 0.75.",
+  "decision": "Should the store add a third offer?",
+  "summary": "Two segments already reduce WCSS by 49. A third buys only two more units of squared dispersion and creates singletons. Check larger cohorts and expected offer benefit.",
+  "tip": "Treating labels as features manufactures perfect separation. Compute distances on the actual order behavior.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "round",
+    "print",
+    "tolist",
+    "sum",
+    "mean",
+    "silhouette_samples",
+    "loc",
+    "iloc",
+    "transform",
+    "groupby"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import silhouette_samples\nafter[\"s\"] = silhouette_samples(before[[\"orders\"]],before[\"group\"]).round(3)\nprint(after[\"s\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import one silhouette score per record.",
+        "Pass features separately from labels. Use the Euclidean metric used for assignment. Inspect individual values and compare the mean across candidate partitions on the same sample.",
+        "Check the first customer's hand result and inspect the two boundary points."
+      ],
+      "output": "[0.75, 0.667, 0.667, 0.75]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import silhouette_samples\nafter[\"s\"] = silhouette_samples(before[[\"orders\"]],before[\"group\"]).round(3)\nprint(round(after[\"s\"].mean(),3))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import one silhouette score per record.",
+        "Pass features separately from labels. Use the Euclidean metric used for assignment. Inspect individual values and compare the mean across candidate partitions on the same sample.",
+        "Average the displayed point scores to summarize this example."
+      ],
+      "output": "0.708"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compare compactness gains with separation before choosing a segment count.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import silhouette_samples\n____\nprint(after[\"s\"].tolist())",
+      "expected": "Check your result against [0.75, 0.667, 0.667, 0.75]. Explain what changed and what stayed the same.",
+      "hints": [
+        "For one nonsingleton point let a be mean distance to its other group members and b be the smallest mean distance to any competing group. Silhouette s = (b − a) ÷ max(a,b). Average the point scores. Scikit-learn assigns zero to singletons.",
+        "Try round(). Use round(number, ndigits) for a shorter display.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import silhouette_samples\nafter[\"s\"] = ____\nprint(after[\"s\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import silhouette_samples\nafter[\"s\"] = silhouette_samples(before[[\"orders\"]],before[\"group\"]).round(3)\nprint(after[\"s\"].tolist())",
+      "result": "[0.75, 0.667, 0.667, 0.75]",
+      "why": "Pass features separately from labels. Use the Euclidean metric used for assignment. Inspect individual values and compare the mean across candidate partitions on the same sample.",
+      "alternative": "Average the displayed point scores to summarize this example."
+    },
+    "first": {
+      "problem": "Calculate the single-center WCSS.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nprint(____)",
+      "expected": "Check your result against 53.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the grand mean when k is one.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nprint(((before[\"orders\"]-before[\"orders\"].____())**2).sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nprint(((before[\"orders\"]-before[\"orders\"].mean())**2).sum())",
+      "result": "53.0",
+      "why": "Use the grand mean when k is one.",
+      "alternative": "For 1, 3, 8, 10 the single mean is 5.5. WCSS is 20.25 + 6.25 + 6.25 + 20.25 = 53. At two groups WCSS is 4. At three it is 2. The first shopper has a = 2 and b = (7 + 9) ÷ 2 = 8 so s = 6 ÷ 8 = 0.75."
+    },
+    "second": {
+      "problem": "Identify orders with a displayed silhouette below 0.7.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import silhouette_samples\nafter[\"s\"] = silhouette_samples(before[[\"orders\"]],before[\"group\"]).round(3)\nprint(____)",
+      "expected": "Check your result against [3, 8]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Smaller scores indicate less separation.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import silhouette_samples\nafter[\"s\"] = silhouette_samples(before[[\"orders\"]],before[\"group\"]).round(3)\nprint(after.____[after[\"s\"]<.7,\"orders\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import silhouette_samples\nafter[\"s\"] = silhouette_samples(before[[\"orders\"]],before[\"group\"]).round(3)\nprint(after.loc[after[\"s\"]<.7,\"orders\"].tolist())",
+      "result": "[3, 8]",
+      "why": "Smaller scores indicate less separation.",
+      "alternative": "For 1, 3, 8, 10 the single mean is 5.5. WCSS is 20.25 + 6.25 + 6.25 + 20.25 = 53. At two groups WCSS is 4. At three it is 2. The first shopper has a = 2 and b = (7 + 9) ÷ 2 = 8 so s = 6 ÷ 8 = 0.75."
+    },
+    "third": {
+      "problem": "Compute the first order's mean distance to the opposite cluster.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nprint(____)",
+      "expected": "Check your result against 8.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Average distances to both members of the second group.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nprint((before[\"orders\"].____[2:]-1).mean())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nprint((before[\"orders\"].iloc[2:]-1).mean())",
+      "result": "8.0",
+      "why": "Average distances to both members of the second group.",
+      "alternative": "For 1, 3, 8, 10 the single mean is 5.5. WCSS is 20.25 + 6.25 + 6.25 + 20.25 = 53. At two groups WCSS is 4. At three it is 2. The first shopper has a = 2 and b = (7 + 9) ÷ 2 = 8 so s = 6 ÷ 8 = 0.75."
+    },
+    "challenge": {
+      "problem": "Quantify the drop in WCSS from one center to the supplied two.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nprint(____)",
+      "expected": "Check your result against 49.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare a common sample and scale under both assignments.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nprint(((before[\"orders\"]-before[\"orders\"].____())**2).sum()-((before[\"orders\"]-before.groupby(\"group\")[\"orders\"].transform(\"mean\"))**2).sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nprint(((before[\"orders\"]-before[\"orders\"].mean())**2).sum()-((before[\"orders\"]-before.groupby(\"group\")[\"orders\"].transform(\"mean\"))**2).sum())",
+      "result": "49.0",
+      "why": "Compare a common sample and scale under both assignments.",
+      "alternative": "For 1, 3, 8, 10 the single mean is 5.5. WCSS is 20.25 + 6.25 + 6.25 + 20.25 = 53. At two groups WCSS is 4. At three it is 2. The first shopper has a = 2 and b = (7 + 9) ÷ 2 = 8 so s = 6 ÷ 8 = 0.75."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compare compactness gains with separation before choosing a segment count.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import silhouette_samples\nafter[\"s\"] = silhouette_samples(before[[\"group\"]],before[\"group\"]).round(3)\nprint(after[\"s\"].tolist())",
+      "expected": "Observed [1.0, 1.0, 1.0, 1.0]. Expected [0.75, 0.667, 0.667, 0.75]. Identify the cause and explain the business risk.",
+      "hints": [
+        "For one nonsingleton point let a be mean distance to its other group members and b be the smallest mean distance to any competing group. Silhouette s = (b − a) ÷ max(a,b). Average the point scores. Scikit-learn assigns zero to singletons.",
+        "Try round(). Use round(number, ndigits) for a shorter display.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import silhouette_samples\n____\nprint(after[\"s\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import silhouette_samples\nafter[\"s\"] = silhouette_samples(before[[\"orders\"]],before[\"group\"]).round(3)\nprint(after[\"s\"].tolist())",
+      "result": "[0.75, 0.667, 0.667, 0.75]",
+      "why": "Treating labels as features manufactures perfect separation. Compute distances on the actual order behavior.",
+      "alternative": "Pass features separately from labels. Use the Euclidean metric used for assignment. Inspect individual values and compare the mean across candidate partitions on the same sample."
+    },
+    "business": {
+      "problem": "Should the store add a third offer? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Average the displayed point scores to summarize this example.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import silhouette_samples\nafter[\"s\"] = silhouette_samples(before[[\"orders\"]],before[\"group\"]).round(3)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nafter = before.copy()\nfrom sklearn.metrics import silhouette_samples\nafter[\"s\"] = silhouette_samples(before[[\"orders\"]],before[\"group\"]).round(3)\nprint(round(after[\"s\"].mean(),3))",
+      "result": "0.708",
+      "why": "Two segments already reduce WCSS by 49. A third buys only two more units of squared dispersion and creates singletons. Check larger cohorts and expected offer benefit.",
+      "alternative": "For 1, 3, 8, 10 the single mean is 5.5. WCSS is 20.25 + 6.25 + 6.25 + 20.25 = 53. At two groups WCSS is 4. At three it is 2. The first shopper has a = 2 and b = (7 + 9) ÷ 2 = 8 so s = 6 ÷ 8 = 0.75."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-cluster-count-1",
+      "lesson": "py-cluster-count",
+      "topic": "Evaluate an elbow and silhouette scores",
+      "prompt": "What does an elbow indicate?",
+      "answer": "Diminishing returns from more groups",
+      "explanation": "The bend is a heuristic.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Diminishing returns from more groups",
+        "A guaranteed optimal count"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-count-2",
+      "lesson": "py-cluster-count",
+      "topic": "Evaluate an elbow and silhouette scores",
+      "prompt": "Which point score indicates a possible poor assignment?",
+      "answer": "Negative silhouette",
+      "explanation": "A competing group can be closer.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Negative silhouette",
+        "Silhouette near one"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-count-3",
+      "lesson": "py-cluster-count",
+      "topic": "Evaluate an elbow and silhouette scores",
+      "prompt": "Can one cluster alone produce a meaningful silhouette comparison?",
+      "answer": "No",
+      "explanation": "There is no other group for b.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-count-4",
+      "lesson": "py-cluster-count",
+      "topic": "Evaluate an elbow and silhouette scores",
+      "prompt": "Which inputs belong in silhouette_samples?",
+      "answer": "Behavior features · Partition labels",
+      "explanation": "Use measured similarity and separate membership.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Behavior features",
+        "Partition labels",
+        "Profit target as an extra label coordinate"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Behavior features",
+        "Partition labels"
+      ]
+    },
+    {
+      "id": "py-cluster-count-5",
+      "lesson": "py-cluster-count",
+      "topic": "Evaluate an elbow and silhouette scores",
+      "prompt": "In the group [1, 3] orders, what is the silhouette within-group distance a for the one-order customer?",
+      "answer": "2",
+      "explanation": "Exclude the customer itself. Its only peer has three orders, giving a distance of 3 − 1 = 2.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-cluster-count-6",
+      "lesson": "py-cluster-count",
+      "topic": "Evaluate an elbow and silhouette scores",
+      "prompt": "A one-order customer has a single competing group with 8 and 10 orders. What is the silhouette distance b to that group?",
+      "answer": "8",
+      "explanation": "Average both distances, (7 + 9) ÷ 2 = 8. With several competing groups use the smallest group mean distance.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-cluster-count-7",
+      "lesson": "py-cluster-count",
+      "topic": "Evaluate an elbow and silhouette scores",
+      "prompt": "Which value describes a boundary when a equals positive b?",
+      "answer": "0",
+      "explanation": "The numerator vanishes.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-cluster-count-8",
+      "lesson": "py-cluster-count",
+      "topic": "Evaluate an elbow and silhouette scores",
+      "prompt": "Does the WCSS minimum alone prevent oversegmentation?",
+      "answer": "No",
+      "explanation": "One cluster per distinct point can drive loss to zero.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-cluster-count-trace-first",
+      "lesson": "py-cluster-count",
+      "topic": "Evaluate an elbow and silhouette scores",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nprint(((before[\"orders\"]-before[\"orders\"].mean())**2).sum())",
+      "answer": "53.0",
+      "explanation": "Use the grand mean when k is one.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nprint(((before[\"orders\"]-before[\"orders\"].mean())**2).sum())"
+    },
+    {
+      "id": "py-cluster-count-trace-third",
+      "lesson": "py-cluster-count",
+      "topic": "Evaluate an elbow and silhouette scores",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nprint((before[\"orders\"].iloc[2:]-1).mean())",
+      "answer": "8.0",
+      "explanation": "Average distances to both members of the second group.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[1,3,8,10],\"group\":[0,0,1,1]})\nprint((before[\"orders\"].iloc[2:]-1).mean())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "orders",
+        "group"
+      ],
+      "types": [
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "3",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "8",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "10",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "orders",
+        "group",
+        "s"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "1.0",
+            "0.0",
+            "0.75"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "3.0",
+            "0.0",
+            "0.667"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "8.0",
+            "1.0",
+            "0.667"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "10.0",
+            "1.0",
+            "0.75"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

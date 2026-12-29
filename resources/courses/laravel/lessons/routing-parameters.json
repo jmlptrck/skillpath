@@ -1,0 +1,245 @@
+{
+  "slug": "routing-parameters",
+  "title": "Capture a product code",
+  "topic": "Capture a product code",
+  "language": "php",
+  "minutes": 45,
+  "requires": "routing-verbs",
+  "goal": "Read a required path parameter without losing leading zeros.",
+  "intro": "The warehouse prints both 007 and 7 as distinct product codes.",
+  "discussion": "Wrap a path segment name in braces. A matching request supplies the captured value to the closure. Route parameters are strings here. Preserve spelling for product identifiers and validate their shape independently. A required segment must be present. Query parameters do not replace missing path segments. Model binding can later resolve records from these values.",
+  "terms": "A path segment lies between slashes. A route parameter captures a variable segment.",
+  "analogy": "A claim ticket carries a code on its face. Reading it as a number can erase part of the code.",
+  "syntax": "Dispatch a simulated GET request through the local router and return its response.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items/007\")->getContent();",
+      "log": [
+        "SKU-007"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Match a single segment and attach a display prefix.",
+        "Dispatch a simulated GET request through the local router and return its response.",
+        "Keep all three digits of the captured text."
+      ],
+      "output": "SKU-007"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items/P10\")->getContent();",
+      "log": [
+        "SKU-P10"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Match a single segment and attach a display prefix.",
+        "Dispatch a simulated GET request through the local router and return its response.",
+        "Letters also match the unconstrained placeholder."
+      ],
+      "output": "SKU-P10"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Keep all three digits of the captured text.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho ____",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items/007\")->getContent();",
+      "expected": "SKU-007",
+      "why": "Keep all three digits of the captured text.",
+      "hints": [
+        "A path segment lies between slashes. A route parameter captures a variable segment.",
+        "Keep all three digits of the captured text.",
+        "echo $get(\"/items/0…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Letters also match the unconstrained placeholder."
+    },
+    "first": {
+      "problem": "Display the label for code X1.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items/X1\")->getContent();",
+      "expected": "SKU-X1",
+      "why": "Insert the code in the path.",
+      "hints": [
+        "A path segment lies between slashes. A route parameter captures a variable segment.",
+        "Insert the code in the path.",
+        "echo $get(\"/items/…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Letters also match the unconstrained placeholder."
+    },
+    "second": {
+      "problem": "Print the stored parameter name using parameterNames.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$get(\"/items/Q\"); echo $router->current()->parameterNames()[0];",
+      "expected": "code",
+      "why": "The pattern contains one placeholder called code.",
+      "hints": [
+        "A path segment lies between slashes. A route parameter captures a variable segment.",
+        "The pattern contains one placeholder called code.",
+        "$get(\"/items/Q\"); echo $router-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Letters also match the unconstrained placeholder."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items/7\")->getContent();",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items/007\")->getContent();",
+      "expected": "SKU-007",
+      "why": "Use the exact identifier. Removing zeroes selects another path.",
+      "hints": [
+        "A path segment lies between slashes. A route parameter captures a variable segment.",
+        "Use the exact identifier. Removing zeroes selects another path.",
+        "echo $get(\"/items/0…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Letters also match the unconstrained placeholder."
+    },
+    "challenge": {
+      "problem": "Read the original code from the matched route, excluding the display prefix.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$get(\"/items/A08\"); echo $router->current()->parameter(\"code\");",
+      "expected": "A08",
+      "why": "The parameter stores the captured value separately from the response.",
+      "hints": [
+        "A path segment lies between slashes. A route parameter captures a variable segment.",
+        "The parameter stores the captured value separately from the response.",
+        "$get(\"/items/A08\"); echo $route…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Letters also match the unconstrained placeholder."
+    }
+  },
+  "tip": "Use the exact identifier. Removing zeroes selects another path.",
+  "summary": "Wrap a path segment name in braces. Keep all three digits of the captured text.",
+  "questions": [
+    {
+      "prompt": "Which syntax captures a required item code?",
+      "answer": "{code}",
+      "lesson": "routing-parameters",
+      "topic": "Capture a product code",
+      "difficulty": "Easy",
+      "explanation": "Braces define route parameters.",
+      "format": "choice",
+      "choices": [
+        "{code}",
+        "[code]"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-parameters-1"
+    },
+    {
+      "prompt": "What type is the code in the item closure?",
+      "answer": "string",
+      "lesson": "routing-parameters",
+      "topic": "Capture a product code",
+      "difficulty": "Easy",
+      "explanation": "The handler requests text.",
+      "format": "choice",
+      "choices": [
+        "string",
+        "int"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-parameters-2"
+    },
+    {
+      "prompt": "Does the SKU prefix become part of the captured value?",
+      "answer": "No",
+      "lesson": "routing-parameters",
+      "topic": "Capture a product code",
+      "difficulty": "Easy",
+      "explanation": "The handler adds the prefix afterward.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-parameters-3"
+    },
+    {
+      "prompt": "Which separator ends an ordinary route segment?",
+      "answer": "/",
+      "lesson": "routing-parameters",
+      "topic": "Capture a product code",
+      "difficulty": "Moderate",
+      "explanation": "A slash separates path segments.",
+      "format": "text",
+      "id": "routing-parameters-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items/X1\")->getContent();",
+      "answer": "SKU-X1",
+      "lesson": "routing-parameters",
+      "topic": "Capture a product code",
+      "difficulty": "Moderate",
+      "explanation": "Insert the code in the path.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items/X1\")->getContent();",
+      "id": "routing-parameters-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$get(\"/items/Q\"); echo $router->current()->parameterNames()[0];",
+      "answer": "code",
+      "lesson": "routing-parameters",
+      "topic": "Capture a product code",
+      "difficulty": "Moderate",
+      "explanation": "The pattern contains one placeholder called code.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$get(\"/items/Q\"); echo $router->current()->parameterNames()[0];",
+      "id": "routing-parameters-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$get(\"/items/A08\"); echo $router->current()->parameter(\"code\");",
+      "answer": "A08",
+      "lesson": "routing-parameters",
+      "topic": "Capture a product code",
+      "difficulty": "Moderate",
+      "explanation": "The parameter stores the captured value separately from the response.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$get(\"/items/A08\"); echo $router->current()->parameter(\"code\");",
+      "id": "routing-parameters-7"
+    },
+    {
+      "prompt": "Capture a product code · Which ending gives SKU-007?\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));",
+      "answer": "echo $get(\"/items/007\")->getContent();",
+      "lesson": "routing-parameters",
+      "topic": "Capture a product code",
+      "difficulty": "Hard",
+      "explanation": "Use the exact identifier. Removing zeroes selects another path.",
+      "format": "choice",
+      "choices": [
+        "echo $get(\"/items/007\")->getContent();",
+        "echo $get(\"/items/7\")->getContent();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-parameters-8"
+    },
+    {
+      "prompt": "Supply the missing token for output SKU-007. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items/____\")->getContent();",
+      "answer": "007",
+      "lesson": "routing-parameters",
+      "topic": "Capture a product code",
+      "difficulty": "Hard",
+      "explanation": "Keep all three digits of the captured text.",
+      "format": "text",
+      "id": "routing-parameters-9"
+    },
+    {
+      "prompt": "Supply the missing token for output SKU-P10. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/items/{code}\", fn (string $code) => \"SKU-\" . $code);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/items/____\")->getContent();",
+      "answer": "P10",
+      "lesson": "routing-parameters",
+      "topic": "Capture a product code",
+      "difficulty": "Hard",
+      "explanation": "Letters also match the unconstrained placeholder.",
+      "format": "text",
+      "id": "routing-parameters-10"
+    }
+  ],
+  "flow": [
+    "use Illuminate\\Http\\Request;",
+    "echo $get(\"/items/007\")->getContent();",
+    "SKU-007"
+  ]
+}

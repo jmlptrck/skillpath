@@ -1,0 +1,403 @@
+{
+  "slug": "py-eda-shape",
+  "title": "Read a distribution before choosing a center",
+  "topic": "Read a distribution before choosing a center",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-eda-scope",
+  "goal": "Use a univariate profile to distinguish typical waits from tail risk.",
+  "intro": "A service desk promises short queues. Most customers finish quickly but one waits 34 minutes. The manager wants one summary for the lobby and another for exception review.",
+  "discussion": "Univariate analysis examines one variable at a time. Sort values, locate the center and inspect spread and tail behavior. The mean reflects every waiting minute and is useful for total workload. The median resists a long tail. Confirm the start and stop definitions before combining waits. Keep genuine extreme waits when measuring the customer experience.",
+  "terms": "A distribution describes how often values occur. The right tail extends toward larger observations.",
+  "analogy": "A single long checkout line can absorb more waiting minutes than several short lines combined.",
+  "syntax": "Compare each observed duration with the desk target. A strict greater-than rule treats exactly ten as meeting the target.",
+  "manual": "Waits 2, 3, 4, 7 and 34 sum to 50. The mean is 10. The middle is 4. The final customer accounts for 34 ÷ 50 = 68% of waiting minutes.",
+  "decision": "Should management promise a four-minute maximum?",
+  "summary": "Report four minutes as the sample median and 34 as the observed maximum. Review the longest case with the queue log. Neither is a guarantee.",
+  "tip": "No wait can exceed its own observed maximum. Use the service target rather than defining success from the worst case.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "sum",
+    "median",
+    "mean",
+    "max",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nafter = before.copy()\nafter[\"over_ten\"] = before[\"minutes\"]>10\nprint(after[\"over_ten\"].sum(),after[\"minutes\"].median())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Compare each observed duration with the desk target. A strict greater-than rule treats exactly ten as meeting the target.",
+        "Pair the breach count with a typical wait."
+      ],
+      "output": "1 4.0"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint(before[\"minutes\"].mean(),before[\"minutes\"].max())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Check whether a small group pulls the mean upward."
+      ],
+      "output": "10.0 34"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Use a univariate profile to distinguish typical waits from tail risk.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nafter = before.copy()\n____\nprint(after[\"over_ten\"].sum(),after[\"minutes\"].median())",
+      "expected": "Check your result against 1 4.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "A distribution describes how often values occur. The right tail extends toward larger observations.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nafter = before.copy()\nafter[\"over_ten\"] = ____\nprint(after[\"over_ten\"].sum(),after[\"minutes\"].median())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nafter = before.copy()\nafter[\"over_ten\"] = before[\"minutes\"]>10\nprint(after[\"over_ten\"].sum(),after[\"minutes\"].median())",
+      "result": "1 4.0",
+      "why": "Compare each observed duration with the desk target. A strict greater-than rule treats exactly ten as meeting the target.",
+      "alternative": "Check whether a small group pulls the mean upward."
+    },
+    "first": {
+      "problem": "Find total time spent waiting.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint(____)",
+      "expected": "Check your result against 50. Explain what changed and what stayed the same.",
+      "hints": [
+        "Sum observed minutes across customers.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint(before[\"minutes\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint(before[\"minutes\"].sum())",
+      "result": "50",
+      "why": "Sum observed minutes across customers.",
+      "alternative": "Waits 2, 3, 4, 7 and 34 sum to 50. The mean is 10. The middle is 4. The final customer accounts for 34 ÷ 50 = 68% of waiting minutes."
+    },
+    "second": {
+      "problem": "Compute the share of all minutes attributable to the longest wait.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint(____)",
+      "expected": "Check your result against 68.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "The numerator measures duration, not people.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint(100*before[\"minutes\"].____()/before[\"minutes\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint(100*before[\"minutes\"].max()/before[\"minutes\"].sum())",
+      "result": "68.0",
+      "why": "The numerator measures duration, not people.",
+      "alternative": "Waits 2, 3, 4, 7 and 34 sum to 50. The mean is 10. The middle is 4. The final customer accounts for 34 ÷ 50 = 68% of waiting minutes."
+    },
+    "third": {
+      "problem": "Count waits of four minutes or less.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint(____)",
+      "expected": "Check your result against 3. Explain what changed and what stayed the same.",
+      "hints": [
+        "Include the threshold.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint((before[\"minutes\"]<=4).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint((before[\"minutes\"]<=4).sum())",
+      "result": "3",
+      "why": "Include the threshold.",
+      "alternative": "Waits 2, 3, 4, 7 and 34 sum to 50. The mean is 10. The middle is 4. The final customer accounts for 34 ÷ 50 = 68% of waiting minutes."
+    },
+    "challenge": {
+      "problem": "Calculate the mean among target-compliant customers only.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nafter = before.copy()\nafter[\"over_ten\"] = before[\"minutes\"]>10\nprint(____)",
+      "expected": "Check your result against 4.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Describe this as a selected subset, never all customers.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nafter = before.copy()\nafter[\"over_ten\"] = before[\"minutes\"]>10\nprint(after.____[after[\"over_ten\"]==False,\"minutes\"].mean())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nafter = before.copy()\nafter[\"over_ten\"] = before[\"minutes\"]>10\nprint(after.loc[after[\"over_ten\"]==False,\"minutes\"].mean())",
+      "result": "4.0",
+      "why": "Describe this as a selected subset, never all customers.",
+      "alternative": "Waits 2, 3, 4, 7 and 34 sum to 50. The mean is 10. The middle is 4. The final customer accounts for 34 ÷ 50 = 68% of waiting minutes."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Use a univariate profile to distinguish typical waits from tail risk.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nafter = before.copy()\nafter[\"over_ten\"] = before[\"minutes\"]>before[\"minutes\"].max()\nprint(after[\"over_ten\"].sum(),after[\"minutes\"].median())",
+      "expected": "Observed 0 4.0. Expected 1 4.0. Identify the cause and explain the business risk.",
+      "hints": [
+        "A distribution describes how often values occur. The right tail extends toward larger observations.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nafter = before.copy()\n____\nprint(after[\"over_ten\"].sum(),after[\"minutes\"].median())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nafter = before.copy()\nafter[\"over_ten\"] = before[\"minutes\"]>10\nprint(after[\"over_ten\"].sum(),after[\"minutes\"].median())",
+      "result": "1 4.0",
+      "why": "No wait can exceed its own observed maximum. Use the service target rather than defining success from the worst case.",
+      "alternative": "Compare each observed duration with the desk target. A strict greater-than rule treats exactly ten as meeting the target."
+    },
+    "business": {
+      "problem": "Should management promise a four-minute maximum? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Check whether a small group pulls the mean upward.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint(before[\"minutes\"].mean(),before[\"minutes\"].max())",
+      "result": "10.0 34",
+      "why": "Report four minutes as the sample median and 34 as the observed maximum. Review the longest case with the queue log. Neither is a guarantee.",
+      "alternative": "Waits 2, 3, 4, 7 and 34 sum to 50. The mean is 10. The middle is 4. The final customer accounts for 34 ÷ 50 = 68% of waiting minutes."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-eda-shape-1",
+      "lesson": "py-eda-shape",
+      "topic": "Read a distribution before choosing a center",
+      "prompt": "How many variables does univariate analysis examine at a time?",
+      "answer": "1",
+      "explanation": "The focus is one field.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-shape-2",
+      "lesson": "py-eda-shape",
+      "topic": "Read a distribution before choosing a center",
+      "prompt": "Which side has the long tail in this sample?",
+      "answer": "Right",
+      "explanation": "The long wait extends toward high values.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Right",
+        "Left"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-shape-3",
+      "lesson": "py-eda-shape",
+      "topic": "Read a distribution before choosing a center",
+      "prompt": "Is the median a maximum promise?",
+      "answer": "No",
+      "explanation": "It describes central rank.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-shape-4",
+      "lesson": "py-eda-shape",
+      "topic": "Read a distribution before choosing a center",
+      "prompt": "Which statistics respond to the magnitude of the longest wait?",
+      "answer": "Mean · Range",
+      "explanation": "Both depend directly on the extreme.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Mean",
+        "Range",
+        "Median with the same ordering"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Mean",
+        "Range"
+      ]
+    },
+    {
+      "id": "py-eda-shape-5",
+      "lesson": "py-eda-shape",
+      "topic": "Read a distribution before choosing a center",
+      "prompt": "What is the middle waiting time?",
+      "answer": "4",
+      "explanation": "It is the third sorted record.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-shape-6",
+      "lesson": "py-eda-shape",
+      "topic": "Read a distribution before choosing a center",
+      "prompt": "How many customers exceed ten minutes?",
+      "answer": "1",
+      "explanation": "Only the last wait exceeds ten.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-shape-7",
+      "lesson": "py-eda-shape",
+      "topic": "Read a distribution before choosing a center",
+      "prompt": "What share of customers breached the target as a whole percent?",
+      "answer": "20",
+      "explanation": "One of five failed.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-eda-shape-8",
+      "lesson": "py-eda-shape",
+      "topic": "Read a distribution before choosing a center",
+      "prompt": "Which measure helps budget total waiting burden?",
+      "answer": "Total minutes",
+      "explanation": "Adding each wait gives the combined time customers spent waiting. A median alone cannot recover that total when service times differ.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Total minutes",
+        "Median wait alone"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-eda-shape-trace-first",
+      "lesson": "py-eda-shape",
+      "topic": "Read a distribution before choosing a center",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint(before[\"minutes\"].sum())",
+      "answer": "50",
+      "explanation": "Sum observed minutes across customers.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint(before[\"minutes\"].sum())"
+    },
+    {
+      "id": "py-eda-shape-trace-third",
+      "lesson": "py-eda-shape",
+      "topic": "Read a distribution before choosing a center",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint((before[\"minutes\"]<=4).sum())",
+      "answer": "3",
+      "explanation": "Include the threshold.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"minutes\":[2,3,4,7,34]})\nprint((before[\"minutes\"]<=4).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "minutes"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "2"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "3"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "4"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "7"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "34"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "minutes",
+        "over_ten"
+      ],
+      "types": [
+        "int64",
+        "bool"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "2",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "3",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "4",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "7",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "34",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

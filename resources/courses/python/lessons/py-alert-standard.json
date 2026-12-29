@@ -1,0 +1,400 @@
+{
+  "slug": "py-alert-standard",
+  "title": "Score deviations against a stable reference",
+  "topic": "Score deviations against a stable reference",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-alert-fences",
+  "goal": "Calculate a signed Z-score from a historical baseline and compare it with an IQR screen.",
+  "intro": "A packaging line historically produces 98, 100 and 102 units in comparable runs. A new run reports 106. The engineer requests a worked example of how a stable baseline detects a change. Three observations demonstrate the arithmetic and are too few for a reliable production threshold.",
+  "discussion": "A Z-score measures distance from a reference mean in standard deviations. Use a stable, reasonably symmetric reference when that scale represents typical variation. The score itself needs no normality assumption. Interpreting large scores as rare tail probabilities requires a suitable distribution. Prefer robust fences for heavy tails. Keep the new run out of both reference estimates.",
+  "terms": "z = (x − μ) ÷ σ where x is the reviewed value, μ the reference mean and σ its positive population standard deviation. The absolute score compares both tails while the sign preserves direction.",
+  "analogy": "Use a fixed ruler to measure a new board. Stretching the ruler to include the new board changes the assessment.",
+  "syntax": "Center every run on the historical mean. Divide by population spread using ddof zero. Specify ddof one if estimating sample spread under a different policy. Stop when spread is zero.",
+  "manual": "Reference mean = 300 ÷ 3 = 100. Population variance = (4 + 0 + 4) ÷ 3 = 8 ÷ 3. Spread is √(8 ÷ 3) ≈ 1.633. The new score is 6 ÷ 1.633 ≈ 3.674.",
+  "decision": "Does a score above three prove an incorrect reading?",
+  "summary": "Check the production counter and run duration. A longer run or equipment upgrade could explain the high output. Obtain a larger historical reference before automating alerts.",
+  "tip": "Including the latest run shifts the mean and inflates the reference spread. Preserve a historical boundary for monitoring.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "iloc",
+    "std",
+    "tolist",
+    "mean",
+    "round",
+    "sum",
+    "loc",
+    "abs"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = (before[\"units\"]-ref.mean())/ref.std(ddof=0)\nprint(after[\"z\"].round(3).tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Take only historical runs as the reference.",
+        "Center every run on the historical mean. Divide by population spread using ddof zero. Specify ddof one if estimating sample spread under a different policy. Stop when spread is zero.",
+        "Retain the full score until display rounding."
+      ],
+      "output": "[-1.225, 0.0, 1.225, 3.674]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = (before[\"units\"]-ref.mean())/ref.std(ddof=0)\nprint((after[\"z\"].abs()>3).sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Take only historical runs as the reference.",
+        "Center every run on the historical mean. Divide by population spread using ddof zero. Specify ddof one if estimating sample spread under a different policy. Stop when spread is zero.",
+        "Count absolute scores beyond the illustrative threshold."
+      ],
+      "output": "1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Calculate a signed Z-score from a historical baseline and compare it with an IQR screen.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\n____\nprint(after[\"z\"].round(3).tolist())",
+      "expected": "Check your result against [-1.225, 0.0, 1.225, 3.674]. Explain what changed and what stayed the same.",
+      "hints": [
+        "z = (x − μ) ÷ σ where x is the reviewed value, μ the reference mean and σ its positive population standard deviation. The absolute score compares both tails while the sign preserves direction.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = ____\nprint(after[\"z\"].round(3).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = (before[\"units\"]-ref.mean())/ref.std(ddof=0)\nprint(after[\"z\"].round(3).tolist())",
+      "result": "[-1.225, 0.0, 1.225, 3.674]",
+      "why": "Center every run on the historical mean. Divide by population spread using ddof zero. Specify ddof one if estimating sample spread under a different policy. Stop when spread is zero.",
+      "alternative": "Count absolute scores beyond the illustrative threshold."
+    },
+    "first": {
+      "problem": "Calculate the historical mean.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nprint(____)",
+      "expected": "Check your result against 100.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use exactly the three reference values.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nprint(before[\"units\"].____[:3].mean())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nprint(before[\"units\"].iloc[:3].mean())",
+      "result": "100.0",
+      "why": "Use exactly the three reference values.",
+      "alternative": "Reference mean = 300 ÷ 3 = 100. Population variance = (4 + 0 + 4) ÷ 3 = 8 ÷ 3. Spread is √(8 ÷ 3) ≈ 1.633. The new score is 6 ÷ 1.633 ≈ 3.674."
+    },
+    "second": {
+      "problem": "Identify each flagged production value.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = (before[\"units\"]-ref.mean())/ref.std(ddof=0)\nprint(____)",
+      "expected": "Check your result against [106]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use magnitude to screen either direction.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = (before[\"units\"]-ref.mean())/ref.std(ddof=0)\nprint(after.____[after[\"z\"].abs()>3,\"units\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = (before[\"units\"]-ref.mean())/ref.std(ddof=0)\nprint(after.loc[after[\"z\"].abs()>3,\"units\"].tolist())",
+      "result": "[106]",
+      "why": "Use magnitude to screen either direction.",
+      "alternative": "Reference mean = 300 ÷ 3 = 100. Population variance = (4 + 0 + 4) ÷ 3 = 8 ÷ 3. Spread is √(8 ÷ 3) ≈ 1.633. The new score is 6 ÷ 1.633 ≈ 3.674."
+    },
+    "third": {
+      "problem": "Calculate population spread rounded to three decimals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nprint(____)",
+      "expected": "Check your result against 1.633. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the population divisor in the exercise.",
+        "Try std(). s.std(ddof=0) gives population standard deviation.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nprint(round(before[\"units\"].____[:3].std(ddof=0),3))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nprint(round(before[\"units\"].iloc[:3].std(ddof=0),3))",
+      "result": "1.633",
+      "why": "Use the population divisor in the exercise.",
+      "alternative": "Reference mean = 300 ÷ 3 = 100. Population variance = (4 + 0 + 4) ÷ 3 = 8 ÷ 3. Spread is √(8 ÷ 3) ≈ 1.633. The new score is 6 ÷ 1.633 ≈ 3.674."
+    },
+    "challenge": {
+      "problem": "Compare the new score if sample standard deviation were used.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = (before[\"units\"]-ref.mean())/ref.std(ddof=0)\nprint(____)",
+      "expected": "Check your result against 3.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "With three observations the choice of divisor is visible.",
+        "Try std(). s.std(ddof=0) gives population standard deviation.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = (before[\"units\"]-ref.mean())/ref.std(ddof=0)\nprint((after[\"units\"].____[-1]-ref.mean())/ref.std(ddof=1))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = (before[\"units\"]-ref.mean())/ref.std(ddof=0)\nprint((after[\"units\"].iloc[-1]-ref.mean())/ref.std(ddof=1))",
+      "result": "3.0",
+      "why": "With three observations the choice of divisor is visible.",
+      "alternative": "Reference mean = 300 ÷ 3 = 100. Population variance = (4 + 0 + 4) ÷ 3 = 8 ÷ 3. Spread is √(8 ÷ 3) ≈ 1.633. The new score is 6 ÷ 1.633 ≈ 3.674."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Calculate a signed Z-score from a historical baseline and compare it with an IQR screen.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = (before[\"units\"]-before[\"units\"].mean())/before[\"units\"].std(ddof=0)\nprint(after[\"z\"].round(3).tolist())",
+      "expected": "Observed [-1.183, -0.507, 0.169, 1.521]. Expected [-1.225, 0.0, 1.225, 3.674]. Identify the cause and explain the business risk.",
+      "hints": [
+        "z = (x − μ) ÷ σ where x is the reviewed value, μ the reference mean and σ its positive population standard deviation. The absolute score compares both tails while the sign preserves direction.",
+        "Try iloc[]. df.iloc[0, 1] retrieves the first row’s second field by zero-based position.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\n____\nprint(after[\"z\"].round(3).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = (before[\"units\"]-ref.mean())/ref.std(ddof=0)\nprint(after[\"z\"].round(3).tolist())",
+      "result": "[-1.225, 0.0, 1.225, 3.674]",
+      "why": "Including the latest run shifts the mean and inflates the reference spread. Preserve a historical boundary for monitoring.",
+      "alternative": "Center every run on the historical mean. Divide by population spread using ddof zero. Specify ddof one if estimating sample spread under a different policy. Stop when spread is zero."
+    },
+    "business": {
+      "problem": "Does a score above three prove an incorrect reading? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Count absolute scores beyond the illustrative threshold.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = (before[\"units\"]-ref.mean())/ref.std(ddof=0)\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nafter = before.copy()\nref = before[\"units\"].iloc[:3]\nafter[\"z\"] = (before[\"units\"]-ref.mean())/ref.std(ddof=0)\nprint((after[\"z\"].abs()>3).sum())",
+      "result": "1",
+      "why": "Check the production counter and run duration. A longer run or equipment upgrade could explain the high output. Obtain a larger historical reference before automating alerts.",
+      "alternative": "Reference mean = 300 ÷ 3 = 100. Population variance = (4 + 0 + 4) ÷ 3 = 8 ÷ 3. Spread is √(8 ÷ 3) ≈ 1.633. The new score is 6 ÷ 1.633 ≈ 3.674."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-alert-standard-1",
+      "lesson": "py-alert-standard",
+      "topic": "Score deviations against a stable reference",
+      "prompt": "What does the sign of a Z-score encode?",
+      "answer": "Direction from the mean",
+      "explanation": "A high positive value lies above the reference center.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Direction from the mean",
+        "Likelihood of fraud"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-standard-2",
+      "lesson": "py-alert-standard",
+      "topic": "Score deviations against a stable reference",
+      "prompt": "The prior three loads are 98, 100 and 102. What historical mean should you use to score the next load?",
+      "answer": "100",
+      "explanation": "The three observations sum to 300.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-standard-3",
+      "lesson": "py-alert-standard",
+      "topic": "Score deviations against a stable reference",
+      "prompt": "Which ddof gives population spread?",
+      "answer": "0",
+      "explanation": "Divide by the full reference count.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-standard-4",
+      "lesson": "py-alert-standard",
+      "topic": "Score deviations against a stable reference",
+      "prompt": "Which situations make simple Z-score screening risky?",
+      "answer": "Changing operating conditions · Heavy tails",
+      "explanation": "A single mean and spread can be unrepresentative.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Changing operating conditions",
+        "Heavy tails",
+        "A constant measurement unit"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Changing operating conditions",
+        "Heavy tails"
+      ]
+    },
+    {
+      "id": "py-alert-standard-5",
+      "lesson": "py-alert-standard",
+      "topic": "Score deviations against a stable reference",
+      "prompt": "What does a Z-score of zero indicate?",
+      "answer": "Exactly the reference mean",
+      "explanation": "The centered difference vanishes.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Exactly the reference mean",
+        "A missing item"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-standard-6",
+      "lesson": "py-alert-standard",
+      "topic": "Score deviations against a stable reference",
+      "prompt": "Is a normal distribution required to calculate a standard score?",
+      "answer": "No",
+      "explanation": "Distributional assumptions enter probability interpretation.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-standard-7",
+      "lesson": "py-alert-standard",
+      "topic": "Score deviations against a stable reference",
+      "prompt": "What if reference spread is zero?",
+      "answer": "Use an explicit exception rule",
+      "explanation": "A standard deviation unit does not exist.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Use an explicit exception rule",
+        "Divide by zero"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-standard-8",
+      "lesson": "py-alert-standard",
+      "topic": "Score deviations against a stable reference",
+      "prompt": "Loads arrive in order as 98, 100, 102 and 106. If the first three form the fixed historical baseline, which value is under review?",
+      "answer": "106",
+      "explanation": "The prior three supply the reference.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-standard-trace-first",
+      "lesson": "py-alert-standard",
+      "topic": "Score deviations against a stable reference",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nprint(before[\"units\"].iloc[:3].mean())",
+      "answer": "100.0",
+      "explanation": "Use exactly the three reference values.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nprint(before[\"units\"].iloc[:3].mean())"
+    },
+    {
+      "id": "py-alert-standard-trace-third",
+      "lesson": "py-alert-standard",
+      "topic": "Score deviations against a stable reference",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nprint(round(before[\"units\"].iloc[:3].std(ddof=0),3))",
+      "answer": "1.633",
+      "explanation": "Use the population divisor in the exercise.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"units\":[98,100,102,106]})\nprint(round(before[\"units\"].iloc[:3].std(ddof=0),3))"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "units"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "98"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "102"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "106"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "units",
+        "z"
+      ],
+      "types": [
+        "int64",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "98.0",
+            "-1.224744871391589"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "100.0",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "102.0",
+            "1.224744871391589"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "106.0",
+            "3.6742346141747673"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

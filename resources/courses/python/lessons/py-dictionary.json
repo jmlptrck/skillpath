@@ -1,0 +1,374 @@
+{
+  "slug": "py-dictionary",
+  "title": "Write a data dictionary that survives a handover",
+  "topic": "Write a data dictionary that survives a handover",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-target-timing",
+  "goal": "Record definitions, units, valid values, ownership and unresolved fields beside observed data types.",
+  "intro": "A hotel sends a field named rate. Finance reads it as pesos per night. Marketing reads it as a percentage discount. The first three entries contain whole numbers.",
+  "discussion": "Build a dictionary with one row per field. Start with original spelling and observed storage, then capture meaning, unit, allowed domain, null conventions, reporting period, source owner and privacy restrictions. Record version and confirmation date. Label uncertain definitions pending. Compare every new delivery against the dictionary so a renamed column cannot silently change a report. Keep unknown fields out of calculations until confirmed.",
+  "analogy": "A dictionary is the legend beside a map. Two similar symbols can stand for very different facilities.",
+  "terms": "A domain lists permitted values or ranges. A schema describes structure. Metadata describes the dataset and its fields.",
+  "syntax": "df.dtypes.astype(str) produces readable type names. A dictionary indexed by field allows lookup by original column name.",
+  "dataframe": true,
+  "manual": "A three-night stay at a confirmed ₱900 nightly rate contributes ₱2,700 before fees. A 9% discount would require a different formula and an original price.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "astype",
+    "len",
+    "get",
+    "sorted",
+    "set",
+    "sum",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Can an analyst use rate to calculate discount savings?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore=pd.DataFrame({\"room\":[\"B2\"],\"rate\":[900],\"nights\":[3]})\nafter=pd.DataFrame({\"storage\":before.dtypes.astype(str)})\nafter[\"unit\"]=[\"code\",\"PHP per night\",\"nights\"]\nprint(after.loc[\"rate\",\"unit\"])",
+      "output": "PHP per night",
+      "lines": [
+        "Load Pandas.",
+        "Construct a booking record.",
+        "Use each input column name as the row label for metadata.",
+        "Enter confirmed units in matching field order.",
+        "Retrieve the price unit directly by field."
+      ]
+    },
+    {
+      "code": "import pandas as pd\nd=pd.DataFrame({\"rate\":[900],\"nights\":[3]})\nprint((d[\"rate\"]*d[\"nights\"]).sum())",
+      "output": "2700",
+      "lines": [
+        "Load Pandas.",
+        "Represent the confirmed rate and duration.",
+        "Multiply within a booking before adding charges."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What is information describing data called?",
+      "id": "py-dictionary-1",
+      "answer": "metadata",
+      "explanation": "It explains origin and meaning.",
+      "topic": "Write a data dictionary that survives a handover",
+      "lesson": "py-dictionary",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Each row in a field dictionary usually represents what?",
+      "id": "py-dictionary-2",
+      "answer": "One field",
+      "explanation": "Entries describe source columns.",
+      "topic": "Write a data dictionary that survives a handover",
+      "lesson": "py-dictionary",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "One field",
+        "One guest"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A stored integer identifies its own currency.",
+      "id": "py-dictionary-3",
+      "answer": "False",
+      "explanation": "Storage gives no currency guarantee.",
+      "topic": "Write a data dictionary that survives a handover",
+      "lesson": "py-dictionary",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What information must accompany a hotel rate to tell whether two numeric prices are comparable in units and duration?",
+      "id": "py-dictionary-4",
+      "answer": "Currency · Billing period",
+      "explanation": "A price of 1200 might be pesos per night or another currency per week. The number of decimals cannot resolve either ambiguity.",
+      "topic": "Write a data dictionary that survives a handover",
+      "lesson": "py-dictionary",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Currency",
+        "Billing period",
+        "Displayed decimal places"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Currency",
+        "Billing period"
+      ]
+    },
+    {
+      "prompt": "How many dictionary rows describe the three booking columns?",
+      "id": "py-dictionary-5",
+      "answer": "3",
+      "explanation": "One entry per original field.",
+      "topic": "Write a data dictionary that survives a handover",
+      "lesson": "py-dictionary",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "A room label B2 belongs in which type of field?",
+      "id": "py-dictionary-6",
+      "answer": "Identifier",
+      "explanation": "The label refers to a room.",
+      "topic": "Write a data dictionary that survives a handover",
+      "lesson": "py-dictionary",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Identifier",
+        "Duration"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What does a valid domain capture?",
+      "id": "py-dictionary-7",
+      "answer": "Allowed entries",
+      "explanation": "A domain sets permitted values.",
+      "topic": "Write a data dictionary that survives a handover",
+      "lesson": "py-dictionary",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Allowed entries",
+        "Analyst preferences"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What action protects a report when a new column has no definition?",
+      "id": "py-dictionary-8",
+      "answer": "Flag pending confirmation",
+      "explanation": "Unverified meaning can change a KPI.",
+      "topic": "Write a data dictionary that survives a handover",
+      "lesson": "py-dictionary",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Flag pending confirmation",
+        "Guess from the first value"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A property changes rate from pre-tax to tax-inclusive. What should accompany its new definition?",
+      "id": "py-dictionary-9",
+      "answer": "Effective date and version",
+      "explanation": "Comparisons across versions need context.",
+      "topic": "Write a data dictionary that survives a handover",
+      "lesson": "py-dictionary",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Effective date and version",
+        "More decimal places"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-dictionary-trace-first",
+      "lesson": "py-dictionary",
+      "topic": "Write a data dictionary that survives a handover",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nunits={\"mass\":\"kg\",\"fee\":\"PHP\"}\nprint(units[\"mass\"])",
+      "source": "units={\"mass\":\"kg\",\"fee\":\"PHP\"}\nprint(units[\"mass\"])",
+      "answer": "kg",
+      "explanation": "Keys hold exact source names."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Record definitions, units, valid values, ownership and unresolved fields beside observed data types.",
+      "starter": "import pandas as pd\nbefore=pd.DataFrame({\"room\":[\"B2\"],\"rate\":[900],\"nights\":[3]})\nafter=pd.DataFrame({\"storage\":before.dtypes.astype(str)})\nafter[\"unit\"]=[\"code\",\"PHP per night\",\"nights\"]\nprint(____)",
+      "solution": "import pandas as pd\nbefore=pd.DataFrame({\"room\":[\"B2\"],\"rate\":[900],\"nights\":[3]})\nafter=pd.DataFrame({\"storage\":before.dtypes.astype(str)})\nafter[\"unit\"]=[\"code\",\"PHP per night\",\"nights\"]\nprint(after.loc[\"rate\",\"unit\"])",
+      "result": "PHP per night",
+      "why": "Retrieve the price unit directly by field.",
+      "expected": "Compare with PHP per night. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.dtypes.astype(str) produces readable type names. A dictionary indexed by field allows lookup by original column name.",
+      "hints": [
+        "A domain lists permitted values or ranges. A schema describes structure. Metadata describes the dataset and its fields.",
+        "Use astype() and check the inputs against the formula.",
+        "import pandas as pd\nbefore=pd.DataFrame({\"room\":[\"B2\"],\"rate\":[900],\"nights\":[3]})\nafter=pd.DataFrame({\"storage\":before.dtypes.____(str)})\nafter[\"unit\"]=[\"code\",\"PHP per night\",\"nights\"]\nprint(after.loc[\"rate\",\"unit\"])"
+      ]
+    },
+    "first": {
+      "problem": "Look up the approved unit for mass in a mapping from mass to kg and fee to PHP.",
+      "starter": "",
+      "solution": "units={\"mass\":\"kg\",\"fee\":\"PHP\"}\nprint(units[\"mass\"])",
+      "result": "kg",
+      "why": "Keys hold exact source names.",
+      "expected": "Compare with kg. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.dtypes.astype(str) produces readable type names. A dictionary indexed by field allows lookup by original column name.",
+      "hints": [
+        "Keys hold exact source names.",
+        "Use print() and check the inputs against the formula.",
+        "units={\"mass\":\"kg\",\"fee\":\"PHP\"}\n____(units[\"mass\"])"
+      ]
+    },
+    "second": {
+      "problem": "Find the number of documented fields if code and days are both defined.",
+      "starter": "",
+      "solution": "print(len({\"code\":\"stay ID\",\"days\":\"elapsed days\"}))",
+      "result": "2",
+      "why": "Count entries in the dictionary.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.dtypes.astype(str) produces readable type names. A dictionary indexed by field allows lookup by original column name.",
+      "hints": [
+        "Count entries in the dictionary.",
+        "Use len() and check the inputs against the formula.",
+        "print(____({\"code\":\"stay ID\",\"days\":\"elapsed days\"}))"
+      ]
+    },
+    "third": {
+      "problem": "Report an unresolved nights field from a dictionary defining only room.",
+      "starter": "",
+      "solution": "print({\"room\":\"code\"}.get(\"nights\",\"pending\"))",
+      "result": "pending",
+      "why": "Supply a visible fallback.",
+      "expected": "Compare with pending. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.dtypes.astype(str) produces readable type names. A dictionary indexed by field allows lookup by original column name.",
+      "hints": [
+        "Supply a visible fallback.",
+        "Use get() and check the inputs against the formula.",
+        "print({\"room\":\"code\"}.____(\"nights\",\"pending\"))"
+      ]
+    },
+    "challenge": {
+      "problem": "Find fields delivered as room, rate and promo that lack definitions when only room and rate are known.",
+      "starter": "",
+      "solution": "print(sorted(set([\"room\",\"rate\",\"promo\"])-set([\"rate\",\"room\"])))",
+      "result": "['promo']",
+      "why": "Check schema drift in both directions before reusing a report.",
+      "expected": "Compare with ['promo']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.dtypes.astype(str) produces readable type names. A dictionary indexed by field allows lookup by original column name.",
+      "hints": [
+        "Check schema drift in both directions before reusing a report.",
+        "Use sorted() and check the inputs against the formula.",
+        "print(____(set([\"room\",\"rate\",\"promo\"])-set([\"rate\",\"room\"])))"
+      ]
+    },
+    "debug": {
+      "problem": "Retrieve the meaning of the lowercase source field rate. Diagnose the faulty expression and repair it.",
+      "starter": "d={\"rate\":\"PHP per night\"}\nprint(d[\"Rate\"])",
+      "solution": "d={\"rate\":\"PHP per night\"}\nprint(d[\"rate\"])",
+      "result": "PHP per night",
+      "why": "Keys are case-sensitive. Confirm exact spelling.",
+      "expected": "Observed KeyError: 'Rate'. Expected PHP per night. Explain the difference.",
+      "alternative": "Check one source row by hand. df.dtypes.astype(str) produces readable type names. A dictionary indexed by field allows lookup by original column name.",
+      "hints": [
+        "df.dtypes.astype(str) produces readable type names. A dictionary indexed by field allows lookup by original column name.",
+        "Use print() and check the inputs against the formula.",
+        "d={\"rate\":\"PHP per night\"}\n____(d[\"rate\"])"
+      ]
+    },
+    "business": {
+      "problem": "Can an analyst use rate to calculate discount savings? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\nd=pd.DataFrame({\"rate\":[900],\"nights\":[3]})\nprint((d[\"rate\"]*d[\"nights\"]).sum())",
+      "result": "2700",
+      "why": "Reservations confirms a room-night price. Multiply by nights for room charges. Request a separate discount field and base price for savings.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. df.dtypes.astype(str) produces readable type names. A dictionary indexed by field allows lookup by original column name.",
+      "hints": [
+        "A domain lists permitted values or ranges. A schema describes structure. Metadata describes the dataset and its fields.",
+        "Use pd.DataFrame() and check the inputs against the formula.",
+        "import pandas as pd\nd=____({\"rate\":[900],\"nights\":[3]})\nprint((d[\"rate\"]*d[\"nights\"]).sum())"
+      ]
+    }
+  },
+  "summary": "Reservations confirms a room-night price. Multiply by nights for room charges. Request a separate discount field and base price for savings.",
+  "tip": "Keys are case-sensitive. Confirm exact spelling.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "room",
+        "rate",
+        "nights"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 1,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "B2",
+            "900",
+            "3"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "storage",
+        "unit"
+      ],
+      "types": [
+        "object",
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "room",
+          "cells": [
+            "object",
+            "code"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "rate",
+          "cells": [
+            "int64",
+            "PHP per night"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "nights",
+          "cells": [
+            "int64",
+            "nights"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

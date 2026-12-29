@@ -1,0 +1,260 @@
+{
+  "slug": "routing-controller",
+  "title": "Move an action into a controller",
+  "topic": "Move an action into a controller",
+  "language": "php",
+  "minutes": 45,
+  "requires": "routing-groups",
+  "goal": "Dispatch to a public method by class and action name.",
+  "intro": "Several order endpoints have grown beyond a small closure.",
+  "discussion": "Create an application controller with php artisan make:controller OrderController in a separate development project. Place actions under app/Http/Controllers. In routes/web.php import the class and register a two-element array with the class name and method. The router resolves the controller through the container. This practice file declares its own small controller in the same script so no application files change.",
+  "terms": "A controller groups related actions. An action is a public method invoked by routing.",
+  "analogy": "A receptionist directs each question to the correct department and desk.",
+  "syntax": "Dispatch a simulated GET request through the local router and return its response.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/desks\")->getContent();",
+      "log": [
+        "Directory"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Create a controller for the exercise.",
+        "Provide the collection action.",
+        "Accept a captured path segment.",
+        "End the controller.",
+        "Map the collection path to index.",
+        "Map a specific path to show.",
+        "Dispatch a simulated GET request through the local router and return its response.",
+        "Call index without a parameter."
+      ],
+      "output": "Directory"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/desks/East\")->getContent();",
+      "log": [
+        "Desk East"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the HTTP request class.",
+        "Load the installed framework in the isolated practice process.",
+        "Create a controller for the exercise.",
+        "Provide the collection action.",
+        "Accept a captured path segment.",
+        "End the controller.",
+        "Map the collection path to index.",
+        "Map a specific path to show.",
+        "Dispatch a simulated GET request through the local router and return its response.",
+        "Pass the captured name to show."
+      ],
+      "output": "Desk East"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Call index without a parameter.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho ____",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/desks\")->getContent();",
+      "expected": "Directory",
+      "why": "Call index without a parameter.",
+      "hints": [
+        "A controller groups related actions. An action is a public method invoked by routing.",
+        "Call index without a parameter.",
+        "echo $get(\"/desks…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Pass the captured name to show."
+    },
+    "first": {
+      "problem": "Request the West desk body.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/desks/West\")->getContent();",
+      "expected": "Desk West",
+      "why": "Use the individual path.",
+      "hints": [
+        "A controller groups related actions. An action is a public method invoked by routing.",
+        "Use the individual path.",
+        "echo $get(\"/desks/W…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Pass the captured name to show."
+    },
+    "second": {
+      "problem": "Read the method chosen for the directory.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$get(\"/desks\"); echo $router->current()->getActionMethod();",
+      "expected": "index",
+      "why": "Inspect the registered action.",
+      "hints": [
+        "A controller groups related actions. An action is a public method invoked by routing.",
+        "Inspect the registered action.",
+        "$get(\"/desks\"); echo $router-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Pass the captured name to show."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/desks\")->getContent();",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/desks/North\")->getContent();",
+      "expected": "Desk North",
+      "why": "Include a path parameter to invoke show.",
+      "hints": [
+        "A controller groups related actions. An action is a public method invoked by routing.",
+        "Include a path parameter to invoke show.",
+        "echo $get(\"/desks/No…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Pass the captured name to show."
+    },
+    "challenge": {
+      "problem": "Add an alias path to the directory and read its action name.",
+      "starter": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$router->get(\"/directory\", [DeskController::class,\"index\"]); $get(\"/directory\"); echo $router->current()->getActionMethod();",
+      "expected": "index",
+      "why": "Different URIs can delegate to the same method.",
+      "hints": [
+        "A controller groups related actions. An action is a public method invoked by routing.",
+        "Different URIs can delegate to the same method.",
+        "$router->get(\"/directory\", [DeskController::class,\"index\"]); $…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Pass the captured name to show."
+    }
+  },
+  "tip": "Include a path parameter to invoke show.",
+  "summary": "Create an application controller with php artisan make:controller OrderController in a separate development project. Call index without a parameter.",
+  "questions": [
+    {
+      "prompt": "Which conventional controller action lists resources?",
+      "answer": "index",
+      "lesson": "routing-controller",
+      "topic": "Move an action into a controller",
+      "difficulty": "Easy",
+      "explanation": "Index represents a collection.",
+      "format": "choice",
+      "choices": [
+        "index",
+        "show"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-controller-1"
+    },
+    {
+      "prompt": "Which visibility makes a controller action callable by the router?",
+      "answer": "public",
+      "lesson": "routing-controller",
+      "topic": "Move an action into a controller",
+      "difficulty": "Easy",
+      "explanation": "External dispatch needs access.",
+      "format": "choice",
+      "choices": [
+        "public",
+        "private"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-controller-2"
+    },
+    {
+      "prompt": "Which element follows the class name in a controller action array?",
+      "answer": "Method name",
+      "lesson": "routing-controller",
+      "topic": "Move an action into a controller",
+      "difficulty": "Easy",
+      "explanation": "The method identifies the action.",
+      "format": "choice",
+      "choices": [
+        "Method name",
+        "View folder"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-controller-3"
+    },
+    {
+      "prompt": "Which Artisan command generates a controller class?",
+      "answer": "make:controller",
+      "lesson": "routing-controller",
+      "topic": "Move an action into a controller",
+      "difficulty": "Moderate",
+      "explanation": "The generator creates a controller file.",
+      "format": "choice",
+      "choices": [
+        "make:controller",
+        "make:model"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-controller-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/desks/West\")->getContent();",
+      "answer": "Desk West",
+      "lesson": "routing-controller",
+      "topic": "Move an action into a controller",
+      "difficulty": "Moderate",
+      "explanation": "Use the individual path.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/desks/West\")->getContent();",
+      "id": "routing-controller-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$get(\"/desks\"); echo $router->current()->getActionMethod();",
+      "answer": "index",
+      "lesson": "routing-controller",
+      "topic": "Move an action into a controller",
+      "difficulty": "Moderate",
+      "explanation": "Inspect the registered action.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$get(\"/desks\"); echo $router->current()->getActionMethod();",
+      "id": "routing-controller-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$router->get(\"/directory\", [DeskController::class,\"index\"]); $get(\"/directory\"); echo $router->current()->getActionMethod();",
+      "answer": "index",
+      "lesson": "routing-controller",
+      "topic": "Move an action into a controller",
+      "difficulty": "Moderate",
+      "explanation": "Different URIs can delegate to the same method.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\n$router->get(\"/directory\", [DeskController::class,\"index\"]); $get(\"/directory\"); echo $router->current()->getActionMethod();",
+      "id": "routing-controller-7"
+    },
+    {
+      "prompt": "Move an action into a controller · Which ending gives Desk North?\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));",
+      "answer": "echo $get(\"/desks/North\")->getContent();",
+      "lesson": "routing-controller",
+      "topic": "Move an action into a controller",
+      "difficulty": "Hard",
+      "explanation": "Include a path parameter to invoke show.",
+      "format": "choice",
+      "choices": [
+        "echo $get(\"/desks/North\")->getContent();",
+        "echo $get(\"/desks\")->getContent();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "routing-controller-8"
+    },
+    {
+      "prompt": "Supply the missing token for output Directory. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/____\")->getContent();",
+      "answer": "desks",
+      "lesson": "routing-controller",
+      "topic": "Move an action into a controller",
+      "difficulty": "Hard",
+      "explanation": "Call index without a parameter.",
+      "format": "text",
+      "id": "routing-controller-9"
+    },
+    {
+      "prompt": "Supply the missing token for output Desk East. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Http\\Request;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass DeskController {\n    public function index() { return \"Directory\"; }\n    public function show(string $desk) { return \"Desk \" . $desk; }\n}\n$router->get(\"/desks\", [DeskController::class,\"index\"]);\n$router->get(\"/desks/{desk}\", [DeskController::class,\"show\"]);\n$get = fn ($path) => $router->dispatch(Request::create($path));\necho $get(\"/desks/____\")->getContent();",
+      "answer": "East",
+      "lesson": "routing-controller",
+      "topic": "Move an action into a controller",
+      "difficulty": "Hard",
+      "explanation": "Pass the captured name to show.",
+      "format": "text",
+      "id": "routing-controller-10"
+    }
+  ],
+  "flow": [
+    "use Illuminate\\Http\\Request;",
+    "echo $get(\"/desks\")->getContent();",
+    "Directory"
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "slug": "api-jobs",
+  "title": "Separate a job from its transport",
+  "topic": "Separate a job from its transport",
+  "language": "php",
+  "minutes": 45,
+  "requires": "api-events",
+  "goal": "Run a small job immediately and reason about queued retries.",
+  "intro": "A daily inventory export should eventually run outside the web request.",
+  "discussion": "Put work in handle and give a job the minimal information needed to reload its source. dispatchSync runs the example immediately. For deferred execution implement ShouldQueue, dispatch through a configured asynchronous connection and supervise a queue worker. A queued caller cannot read an immediate job result. Store completion state and design repeat attempts around a stable operation key.",
+  "terms": "A job describes work. A worker consumes jobs from a queue.",
+  "analogy": "An order slip can be processed at the desk or handed to another worker.",
+  "syntax": "Resolve job dependencies through the container.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new Pack(7));",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the command bus.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Count cartons of six including a partial carton.",
+        "Resolve job dependencies through the container.",
+        "Run handle and return the carton count now."
+      ],
+      "output": "2"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new Pack(12));",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the command bus.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Count cartons of six including a partial carton.",
+        "Resolve job dependencies through the container.",
+        "Two exact cartons need no extra box."
+      ],
+      "output": "2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Run handle and return the carton count now.",
+      "starter": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new ____",
+      "solution": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new Pack(7));",
+      "expected": "2",
+      "why": "Run handle and return the carton count now.",
+      "hints": [
+        "A job describes work. A worker consumes jobs from a queue.",
+        "Run handle and return the carton count now.",
+        "echo $bus->dispatc…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Two exact cartons need no extra box."
+    },
+    "first": {
+      "problem": "Pack an empty order.",
+      "starter": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\n",
+      "solution": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new Pack(0));",
+      "expected": "0",
+      "why": "Zero units require no boxes.",
+      "hints": [
+        "A job describes work. A worker consumes jobs from a queue.",
+        "Zero units require no boxes.",
+        "echo $bus->dispatc…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Two exact cartons need no extra box."
+    },
+    "second": {
+      "problem": "Count cartons for nineteen units.",
+      "starter": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\n",
+      "solution": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new Pack(19));",
+      "expected": "4",
+      "why": "Three cartons are insufficient.",
+      "hints": [
+        "A job describes work. A worker consumes jobs from a queue.",
+        "Three cartons are insufficient.",
+        "echo $bus->dispatch…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Two exact cartons need no extra box."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho intdiv(13,6);",
+      "solution": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new Pack(13));",
+      "expected": "3",
+      "why": "Truncation forgets the final partial carton.",
+      "hints": [
+        "A job describes work. A worker consumes jobs from a queue.",
+        "Truncation forgets the final partial carton.",
+        "echo $bus->dispatch…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Two exact cartons need no extra box."
+    },
+    "challenge": {
+      "problem": "Sum cartons for separate destinations with three and four units.",
+      "starter": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\n",
+      "solution": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new Pack(3))+$bus->dispatchSync(new Pack(4));",
+      "expected": "2",
+      "why": "Separate destinations cannot share a carton.",
+      "hints": [
+        "A job describes work. A worker consumes jobs from a queue.",
+        "Separate destinations cannot share a carton.",
+        "echo $bus->dispatchSync(new Pack(3…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Two exact cartons need no extra box."
+    }
+  },
+  "tip": "Truncation forgets the final partial carton.",
+  "summary": "Put work in handle and give a job the minimal information needed to reload its source. Run handle and return the carton count now.",
+  "questions": [
+    {
+      "prompt": "What is the job entry method in this class?",
+      "answer": "handle",
+      "lesson": "api-jobs",
+      "topic": "Separate a job from its transport",
+      "difficulty": "Easy",
+      "explanation": "The constructor stores inputs.",
+      "format": "choice",
+      "choices": [
+        "handle",
+        "__construct"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-jobs-1"
+    },
+    {
+      "prompt": "Which call runs Pack immediately?",
+      "answer": "dispatchSync",
+      "lesson": "api-jobs",
+      "topic": "Separate a job from its transport",
+      "difficulty": "Easy",
+      "explanation": "Synchronous dispatch waits for handle.",
+      "format": "choice",
+      "choices": [
+        "dispatchSync",
+        "listen"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-jobs-2"
+    },
+    {
+      "prompt": "Which interface marks work for queueing?",
+      "answer": "ShouldQueue",
+      "lesson": "api-jobs",
+      "topic": "Separate a job from its transport",
+      "difficulty": "Easy",
+      "explanation": "The queue system recognizes the marker.",
+      "format": "choice",
+      "choices": [
+        "ShouldQueue",
+        "JsonSerializable"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-jobs-3"
+    },
+    {
+      "prompt": "What consumes pending jobs on an asynchronous connection?",
+      "answer": "Queue worker",
+      "lesson": "api-jobs",
+      "topic": "Separate a job from its transport",
+      "difficulty": "Moderate",
+      "explanation": "A worker pulls and processes jobs.",
+      "format": "choice",
+      "choices": [
+        "Queue worker",
+        "Web browser"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-jobs-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new Pack(0));",
+      "answer": "0",
+      "lesson": "api-jobs",
+      "topic": "Separate a job from its transport",
+      "difficulty": "Moderate",
+      "explanation": "Zero units require no boxes.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new Pack(0));",
+      "id": "api-jobs-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new Pack(19));",
+      "answer": "4",
+      "lesson": "api-jobs",
+      "topic": "Separate a job from its transport",
+      "difficulty": "Moderate",
+      "explanation": "Three cartons are insufficient.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new Pack(19));",
+      "id": "api-jobs-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new Pack(3))+$bus->dispatchSync(new Pack(4));",
+      "answer": "2",
+      "lesson": "api-jobs",
+      "topic": "Separate a job from its transport",
+      "difficulty": "Moderate",
+      "explanation": "Separate destinations cannot share a carton.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->dispatchSync(new Pack(3))+$bus->dispatchSync(new Pack(4));",
+      "id": "api-jobs-7"
+    },
+    {
+      "prompt": "Separate a job from its transport · Which ending gives 3?\n<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);",
+      "answer": "echo $bus->dispatchSync(new Pack(13));",
+      "lesson": "api-jobs",
+      "topic": "Separate a job from its transport",
+      "difficulty": "Hard",
+      "explanation": "Truncation forgets the final partial carton.",
+      "format": "choice",
+      "choices": [
+        "echo $bus->dispatchSync(new Pack(13));",
+        "echo intdiv(13,6);"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-jobs-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->____(new Pack(7));",
+      "answer": "dispatchSync",
+      "lesson": "api-jobs",
+      "topic": "Separate a job from its transport",
+      "difficulty": "Hard",
+      "explanation": "Run handle and return the carton count now.",
+      "format": "text",
+      "id": "api-jobs-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Bus\\Dispatcher;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Pack { public function __construct(public int $units){} public function handle():int { return (int)ceil($this->units/6); } }\n$bus=new Dispatcher($app);\necho $bus->____(new Pack(12));",
+      "answer": "dispatchSync",
+      "lesson": "api-jobs",
+      "topic": "Separate a job from its transport",
+      "difficulty": "Hard",
+      "explanation": "Two exact cartons need no extra box.",
+      "format": "text",
+      "id": "api-jobs-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $bus->dispatchSync(new Pack(7));",
+    "2"
+  ]
+}

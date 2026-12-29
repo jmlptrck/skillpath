@@ -1,0 +1,417 @@
+{
+  "slug": "py-robust-scale",
+  "title": "Compare a robust scale with an extreme range",
+  "topic": "Compare a robust scale with an extreme range",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-standardize",
+  "goal": "Use RobustScaler and interpret a remaining large score.",
+  "intro": "Training invoices are ₱10, ₱20, ₱30, ₱40 and ₱500. A verified wholesale invoice compresses small payments under range normalization.",
+  "discussion": "RobustScaler centers each feature on its training median and divides by the training interquartile range. This preserves separation among ordinary payments better when a few extremes dominate. It leaves unusual records in the data and can still yield very large distances. Investigate a zero IQR when many observations coincide. Never remove an approved invoice just to improve the look of a chart.",
+  "terms": "Robust describes reduced sensitivity to extreme values. The interquartile range spans the central half.",
+  "analogy": "Use the width of the central queue to judge spacing even when one person stands far away.",
+  "syntax": "Apply the stored center and scale. The default quantile_range uses percentile points, unlike Pandas quantile fractions.",
+  "manual": "The median is 30. Q1 = 20 and Q3 = 40. IQR = 20. For payment x, robust value = (x − 30) ÷ 20. Payments map to −1, −0.5, 0, 0.5 and 23.5. Under Min-Max, ₱40 maps to only 30 ÷ 490 ≈ 0.061.",
+  "decision": "Does a robust score of 23.5 mean the invoice disappeared from distance calculations?",
+  "summary": "The wholesale invoice still affects distances. Compare models within suitable business segments and preserve the signed sale. Robust refers to how the scale was estimated.",
+  "tip": "The full range includes the wholesale extreme. Use Q3 minus Q1 for the intended robust scale.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fit",
+    "print",
+    "transform",
+    "tolist",
+    "sum",
+    "round",
+    "median",
+    "RobustScaler",
+    "quantile"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint(after[\"scaled\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the median and quantile transformer.",
+        "Estimate the median and the default 25th to 75th percentile range using training invoices.",
+        "Apply the stored center and scale. The default quantile_range uses percentile points, unlike Pandas quantile fractions.",
+        "Check that the median becomes zero while the last invoice remains large."
+      ],
+      "output": "[-1.0, -0.5, 0.0, 0.5, 23.5]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint(after[\"scaled\"].median(),after[\"scaled\"].quantile(.75)-after[\"scaled\"].quantile(.25))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the median and quantile transformer.",
+        "Estimate the median and the default 25th to 75th percentile range using training invoices.",
+        "Apply the stored center and scale. The default quantile_range uses percentile points, unlike Pandas quantile fractions.",
+        "Verify the transformed median and middle-half width."
+      ],
+      "output": "0.0 1.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Use RobustScaler and interpret a remaining large score.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\n____\nprint(after[\"scaled\"].tolist())",
+      "expected": "Check your result against [-1.0, -0.5, 0.0, 0.5, 23.5]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Robust describes reduced sensitivity to extreme values. The interquartile range spans the central half.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = ____\nprint(after[\"scaled\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint(after[\"scaled\"].tolist())",
+      "result": "[-1.0, -0.5, 0.0, 0.5, 23.5]",
+      "why": "Apply the stored center and scale. The default quantile_range uses percentile points, unlike Pandas quantile fractions.",
+      "alternative": "Verify the transformed median and middle-half width."
+    },
+    "first": {
+      "problem": "Print the original middle-half width.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nprint(____)",
+      "expected": "Check your result against 20.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use interior quartiles for scale.",
+        "Try quantile(). s.quantile(0.25) finds the lower quartile.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nprint(before[\"php\"].____(.75)-before[\"php\"].quantile(.25))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nprint(before[\"php\"].quantile(.75)-before[\"php\"].quantile(.25))",
+      "result": "20.0",
+      "why": "Use interior quartiles for scale.",
+      "alternative": "The median is 30. Q1 = 20 and Q3 = 40. IQR = 20. For payment x, robust value = (x − 30) ÷ 20. Payments map to −1, −0.5, 0, 0.5 and 23.5. Under Min-Max, ₱40 maps to only 30 ÷ 490 ≈ 0.061."
+    },
+    "second": {
+      "problem": "Show the saved center for the invoice feature.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint(____)",
+      "expected": "Check your result against 30.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "RobustScaler stores the fitted median.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint(model.____[0])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint(model.center_[0])",
+      "result": "30.0",
+      "why": "RobustScaler stores the fitted median.",
+      "alternative": "The median is 30. Q1 = 20 and Q3 = 40. IQR = 20. For payment x, robust value = (x − 30) ÷ 20. Payments map to −1, −0.5, 0, 0.5 and 23.5. Under Min-Max, ₱40 maps to only 30 ÷ 490 ≈ 0.061."
+    },
+    "third": {
+      "problem": "Count negative transformed payments.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Two payments fall below the median.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint((after[\"scaled\"]<0).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint((after[\"scaled\"]<0).sum())",
+      "result": "2",
+      "why": "Two payments fall below the median.",
+      "alternative": "The median is 30. Q1 = 20 and Q3 = 40. IQR = 20. For payment x, robust value = (x − 30) ÷ 20. Payments map to −1, −0.5, 0, 0.5 and 23.5. Under Min-Max, ₱40 maps to only 30 ÷ 490 ≈ 0.061."
+    },
+    "challenge": {
+      "problem": "Compute the Min-Max equivalent of the forty-peso invoice to three places.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nprint(____)",
+      "expected": "Check your result against 0.061. Explain what changed and what stayed the same.",
+      "hints": [
+        "The large maximum compresses typical purchases.",
+        "Try round(). Use round(number, ndigits) for a shorter display.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nprint(round((40-10____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nprint(round((40-10)/(500-10),3))",
+      "result": "0.061",
+      "why": "The large maximum compresses typical purchases.",
+      "alternative": "The median is 30. Q1 = 20 and Q3 = 40. IQR = 20. For payment x, robust value = (x − 30) ÷ 20. Payments map to −1, −0.5, 0, 0.5 and 23.5. Under Min-Max, ₱40 maps to only 30 ÷ 490 ≈ 0.061."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Use RobustScaler and interpret a remaining large score.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = (before[\"php\"]-before[\"php\"].median())/(before[\"php\"].max()-before[\"php\"].min())\nprint(after[\"scaled\"].tolist())",
+      "expected": "Observed [-0.04081632653061224, -0.02040816326530612, 0.0, 0.02040816326530612, 0.9591836734693877]. Expected [-1.0, -0.5, 0.0, 0.5, 23.5]. Identify the cause and explain the business risk.",
+      "hints": [
+        "Robust describes reduced sensitivity to extreme values. The interquartile range spans the central half.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\n____\nprint(after[\"scaled\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint(after[\"scaled\"].tolist())",
+      "result": "[-1.0, -0.5, 0.0, 0.5, 23.5]",
+      "why": "The full range includes the wholesale extreme. Use Q3 minus Q1 for the intended robust scale.",
+      "alternative": "Apply the stored center and scale. The default quantile_range uses percentile points, unlike Pandas quantile fractions."
+    },
+    "business": {
+      "problem": "Does a robust score of 23.5 mean the invoice disappeared from distance calculations? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Verify the transformed median and middle-half width.",
+        "Try median(). s.median(skipna=True) gives the middle of observed numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint(after[\"scaled\"].median(),after[\"scaled\"].quantile(.75)-after[\"scaled\"].quantile(.25))",
+      "result": "0.0 1.0",
+      "why": "The wholesale invoice still affects distances. Compare models within suitable business segments and preserve the signed sale. Robust refers to how the scale was estimated.",
+      "alternative": "The median is 30. Q1 = 20 and Q3 = 40. IQR = 20. For payment x, robust value = (x − 30) ÷ 20. Payments map to −1, −0.5, 0, 0.5 and 23.5. Under Min-Max, ₱40 maps to only 30 ÷ 490 ≈ 0.061."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-robust-scale-1",
+      "lesson": "py-robust-scale",
+      "topic": "Compare a robust scale with an extreme range",
+      "prompt": "Which center does RobustScaler normally use?",
+      "answer": "Median",
+      "explanation": "The center is rank based.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Median",
+        "Mean"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-robust-scale-2",
+      "lesson": "py-robust-scale",
+      "topic": "Compare a robust scale with an extreme range",
+      "prompt": "What is the original IQR for these five invoices?",
+      "answer": "20",
+      "explanation": "Forty minus twenty gives twenty.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-robust-scale-3",
+      "lesson": "py-robust-scale",
+      "topic": "Compare a robust scale with an extreme range",
+      "prompt": "Does robust scaling discard the largest sale?",
+      "answer": "No",
+      "explanation": "Every input remains represented.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-robust-scale-4",
+      "lesson": "py-robust-scale",
+      "topic": "Compare a robust scale with an extreme range",
+      "prompt": "Which observations determine the middle-half endpoints here?",
+      "answer": "20 · 40",
+      "explanation": "They are the two quartiles.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "20",
+        "40",
+        "500"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "20",
+        "40"
+      ]
+    },
+    {
+      "id": "py-robust-scale-5",
+      "lesson": "py-robust-scale",
+      "topic": "Compare a robust scale with an extreme range",
+      "prompt": "Which payment transforms to zero?",
+      "answer": "30",
+      "explanation": "It equals the median.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-robust-scale-6",
+      "lesson": "py-robust-scale",
+      "topic": "Compare a robust scale with an extreme range",
+      "prompt": "With median 30 and IQR 20, what is the default RobustScaler value for a payment of 500?",
+      "answer": "23.5",
+      "explanation": "Compute (500 − 30) ÷ 20 = 23.5. Robust scaling reduces the influence of extreme training values on the scale but leaves unusual observations visible.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-robust-scale-7",
+      "lesson": "py-robust-scale",
+      "topic": "Compare a robust scale with an extreme range",
+      "prompt": "Why can a large score survive robust scaling?",
+      "answer": "It changes the ruler without clipping inputs",
+      "explanation": "The transform has no fixed bounds.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "It changes the ruler without clipping inputs",
+        "It deletes all unusual values"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-robust-scale-8",
+      "lesson": "py-robust-scale",
+      "topic": "Compare a robust scale with an extreme range",
+      "prompt": "Which option changes the two percentiles?",
+      "answer": "quantile_range",
+      "explanation": "The default uses 25 and 75.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-robust-scale-trace-first",
+      "lesson": "py-robust-scale",
+      "topic": "Compare a robust scale with an extreme range",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nprint(before[\"php\"].quantile(.75)-before[\"php\"].quantile(.25))",
+      "answer": "20.0",
+      "explanation": "Use interior quartiles for scale.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nprint(before[\"php\"].quantile(.75)-before[\"php\"].quantile(.25))"
+    },
+    {
+      "id": "py-robust-scale-trace-third",
+      "lesson": "py-robust-scale",
+      "topic": "Compare a robust scale with an extreme range",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint((after[\"scaled\"]<0).sum())",
+      "answer": "2",
+      "explanation": "Two payments fall below the median.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"php\":[10,20,30,40,500]})\nafter = before.copy()\nfrom sklearn.preprocessing import RobustScaler\nmodel = RobustScaler().fit(before[[\"php\"]])\nafter[\"scaled\"] = model.transform(before[[\"php\"]])[:,0]\nprint((after[\"scaled\"]<0).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "php"
+      ],
+      "types": [
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "20"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "30"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "40"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "500"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "php",
+        "scaled"
+      ],
+      "types": [
+        "int64",
+        "float64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10.0",
+            "-1.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "20.0",
+            "-0.5"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "30.0",
+            "0.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "40.0",
+            "0.5"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "500.0",
+            "23.5"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

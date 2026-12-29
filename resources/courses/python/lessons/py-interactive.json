@@ -1,0 +1,433 @@
+{
+  "slug": "py-interactive",
+  "title": "Publish an interactive weekly brief",
+  "topic": "Publish an interactive weekly brief",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-chart-dashboard",
+  "goal": "Use Plotly to compare two branches and check an offline export.",
+  "intro": "A field manager needs an interactive report that travels to stores with intermittent connectivity. There are two complete sales weeks per branch. The numbers are Philippine pesos and the source is synthetic.",
+  "discussion": "Plotly Express draws a separate trace for each branch using color. Follow the legend to match a name to a trace and point labels to read values. Click a legend item to hide it and click again to restore it. Compare against the table when using a keyboard or printed copy. A hidden series changes the visible evidence. Reset the view before sharing conclusions.",
+  "terms": "A trace is one series of plotted values. A hover label appears over a point. A standalone HTML file contains its own plotting library when embedded.",
+  "analogy": "A map with removable transparent overlays lets you focus on one route and then compare both.",
+  "syntax": "Use diff within each branch after checking week order and continuity. It subtracts the previous row in each group. Each first week has no comparison and stays missing.",
+  "manual": "Cebu changes by 160 − 100 = ₱60. Manila changes by 120 − 150 = −₱30. Combined sales move from ₱250 to ₱280, a gain of ₱30 or 12%.",
+  "decision": "Does the overall improvement justify a uniform expansion?",
+  "summary": "Combined sales grew 12% while Manila fell 20%. Inspect stock availability and opening hours in Manila. Two weeks are too short to establish a trend.",
+  "tip": "Ungrouped differences compare Manila's first week to Cebu's second week. Partition by branch before comparing time periods.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "diff",
+    "print",
+    "tolist",
+    "sum",
+    "round",
+    "to_dict",
+    "groupby",
+    "loc",
+    "line",
+    "update_traces",
+    "update_layout",
+    "update_xaxes",
+    "write_html"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint(after[\"change\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Use diff within each branch after checking week order and continuity. It subtracts the previous row in each group. Each first week has no comparison and stays missing.",
+        "Check the two changes against the slopes in the chart. Missing comparisons appear as nan."
+      ],
+      "output": "[nan, 60.0, nan, -30.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nprint(before.groupby(\"week\")[\"php\"].sum().to_dict())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Calculate totals across branches regardless of which traces are visible."
+      ],
+      "output": "{1: 250, 2: 280}"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Use Plotly to compare two branches and check an offline export.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\n____\nprint(after[\"change\"].tolist())",
+      "expected": "Check your result against [nan, 60.0, nan, -30.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A trace is one series of plotted values. A hover label appears over a point. A standalone HTML file contains its own plotting library when embedded.",
+        "Try diff(). series.diff(periods=1) subtracts the preceding value from each current value and leaves the first comparison missing.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = ____\nprint(after[\"change\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint(after[\"change\"].tolist())",
+      "result": "[nan, 60.0, nan, -30.0]",
+      "why": "Use diff within each branch after checking week order and continuity. It subtracts the previous row in each group. Each first week has no comparison and stays missing.",
+      "alternative": "Calculate totals across branches regardless of which traces are visible."
+    },
+    "first": {
+      "problem": "Calculate the second-week sales sum.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nprint(____)",
+      "expected": "Check your result against 280. Explain what changed and what stayed the same.",
+      "hints": [
+        "Include both legend entries.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nprint(before.____[before[\"week\"]==2,\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nprint(before.loc[before[\"week\"]==2,\"php\"].sum())",
+      "result": "280",
+      "why": "Include both legend entries.",
+      "alternative": "Cebu changes by 160 − 100 = ₱60. Manila changes by 120 − 150 = −₱30. Combined sales move from ₱250 to ₱280, a gain of ₱30 or 12%."
+    },
+    "second": {
+      "problem": "Print the two valid branch changes.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint(____)",
+      "expected": "Check your result against [60.0, -30.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Only the second observation has a previous week in each branch.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint(after.____[after[\"week\"]==2,\"change\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint(after.loc[after[\"week\"]==2,\"change\"].tolist())",
+      "result": "[60.0, -30.0]",
+      "why": "Only the second observation has a previous week in each branch.",
+      "alternative": "Cebu changes by 160 − 100 = ₱60. Manila changes by 120 − 150 = −₱30. Combined sales move from ₱250 to ₱280, a gain of ₱30 or 12%."
+    },
+    "third": {
+      "problem": "Count how many valid changes were declines.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint(____)",
+      "expected": "Check your result against 1. Explain what changed and what stayed the same.",
+      "hints": [
+        "Look for negative changes.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint((after[\"change\"]<0).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint((after[\"change\"]<0).sum())",
+      "result": "1",
+      "why": "Look for negative changes.",
+      "alternative": "Cebu changes by 160 − 100 = ₱60. Manila changes by 120 − 150 = −₱30. Combined sales move from ₱250 to ₱280, a gain of ₱30 or 12%."
+    },
+    "challenge": {
+      "problem": "Calculate the percentage growth of the combined total using week one as the denominator. Round to two decimals.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint(____)",
+      "expected": "Check your result against 12.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Sum the peso changes before dividing by the initial total.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint(round(100*after[\"change\"].____()/before.loc[before[\"week\"]==1,\"php\"].sum(),2))"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint(round(100*after[\"change\"].sum()/before.loc[before[\"week\"]==1,\"php\"].sum(),2))",
+      "result": "12.0",
+      "why": "Sum the peso changes before dividing by the initial total.",
+      "alternative": "Cebu changes by 160 − 100 = ₱60. Manila changes by 120 − 150 = −₱30. Combined sales move from ₱250 to ₱280, a gain of ₱30 or 12%."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Use Plotly to compare two branches and check an offline export.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before[\"php\"].diff()\nprint(after[\"change\"].tolist())",
+      "expected": "Observed [nan, 60.0, -10.0, -30.0]. Expected [nan, 60.0, nan, -30.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A trace is one series of plotted values. A hover label appears over a point. A standalone HTML file contains its own plotting library when embedded.",
+        "Try diff(). series.diff(periods=1) subtracts the preceding value from each current value and leaves the first comparison missing.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\n____\nprint(after[\"change\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint(after[\"change\"].tolist())",
+      "result": "[nan, 60.0, nan, -30.0]",
+      "why": "Ungrouped differences compare Manila's first week to Cebu's second week. Partition by branch before comparing time periods.",
+      "alternative": "Use diff within each branch after checking week order and continuity. It subtracts the previous row in each group. Each first week has no comparison and stays missing."
+    },
+    "business": {
+      "problem": "Does the overall improvement justify a uniform expansion? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Calculate totals across branches regardless of which traces are visible.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nprint(before.groupby(\"week\")[\"php\"].sum().to_dict())",
+      "result": "{1: 250, 2: 280}",
+      "why": "Combined sales grew 12% while Manila fell 20%. Inspect stock availability and opening hours in Manila. Two weeks are too short to establish a trend.",
+      "alternative": "Cebu changes by 160 − 100 = ₱60. Manila changes by 120 − 150 = −₱30. Combined sales move from ₱250 to ₱280, a gain of ₱30 or 12%."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-interactive-1",
+      "lesson": "py-interactive",
+      "topic": "Publish an interactive weekly brief",
+      "prompt": "Which branch rises between the weeks?",
+      "answer": "Cebu",
+      "explanation": "Its labels rise from 100 to 160.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-interactive-2",
+      "lesson": "py-interactive",
+      "topic": "Publish an interactive weekly brief",
+      "prompt": "What does clicking a legend item toggle?",
+      "answer": "Trace visibility",
+      "explanation": "The interaction changes the view.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Trace visibility",
+        "Saved source values"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-interactive-3",
+      "lesson": "py-interactive",
+      "topic": "Publish an interactive weekly brief",
+      "prompt": "What is missing in each first-week change cell?",
+      "answer": "A previous week",
+      "explanation": "Differences require two observations.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "A previous week",
+        "Branch name"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-interactive-4",
+      "lesson": "py-interactive",
+      "topic": "Publish an interactive weekly brief",
+      "prompt": "What helps people read a chart without hover?",
+      "answer": "Visible values · Equivalent data table",
+      "explanation": "Keep the evidence available across input methods.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Visible values",
+        "Equivalent data table",
+        "Hover-only tips"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Visible values",
+        "Equivalent data table"
+      ]
+    },
+    {
+      "id": "py-interactive-5",
+      "lesson": "py-interactive",
+      "topic": "Publish an interactive weekly brief",
+      "prompt": "What does dtick=1 specify on this numeric axis?",
+      "answer": "One week between ticks",
+      "explanation": "It changes tick spacing.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "One week between ticks",
+        "One trace per plot"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-interactive-6",
+      "lesson": "py-interactive",
+      "topic": "Publish an interactive weekly brief",
+      "prompt": "When you hide a branch using the Plotly legend, is that branch removed from the separate downloaded CSV?",
+      "answer": "No",
+      "explanation": "The legend changes the current display only. It never rewrites the source download.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-interactive-7",
+      "lesson": "py-interactive",
+      "topic": "Publish an interactive weekly brief",
+      "prompt": "Which method writes the interactive HTML file?",
+      "answer": "write_html",
+      "explanation": "It serializes the figure and the chosen JavaScript resources.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-interactive-8",
+      "lesson": "py-interactive",
+      "topic": "Publish an interactive weekly brief",
+      "prompt": "Which branch leads in the first week?",
+      "answer": "Manila",
+      "explanation": "It has 150 versus 100.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-interactive-trace-first",
+      "lesson": "py-interactive",
+      "topic": "Publish an interactive weekly brief",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nprint(before.loc[before[\"week\"]==2,\"php\"].sum())",
+      "answer": "280",
+      "explanation": "Include both legend entries.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nprint(before.loc[before[\"week\"]==2,\"php\"].sum())"
+    },
+    {
+      "id": "py-interactive-trace-third",
+      "lesson": "py-interactive",
+      "topic": "Publish an interactive weekly brief",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint((after[\"change\"]<0).sum())",
+      "answer": "1",
+      "explanation": "Look for negative changes.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"Cebu\",\"Cebu\",\"Manila\",\"Manila\"],\"week\":[1,2,1,2],\"php\":[100,160,150,120]})\nafter = before.copy()\nafter[\"change\"] = before.groupby(\"branch\")[\"php\"].diff()\nprint((after[\"change\"]<0).sum())"
+    }
+  ],
+  "chart": {
+    "type": "plotly",
+    "caption": "Cebu rises from ₱100 to ₱160 while Manila falls from ₱150 to ₱120. Hover over a point or toggle a branch in the legend. The table and labels give equivalent amounts.",
+    "code": "import plotly.express as px\nfig=px.line(before,x=\"week\",y=\"php\",color=\"branch\",markers=True,text=\"php\",labels={\"week\":\"Week\",\"php\":\"Sales (PHP)\",\"branch\":\"Branch\"},title=\"Weekly sales by branch\")\nfig.update_traces(textposition=\"top center\")\nfig.update_layout(template=\"plotly_white\",legend={\"orientation\":\"h\"},margin={\"l\":40,\"r\":15,\"t\":65,\"b\":45},title_font_size=15)\nfig.update_xaxes(dtick=1)\nfig.write_html(\"figure.html\", include_plotlyjs=True, div_id=\"sales-chart\")",
+    "lines": [
+      "Load Plotly Express for interactive charts from tabular data.",
+      "Map week to position, amount to height and branch to separate lines. Keep rows ordered within each branch. Markers and text make the observations visible without hovering.",
+      "Move printed values above points to reduce overlap. Hover text remains available.",
+      "Choose a readable background, horizontal legend and narrow margins for small screens.",
+      "Use integer week labels to avoid suggesting fractional reporting dates.",
+      "Embed the chart and its JavaScript in an offline file in a fresh practice folder. Use a new filename for each export. Open the HTML locally to interact with it."
+    ]
+  },
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "branch",
+        "week",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Cebu",
+            "1",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Cebu",
+            "2",
+            "160"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "Manila",
+            "1",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "Manila",
+            "2",
+            "120"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "branch",
+        "week",
+        "php",
+        "change"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "Cebu",
+            "1",
+            "100",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Cebu",
+            "2",
+            "160",
+            "60.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "Manila",
+            "1",
+            "150",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "Manila",
+            "2",
+            "120",
+            "-30.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}

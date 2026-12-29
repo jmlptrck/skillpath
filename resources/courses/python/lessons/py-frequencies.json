@@ -1,0 +1,409 @@
+{
+  "slug": "py-frequencies",
+  "title": "Count categories without hiding blanks",
+  "topic": "Count categories without hiding blanks",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-schema",
+  "goal": "Contrast unique labels, cardinality and frequency tables.",
+  "intro": "A store expects App and Web as order channels. Its export also contains app and a missing code. Finance wants the recorded channel mix before any correction.",
+  "discussion": "unique lists observed labels in encounter order. nunique counts distinct labels and normally excludes missing entries. value_counts counts observations by value, usually sorting the most frequent first. Include missing values explicitly for quality work. Compare raw spellings before deciding to combine them. A list of categories alone does not reveal whether an unexpected label occurred once or thousands of times.",
+  "analogy": "A menu lists available dishes. A tally sheet records how often each was ordered.",
+  "terms": "Cardinality is a distinct count. Frequency is an occurrence count. Relative frequency divides occurrences by the included total.",
+  "syntax": "s.unique() returns the distinct entries. s.nunique(dropna=False) counts missing as a category here. s.value_counts(dropna=False) retains blank markers in the tally. normalize=True produces proportions.",
+  "dataframe": true,
+  "manual": "App appears twice, Web once, app once and one entry is missing. The five observations have three nonmissing spellings and one missing category. App as recorded is 2/5 of the full export or 2/4 of known entries.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "value_counts",
+    "rename_axis",
+    "reset_index",
+    "sum",
+    "len",
+    "pd.Series",
+    "nunique",
+    "unique",
+    "tolist",
+    "loc",
+    "iloc"
+  ],
+  "decision": "Can App and app be combined before publishing market share?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"App\",\"Web\",\"App\",\"app\",None]})\ncounts = before[\"channel\"].value_counts(dropna=False)\nafter = counts.rename_axis(\"channel\").reset_index(name=\"orders\")\nprint(after[\"orders\"].sum(), len(after))",
+      "output": "5 4",
+      "lines": [
+        "Load Pandas.",
+        "Keep original case variants and the absent value.",
+        "Count all observed groups including missing.",
+        "Give the group labels a name and turn them into a report column.",
+        "Reconcile rows represented and groups displayed."
+      ]
+    },
+    {
+      "code": "import pandas as pd\ns = pd.Series([\"App\",\"Web\",\"App\",\"app\",None])\nprint(s.unique().tolist())\nprint(s.nunique(), s.nunique(dropna=False))",
+      "output": "['App', 'Web', 'app', None]\n3 4",
+      "lines": [
+        "Import Pandas.",
+        "Create a channel Series in arrival order.",
+        "Inspect the actual labels including the blank.",
+        "Contrast distinct counts with two missing-value policies."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which method returns distinct labels in encounter order?",
+      "id": "py-frequencies-1",
+      "answer": "unique",
+      "explanation": "It preserves first appearance.",
+      "topic": "Count categories without hiding blanks",
+      "lesson": "py-frequencies",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Which method gives a distinct count directly?",
+      "id": "py-frequencies-2",
+      "answer": "nunique",
+      "explanation": "The result is a number.",
+      "topic": "Count categories without hiding blanks",
+      "lesson": "py-frequencies",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "Default value_counts always includes missing markers.",
+      "id": "py-frequencies-3",
+      "answer": "False",
+      "explanation": "Use dropna=False for an inclusive audit.",
+      "topic": "Count categories without hiding blanks",
+      "lesson": "py-frequencies",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which settings show relative frequencies including missing?",
+      "id": "py-frequencies-4",
+      "answer": "normalize=True · dropna=False",
+      "explanation": "Normalization changes units and dropna changes eligibility.",
+      "topic": "Count categories without hiding blanks",
+      "lesson": "py-frequencies",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "normalize=True",
+        "dropna=False",
+        "ascending=True alone"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "normalize=True",
+        "dropna=False"
+      ]
+    },
+    {
+      "prompt": "What is the cardinality of A, A, C, C and B?",
+      "id": "py-frequencies-5",
+      "answer": "3",
+      "explanation": "There are three distinct letters.",
+      "topic": "Count categories without hiding blanks",
+      "lesson": "py-frequencies",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Which table shows how often a misspelling occurs?",
+      "id": "py-frequencies-6",
+      "answer": "Frequency table",
+      "explanation": "A tally includes occurrence counts.",
+      "topic": "Count categories without hiding blanks",
+      "lesson": "py-frequencies",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Frequency table",
+        "Only distinct labels"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Does case matter in string comparison by default?",
+      "id": "py-frequencies-7",
+      "answer": "Yes",
+      "explanation": "App and app are different text.",
+      "topic": "Count categories without hiding blanks",
+      "lesson": "py-frequencies",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What should a single-column value_counts(dropna=False) sum to before normalization?",
+      "id": "py-frequencies-8",
+      "answer": "Input rows",
+      "explanation": "Every row contributes to exactly one category, including a category for missing values.",
+      "topic": "Count categories without hiding blanks",
+      "lesson": "py-frequencies",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Input rows",
+        "Distinct categories"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which is a risk of ignoring blank channel entries?",
+      "id": "py-frequencies-9",
+      "answer": "Inflating known-channel shares",
+      "explanation": "The denominator shrinks.",
+      "topic": "Count categories without hiding blanks",
+      "lesson": "py-frequencies",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Inflating known-channel shares",
+        "Increasing the row count"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-frequencies-trace-first",
+      "lesson": "py-frequencies",
+      "topic": "Count categories without hiding blanks",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(pd.Series([\"Cebu\",\"Cebu\",\"Pasig\",None]).nunique())",
+      "source": "import pandas as pd\nprint(pd.Series([\"Cebu\",\"Cebu\",\"Pasig\",None]).nunique())",
+      "answer": "2",
+      "explanation": "Repeats count once and missing is omitted."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Contrast unique labels, cardinality and frequency tables.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"App\",\"Web\",\"App\",\"app\",None]})\ncounts = before[\"channel\"].value_counts(dropna=False)\nafter = counts.rename_axis(\"channel\").reset_index(name=\"orders\")\nprint(____)",
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"App\",\"Web\",\"App\",\"app\",None]})\ncounts = before[\"channel\"].value_counts(dropna=False)\nafter = counts.rename_axis(\"channel\").reset_index(name=\"orders\")\nprint(after[\"orders\"].sum(), len(after))",
+      "result": "5 4",
+      "why": "Reconcile rows represented and groups displayed.",
+      "expected": "Compare with 5 4. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. s.unique() returns the distinct entries. s.nunique(dropna=False) counts missing as a category here. s.value_counts(dropna=False) retains blank markers in the tally. normalize=True produces proportions.",
+      "hints": [
+        "Cardinality is a distinct count. Frequency is an occurrence count. Relative frequency divides occurrences by the included total.",
+        "Use value_counts() and check the inputs against the formula.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"channel\":[\"App\",\"Web\",\"App\",\"app\",None]})\ncounts = before[\"channel\"].____(dropna=False)\nafter = counts.rename_axis(\"channel\").reset_index(name=\"orders\")\nprint(after[\"orders\"].sum(), len(after))"
+      ]
+    },
+    "first": {
+      "problem": "Count distinct known cities in Cebu, Cebu, Pasig and missing.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([\"Cebu\",\"Cebu\",\"Pasig\",None]).nunique())",
+      "result": "2",
+      "why": "Repeats count once and missing is omitted.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. s.unique() returns the distinct entries. s.nunique(dropna=False) counts missing as a category here. s.value_counts(dropna=False) retains blank markers in the tally. normalize=True produces proportions.",
+      "hints": [
+        "Repeats count once and missing is omitted.",
+        "Use nunique() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([\"Cebu\",\"Cebu\",\"Pasig\",None]).____())"
+      ]
+    },
+    "second": {
+      "problem": "Print the frequency of Tea among Tea, Rice and Tea.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([\"Tea\",\"Rice\",\"Tea\"]).value_counts().loc[\"Tea\"])",
+      "result": "2",
+      "why": "Read the count at the Tea label.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. s.unique() returns the distinct entries. s.nunique(dropna=False) counts missing as a category here. s.value_counts(dropna=False) retains blank markers in the tally. normalize=True produces proportions.",
+      "hints": [
+        "Read the count at the Tea label.",
+        "Use value_counts() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([\"Tea\",\"Rice\",\"Tea\"]).____().loc[\"Tea\"])"
+      ]
+    },
+    "third": {
+      "problem": "Show the encounter order of unique labels B, A and B.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([\"B\",\"A\",\"B\"]).unique().tolist())",
+      "result": "['B', 'A']",
+      "why": "The distinct list keeps first appearance.",
+      "expected": "Compare with ['B', 'A']. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. s.unique() returns the distinct entries. s.nunique(dropna=False) counts missing as a category here. s.value_counts(dropna=False) retains blank markers in the tally. normalize=True produces proportions.",
+      "hints": [
+        "The distinct list keeps first appearance.",
+        "Use unique() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([\"B\",\"A\",\"B\"]).____().tolist())"
+      ]
+    },
+    "challenge": {
+      "problem": "Compute App’s share of all four records App, App, Web and missing as a fraction.",
+      "starter": "",
+      "solution": "import pandas as pd\ns=pd.Series([\"App\",\"App\",\"Web\",None])\nprint(s.value_counts(normalize=True,dropna=False).loc[\"App\"])",
+      "result": "0.5",
+      "why": "The base includes the unresolved record.",
+      "expected": "Compare with 0.5. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. s.unique() returns the distinct entries. s.nunique(dropna=False) counts missing as a category here. s.value_counts(dropna=False) retains blank markers in the tally. normalize=True produces proportions.",
+      "hints": [
+        "The base includes the unresolved record.",
+        "Use value_counts() and check the inputs against the formula.",
+        "import pandas as pd\ns=pd.Series([\"App\",\"App\",\"Web\",None])\nprint(s.____(normalize=True,dropna=False).loc[\"App\"])"
+      ]
+    },
+    "debug": {
+      "problem": "Count all group labels including an unknown among Web, App and missing. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nprint(pd.Series([\"Web\",\"App\",None]).nunique())",
+      "solution": "import pandas as pd\nprint(pd.Series([\"Web\",\"App\",None]).nunique(dropna=False))",
+      "result": "3",
+      "why": "The default omits missing labels.",
+      "expected": "Observed 2. Expected 3. Explain the difference.",
+      "alternative": "Check one source row by hand. s.unique() returns the distinct entries. s.nunique(dropna=False) counts missing as a category here. s.value_counts(dropna=False) retains blank markers in the tally. normalize=True produces proportions.",
+      "hints": [
+        "s.unique() returns the distinct entries. s.nunique(dropna=False) counts missing as a category here. s.value_counts(dropna=False) retains blank markers in the tally. normalize=True produces proportions.",
+        "Use nunique() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([\"Web\",\"App\",None]).____(dropna=False))"
+      ]
+    },
+    "business": {
+      "problem": "Can App and app be combined before publishing market share? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\ns = pd.Series([\"App\",\"Web\",\"App\",\"app\",None])\nprint(s.unique().tolist())\nprint(s.nunique(), s.nunique(dropna=False))",
+      "result": "['App', 'Web', 'app', None]\n3 4",
+      "why": "Confirm both labels with the channel owner. Keep an explicit unknown group and document the denominator used for the share.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. s.unique() returns the distinct entries. s.nunique(dropna=False) counts missing as a category here. s.value_counts(dropna=False) retains blank markers in the tally. normalize=True produces proportions.",
+      "hints": [
+        "Cardinality is a distinct count. Frequency is an occurrence count. Relative frequency divides occurrences by the included total.",
+        "Use unique() and check the inputs against the formula.",
+        "import pandas as pd\ns = pd.Series([\"App\",\"Web\",\"App\",\"app\",None])\nprint(s.____().tolist())\nprint(s.nunique(), s.nunique(dropna=False))"
+      ]
+    }
+  },
+  "summary": "Confirm both labels with the channel owner. Keep an explicit unknown group and document the denominator used for the share.",
+  "tip": "The default omits missing labels.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "channel"
+      ],
+      "types": [
+        "object"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "App"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Web"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "App"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "app"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "channel",
+        "orders"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "App",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "Web",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "app",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "",
+            "1"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

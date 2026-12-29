@@ -3,7 +3,7 @@
     <summary>{{ $label }}{{ $work?->verified ? ' · Self-checked' : ($work ? ' · Draft' : '') }}</summary>
     <p>{{ $task['problem'] }}</p>
     @if ($task['starter']) <pre class="my-3"><code class="language-{{ $language }}">{{ $task['starter'] }}</code></pre> @endif
-    <p class="my-3 text-sm"><strong>Acceptance check:</strong> {{ $task['expected'] }}</p>
+    <p class="my-3 whitespace-pre-wrap text-sm"><strong>Acceptance check:</strong> {{ $task['expected'] }}</p>
     <form class="grid gap-3" method="POST" action="{{ route('lessons.exercise', ['lesson' => $lesson->slug, 'task' => $key]) }}">
         @csrf
         @method('PUT')
@@ -23,7 +23,7 @@
     </form>
     <ol class="mt-3 list-decimal space-y-2 pl-6 text-sm">
         @foreach ($task['hints'] as $hint)
-            <li x-cloak x-show="step >= {{ $loop->iteration }}">{{ $hint }}</li>
+            <li class="whitespace-pre-wrap" x-cloak x-show="step >= {{ $loop->iteration }}">{{ $hint }}</li>
         @endforeach
     </ol>
     <p class="muted text-sm" x-cloak x-show="step === 3 && !tried">Write your attempt before revealing the solution.</p>

@@ -1,0 +1,396 @@
+{
+  "slug": "py-ordering",
+  "title": "Sort by business priority and reset indexes safely",
+  "topic": "Sort by business priority and reset indexes safely",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-filtering",
+  "goal": "Order a review queue, resolve ties and preserve source identity.",
+  "intro": "A service supervisor wants the longest waits first. Two tickets have waited 18 minutes and should be reviewed in ascending ticket order. One wait has not been measured.",
+  "discussion": "Sorting reorganizes complete records. State the primary field, direction, tie-breaker and missing-value position. A sorted DataFrame keeps original index labels by default. reset_index can convert those labels into a column before giving the result fresh positions. An employee should still be able to trace a report line to the source. Put missing times in a separate follow-up queue if a last-place sort might hide them.",
+  "analogy": "Rearranging folders by urgency should never erase the ticket number printed on each folder.",
+  "terms": "A primary key identifies a record. A sort key controls order. A secondary key resolves equal primary values.",
+  "syntax": "df.sort_values(by=[\"wait\",\"ticket\"], ascending=[False,True], na_position=\"last\") sorts waits downward then codes upward. reset_index(drop=True) discards old index labels only.",
+  "dataframe": true,
+  "manual": "Input rows B=18, C=9, A=18 and D unknown. The priority list is A, B, C, D under the given policy. The first row still belongs to original index 2.",
+  "functions": [
+    "print",
+    "pd.DataFrame",
+    "sort_values",
+    "tolist",
+    "pd.Series",
+    "reset_index",
+    "loc",
+    "iloc"
+  ],
+  "decision": "May the supervisor interpret D as the fastest ticket?",
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"B\",\"C\",\"A\",\"D\"],\"wait\":[18,9,18,None]})\nafter = before.sort_values([\"wait\",\"ticket\"],ascending=[False,True],na_position=\"last\")\nprint(after[\"ticket\"].tolist(), after.index.tolist())",
+      "output": "['A', 'B', 'C', 'D'] [2, 0, 1, 3]",
+      "lines": [
+        "Import Pandas.",
+        "Model a tie and an unknown duration.",
+        "Sort by longest wait, then alphabetical code, putting missing last.",
+        "Compare queue order and retained source indexes."
+      ]
+    },
+    {
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"ticket\":[\"A\",\"B\"]},index=[12,5])\nqueue = df.reset_index(names=\"source_row\")\nprint(queue.index.tolist(), queue[\"source_row\"].tolist())",
+      "output": "[0, 1] [12, 5]",
+      "lines": [
+        "Load the library.",
+        "Use two original row labels.",
+        "Keep those labels under an explicit column name.",
+        "Check both new positions and source references."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which sort_values parameter would you set to False to sort from highest to lowest?",
+      "id": "py-ordering-1",
+      "answer": "ascending",
+      "explanation": "ascending controls the direction. na_position only determines where missing values are placed.",
+      "topic": "Sort by business priority and reset indexes safely",
+      "lesson": "py-ordering",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "ascending",
+        "na_position"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What happens to source labels after ordinary sorting?",
+      "id": "py-ordering-2",
+      "answer": "They travel with their rows",
+      "explanation": "The index remains attached.",
+      "topic": "Sort by business priority and reset indexes safely",
+      "lesson": "py-ordering",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "They travel with their rows",
+        "They are always discarded"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Unknown duration means a zero-minute wait.",
+      "id": "py-ordering-3",
+      "answer": "False",
+      "explanation": "Absence gives no time measurement.",
+      "topic": "Sort by business priority and reset indexes safely",
+      "lesson": "py-ordering",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "The desk serves the longest wait first, breaking ties by the lower ticket number. Which fields belong in the sort?",
+      "id": "py-ordering-4",
+      "answer": "Wait time · Ticket ID",
+      "explanation": "Sort wait time descending and ticket ID ascending. Sorting by wait alone leaves ties unresolved.",
+      "topic": "Sort by business priority and reset indexes safely",
+      "lesson": "py-ordering",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Wait time",
+        "Ticket ID",
+        "Clerk initials"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Wait time",
+        "Ticket ID"
+      ]
+    },
+    {
+      "prompt": "Which method can turn old indexes into a column?",
+      "id": "py-ordering-5",
+      "answer": "reset_index",
+      "explanation": "The default retains them.",
+      "topic": "Sort by business priority and reset indexes safely",
+      "lesson": "py-ordering",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "What does drop=True remove during index reset?",
+      "id": "py-ordering-6",
+      "answer": "Old index labels",
+      "explanation": "Regular columns are retained.",
+      "topic": "Sort by business priority and reset indexes safely",
+      "lesson": "py-ordering",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Old index labels",
+        "All fields"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Which argument puts missing values first?",
+      "id": "py-ordering-7",
+      "answer": "na_position",
+      "explanation": "It determines placement of absent entries.",
+      "topic": "Sort by business priority and reset indexes safely",
+      "lesson": "py-ordering",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "prompt": "Which accessor selects the first sorted row by position?",
+      "id": "py-ordering-8",
+      "answer": "iloc",
+      "explanation": "Order and labels can now differ.",
+      "topic": "Sort by business priority and reset indexes safely",
+      "lesson": "py-ordering",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "iloc",
+        "loc with label zero always"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "A waiting-time tie has no explicit secondary rule. What may vary?",
+      "id": "py-ordering-9",
+      "answer": "Order among equal waits",
+      "explanation": "A stable tie-break criterion establishes ordering.",
+      "topic": "Sort by business priority and reset indexes safely",
+      "lesson": "py-ordering",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Order among equal waits",
+        "Measured wait values"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-ordering-trace-first",
+      "lesson": "py-ordering",
+      "topic": "Sort by business priority and reset indexes safely",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport pandas as pd\nprint(pd.Series([30,70,20]).sort_values(ascending=False).tolist())",
+      "source": "import pandas as pd\nprint(pd.Series([30,70,20]).sort_values(ascending=False).tolist())",
+      "answer": "[70, 30, 20]",
+      "explanation": "Descending order starts at the largest."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Order a review queue, resolve ties and preserve source identity.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"B\",\"C\",\"A\",\"D\"],\"wait\":[18,9,18,None]})\nafter = before.sort_values([\"wait\",\"ticket\"],ascending=[False,True],na_position=\"last\")\nprint(____)",
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"B\",\"C\",\"A\",\"D\"],\"wait\":[18,9,18,None]})\nafter = before.sort_values([\"wait\",\"ticket\"],ascending=[False,True],na_position=\"last\")\nprint(after[\"ticket\"].tolist(), after.index.tolist())",
+      "result": "['A', 'B', 'C', 'D'] [2, 0, 1, 3]",
+      "why": "Compare queue order and retained source indexes.",
+      "expected": "Compare with ['A', 'B', 'C', 'D'] [2, 0, 1, 3]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.sort_values(by=[\"wait\",\"ticket\"], ascending=[False,True], na_position=\"last\") sorts waits downward then codes upward. reset_index(drop=True) discards old index labels only.",
+      "hints": [
+        "A primary key identifies a record. A sort key controls order. A secondary key resolves equal primary values.",
+        "Use sort_values() and check the inputs against the formula.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"ticket\":[\"B\",\"C\",\"A\",\"D\"],\"wait\":[18,9,18,None]})\nafter = before.____([\"wait\",\"ticket\"],ascending=[False,True],na_position=\"last\")\nprint(after[\"ticket\"].tolist(), after.index.tolist())"
+      ]
+    },
+    "first": {
+      "problem": "Sort amounts 30, 70, 20 from high to low.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([30,70,20]).sort_values(ascending=False).tolist())",
+      "result": "[70, 30, 20]",
+      "why": "Descending order starts at the largest.",
+      "expected": "Compare with [70, 30, 20]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.sort_values(by=[\"wait\",\"ticket\"], ascending=[False,True], na_position=\"last\") sorts waits downward then codes upward. reset_index(drop=True) discards old index labels only.",
+      "hints": [
+        "Descending order starts at the largest.",
+        "Use sort_values() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([30,70,20]).____(ascending=False).tolist())"
+      ]
+    },
+    "second": {
+      "problem": "Reset labels 11 and 13 while keeping a separate ticket field. Display the new labels.",
+      "starter": "",
+      "solution": "import pandas as pd\ndf=pd.DataFrame({\"ticket\":[\"P\",\"Q\"]},index=[11,13])\nprint(df.reset_index(drop=True).index.tolist())",
+      "result": "[0, 1]",
+      "why": "Dropping the old labels is safe only if they are unnecessary.",
+      "expected": "Compare with [0, 1]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.sort_values(by=[\"wait\",\"ticket\"], ascending=[False,True], na_position=\"last\") sorts waits downward then codes upward. reset_index(drop=True) discards old index labels only.",
+      "hints": [
+        "Dropping the old labels is safe only if they are unnecessary.",
+        "Use reset_index() and check the inputs against the formula.",
+        "import pandas as pd\ndf=pd.DataFrame({\"ticket\":[\"P\",\"Q\"]},index=[11,13])\nprint(df.____(drop=True).index.tolist())"
+      ]
+    },
+    "third": {
+      "problem": "Place unknown wait times first in a two-entry Series of 3 and missing. Print source indexes.",
+      "starter": "",
+      "solution": "import pandas as pd\nprint(pd.Series([3,None]).sort_values(na_position=\"first\").index.tolist())",
+      "result": "[1, 0]",
+      "why": "Missing position is an explicit sorting option.",
+      "expected": "Compare with [1, 0]. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.sort_values(by=[\"wait\",\"ticket\"], ascending=[False,True], na_position=\"last\") sorts waits downward then codes upward. reset_index(drop=True) discards old index labels only.",
+      "hints": [
+        "Missing position is an explicit sorting option.",
+        "Use sort_values() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([3,None]).____(na_position=\"first\").index.tolist())"
+      ]
+    },
+    "challenge": {
+      "problem": "Rank stock by quantity ascending and preserve the original row under source. Show the winning source row for quantities 9 and 2.",
+      "starter": "",
+      "solution": "import pandas as pd\ndf=pd.DataFrame({\"qty\":[9,2]},index=[41,43])\nprint(df.sort_values(\"qty\").reset_index(names=\"source\").loc[0,\"source\"])",
+      "result": "43",
+      "why": "Reset after sorting so the new first row keeps its original label in a field.",
+      "expected": "Compare with 43. Explain the units, population or assumption behind your result.",
+      "alternative": "Check one source row by hand. df.sort_values(by=[\"wait\",\"ticket\"], ascending=[False,True], na_position=\"last\") sorts waits downward then codes upward. reset_index(drop=True) discards old index labels only.",
+      "hints": [
+        "Reset after sorting so the new first row keeps its original label in a field.",
+        "Use sort_values() and check the inputs against the formula.",
+        "import pandas as pd\ndf=pd.DataFrame({\"qty\":[9,2]},index=[41,43])\nprint(df.____(\"qty\").reset_index(names=\"source\").loc[0,\"source\"])"
+      ]
+    },
+    "debug": {
+      "problem": "List the longest wait first for times 2 and 8. Diagnose the faulty expression and repair it.",
+      "starter": "import pandas as pd\nprint(pd.Series([2,8]).sort_values().tolist())",
+      "solution": "import pandas as pd\nprint(pd.Series([2,8]).sort_values(ascending=False).tolist())",
+      "result": "[8, 2]",
+      "why": "The default order is ascending.",
+      "expected": "Observed [2, 8]. Expected [8, 2]. Explain the difference.",
+      "alternative": "Check one source row by hand. df.sort_values(by=[\"wait\",\"ticket\"], ascending=[False,True], na_position=\"last\") sorts waits downward then codes upward. reset_index(drop=True) discards old index labels only.",
+      "hints": [
+        "df.sort_values(by=[\"wait\",\"ticket\"], ascending=[False,True], na_position=\"last\") sorts waits downward then codes upward. reset_index(drop=True) discards old index labels only.",
+        "Use sort_values() and check the inputs against the formula.",
+        "import pandas as pd\nprint(pd.Series([2,8]).____(ascending=False).tolist())"
+      ]
+    },
+    "business": {
+      "problem": "May the supervisor interpret D as the fastest ticket? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import pandas as pd\ndf = pd.DataFrame({\"ticket\":[\"A\",\"B\"]},index=[12,5])\nqueue = df.reset_index(names=\"source_row\")\nprint(queue.index.tolist(), queue[\"source_row\"].tolist())",
+      "result": "[0, 1] [12, 5]",
+      "why": "No. D appears last because the time is unavailable. Assign someone to investigate missing durations separately.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check one source row by hand. df.sort_values(by=[\"wait\",\"ticket\"], ascending=[False,True], na_position=\"last\") sorts waits downward then codes upward. reset_index(drop=True) discards old index labels only.",
+      "hints": [
+        "A primary key identifies a record. A sort key controls order. A secondary key resolves equal primary values.",
+        "Use reset_index() and check the inputs against the formula.",
+        "import pandas as pd\ndf = pd.DataFrame({\"ticket\":[\"A\",\"B\"]},index=[12,5])\nqueue = df.____(names=\"source_row\")\nprint(queue.index.tolist(), queue[\"source_row\"].tolist())"
+      ]
+    }
+  },
+  "summary": "No. D appears last because the time is unavailable. Assign someone to investigate missing durations separately.",
+  "tip": "The default order is ascending.",
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "ticket",
+        "wait"
+      ],
+      "types": [
+        "object",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "B",
+            "18.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "C",
+            "9.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "A",
+            "18.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "ticket",
+        "wait"
+      ],
+      "types": [
+        "object",
+        "float64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "2",
+          "cells": [
+            "A",
+            "18.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "0",
+          "cells": [
+            "B",
+            "18.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "C",
+            "9.0"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "D",
+            ""
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    }
+  ]
+}

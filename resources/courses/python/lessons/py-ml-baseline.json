@@ -1,0 +1,434 @@
+{
+  "slug": "py-ml-baseline",
+  "title": "Evaluate against an operational baseline",
+  "topic": "Evaluate against an operational baseline",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-ml-pipeline",
+  "goal": "Compare independent validation predictions with a training-only constant.",
+  "intro": "A lunch vendor currently uses the median number of previous orders as the packing plan. A new forecast costs money to maintain. Compare it on the same three validation days using the average size of the miss in meals.",
+  "discussion": "A baseline is the simplest credible alternative. Learn the constant from historical orders alone. Calculate the absolute difference between actual and planned for each day, then average those differences. Smaller mean absolute error is preferable when underpacking and overpacking have similar cost. Investigate asymmetric costs separately and reserve an untouched test window after choosing a model.",
+  "terms": "An error is the gap between actual and predicted. Absolute error ignores the sign. MAE is the mean of those magnitudes.",
+  "analogy": "Compare a new weighing scale against the old one using the very same bags.",
+  "syntax": "Assign the median of the historical orders to every validation day. The repeated constant is a benchmark. A seasonal baseline could be stronger with longer history.",
+  "manual": "Training orders of 10, 12 and 14 give a baseline of 12. Validation actuals 10, 14 and 18 give errors 2, 2 and 6. Baseline MAE is 10 ÷ 3. New errors 1, 1 and 1 average one meal.",
+  "decision": "Is the new forecast worth testing at a second stall?",
+  "summary": "Validation MAE falls from 3.33 to 1 meal. Try more weeks and estimate the cost of missed sales versus waste before paying for the system.",
+  "tip": "Using the validation median gives the benchmark advance knowledge. Use a rule that could actually have run.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "median",
+    "print",
+    "tolist",
+    "sum",
+    "mean",
+    "round",
+    "iloc",
+    "abs",
+    "clip"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint(after[\"baseline\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Select only the three days with advance forecasts.",
+        "Assign the median of the historical orders to every validation day. The repeated constant is a benchmark. A seasonal baseline could be stronger with longer history.",
+        "Confirm every validation day uses a plan of twelve."
+      ],
+      "output": "[12.0, 12.0, 12.0]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint(round((after[\"orders\"]-after[\"baseline\"]).abs().mean(),2))",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Select only the three days with advance forecasts.",
+        "Assign the median of the historical orders to every validation day. The repeated constant is a benchmark. A seasonal baseline could be stronger with longer history.",
+        "Average the absolute validation misses in meals and round the final answer."
+      ],
+      "output": "3.33"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Compare independent validation predictions with a training-only constant.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\n____\nprint(after[\"baseline\"].tolist())",
+      "expected": "Check your result against [12.0, 12.0, 12.0]. Explain what changed and what stayed the same.",
+      "hints": [
+        "An error is the gap between actual and predicted. Absolute error ignores the sign. MAE is the mean of those magnitudes.",
+        "Try median(). s.median(skipna=True) gives the middle of observed numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = ____\nprint(after[\"baseline\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint(after[\"baseline\"].tolist())",
+      "result": "[12.0, 12.0, 12.0]",
+      "why": "Assign the median of the historical orders to every validation day. The repeated constant is a benchmark. A seasonal baseline could be stronger with longer history.",
+      "alternative": "Average the absolute validation misses in meals and round the final answer."
+    },
+    "first": {
+      "problem": "Calculate total missed units for the benchmark using absolute errors.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint(____)",
+      "expected": "Check your result against 10.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Add distances from the fixed plan.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint((after[\"orders\"]-after[\"baseline\"]).____().sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint((after[\"orders\"]-after[\"baseline\"]).abs().sum())",
+      "result": "10.0",
+      "why": "Add distances from the fixed plan.",
+      "alternative": "Training orders of 10, 12 and 14 give a baseline of 12. Validation actuals 10, 14 and 18 give errors 2, 2 and 6. Baseline MAE is 10 ÷ 3. New errors 1, 1 and 1 average one meal."
+    },
+    "second": {
+      "problem": "Calculate MAE for the proposed forecast.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint(____)",
+      "expected": "Check your result against 1.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Average absolute misses on the same days.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint((after[\"orders\"]-after[\"forecast\"]).____().mean())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint((after[\"orders\"]-after[\"forecast\"]).abs().mean())",
+      "result": "1.0",
+      "why": "Average absolute misses on the same days.",
+      "alternative": "Training orders of 10, 12 and 14 give a baseline of 12. Validation actuals 10, 14 and 18 give errors 2, 2 and 6. Baseline MAE is 10 ÷ 3. New errors 1, 1 and 1 average one meal."
+    },
+    "third": {
+      "problem": "Count days the proposed plan underpacks.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "A forecast below demand means a shortfall.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint((after[\"forecast\"]<after[\"orders\"]).____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint((after[\"forecast\"]<after[\"orders\"]).sum())",
+      "result": "2",
+      "why": "A forecast below demand means a shortfall.",
+      "alternative": "Training orders of 10, 12 and 14 give a baseline of 12. Validation actuals 10, 14 and 18 give errors 2, 2 and 6. Baseline MAE is 10 ÷ 3. New errors 1, 1 and 1 average one meal."
+    },
+    "challenge": {
+      "problem": "Charge ₱20 per missed sale and ₱5 per extra meal. Compute total proposed cost.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint(____)",
+      "expected": "Check your result against 45.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Separate shortages and excess before applying costs.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint(((after[\"orders\"]-after[\"forecast\"]).____(lower=0)*20+(after[\"forecast\"]-after[\"orders\"]).clip(lower=0)*5).sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint(((after[\"orders\"]-after[\"forecast\"]).clip(lower=0)*20+(after[\"forecast\"]-after[\"orders\"]).clip(lower=0)*5).sum())",
+      "result": "45.0",
+      "why": "Separate shortages and excess before applying costs.",
+      "alternative": "Training orders of 10, 12 and 14 give a baseline of 12. Validation actuals 10, 14 and 18 give errors 2, 2 and 6. Baseline MAE is 10 ÷ 3. New errors 1, 1 and 1 average one meal."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Compare independent validation predictions with a training-only constant.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[3:].median()\nprint(after[\"baseline\"].tolist())",
+      "expected": "Observed [14.0, 14.0, 14.0]. Expected [12.0, 12.0, 12.0]. Identify the cause and explain the business risk.",
+      "hints": [
+        "An error is the gap between actual and predicted. Absolute error ignores the sign. MAE is the mean of those magnitudes.",
+        "Try median(). s.median(skipna=True) gives the middle of observed numbers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\n____\nprint(after[\"baseline\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint(after[\"baseline\"].tolist())",
+      "result": "[12.0, 12.0, 12.0]",
+      "why": "Using the validation median gives the benchmark advance knowledge. Use a rule that could actually have run.",
+      "alternative": "Assign the median of the historical orders to every validation day. The repeated constant is a benchmark. A seasonal baseline could be stronger with longer history."
+    },
+    "business": {
+      "problem": "Is the new forecast worth testing at a second stall? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Average the absolute validation misses in meals and round the final answer.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint(round((after[\"orders\"]-after[\"baseline\"]).abs().mean(),2))",
+      "result": "3.33",
+      "why": "Validation MAE falls from 3.33 to 1 meal. Try more weeks and estimate the cost of missed sales versus waste before paying for the system.",
+      "alternative": "Training orders of 10, 12 and 14 give a baseline of 12. Validation actuals 10, 14 and 18 give errors 2, 2 and 6. Baseline MAE is 10 ÷ 3. New errors 1, 1 and 1 average one meal."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-ml-baseline-1",
+      "lesson": "py-ml-baseline",
+      "topic": "Evaluate against an operational baseline",
+      "prompt": "What unit does the vendor's MAE use?",
+      "answer": "Meals",
+      "explanation": "Absolute differences retain the target unit.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Meals",
+        "Squared pesos"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-baseline-2",
+      "lesson": "py-ml-baseline",
+      "topic": "Evaluate against an operational baseline",
+      "prompt": "What constant is the historical plan?",
+      "answer": "12",
+      "explanation": "It is the middle of three training orders.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-baseline-3",
+      "lesson": "py-ml-baseline",
+      "topic": "Evaluate against an operational baseline",
+      "prompt": "Is lower MAE preferred with symmetric per-unit cost?",
+      "answer": "Yes",
+      "explanation": "Smaller differences mean smaller average misses.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-baseline-4",
+      "lesson": "py-ml-baseline",
+      "topic": "Evaluate against an operational baseline",
+      "prompt": "What must be shared in this evaluation?",
+      "answer": "Validation days · Outcome definition",
+      "explanation": "The methods face the same business problem.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Validation days",
+        "Outcome definition",
+        "Predicted values"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Validation days",
+        "Outcome definition"
+      ]
+    },
+    {
+      "id": "py-ml-baseline-5",
+      "lesson": "py-ml-baseline",
+      "topic": "Evaluate against an operational baseline",
+      "prompt": "Which Python built-in function turns each signed prediction error into its magnitude before computing MAE? Enter its name only.",
+      "answer": "abs",
+      "explanation": "Apply abs to each error before taking the mean. Taking the absolute value after averaging lets positive and negative errors cancel.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-ml-baseline-6",
+      "lesson": "py-ml-baseline",
+      "topic": "Evaluate against an operational baseline",
+      "prompt": "What could make MAE a poor cost proxy?",
+      "answer": "Shortages cost much more than surplus",
+      "explanation": "Equal absolute errors may have unequal consequences.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Shortages cost much more than surplus",
+        "The forecast contains integers"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-baseline-7",
+      "lesson": "py-ml-baseline",
+      "topic": "Evaluate against an operational baseline",
+      "prompt": "Which statistic minimizes total absolute deviations for a constant plan?",
+      "answer": "Median",
+      "explanation": "The median balances observations on each side.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Median",
+        "Maximum"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-baseline-8",
+      "lesson": "py-ml-baseline",
+      "topic": "Evaluate against an operational baseline",
+      "prompt": "Does three-day improvement prove long-term savings?",
+      "answer": "No",
+      "explanation": "A short window can hide seasonal changes.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-ml-baseline-trace-first",
+      "lesson": "py-ml-baseline",
+      "topic": "Evaluate against an operational baseline",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint((after[\"orders\"]-after[\"baseline\"]).abs().sum())",
+      "answer": "10.0",
+      "explanation": "Add distances from the fixed plan.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint((after[\"orders\"]-after[\"baseline\"]).abs().sum())"
+    },
+    {
+      "id": "py-ml-baseline-trace-third",
+      "lesson": "py-ml-baseline",
+      "topic": "Evaluate against an operational baseline",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint((after[\"forecast\"]<after[\"orders\"]).sum())",
+      "answer": "2",
+      "explanation": "A forecast below demand means a shortfall.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"orders\":[10,12,14,10,14,18],\"forecast\":[None,None,None,11,13,17]})\nafter = before.copy()\nafter = before.iloc[3:].copy()\nafter[\"baseline\"] = before[\"orders\"].iloc[:3].median()\nprint((after[\"forecast\"]<after[\"orders\"]).sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "orders",
+        "forecast"
+      ],
+      "types": [
+        "int64",
+        "float64"
+      ],
+      "count": 6,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "10.0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "12.0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "14.0",
+            ""
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "10.0",
+            "11.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "14.0",
+            "13.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "18.0",
+            "17.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "orders",
+        "forecast",
+        "baseline"
+      ],
+      "types": [
+        "int64",
+        "float64",
+        "float64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "3",
+          "cells": [
+            "10.0",
+            "11.0",
+            "12.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            2
+          ]
+        },
+        {
+          "index": "4",
+          "cells": [
+            "14.0",
+            "13.0",
+            "12.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            2
+          ]
+        },
+        {
+          "index": "5",
+          "cells": [
+            "18.0",
+            "17.0",
+            "12.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

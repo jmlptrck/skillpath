@@ -1,0 +1,110 @@
+{
+  "slug": "py-visayas-ledger-lab",
+  "scope": "lab",
+  "title": "Laboratory exam · Visayas monthly release",
+  "after": "py-executive-brief",
+  "instructions": "Finance needs the September desk statement and a release recommendation. Work independently in a fresh notebook. Retain the source, your quality and reconciliation record, corrected event CSV, Excel statement and a three-sentence executive brief. Each row is one event. Amounts are signed Philippine pesos including authorized negative refunds. Only posted events count toward the target. Finance confirms that the identical extra transmissions of EV0041 and EV0167 are replays. Desk names are case-insensitive and outer spaces are immaterial. Missing desk assignments remain unresolved and count in company totals. PASS requires at least ₱130,000 posted and zero unassigned posted pesos. Otherwise HOLD. Submit ten controls without commas or currency signs. Each earns one point. Eight points pass. Local files and prose are for self-review against the reference after grading.",
+  "questions": [
+    {
+      "id": "py-visayas-1",
+      "format": "text",
+      "lesson": "py-report-intake",
+      "topic": "Receive a file and agree on the decision",
+      "difficulty": "Easy",
+      "prompt": "How many records arrived in the September file, excluding the header?",
+      "answer": "252",
+      "explanation": "The source contains 252 event rows including retransmissions.",
+      "reference": "from pathlib import Path\nimport pandas as pd\nfrom tempfile import mkdtemp\n\nsource = Path(\"visayas-ledger.csv\")\nraw = pd.read_csv(source, keep_default_na=False, dtype=str)\nassert raw[\"event\"].str.fullmatch(r\"EV[0-9]{4}\").all()\nassert raw[\"status\"].isin([\"posted\",\"pending\"]).all()\nassert pd.to_datetime(raw[\"date\"]).dt.strftime(\"%Y-%m\").eq(\"2025-09\").all()\nrepeats = raw.loc[raw.duplicated(\"event\",keep=False)]\nassert set(repeats.event)=={\"EV0041\",\"EV0167\"}\nassert repeats.groupby(\"event\").size().eq(2).all()\nassert repeats.groupby(\"event\").nunique().eq(1).all().all()\nclean = raw.drop_duplicates().copy()\nassert clean.event.is_unique\nclean[\"desk\"] = clean.desk.str.strip().str.title().replace({\"\":\"Unassigned\"})\nassert clean.desk.isin([\"Bacolod\",\"Roxas\",\"Iloilo\",\"Unassigned\"]).all()\nclean[\"php\"] = pd.to_numeric(clean.amount.str.replace(\"₱\",\"\",regex=False).str.replace(\",\",\"\",regex=False))\nposted = clean.loc[clean.status==\"posted\"]\npending = clean.loc[clean.status==\"pending\"]\nsummary = posted.groupby(\"desk\").php.sum()\nnamed = summary.drop(index=\"Unassigned\")\nleader = named.idxmax()\ngap = posted.php.sum()-130000\ndecision = \"PASS\" if gap>=0 and summary[\"Unassigned\"]==0 else \"HOLD\"\nassert summary.sum()+pending.php.sum()==clean.php.sum()\nprint(len(raw))\nprint(len(clean))\nprint((posted.php<0).sum())\nprint(pending.php.sum())\nprint(posted.php.sum())\nprint(summary[\"Unassigned\"])\nprint(leader)\nprint(named[leader])\nprint(gap)\nprint(decision)\n\nfolder = Path(mkdtemp(prefix=\"review-\",dir=\".\"))\nclean.to_csv(folder/\"events.csv\",index=False)\nwith pd.ExcelWriter(folder/\"statement.xlsx\",engine=\"openpyxl\") as writer:\n    summary.rename(\"posted_php\").to_excel(writer,sheet_name=\"Desks\")\n    pending.to_excel(writer,sheet_name=\"Pending\",index=False)\n    repeats.to_excel(writer,sheet_name=\"Replay audit\",index=False)\nassert pd.read_csv(folder/\"events.csv\").php.sum()==clean.php.sum()\nassert pd.read_excel(folder/\"statement.xlsx\",sheet_name=\"Desks\").posted_php.sum()==posted.php.sum()\n# Hold release. Finance should resolve the unassigned receipts and verify the shortfall.\n# Roxas leads the named desks. Review margin and staffing costs before expanding."
+    },
+    {
+      "id": "py-visayas-2",
+      "format": "text",
+      "lesson": "py-report-corrections",
+      "topic": "Apply approved corrections with an audit trail",
+      "difficulty": "Easy",
+      "prompt": "How many distinct events remain after the authorized replay correction?",
+      "answer": "250",
+      "explanation": "Exactly one copy of each of the two confirmed retransmissions is redundant."
+    },
+    {
+      "id": "py-visayas-3",
+      "format": "text",
+      "lesson": "py-report-profile",
+      "topic": "Build a dictionary and a quality report",
+      "difficulty": "Moderate",
+      "prompt": "How many corrected posted events represent refunds?",
+      "answer": "18",
+      "explanation": "Count negative amounts on posted events only."
+    },
+    {
+      "id": "py-visayas-4",
+      "format": "text",
+      "lesson": "py-report-reconcile",
+      "topic": "Derive a reporting measure and reconcile totals",
+      "difficulty": "Moderate",
+      "prompt": "What is the signed pending total in whole pesos after resolving replays?",
+      "answer": "8500",
+      "explanation": "Only unresolved transactions belong in this control."
+    },
+    {
+      "id": "py-visayas-5",
+      "format": "text",
+      "lesson": "py-report-reconcile",
+      "topic": "Derive a reporting measure and reconcile totals",
+      "difficulty": "Moderate",
+      "prompt": "What is the corrected September posted net in whole pesos for the entire distributor?",
+      "answer": "124000",
+      "explanation": "Include refunds and unattributed entries, and exclude pending events."
+    },
+    {
+      "id": "py-visayas-6",
+      "format": "text",
+      "lesson": "py-report-profile",
+      "topic": "Build a dictionary and a quality report",
+      "difficulty": "Moderate",
+      "prompt": "How much posted value in pesos cannot yet be attributed to a desk?",
+      "answer": "1375",
+      "explanation": "The two blank desk entries remain part of the financial reconciliation."
+    },
+    {
+      "id": "py-visayas-7",
+      "format": "text",
+      "lesson": "py-report-question",
+      "topic": "Explore desk performance and choose the analysis",
+      "difficulty": "Hard",
+      "prompt": "Which named desk leads by corrected posted net sales?",
+      "answer": "Roxas",
+      "explanation": "Merge approved spelling variants and compare named groups."
+    },
+    {
+      "id": "py-visayas-8",
+      "format": "text",
+      "lesson": "py-report-question",
+      "topic": "Explore desk performance and choose the analysis",
+      "difficulty": "Hard",
+      "prompt": "How many net posted pesos does the leading named desk contribute?",
+      "answer": "49125",
+      "explanation": "Roxas has the highest reconciled named subtotal."
+    },
+    {
+      "id": "py-visayas-9",
+      "format": "text",
+      "lesson": "py-executive-brief",
+      "topic": "Reproduce and present the decision",
+      "difficulty": "Hard",
+      "prompt": "What is the signed variance in pesos using actual minus the release target?",
+      "answer": "-6000",
+      "explanation": "The company is six thousand pesos short of the target."
+    },
+    {
+      "id": "py-visayas-10",
+      "format": "text",
+      "lesson": "py-executive-brief",
+      "topic": "Reproduce and present the decision",
+      "difficulty": "Hard",
+      "prompt": "What is your release decision under the agreed rule? Enter PASS or HOLD.",
+      "answer": "HOLD",
+      "explanation": "The threshold is missed and the desk attribution is incomplete. Finance should resolve the unassigned events before release."
+    }
+  ]
+}

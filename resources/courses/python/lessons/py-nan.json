@@ -1,0 +1,294 @@
+{
+  "slug": "py-nan",
+  "title": "Measure missingness before summarizing",
+  "topic": "Measure missingness before summarizing",
+  "language": "python",
+  "minutes": 40,
+  "requires": "py-random",
+  "goal": "Track missing readings, compare known totals and report coverage.",
+  "intro": "An energy monitor records 10, an unknown reading, 14 and a confirmed zero kWh across four periods. Management wants total use and an average.",
+  "discussion": "NaN is a floating-point marker for an unavailable numeric result. Check how the source encodes missingness. np.isnan identifies NaN values. Ordinary arithmetic may propagate them. np.nanmean excludes them from its denominator. Report the valid count and investigate missing intervals before using the result. An all-missing group has no meaningful measured average. A zero observation belongs in the denominator.",
+  "analogy": "A blank meter log and a reading of zero convey different evidence about electricity use.",
+  "terms": "Coverage is observed intervals divided by expected intervals. A known subtotal adds measured values only. Imputation supplies an estimated replacement and needs a stated assumption.",
+  "syntax": "Use np.nan inside a floating array. np.isnan(a) returns a Boolean mask. np.nanmean(a) divides the sum of available entries by the number observed. Guard an empty valid set first.",
+  "manual": "The known values 10, 14 and 0 sum to 24. Their mean is 24/3 = 8. Coverage is 3/4 = 75%. Filling the blank with zero gives 24/4 = 6 and falsely suggests 100% coverage.",
+  "functions": [
+    "print",
+    "np.array",
+    "np.isnan",
+    "tolist",
+    "sum",
+    "np.nanmean",
+    "all",
+    "np.logical_not",
+    "np.sum"
+  ],
+  "decision": "Can the café use the known subtotal as its full electricity bill?",
+  "examples": [
+    {
+      "code": "import numpy as np\nx = np.array([10,np.nan,14,0])\nmissing = np.isnan(x)\nprint(missing.tolist(), missing.sum())",
+      "output": "[False, True, False, False] 1",
+      "lines": [
+        "Import NumPy.",
+        "Use a floating missing marker and preserve the real zero.",
+        "Identify absent readings without equality comparisons.",
+        "Show affected positions and the missing count."
+      ]
+    },
+    {
+      "code": "import numpy as np\nx = np.array([10,np.nan,14,0])\nvalid = x[np.logical_not(np.isnan(x))]\nprint(valid.size, valid.sum(), np.nanmean(x) if valid.size else \"Unknown\")",
+      "output": "3 24.0 8.0",
+      "lines": [
+        "Load NumPy.",
+        "Keep the original four reporting slots.",
+        "Select valid readings in a separate array.",
+        "Show coverage count, subtotal and the mean only if observations exist."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "Which NumPy function tests for NaN element by element? Give its name without np.",
+      "id": "py-nan-1",
+      "answer": "isnan",
+      "explanation": "isnan returns a Boolean mask. Direct equality with np.nan is unreliable because NaN compares unequal to itself.",
+      "topic": "Measure missingness before summarizing",
+      "lesson": "py-nan",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "prompt": "What should a recorded zero contribute to coverage?",
+      "id": "py-nan-2",
+      "answer": "One observation",
+      "explanation": "The reading is known.",
+      "topic": "Measure missingness before summarizing",
+      "lesson": "py-nan",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "One observation",
+        "No observation"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "NaN equals itself in a direct comparison.",
+      "id": "py-nan-3",
+      "answer": "False",
+      "explanation": "Equality is unreliable for this marker.",
+      "topic": "Measure missingness before summarizing",
+      "lesson": "py-nan",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "False",
+        "True"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What should accompany a missing-aware mean to show coverage?",
+      "id": "py-nan-4",
+      "answer": "Valid count · Expected count",
+      "explanation": "Report how many readings contributed out of how many were scheduled. A sum alone cannot reveal missing coverage.",
+      "topic": "Measure missingness before summarizing",
+      "lesson": "py-nan",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Valid count",
+        "Expected count",
+        "Sum of valid values alone"
+      ],
+      "incorrect": "Check the rule against the worked example.",
+      "keys": [
+        "Valid count",
+        "Expected count"
+      ]
+    },
+    {
+      "prompt": "What does nanmean exclude?",
+      "id": "py-nan-5",
+      "answer": "NaN entries",
+      "explanation": "Recorded zeros remain in the base.",
+      "topic": "Measure missingness before summarizing",
+      "lesson": "py-nan",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "NaN entries",
+        "All zeros"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "Can missingness during peak hours bias a mean?",
+      "id": "py-nan-6",
+      "answer": "Yes",
+      "explanation": "High values can be selectively absent.",
+      "topic": "Measure missingness before summarizing",
+      "lesson": "py-nan",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "prompt": "What label fits a sum of only recorded intervals?",
+      "id": "py-nan-7",
+      "answer": "Known subtotal",
+      "explanation": "Missing periods remain unresolved.",
+      "topic": "Measure missingness before summarizing",
+      "lesson": "py-nan",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Known subtotal",
+        "Final invoice"
+      ],
+      "incorrect": "Check the rule against the worked example."
+    },
+    {
+      "id": "py-nan-trace-first",
+      "lesson": "py-nan",
+      "topic": "Measure missingness before summarizing",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Predict the exact display\nimport numpy as np\nprint(np.isnan([5,np.nan,np.nan,0]).sum())",
+      "source": "import numpy as np\nprint(np.isnan([5,np.nan,np.nan,0]).sum())",
+      "answer": "2",
+      "explanation": "Zero is an observed value."
+    },
+    {
+      "id": "py-nan-trace-second",
+      "lesson": "py-nan",
+      "topic": "Measure missingness before summarizing",
+      "difficulty": "Moderate",
+      "format": "text",
+      "prompt": "Six readings sum to 48 after excluding two missing slots from eight planned readings. What is the observed mean?",
+      "answer": "8",
+      "explanation": "Use six observed values as the base."
+    },
+    {
+      "id": "py-nan-trace-third",
+      "lesson": "py-nan",
+      "topic": "Measure missingness before summarizing",
+      "difficulty": "Hard",
+      "format": "choice",
+      "prompt": "A sensor disconnects only on high-load days. What could nanmean do to the estimated daily load?",
+      "answer": "Underestimate the full average",
+      "explanation": "The available readings underrepresent peak conditions.",
+      "choices": [
+        "Underestimate the full average",
+        "Recover the missing peak automatically"
+      ],
+      "incorrect": "Compare the alternatives using the stated assumptions."
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Cover the worked results. Reconstruct the first calculation from the source values, then complete the display line. Track missing readings, compare known totals and report coverage.",
+      "starter": "import numpy as np\nx = np.array([10,np.nan,14,0])\nmissing = np.isnan(x)\nprint(____)",
+      "solution": "import numpy as np\nx = np.array([10,np.nan,14,0])\nmissing = np.isnan(x)\nprint(missing.tolist(), missing.sum())",
+      "result": "[False, True, False, False] 1",
+      "why": "Show affected positions and the missing count.",
+      "expected": "Compare with [False, True, False, False] 1. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. Use np.nan inside a floating array. np.isnan(a) returns a Boolean mask. np.nanmean(a) divides the sum of available entries by the number observed. Guard an empty valid set first.",
+      "hints": [
+        "Coverage is observed intervals divided by expected intervals. A known subtotal adds measured values only. Imputation supplies an estimated replacement and needs a stated assumption.",
+        "Use np.isnan() and check the inputs against the formula.",
+        "import numpy as np\nx = np.array([____,np.nan,14,0])\nmissing = np.isnan(x)\nprint(missing.tolist(), missing.sum())"
+      ]
+    },
+    "first": {
+      "problem": "Count missing values in 5, unknown, unknown and 0.",
+      "starter": "",
+      "solution": "import numpy as np\nprint(np.isnan([5,np.nan,np.nan,0]).sum())",
+      "result": "2",
+      "why": "Zero is an observed value.",
+      "expected": "Compare with 2. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. Use np.nan inside a floating array. np.isnan(a) returns a Boolean mask. np.nanmean(a) divides the sum of available entries by the number observed. Guard an empty valid set first.",
+      "hints": [
+        "Zero is an observed value.",
+        "Use np.isnan() and check the inputs against the formula.",
+        "import numpy as np\nprint(np.isnan([____,np.nan,np.nan,0]).sum())"
+      ]
+    },
+    "second": {
+      "problem": "Calculate the observed average of 10, unknown and 20.",
+      "starter": "",
+      "solution": "import numpy as np\nprint(np.nanmean([10,np.nan,20]))",
+      "result": "15.0",
+      "why": "Divide the known sum by two.",
+      "expected": "Compare with 15.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. Use np.nan inside a floating array. np.isnan(a) returns a Boolean mask. np.nanmean(a) divides the sum of available entries by the number observed. Guard an empty valid set first.",
+      "hints": [
+        "Divide the known sum by two.",
+        "Use np.nanmean() and check the inputs against the formula.",
+        "import numpy as np\nprint(np.nanmean([____,np.nan,20]))"
+      ]
+    },
+    "third": {
+      "problem": "Show the coverage percent of a four-period series with one missing entry.",
+      "starter": "",
+      "solution": "import numpy as np\nx=np.array([2,0,np.nan,3])\nprint(100*(x.size-np.isnan(x).sum())/x.size)",
+      "result": "75.0",
+      "why": "Subtract missing slots from expected slots.",
+      "expected": "Compare with 75.0. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. Use np.nan inside a floating array. np.isnan(a) returns a Boolean mask. np.nanmean(a) divides the sum of available entries by the number observed. Guard an empty valid set first.",
+      "hints": [
+        "Subtract missing slots from expected slots.",
+        "Use np.isnan() and check the inputs against the formula.",
+        "import numpy as np\nx=np.array([____,0,np.nan,3])\nprint(100*(x.size-np.isnan(x).sum())/x.size)"
+      ]
+    },
+    "challenge": {
+      "problem": "Return Unknown instead of a numerical average when all values are missing.",
+      "starter": "",
+      "solution": "import numpy as np\nx=np.array([np.nan,np.nan])\nprint(\"Unknown\" if np.isnan(x).all() else np.nanmean(x))",
+      "result": "Unknown",
+      "why": "Check for an all-missing group before reduction.",
+      "expected": "Compare with Unknown. Explain the units, population or assumption behind your result.",
+      "alternative": "Check by hand before rounding. Use np.nan inside a floating array. np.isnan(a) returns a Boolean mask. np.nanmean(a) divides the sum of available entries by the number observed. Guard an empty valid set first.",
+      "hints": [
+        "Check for an all-missing group before reduction.",
+        "Use np.isnan() and check the inputs against the formula.",
+        "import numpy as np\nx=np.array([np.nan,np.nan])\nprint(____, \"Unknown\" if np.isnan(x).all() else np.nanmean(x))"
+      ]
+    },
+    "debug": {
+      "problem": "Detect the missing marker in [1, NaN]. Diagnose the faulty expression and repair it.",
+      "starter": "import numpy as np\nprint((np.array([1,np.nan])==np.nan).tolist())",
+      "solution": "import numpy as np\nprint(np.isnan([1,np.nan]).tolist())",
+      "result": "[False, True]",
+      "why": "NaN does not equal itself. Test with isnan.",
+      "expected": "Observed [False, False]. Expected [False, True]. Explain the difference.",
+      "alternative": "Check by hand before rounding. Use np.nan inside a floating array. np.isnan(a) returns a Boolean mask. np.nanmean(a) divides the sum of available entries by the number observed. Guard an empty valid set first.",
+      "hints": [
+        "Use np.nan inside a floating array. np.isnan(a) returns a Boolean mask. np.nanmean(a) divides the sum of available entries by the number observed. Guard an empty valid set first.",
+        "Use np.isnan() and check the inputs against the formula.",
+        "import numpy as np\nprint(np.isnan([____,np.nan]).tolist())"
+      ]
+    },
+    "business": {
+      "problem": "Can the café use the known subtotal as its full electricity bill? Defend the decision with the worked evidence and one limitation.",
+      "starter": "",
+      "solution": "import numpy as np\nx = np.array([10,np.nan,14,0])\nvalid = x[np.logical_not(np.isnan(x))]\nprint(valid.size, valid.sum(), np.nanmean(x) if valid.size else \"Unknown\")",
+      "result": "3 24.0 8.0",
+      "why": "Request the missing interval or report an explicit estimate with sensitivity bounds. Treat 24 kWh as observed use only.",
+      "expected": "Present the supporting result, your decision and a reason to revisit it.",
+      "alternative": "Check by hand before rounding. Use np.nan inside a floating array. np.isnan(a) returns a Boolean mask. np.nanmean(a) divides the sum of available entries by the number observed. Guard an empty valid set first.",
+      "hints": [
+        "Coverage is observed intervals divided by expected intervals. A known subtotal adds measured values only. Imputation supplies an estimated replacement and needs a stated assumption.",
+        "Use np.logical_not() and check the inputs against the formula.",
+        "import numpy as np\nx = np.array([____,np.nan,14,0])\nvalid = x[np.logical_not(np.isnan(x))]\nprint(valid.size, valid.sum(), np.nanmean(x) if valid.size else \"Unknown\")"
+      ]
+    }
+  },
+  "summary": "Request the missing interval or report an explicit estimate with sensitivity bounds. Treat 24 kWh as observed use only.",
+  "tip": "NaN does not equal itself. Test with isnan."
+}

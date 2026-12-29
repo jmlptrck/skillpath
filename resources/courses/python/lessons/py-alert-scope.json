@@ -1,0 +1,402 @@
+{
+  "slug": "py-alert-scope",
+  "title": "Define an anomaly and its review action",
+  "topic": "Define an anomaly and its review action",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-cluster-policy",
+  "goal": "Build a non-destructive queue for investigating unusually large sales.",
+  "intro": "A shop receives a ₱12,000 receipt among ordinary ₱100 to ₱150 sales. The manager wants to check unexpected activity without disrupting approved bulk orders. The local policy asks for review above ₱5,000 and covers positive sales only.",
+  "discussion": "An anomaly is unusual relative to an expected pattern. A global outlier stands apart from the overall population. A contextual outlier is unusual only within a situation such as a shift. A collective anomaly is a suspicious sequence even when individual entries look ordinary. Set a purpose, comparison group, review owner and acceptable delay before choosing a detector.",
+  "terms": "A flag requests review. A confirmed error has external supporting evidence. A threshold defines the boundary for action.",
+  "analogy": "A cashier sets an unusual receipt beside the ledger so a supervisor can compare the invoice. The receipt still belongs in the ledger.",
+  "syntax": "Compare every sale with the agreed peso threshold. Strict greater-than excludes exactly 5,000. A Boolean flag preserves all quantities and signed amounts.",
+  "manual": "The receipts total 100 + 120 + 150 + 12,000 = ₱12,370. Dropping the largest would report ₱370 and omit almost all recorded sales.",
+  "decision": "Should the manager delete the large entry from today's report?",
+  "summary": "Keep it in the reconciled ledger with review status. Confirm invoice, quantities and settlement. An approved wholesale purchase would make a deletion a ₱12,000 understatement.",
+  "tip": "A reversed sign prioritizes routine sales and misses the exposure. Test a known large case and the boundary.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "len",
+    "loc"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(after[\"review\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Compare every sale with the agreed peso threshold. Strict greater-than excludes exactly 5,000. A Boolean flag preserves all quantities and signed amounts.",
+        "Each True identifies a receipt for review while keeping the row."
+      ],
+      "output": "[False, False, False, True]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(after[\"php\"].sum())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Compare every sale with the agreed peso threshold. Strict greater-than excludes exactly 5,000. A Boolean flag preserves all quantities and signed amounts.",
+        "Reconcile the amount on the flagged copy against the register."
+      ],
+      "output": "12370"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Build a non-destructive queue for investigating unusually large sales.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\n____\nprint(after[\"review\"].tolist())",
+      "expected": "Check your result against [False, False, False, True]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A flag requests review. A confirmed error has external supporting evidence. A threshold defines the boundary for action.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = ____\nprint(after[\"review\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(after[\"review\"].tolist())",
+      "result": "[False, False, False, True]",
+      "why": "Compare every sale with the agreed peso threshold. Strict greater-than excludes exactly 5,000. A Boolean flag preserves all quantities and signed amounts.",
+      "alternative": "Reconcile the amount on the flagged copy against the register."
+    },
+    "first": {
+      "problem": "Print receipt IDs requiring review.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(____)",
+      "expected": "Check your result against ['S4']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Apply the review mask only to the work queue.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(after.____[after[\"review\"],\"receipt\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(after.loc[after[\"review\"],\"receipt\"].tolist())",
+      "result": "['S4']",
+      "why": "Apply the review mask only to the work queue.",
+      "alternative": "The receipts total 100 + 120 + 150 + 12,000 = ₱12,370. Dropping the largest would report ₱370 and omit almost all recorded sales."
+    },
+    "second": {
+      "problem": "Find the value of reviewed receipts.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(____)",
+      "expected": "Check your result against 12000. Explain what changed and what stayed the same.",
+      "hints": [
+        "Separate exposure from count.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(after.____[after[\"review\"],\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(after.loc[after[\"review\"],\"php\"].sum())",
+      "result": "12000",
+      "why": "Separate exposure from count.",
+      "alternative": "The receipts total 100 + 120 + 150 + 12,000 = ₱12,370. Dropping the largest would report ₱370 and omit almost all recorded sales."
+    },
+    "third": {
+      "problem": "Count all preserved records.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(____)",
+      "expected": "Check your result against 4. Explain what changed and what stayed the same.",
+      "hints": [
+        "A flag should leave the receipt count unchanged.",
+        "Try len(). Use len(collection) to count entries.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(len(a____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(len(after))",
+      "result": "4",
+      "why": "A flag should leave the receipt count unchanged.",
+      "alternative": "The receipts total 100 + 120 + 150 + 12,000 = ₱12,370. Dropping the largest would report ₱370 and omit almost all recorded sales."
+    },
+    "challenge": {
+      "problem": "Quantify the incomplete total if an analyst excluded every alert.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(____)",
+      "expected": "Check your result against 370. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the complementary mask only for a counterfactual check.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(after.____[~after[\"review\"],\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(after.loc[~after[\"review\"],\"php\"].sum())",
+      "result": "370",
+      "why": "Use the complementary mask only for a counterfactual check.",
+      "alternative": "The receipts total 100 + 120 + 150 + 12,000 = ₱12,370. Dropping the largest would report ₱370 and omit almost all recorded sales."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Build a non-destructive queue for investigating unusually large sales.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]<5000\nprint(after[\"review\"].tolist())",
+      "expected": "Observed [True, True, True, False]. Expected [False, False, False, True]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A flag requests review. A confirmed error has external supporting evidence. A threshold defines the boundary for action.",
+        "Try print(). Use print(*values, sep=\" \", end=\"\\n\") to display evidence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\n____\nprint(after[\"review\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(after[\"review\"].tolist())",
+      "result": "[False, False, False, True]",
+      "why": "A reversed sign prioritizes routine sales and misses the exposure. Test a known large case and the boundary.",
+      "alternative": "Compare every sale with the agreed peso threshold. Strict greater-than excludes exactly 5,000. A Boolean flag preserves all quantities and signed amounts."
+    },
+    "business": {
+      "problem": "Should the manager delete the large entry from today's report? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Reconcile the amount on the flagged copy against the register.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(after[\"php\"].sum())",
+      "result": "12370",
+      "why": "Keep it in the reconciled ledger with review status. Confirm invoice, quantities and settlement. An approved wholesale purchase would make a deletion a ₱12,000 understatement.",
+      "alternative": "The receipts total 100 + 120 + 150 + 12,000 = ₱12,370. Dropping the largest would report ₱370 and omit almost all recorded sales."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-alert-scope-1",
+      "lesson": "py-alert-scope",
+      "topic": "Define an anomaly and its review action",
+      "prompt": "Which kind of outlier is extreme against the whole population?",
+      "answer": "Global",
+      "explanation": "It is unusual without further grouping.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Global",
+        "Collective only"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-scope-2",
+      "lesson": "py-alert-scope",
+      "topic": "Define an anomaly and its review action",
+      "prompt": "Is a flagged transaction necessarily incorrect?",
+      "answer": "No",
+      "explanation": "An exceptional sale can be legitimate.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-scope-3",
+      "lesson": "py-alert-scope",
+      "topic": "Define an anomaly and its review action",
+      "prompt": "A cashier flags receipts only when amount > 5000. What does this rule do with exactly 5000 pesos?",
+      "answer": "Leave unflagged",
+      "explanation": "The comparison is strict.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Leave unflagged",
+        "Flag automatically"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-scope-4",
+      "lesson": "py-alert-scope",
+      "topic": "Define an anomaly and its review action",
+      "prompt": "Which evidence could support the large sale?",
+      "answer": "Signed invoice · Matched settlement",
+      "explanation": "Seek independent business records.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Signed invoice",
+        "Matched settlement",
+        "Large size alone"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Signed invoice",
+        "Matched settlement"
+      ]
+    },
+    {
+      "id": "py-alert-scope-5",
+      "lesson": "py-alert-scope",
+      "topic": "Define an anomaly and its review action",
+      "prompt": "A disputed receipt is removed, reducing recorded sales from ₱12,370 to ₱370. How much revenue did the deletion remove in pesos?",
+      "answer": "12000",
+      "explanation": "12,370 − 370 = 12,000. Hold the receipt for review and keep the original total visible until the investigation establishes what happened.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-scope-6",
+      "lesson": "py-alert-scope",
+      "topic": "Define an anomaly and its review action",
+      "prompt": "What should remain available during review?",
+      "answer": "Original ledger",
+      "explanation": "An audit needs source evidence.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Original ledger",
+        "Only accepted rows"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-alert-scope-7",
+      "lesson": "py-alert-scope",
+      "topic": "Define an anomaly and its review action",
+      "prompt": "Which term describes a boundary for action?",
+      "answer": "Threshold",
+      "explanation": "A threshold defines when a flag activates.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-scope-8",
+      "lesson": "py-alert-scope",
+      "topic": "Define an anomaly and its review action",
+      "prompt": "Receipts S1 through S4 total ₱100, ₱120, ₱150 and ₱12,000 respectively. Which receipt ID should be reviewed under a rule flagging amounts above ₱5,000?",
+      "answer": "S4",
+      "explanation": "The last sale exceeds the limit.",
+      "difficulty": "Hard",
+      "format": "text"
+    },
+    {
+      "id": "py-alert-scope-trace-first",
+      "lesson": "py-alert-scope",
+      "topic": "Define an anomaly and its review action",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(after.loc[after[\"review\"],\"receipt\"].tolist())",
+      "answer": "['S4']",
+      "explanation": "Apply the review mask only to the work queue.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(after.loc[after[\"review\"],\"receipt\"].tolist())"
+    },
+    {
+      "id": "py-alert-scope-trace-third",
+      "lesson": "py-alert-scope",
+      "topic": "Define an anomaly and its review action",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(len(after))",
+      "answer": "4",
+      "explanation": "A flag should leave the receipt count unchanged.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"receipt\":[\"S1\",\"S2\",\"S3\",\"S4\"],\"php\":[100,120,150,12000]})\nafter = before.copy()\nafter[\"review\"] = before[\"php\"]>5000\nprint(len(after))"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "receipt",
+        "php"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "S1",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "S2",
+            "120"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "S3",
+            "150"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "S4",
+            "12000"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "receipt",
+        "php",
+        "review"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "bool"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "S1",
+            "100",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "S2",
+            "120",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "S3",
+            "150",
+            "False"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        },
+        {
+          "index": "3",
+          "cells": [
+            "S4",
+            "12000",
+            "True"
+          ],
+          "duplicate": false,
+          "changed": [
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

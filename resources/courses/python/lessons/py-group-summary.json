@@ -1,0 +1,377 @@
+{
+  "slug": "py-group-summary",
+  "title": "Summarize several measures at once",
+  "topic": "Summarize several measures at once",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-fanout",
+  "goal": "Produce a branch table with order count, revenue and average order value.",
+  "intro": "A retail director wants to distinguish high traffic from high basket value. The export has exactly one paid order per row. East recorded two and West recorded one.",
+  "discussion": "Confirm the grain before aggregation. Group by the business dimension and name each output explicitly. size counts rows, count counts observed values and nunique counts different identifiers. Choose sum for additive amounts and mean for comparable tickets. Validate missing amounts before summarizing. Aggregate margin or average basket across sites using original totals and appropriate denominators.",
+  "terms": "GroupBy partitions records by key. Named aggregation defines an output heading, source column and reducer.",
+  "analogy": "Place receipts in branch envelopes, then write the count, total and average on each envelope.",
+  "syntax": "Each named pair specifies a source column and an aggregation. Branch becomes the result index. Retain unassigned groups for reconciliation with dropna=False.",
+  "manual": "East earns 100 + 300 = 400 over two orders, averaging 200. West earns 250 from one. Network average = 650 ÷ 3 ≈ 216.67. An equal branch average would be 225.",
+  "decision": "Which branch leads and on what measure?",
+  "summary": "East leads revenue at ₱400. West has the higher observed basket at ₱250 but only one order. Collect more dates before proposing a pricing change.",
+  "tip": "The labels lie about their reducers. Match each measure to an independently computed branch.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "agg",
+    "print",
+    "to_dict",
+    "mean",
+    "nunique",
+    "round",
+    "groupby",
+    "loc",
+    "sum"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(after[\"sales\"].to_dict(),after[\"orders\"].to_dict())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Each named pair specifies a source column and an aggregation. Branch becomes the result index. Retain unassigned groups for reconciliation with dropna=False.",
+        "Read pesos and distinct ticket counts by branch."
+      ],
+      "output": "{'East': 400, 'West': 250} {'East': 2, 'West': 1}"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(round(after[\"sales\"].sum()/after[\"orders\"].sum(),2),after[\"basket\"].mean())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Each named pair specifies a source column and an aggregation. Branch becomes the result index. Retain unassigned groups for reconciliation with dropna=False.",
+        "Contrast an order-weighted business result with an equal-weighted branch result."
+      ],
+      "output": "216.67 225.0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Produce a branch table with order count, revenue and average order value.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\n____\nprint(after[\"sales\"].to_dict(),after[\"orders\"].to_dict())",
+      "expected": "Check your result against {'East': 400, 'West': 250} {'East': 2, 'West': 1}. Explain what changed and what stayed the same.",
+      "hints": [
+        "GroupBy partitions records by key. Named aggregation defines an output heading, source column and reducer.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = ____\nprint(after[\"sales\"].to_dict(),after[\"orders\"].to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(after[\"sales\"].to_dict(),after[\"orders\"].to_dict())",
+      "result": "{'East': 400, 'West': 250} {'East': 2, 'West': 1}",
+      "why": "Each named pair specifies a source column and an aggregation. Branch becomes the result index. Retain unassigned groups for reconciliation with dropna=False.",
+      "alternative": "Contrast an order-weighted business result with an equal-weighted branch result."
+    },
+    "first": {
+      "problem": "Print the value of West’s one ticket.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(____)",
+      "expected": "Check your result against 250.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the branch index to retrieve a named metric.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(after.____[\"West\",\"basket\"])"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(after.loc[\"West\",\"basket\"])",
+      "result": "250.0",
+      "why": "Use the branch index to retrieve a named metric.",
+      "alternative": "East earns 100 + 300 = 400 over two orders, averaging 200. West earns 250 from one. Network average = 650 ÷ 3 ≈ 216.67. An equal branch average would be 225."
+    },
+    "second": {
+      "problem": "Show the unweighted average of branch baskets.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(____)",
+      "expected": "Check your result against 225.0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Each site receives the same influence.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(after[\"basket\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(after[\"basket\"].mean())",
+      "result": "225.0",
+      "why": "Each site receives the same influence.",
+      "alternative": "East earns 100 + 300 = 400 over two orders, averaging 200. West earns 250 from one. Network average = 650 ÷ 3 ≈ 216.67. An equal branch average would be 225."
+    },
+    "third": {
+      "problem": "Count separate orders in East.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Count unique order identifiers.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nprint(before.____[before[\"branch\"]==\"East\",\"order\"].nunique())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nprint(before.loc[before[\"branch\"]==\"East\",\"order\"].nunique())",
+      "result": "2",
+      "why": "Count unique order identifiers.",
+      "alternative": "East earns 100 + 300 = 400 over two orders, averaging 200. West earns 250 from one. Network average = 650 ÷ 3 ≈ 216.67. An equal branch average would be 225."
+    },
+    "challenge": {
+      "problem": "Verify reported sales sum to the input total.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(____)",
+      "expected": "Check your result against True. Explain what changed and what stayed the same.",
+      "hints": [
+        "All branches should be represented.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(after[\"sales\"].____()==before[\"php\"].sum())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(after[\"sales\"].sum()==before[\"php\"].sum())",
+      "result": "True",
+      "why": "All branches should be represented.",
+      "alternative": "East earns 100 + 300 = 400 over two orders, averaging 200. West earns 250 from one. Network average = 650 ÷ 3 ≈ 216.67. An equal branch average would be 225."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Produce a branch table with order count, revenue and average order value.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\").agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"mean\"),basket=(\"php\",\"sum\"))\nprint(after[\"sales\"].to_dict(),after[\"orders\"].to_dict())",
+      "expected": "Observed {'East': 200.0, 'West': 250.0} {'East': 2, 'West': 1}. Expected {'East': 400, 'West': 250} {'East': 2, 'West': 1}. Identify the cause and explain the business risk.",
+      "hints": [
+        "GroupBy partitions records by key. Named aggregation defines an output heading, source column and reducer.",
+        "Try to_dict(). s.to_dict() turns Series labels into keys.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\n____\nprint(after[\"sales\"].to_dict(),after[\"orders\"].to_dict())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(after[\"sales\"].to_dict(),after[\"orders\"].to_dict())",
+      "result": "{'East': 400, 'West': 250} {'East': 2, 'West': 1}",
+      "why": "The labels lie about their reducers. Match each measure to an independently computed branch.",
+      "alternative": "Each named pair specifies a source column and an aggregation. Branch becomes the result index. Retain unassigned groups for reconciliation with dropna=False."
+    },
+    "business": {
+      "problem": "Which branch leads and on what measure? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Contrast an order-weighted business result with an equal-weighted branch result.",
+        "Try mean(). statistics.mean(data) averages numeric entries with equal influence.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(round(after[\"sales\"].sum()/after[\"orders\"].sum(),2),after[\"basket\"].mean())",
+      "result": "216.67 225.0",
+      "why": "East leads revenue at ₱400. West has the higher observed basket at ₱250 but only one order. Collect more dates before proposing a pricing change.",
+      "alternative": "East earns 100 + 300 = 400 over two orders, averaging 200. West earns 250 from one. Network average = 650 ÷ 3 ≈ 216.67. An equal branch average would be 225."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-group-summary-1",
+      "lesson": "py-group-summary",
+      "topic": "Summarize several measures at once",
+      "prompt": "Which three-letter GroupBy method accepts multiple named aggregations?",
+      "answer": "agg",
+      "explanation": "agg can return several named summaries, for example total=(\"php\", \"sum\") and orders=(\"ticket\", \"nunique\").",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-group-summary-2",
+      "lesson": "py-group-summary",
+      "topic": "Summarize several measures at once",
+      "prompt": "What serves as the result index here?",
+      "answer": "branch",
+      "explanation": "It is the grouping key.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-group-summary-3",
+      "lesson": "py-group-summary",
+      "topic": "Summarize several measures at once",
+      "prompt": "Does West lead the revenue table?",
+      "answer": "No",
+      "explanation": "Its one sale is smaller than East’s sum.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-group-summary-4",
+      "lesson": "py-group-summary",
+      "topic": "Summarize several measures at once",
+      "prompt": "Which measures are additive across these disjoint tickets?",
+      "answer": "Revenue · Order count",
+      "explanation": "Counts and amounts can be added at the verified grain.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Revenue",
+        "Order count",
+        "Average order value"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Revenue",
+        "Order count"
+      ]
+    },
+    {
+      "id": "py-group-summary-5",
+      "lesson": "py-group-summary",
+      "topic": "Summarize several measures at once",
+      "prompt": "How many pesos does East average per order?",
+      "answer": "200",
+      "explanation": "Four hundred divided by two gives two hundred.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-group-summary-6",
+      "lesson": "py-group-summary",
+      "topic": "Summarize several measures at once",
+      "prompt": "Which reducer counts different ticket IDs?",
+      "answer": "nunique",
+      "explanation": "Repeated IDs count once.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-group-summary-7",
+      "lesson": "py-group-summary",
+      "topic": "Summarize several measures at once",
+      "prompt": "Why does a simple branch average differ here?",
+      "answer": "Unequal order volumes",
+      "explanation": "West receives too much relative influence.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "Unequal order volumes",
+        "Currency conversion"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-group-summary-8",
+      "lesson": "py-group-summary",
+      "topic": "Summarize several measures at once",
+      "prompt": "Which reducer counts group rows including missing measures?",
+      "answer": "size",
+      "explanation": "Count ignores missing values in its field.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "size",
+        "count"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-group-summary-trace-first",
+      "lesson": "py-group-summary",
+      "topic": "Summarize several measures at once",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(after.loc[\"West\",\"basket\"])",
+      "answer": "250.0",
+      "explanation": "Use the branch index to retrieve a named metric.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nafter = before.copy()\nafter = before.groupby(\"branch\",dropna=False).agg(orders=(\"order\",\"nunique\"),sales=(\"php\",\"sum\"),basket=(\"php\",\"mean\"))\nprint(after.loc[\"West\",\"basket\"])"
+    },
+    {
+      "id": "py-group-summary-trace-third",
+      "lesson": "py-group-summary",
+      "topic": "Summarize several measures at once",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nprint(before.loc[before[\"branch\"]==\"East\",\"order\"].nunique())",
+      "answer": "2",
+      "explanation": "Count unique order identifiers.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"branch\":[\"East\",\"East\",\"West\"],\"order\":[\"X\",\"Y\",\"Z\"],\"php\":[100,300,250]})\nprint(before.loc[before[\"branch\"]==\"East\",\"order\"].nunique())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "branch",
+        "order",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "East",
+            "X",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "East",
+            "Y",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "West",
+            "Z",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "orders",
+        "sales",
+        "basket"
+      ],
+      "types": [
+        "int64",
+        "int64",
+        "float64"
+      ],
+      "count": 2,
+      "rows": [
+        {
+          "index": "East",
+          "cells": [
+            "2.0",
+            "400.0",
+            "200.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "West",
+          "cells": [
+            "1.0",
+            "250.0",
+            "250.0"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

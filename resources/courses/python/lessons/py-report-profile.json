@@ -1,0 +1,437 @@
+{
+  "slug": "py-report-profile",
+  "title": "Build a dictionary and a quality report",
+  "topic": "Build a dictionary and a quality report",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-report-intake",
+  "goal": "Describe field roles and measure completeness and distinctness before cleaning.",
+  "intro": "Continue the Laguna handoff. The desk field appears to contain three labels, though management recognizes two desks. Build a field inventory before editing anything. A profile shows what is present. Confirm the business definition with the source owner.",
+  "discussion": "For each column record name, type, business meaning, allowed values, units, missing policy and owner. Event is a unique text key. Desk is nominal with approved values North and South. Status is posted or pending. Amount is signed integer pesos. A valid type alone cannot guarantee a valid meaning. Check uniqueness, nulls, blanks, category spelling and allowed signs separately.",
+  "terms": "A data dictionary defines fields. A quality report compares evidence against expectations. Distinct count is the number of different values observed under a stated missing policy.",
+  "analogy": "Read a map legend before following unfamiliar symbols. A count of symbols helps spot marks missing from the legend.",
+  "syntax": "Create one profile row per column. Align these Series by field name. Count missing values separately and include them as a distinct state for inventory purposes.",
+  "manual": "Five event codes produce five distinct keys. Three desk strings appear because the second has spaces and a different case. Status has two values. Zero nulls does not settle the desk vocabulary issue.",
+  "decision": "Can the desk split be used before standardization?",
+  "summary": "Hold desk totals. Confirm that the spaced lowercase label belongs to North. Keep the raw value and record the approved mapping in the dictionary.",
+  "tip": "count reports nonmissing rows. It cannot tell whether five desk entries represent two or three categories.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "print",
+    "tolist",
+    "sum",
+    "astype",
+    "nunique",
+    "loc",
+    "unique",
+    "isna",
+    "isin"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(after[\"distinct\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Create one profile row per column. Align these Series by field name. Count missing values separately and include them as a distinct state for inventory purposes.",
+        "Read counts in the original column order."
+      ],
+      "output": "[5, 3, 2, 5]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(after.loc[\"desk\",\"distinct\"])",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Create one profile row per column. Align these Series by field name. Count missing values separately and include them as a distinct state for inventory purposes.",
+        "Compare observed labels against the two approved names."
+      ],
+      "output": "3"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Describe field roles and measure completeness and distinctness before cleaning.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\n____\nprint(after[\"distinct\"].tolist())",
+      "expected": "Check your result against [5, 3, 2, 5]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A data dictionary defines fields. A quality report compares evidence against expectations. Distinct count is the number of different values observed under a stated missing policy.",
+        "Try astype(). s.astype('string') converts a column to text while preserving missing markers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = ____\nprint(after[\"distinct\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(after[\"distinct\"].tolist())",
+      "result": "[5, 3, 2, 5]",
+      "why": "Create one profile row per column. Align these Series by field name. Count missing values separately and include them as a distinct state for inventory purposes.",
+      "alternative": "Compare observed labels against the two approved names."
+    },
+    "first": {
+      "problem": "Print exact desk spellings in order of appearance.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(____)",
+      "expected": "Check your result against ['North', ' north ', 'South']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Preserve case and whitespace while investigating.",
+        "Try unique(). s.unique() returns distinct values in encounter order, so B,A,B gives B,A.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before[\"desk\"].____().tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before[\"desk\"].unique().tolist())",
+      "result": "['North', ' north ', 'South']",
+      "why": "Preserve case and whitespace while investigating.",
+      "alternative": "Five event codes produce five distinct keys. Three desk strings appear because the second has spaces and a different case. Status has two values. Zero nulls does not settle the desk vocabulary issue."
+    },
+    "second": {
+      "problem": "List event and desk distinct counts together.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(____)",
+      "expected": "Check your result against [5, 3]. Explain what changed and what stayed the same.",
+      "hints": [
+        "Compare the key and category roles.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(after.____[[\"event\",\"desk\"],\"distinct\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(after.loc[[\"event\",\"desk\"],\"distinct\"].tolist())",
+      "result": "[5, 3]",
+      "why": "Compare the key and category roles.",
+      "alternative": "Five event codes produce five distinct keys. Three desk strings appear because the second has spaces and a different case. Status has two values. Zero nulls does not settle the desk vocabulary issue."
+    },
+    "third": {
+      "problem": "Find the total number of true nulls.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(____)",
+      "expected": "Check your result against 0. Explain what changed and what stayed the same.",
+      "hints": [
+        "Sum missing cell counts across fields.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(after[\"missing\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(after[\"missing\"].sum())",
+      "result": "0",
+      "why": "Sum missing cell counts across fields.",
+      "alternative": "Five event codes produce five distinct keys. Three desk strings appear because the second has spaces and a different case. Status has two values. Zero nulls does not settle the desk vocabulary issue."
+    },
+    "challenge": {
+      "problem": "Identify the event with a noncanonical desk label.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(____)",
+      "expected": "Check your result against ['002']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Use the approved vocabulary to detect exceptions.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before.____[~before[\"desk\"].isin([\"North\",\"South\"]),\"event\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before.loc[~before[\"desk\"].isin([\"North\",\"South\"]),\"event\"].tolist())",
+      "result": "['002']",
+      "why": "Use the approved vocabulary to detect exceptions.",
+      "alternative": "Five event codes produce five distinct keys. Three desk strings appear because the second has spaces and a different case. Status has two values. Zero nulls does not settle the desk vocabulary issue."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Describe field roles and measure completeness and distinctness before cleaning.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"distinct\":before.count()})\nprint(after[\"distinct\"].tolist())",
+      "expected": "Observed [5, 5, 5, 5]. Expected [5, 3, 2, 5]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A data dictionary defines fields. A quality report compares evidence against expectations. Distinct count is the number of different values observed under a stated missing policy.",
+        "Try astype(). s.astype('string') converts a column to text while preserving missing markers.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\n____\nprint(after[\"distinct\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(after[\"distinct\"].tolist())",
+      "result": "[5, 3, 2, 5]",
+      "why": "count reports nonmissing rows. It cannot tell whether five desk entries represent two or three categories.",
+      "alternative": "Create one profile row per column. Align these Series by field name. Count missing values separately and include them as a distinct state for inventory purposes."
+    },
+    "business": {
+      "problem": "Can the desk split be used before standardization? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Compare observed labels against the two approved names.",
+        "Try loc[]. df.loc['S2', 'kwh'] retrieves the kwh cell at row label S2.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(after.loc[\"desk\",\"distinct\"])",
+      "result": "3",
+      "why": "Hold desk totals. Confirm that the spaced lowercase label belongs to North. Keep the raw value and record the approved mapping in the dictionary.",
+      "alternative": "Five event codes produce five distinct keys. Three desk strings appear because the second has spaces and a different case. Status has two values. Zero nulls does not settle the desk vocabulary issue."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-report-profile-1",
+      "lesson": "py-report-profile",
+      "topic": "Build a dictionary and a quality report",
+      "prompt": "Which field is a nominal grouping variable?",
+      "answer": "Desk",
+      "explanation": "A desk is a category without numeric rank.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "Desk",
+        "Signed amount"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-profile-2",
+      "lesson": "py-report-profile",
+      "topic": "Build a dictionary and a quality report",
+      "prompt": "How many exact raw desk labels appear?",
+      "answer": "3",
+      "explanation": "Spaces and case separate one alternative.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-report-profile-3",
+      "lesson": "py-report-profile",
+      "topic": "Build a dictionary and a quality report",
+      "prompt": "Does zero null count prove clean categories?",
+      "answer": "No",
+      "explanation": "Invalid strings can be present.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-profile-4",
+      "lesson": "py-report-profile",
+      "topic": "Build a dictionary and a quality report",
+      "prompt": "What would a dictionary specify for php?",
+      "answer": "Sign convention · Currency",
+      "explanation": "Amounts require meaning and units.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Sign convention",
+        "Currency",
+        "Preferred model depth"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Sign convention",
+        "Currency"
+      ]
+    },
+    {
+      "id": "py-report-profile-5",
+      "lesson": "py-report-profile",
+      "topic": "Build a dictionary and a quality report",
+      "prompt": "Which column is expected to be unique?",
+      "answer": "event",
+      "explanation": "Each event has one stable code.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-report-profile-6",
+      "lesson": "py-report-profile",
+      "topic": "Build a dictionary and a quality report",
+      "prompt": "What operation counts distinct values?",
+      "answer": "nunique",
+      "explanation": "It differs from the count of observed rows.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-report-profile-7",
+      "lesson": "py-report-profile",
+      "topic": "Build a dictionary and a quality report",
+      "prompt": "What does one row represent after profiling?",
+      "answer": "One field",
+      "explanation": "The summary uses source column names as its index.",
+      "difficulty": "Moderate",
+      "format": "choice",
+      "choices": [
+        "One field",
+        "One shipment"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-profile-8",
+      "lesson": "py-report-profile",
+      "topic": "Build a dictionary and a quality report",
+      "prompt": "Is a signed negative amount necessarily invalid?",
+      "answer": "No",
+      "explanation": "Refunds can be legitimate ledger events.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-report-profile-trace-first",
+      "lesson": "py-report-profile",
+      "topic": "Build a dictionary and a quality report",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before[\"desk\"].unique().tolist())",
+      "answer": "['North', ' north ', 'South']",
+      "explanation": "Preserve case and whitespace while investigating.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nprint(before[\"desk\"].unique().tolist())"
+    },
+    {
+      "id": "py-report-profile-trace-third",
+      "lesson": "py-report-profile",
+      "topic": "Build a dictionary and a quality report",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(after[\"missing\"].sum())",
+      "answer": "0",
+      "explanation": "Sum missing cell counts across fields.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"event\":[\"001\",\"002\",\"003\",\"004\",\"005\"],\"desk\":[\"North\",\" north \",\"North\",\"South\",\"South\"],\"status\":[\"posted\",\"posted\",\"posted\",\"posted\",\"pending\"],\"php\":[300,250,-50,400,100]})\nafter = before.copy()\nafter = pd.DataFrame({\"type\":before.dtypes.astype(str),\"missing\":before.isna().sum(),\"distinct\":before.nunique(dropna=False)})\nprint(after[\"missing\"].sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "event",
+        "desk",
+        "status",
+        "php"
+      ],
+      "types": [
+        "object",
+        "object",
+        "object",
+        "int64"
+      ],
+      "count": 5,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "001",
+            "North",
+            "posted",
+            "300"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "002",
+            " north ",
+            "posted",
+            "250"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "003",
+            "North",
+            "posted",
+            "-50"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "3",
+          "cells": [
+            "004",
+            "South",
+            "posted",
+            "400"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "4",
+          "cells": [
+            "005",
+            "South",
+            "pending",
+            "100"
+          ],
+          "duplicate": false,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "type",
+        "missing",
+        "distinct"
+      ],
+      "types": [
+        "object",
+        "int64",
+        "int64"
+      ],
+      "count": 4,
+      "rows": [
+        {
+          "index": "event",
+          "cells": [
+            "object",
+            "0",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "desk",
+          "cells": [
+            "object",
+            "0",
+            "3"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "status",
+          "cells": [
+            "object",
+            "0",
+            "2"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "index": "php",
+          "cells": [
+            "int64",
+            "0",
+            "5"
+          ],
+          "duplicate": false,
+          "changed": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ]
+}

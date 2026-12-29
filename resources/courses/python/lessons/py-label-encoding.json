@@ -1,0 +1,373 @@
+{
+  "slug": "py-label-encoding",
+  "title": "Encode a target and preserve its class dictionary",
+  "topic": "Encode a target and preserve its class dictionary",
+  "language": "python",
+  "minutes": 45,
+  "requires": "py-segment-features",
+  "goal": "Turn outcome labels into reversible class codes without imposing a preference ranking.",
+  "intro": "A retailer trains a classifier on past deliveries with two outcomes, delivered and returned. Its evaluation system needs compact numeric target labels.",
+  "discussion": "Use LabelEncoder for the one-dimensional target when an interface needs class numbers. Learn the class dictionary from the training outcomes and save it with the model. The order is a naming convention. Never interpret code distance as outcome severity or reuse this operation to impose order on an unordered input feature. If an evaluation target is unseen, investigate class coverage before scoring.",
+  "terms": "A class is an outcome category. An inverse transformation converts codes back into readable names.",
+  "analogy": "A locker number tells you where a bag is stored, not how valuable it is.",
+  "syntax": "transform applies the stored mapping to the one-dimensional target. Unknown labels produce an error. Use inverse_transform when communicating predictions.",
+  "manual": "Sorted training classes delivered and returned receive codes 0 and 1. Three outcomes returned, delivered, returned become 1, 0, 1. A score of 1 here means returned by convention.",
+  "decision": "Should a dashboard call class 1 the better outcome?",
+  "summary": "Decode to returned before reporting. The class dictionary assigns names only. Verify the positive class explicitly before interpreting metrics.",
+  "tip": "Flipping codes without changing the saved class dictionary reverses every decoded result.",
+  "functions": [
+    "pd.DataFrame",
+    "copy",
+    "fit",
+    "transform",
+    "print",
+    "tolist",
+    "nunique",
+    "sum",
+    "LabelEncoder",
+    "inverse_transform"
+  ],
+  "dataframe": true,
+  "examples": [
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = model.transform(before[\"result\"])\nprint(after[\"code\"].tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the transformer designed for class targets.",
+        "Construct the encoder and learn its class dictionary from this training sample.",
+        "transform applies the stored mapping to the one-dimensional target. Unknown labels produce an error. Use inverse_transform when communicating predictions.",
+        "Trace each code back to the outcome in the same row."
+      ],
+      "output": "[1, 0, 1]"
+    },
+    {
+      "code": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = model.transform(before[\"result\"])\nprint(model.inverse_transform(after[\"code\"]).tolist())",
+      "lines": [
+        "Import Pandas as pd for tables and labeled columns.",
+        "Create one column per dictionary key. Values at the same position belong to the same record.",
+        "Make an independent working table so the before values remain available for audit.",
+        "Import the transformer designed for class targets.",
+        "Construct the encoder and learn its class dictionary from this training sample.",
+        "transform applies the stored mapping to the one-dimensional target. Unknown labels produce an error. Use inverse_transform when communicating predictions.",
+        "Verify that decoding recovers the exact training labels."
+      ],
+      "output": "['returned', 'delivered', 'returned']"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Use the source values below. Complete the missing line, then explain the result. Turn outcome labels into reversible class codes without imposing a preference ranking.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\n____\nprint(after[\"code\"].tolist())",
+      "expected": "Check your result against [1, 0, 1]. Explain what changed and what stayed the same.",
+      "hints": [
+        "A class is an outcome category. An inverse transformation converts codes back into readable names.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = ____\nprint(after[\"code\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = model.transform(before[\"result\"])\nprint(after[\"code\"].tolist())",
+      "result": "[1, 0, 1]",
+      "why": "transform applies the stored mapping to the one-dimensional target. Unknown labels produce an error. Use inverse_transform when communicating predictions.",
+      "alternative": "Verify that decoding recovers the exact training labels."
+    },
+    "first": {
+      "problem": "Count the distinct training outcomes.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "A codebook needs one entry per class.",
+        "Try nunique(). s.nunique(dropna=False) counts distinct values with missing included.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nprint(before[\"result\"].____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nprint(before[\"result\"].nunique())",
+      "result": "2",
+      "why": "A codebook needs one entry per class.",
+      "alternative": "Sorted training classes delivered and returned receive codes 0 and 1. Three outcomes returned, delivered, returned become 1, 0, 1. A score of 1 here means returned by convention."
+    },
+    "second": {
+      "problem": "Show the encoder’s saved class order.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = model.transform(before[\"result\"])\nprint(____)",
+      "expected": "Check your result against ['delivered', 'returned']. Explain what changed and what stayed the same.",
+      "hints": [
+        "The learned attribute has a trailing underscore.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = model.transform(before[\"result\"])\nprint(model.classes_.____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = model.transform(before[\"result\"])\nprint(model.classes_.tolist())",
+      "result": "['delivered', 'returned']",
+      "why": "The learned attribute has a trailing underscore.",
+      "alternative": "Sorted training classes delivered and returned receive codes 0 and 1. Three outcomes returned, delivered, returned become 1, 0, 1. A score of 1 here means returned by convention."
+    },
+    "third": {
+      "problem": "Count returned deliveries by their original label.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nprint(____)",
+      "expected": "Check your result against 2. Explain what changed and what stayed the same.",
+      "hints": [
+        "Check the meaning before counting numeric ones.",
+        "Try sum(). Use sum(numbers, start=0) to combine numeric values.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nprint((before[\"result\"]==\"returned\").____())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nprint((before[\"result\"]==\"returned\").sum())",
+      "result": "2",
+      "why": "Check the meaning before counting numeric ones.",
+      "alternative": "Sorted training classes delivered and returned receive codes 0 and 1. Three outcomes returned, delivered, returned become 1, 0, 1. A score of 1 here means returned by convention."
+    },
+    "challenge": {
+      "problem": "Decode the prediction sequence 0,1.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = model.transform(before[\"result\"])\nprint(____)",
+      "expected": "Check your result against ['delivered', 'returned']. Explain what changed and what stayed the same.",
+      "hints": [
+        "Interpret predictions with the same fitted dictionary.",
+        "Try inverse_transform(). model.inverse_transform(values) uses the fitted dictionary or scale to reverse a transform.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = model.transform(before[\"result\"])\nprint(model.____([0,1]).tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = model.transform(before[\"result\"])\nprint(model.inverse_transform([0,1]).tolist())",
+      "result": "['delivered', 'returned']",
+      "why": "Interpret predictions with the same fitted dictionary.",
+      "alternative": "Sorted training classes delivered and returned receive codes 0 and 1. Three outcomes returned, delivered, returned become 1, 0, 1. A score of 1 here means returned by convention."
+    },
+    "debug": {
+      "problem": "Repair the working copy. Turn outcome labels into reversible class codes without imposing a preference ranking.",
+      "starter": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = 1-model.transform(before[\"result\"])\nprint(after[\"code\"].tolist())",
+      "expected": "Observed [0, 1, 0]. Expected [1, 0, 1]. Identify the cause and explain the business risk.",
+      "hints": [
+        "A class is an outcome category. An inverse transformation converts codes back into readable names.",
+        "Try fit(). model.fit(X) learns a transformation from training inputs and returns the fitted object.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\n____\nprint(after[\"code\"].tolist())"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = model.transform(before[\"result\"])\nprint(after[\"code\"].tolist())",
+      "result": "[1, 0, 1]",
+      "why": "Flipping codes without changing the saved class dictionary reverses every decoded result.",
+      "alternative": "transform applies the stored mapping to the one-dimensional target. Unknown labels produce an error. Use inverse_transform when communicating predictions."
+    },
+    "business": {
+      "problem": "Should a dashboard call class 1 the better outcome? Support your decision with the control calculation and a limitation.",
+      "starter": "",
+      "expected": "Give your recommendation, a numerical or record-level check and a reason to reconsider.",
+      "hints": [
+        "Verify that decoding recovers the exact training labels.",
+        "Try inverse_transform(). model.inverse_transform(values) uses the fitted dictionary or scale to reverse a transform.",
+        "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = model.transform(before[\"result\"])\nprint(____)"
+      ],
+      "solution": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nafter = before.copy()\nfrom sklearn.preprocessing import LabelEncoder\nmodel = LabelEncoder().fit(before[\"result\"])\nafter[\"code\"] = model.transform(before[\"result\"])\nprint(model.inverse_transform(after[\"code\"]).tolist())",
+      "result": "['returned', 'delivered', 'returned']",
+      "why": "Decode to returned before reporting. The class dictionary assigns names only. Verify the positive class explicitly before interpreting metrics.",
+      "alternative": "Sorted training classes delivered and returned receive codes 0 and 1. Three outcomes returned, delivered, returned become 1, 0, 1. A score of 1 here means returned by convention."
+    }
+  },
+  "questions": [
+    {
+      "id": "py-label-encoding-1",
+      "lesson": "py-label-encoding",
+      "topic": "Encode a target and preserve its class dictionary",
+      "prompt": "Which transformer is intended for target names?",
+      "answer": "LabelEncoder",
+      "explanation": "Targets are categorical outcomes.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "LabelEncoder",
+        "StandardScaler"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-label-encoding-2",
+      "lesson": "py-label-encoding",
+      "topic": "Encode a target and preserve its class dictionary",
+      "prompt": "What is the code assigned to delivered in this example?",
+      "answer": "0",
+      "explanation": "It comes first in the fitted ordering.",
+      "difficulty": "Easy",
+      "format": "text"
+    },
+    {
+      "id": "py-label-encoding-3",
+      "lesson": "py-label-encoding",
+      "topic": "Encode a target and preserve its class dictionary",
+      "prompt": "Does code 1 mean a superior delivery result?",
+      "answer": "No",
+      "explanation": "Numbers label classes.",
+      "difficulty": "Easy",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-label-encoding-4",
+      "lesson": "py-label-encoding",
+      "topic": "Encode a target and preserve its class dictionary",
+      "prompt": "What should travel with class predictions?",
+      "answer": "Fitted class dictionary · Outcome definition",
+      "explanation": "The meaning depends on the stored mapping.",
+      "difficulty": "Moderate",
+      "format": "multi",
+      "choices": [
+        "Fitted class dictionary",
+        "Outcome definition",
+        "A guessed quality rank"
+      ],
+      "incorrect": "Review the business rule and the worked evidence.",
+      "keys": [
+        "Fitted class dictionary",
+        "Outcome definition"
+      ]
+    },
+    {
+      "id": "py-label-encoding-5",
+      "lesson": "py-label-encoding",
+      "topic": "Encode a target and preserve its class dictionary",
+      "prompt": "Which method recovers outcome names?",
+      "answer": "inverse_transform",
+      "explanation": "It reverses encoding.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-label-encoding-6",
+      "lesson": "py-label-encoding",
+      "topic": "Encode a target and preserve its class dictionary",
+      "prompt": "How many returned rows are present?",
+      "answer": "2",
+      "explanation": "The first and third outcomes are returned.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-label-encoding-7",
+      "lesson": "py-label-encoding",
+      "topic": "Encode a target and preserve its class dictionary",
+      "prompt": "Which attribute holds the training class names?",
+      "answer": "classes_",
+      "explanation": "It is populated by fit.",
+      "difficulty": "Moderate",
+      "format": "text"
+    },
+    {
+      "id": "py-label-encoding-8",
+      "lesson": "py-label-encoding",
+      "topic": "Encode a target and preserve its class dictionary",
+      "prompt": "A target named damaged appears only at evaluation. What should happen?",
+      "answer": "Review missing training coverage",
+      "explanation": "The class was never represented.",
+      "difficulty": "Hard",
+      "format": "choice",
+      "choices": [
+        "Review missing training coverage",
+        "Assign a random existing code"
+      ],
+      "incorrect": "Review the business rule and the worked evidence."
+    },
+    {
+      "id": "py-label-encoding-trace-first",
+      "lesson": "py-label-encoding",
+      "topic": "Encode a target and preserve its class dictionary",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nprint(before[\"result\"].nunique())",
+      "answer": "2",
+      "explanation": "A codebook needs one entry per class.",
+      "difficulty": "Moderate",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nprint(before[\"result\"].nunique())"
+    },
+    {
+      "id": "py-label-encoding-trace-third",
+      "lesson": "py-label-encoding",
+      "topic": "Encode a target and preserve its class dictionary",
+      "prompt": "Predict the exact printed output.\nimport pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nprint((before[\"result\"]==\"returned\").sum())",
+      "answer": "2",
+      "explanation": "Check the meaning before counting numeric ones.",
+      "difficulty": "Hard",
+      "format": "text",
+      "source": "import pandas as pd\nbefore = pd.DataFrame({\"result\":[\"returned\",\"delivered\",\"returned\"]})\nprint((before[\"result\"]==\"returned\").sum())"
+    }
+  ],
+  "frames": [
+    {
+      "label": "Before",
+      "columns": [
+        "result"
+      ],
+      "types": [
+        "object"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "returned"
+          ],
+          "duplicate": true,
+          "changed": []
+        },
+        {
+          "index": "1",
+          "cells": [
+            "delivered"
+          ],
+          "duplicate": false,
+          "changed": []
+        },
+        {
+          "index": "2",
+          "cells": [
+            "returned"
+          ],
+          "duplicate": true,
+          "changed": []
+        }
+      ]
+    },
+    {
+      "label": "After",
+      "columns": [
+        "result",
+        "code"
+      ],
+      "types": [
+        "object",
+        "int64"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "index": "0",
+          "cells": [
+            "returned",
+            "1"
+          ],
+          "duplicate": true,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "1",
+          "cells": [
+            "delivered",
+            "0"
+          ],
+          "duplicate": false,
+          "changed": [
+            1
+          ]
+        },
+        {
+          "index": "2",
+          "cells": [
+            "returned",
+            "1"
+          ],
+          "duplicate": true,
+          "changed": [
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}
