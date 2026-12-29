@@ -71,7 +71,7 @@ Scope: the approved 17-item Phase 1 brief. PROJECT_REQUIREMENTS.md was unavailab
 - The capstone grades specified snippets and expected results, not arbitrary projects. Historical study minutes before tracking started cannot be reconstructed.
 - Phase 2 was verified before starting the approved Phase 3 brief.
 
-## Phase 3 — Complete Laravel Web Development Curriculum · In progress
+## Phase 3 — Laravel Web Development Curriculum · 17 modules published
 
 The user authorized the detailed Phase 3 brief in place of the missing PROJECT_REQUIREMENTS.md. Counts exclude the three original storefront lessons, three Python lessons and four starter activities.
 
@@ -88,29 +88,35 @@ The user authorized the detailed Phase 3 brief in place of the missing PROJECT_R
 - [x] 2026-12-22 verification. Build passed. Pint and Larastan passed. Pest passed 115 tests with 1,492 assertions. Chrome and PHP checked 60 worked examples, including computed CSS and Tailwind styles, form submissions and HTTP responses. The 404 labs use lab.html without an index fallback after reproducing a PHP 8.5 behavior on Windows.
 - [x] Isolated browser database. Checked guided unlocking, saved exercise drafts, staged hints, text size, ungraded practice, graded lesson and multi-select module exam, history, previews, code copying, desktop light and mobile dark layouts. No QA accounts were seeded into the working database.
 
-### Remaining curriculum
+### Modules and workshop
 
 - [x] 3B · Module 4, Level 2 Beginner. Twelve JavaScript lessons from console output through DOM updates and click handling. 120 lesson questions, 36 new module questions and 60 exercises. Local Chrome checked 24 expected outputs and ran all 60 reference solutions without script errors. Checked mobile reader and exam at 320px.
 - [x] 3B · Module 5, Level 2 Beginner. Twelve PHP lessons from terminal execution, variables and types through arrays, loops, functions, request data, server-side validation and HTML output. 120 lesson questions, 36 module questions, 60 exercises and 50 new cross-language Level 2 questions. Both Level 2 modules are published.
 - [x] Isolated CLI and browser checks matched all 24 PHP outputs, ran 60 PHP reference solutions without runtime errors and submitted forms against a separate local PHP server. Checked rejection of out-of-range, missing, fractional and array input, preservation of a valid zero, and HTML encoding of tag-like text. Passed the full 50-question Level 2 exam in Chrome and inspected the PHP reader at 320px.
 - [x] 3C · Level 3 Intermediate. Published Modules 6–8 covering object-oriented PHP, SQL with PDO and Git with a local simulation of GitHub review. Ten lessons, 20 worked examples, 50 activities, 100 quiz questions and 30 module questions per module. The Level 3 exam has 60 additional questions.
-- [ ] 3D · Level 4 Upper Intermediate. Laravel 13 fundamentals, routing and controllers, Blade and components. Verify examples against official docs and the installed release.
-- [ ] 3E · Level 5 Advanced. Eloquent, relationships and complete CRUD.
-- [ ] 3F · Level 5 Advanced. Authentication, authorization, advanced Laravel and REST APIs.
-- [ ] 3G · Level 6 Real-World Application. Filament 5 development and practical examination. Verify installation compatibility and examples against official Filament 5 docs in a separate practice app.
-- [ ] 3H · Level 7 Capstone and Mastery. Deployment and maintenance.
-- [ ] 3I · 15 progressive projects, 21 dedicated debugging cases, searchable and bookmarkable reference library. Lesson-level debugging does not count as a dedicated lab.
-- [ ] 3J · Complete all remaining assessments, diagrams, coverage audits, integration tests and final review. Do not mark Phase 3 complete before all materials are implemented and verified.
+- [x] 3D · Level 4 Upper Intermediate. Published 31 Laravel 13 lessons on framework fundamentals, routing, controllers, Blade and components. Added 155 exercises, 310 quiz items, 93 module questions and a 62-question level exam. The additive seed installed 328 lessons and 373 assessments across both paths.
+- [x] 3E · Level 5 Advanced. Eloquent, relationships and inventory CRUD. Verified 160 practice executions across 20 lessons in isolated processes using SQLite in memory.
+- [x] 3F · Level 5 Advanced. Authentication, authorization, advanced Laravel and REST APIs. Added 20 lessons and an 80-question Level 5 exam across Modules 12–15. All 160 practice executions passed after correcting the scheduler example to parse local time explicitly in Asia/Manila.
+- [x] 3G · Level 6 Real-World Application. Ten Filament 5 lessons, 50 exercises, 100 quiz items, 30 module items and a 50-question exam with a receiving desk practical. Verified 80 practice executions and the practical solution using an isolated Composer installation of Filament 5.12.7, Laravel 13.49.0 and Livewire 4.4.14. These tests inspect components in a CLI application. Browser login to a separate administration panel was not tested. The practical uses a local self-check rubric alongside the server-graded exam.
+- [x] 3H · Level 7 Capstone and Mastery. Ten deployment and maintenance lessons include additive schema changes, isolated recovery, traffic decisions, worker checks and incident response. All 80 practice executions passed. Added 100 quiz items, 30 module questions and 50 level questions. All changes are simulated locally.
+- [x] 3I · Published 15 progressive project briefs with data models, flow diagrams, implementation lessons, acceptance checks and self-assessment rubrics. Added 21 independent debugging cases with broken snippets, symptoms, hints, corrections and prevention advice. The searchable reference library covers the 175 numbered lessons and uses personal lesson bookmarks. Project references link to worked examples. Learners build the complete projects locally.
+- [x] 3J · The catalog validates lesson, module and level question coverage, prerequisite order, project fields and links, and debugging case structure. Added feature tests for the workshop, bookmark filtering, practical reference gating and retakes. The browser checks visit the API, Filament, deployment and workshop pages in both themes. No deployment to a live server was attempted.
 
 ### Published counts
 
-8/17 modules, 84 lessons, 84 lesson quizzes, 8/17 module exams, 3/7 level exams, 1,252 questions (840 lesson and 412 exam), 420 exercises including 84 debugging tasks, 0/15 projects, 0/21 dedicated debugging cases, 168 worked examples verified.
+Installed 17/17 modules, 175 lessons, 175 lesson quizzes, 17 module exams, 7 level exams, 2,677 questions (1,750 lesson and 927 exam), 875 exercises including 175 debugging tasks and 350 worked examples. The 15 projects and 21 additional debugging cases are separate from the numbered exercises.
 
 Latest run after Module 5 — production build, content checks, all three browser suites, Pint, Larastan and 115 Pest tests with 2,232 assertions passed. The local database now contains 60 lessons and 65 assessments including the legacy tracks. Working data was migrated in place, with no reset. The PHPStan command uses a 512 MB process limit because the installed PHP default of 128 MB exhausted memory during a full scan. No global PHP configuration was modified.
 
 Phase 3C checks — PHP and Chrome verified 64 examples and 160 solutions covering Modules 5–7, including the isolated SQLite exercises. Git passed 80 checks using temporary local repositories. Only local copies were used. No hosted pull request was created. The targeted learning suite passed 34 tests with 3,642 assertions. After course:check and the additive seed, 297 lessons and 338 assessments were installed across both paths. Existing course identifiers and learner tables matched their pre-seed values. The working database had zero accounts and no foreign key violations.
 
-Next task — Phase 3D, Module 9 after git-review. Use the isolated practice setup with the installed Laravel 13 dependencies for fundamentals, routing, controllers, Blade and components.
+### Publication and verification · 2026-12-29
+
+- [x] The combined Modules 9–17 run passed 729 isolated PHP executions including the receiving exam reference. Restoring all 242 missing tokens in the Module 6–17 assessment prompts reproduced the corresponding worked examples exactly.
+- [x] A coverage check found 41 early lessons without diagrams. Added those traces and moved 13 existing traces into their lesson files, preserving the original data. All 175 Laravel lesson diagrams now pass a required minimum of three nonempty steps in course:check.
+- [x] Ran course:check before each publication with WebCourseSeeder. The installed database went from 328 to 388 lessons and from 373 to 442 assessments across both paths. Repeated publication kept counts stable. All 199 numbered Laravel assessments and 239 numbered Python assessments matched the source files. Verified original IDs and keys, all 13 learner-related tables and SQLite foreign keys. The working database had zero users. Automated history, reward and bookmark tests use isolated accounts.
+- [x] Production build passed. The targeted Learning suite passed 34 tests with 3,642 assertions. Composer CI passed Pint, Larastan with zero errors, and 130 tests with 9,312 assertions.
+- [x] Chrome on a temporary SQLite database passed at 1280px light and 320px dark. Checks included Livewire navigation, practical exam layout, workshop search, an expanded repair, a portable notebook download, charts, reporting ZIP and lab controls. A navigation race in the search test was fixed by waiting for the reference section before entering the query.
 
 ## Phase 4 — Python for Business Analytics · 18 modules published · 2026-12-29
 
@@ -227,9 +233,12 @@ The user requested Phase 4 before resuming Phase 3C. PROJECT_REQUIREMENTS.md is 
 
 ### Scope and follow-up
 
-- [ ] A second editorial pass over every conceptual question and explanation remains open. Automated checks verify structure and executable results. They cannot establish that each distractor is equally plausible. Google Colab has not been tested.
+- [x] All 18 modules and 8 levels are installed. Local cross-module audit passed 207 lessons, 414 examples, 154 previews, 1,449 solutions, 207 debugging cases, 333 executable question answers and 14 charts. Expanded the assessment audit with 59 independent recalculations and checks for blank explanations, duplicate options and multi-select questions with no incorrect alternative. All passed. All 36 ZIP notebooks passed a fresh Run All again. The local Jupyter transport and event-loop warnings and the scikit-learn feature-name warning remain nonfatal.
+- [ ] The second editorial pass is ongoing. Hosted Google Colab remains unverified. Local portable notebook checks do not establish compatibility with a hosted runtime.
 - Exercise drafts, written reasoning and report files are self-reviewed. Laboratory control answers are server graded. Laravel never executes learner Python.
 
 Reviewed Module 2 setup, lesson and exam questions. Revised 25 questions and added a Windows file check and a notebook state demonstration. Added a portable download for each of the 36 investigations with the necessary raw inputs embedded. Both the 36 ZIP notebooks and the 36 portable copies passed fresh local kernels. The portable checks start in empty folders and compare every input and prepared row. The audit passed all modules. Hosted Colab remains unverified.
 
-Next editorial task — review Python Programming and Data Structures starting at py-branches. Preserve question IDs and previous attempt snapshots.
+Reviewed Python programming, statistics and NumPy questions, including branching, zero versus omitted arguments, sampling assumptions, axis orientation, Boolean negation and reproducibility. Revised 130 items in five batches across the curriculum. Other edits address cleaning, time comparisons, model selection under capacity constraints, deployment coverage, clustering and reporting. Replaced unrelated distractors and added worked reasoning while keeping the IDs and answer keys stable.
+
+Next editorial task — continue the systematic second pass at Module 6, py-series, including the matching module and inspection exam items. The targeted changes in Modules 6–18 do not constitute a full second reading of each conceptual question.

@@ -1,0 +1,243 @@
+{
+  "slug": "release-workers",
+  "title": "Refresh long-lived workers",
+  "topic": "Refresh long-lived workers",
+  "language": "php",
+  "minutes": 45,
+  "requires": "release-probe",
+  "goal": "Find processes still using the previous release.",
+  "intro": "New requests show corrected prices while queued invoices use an older rule.",
+  "discussion": "Long-lived queue workers can retain loaded code. After deploying compatible changes signal php artisan queue:restart and let the supervisor start replacements. Ensure workers share the restart cache. Wait for active jobs to finish and inspect failures. The exercise compares worker release labels against the approved build before declaring success.",
+  "terms": "A supervisor keeps processes running. A graceful restart allows current work to finish.",
+  "analogy": "A shift change reaches the staff who are still following yesterday's checklist.",
+  "syntax": "Remove current workers from the review list.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho $stale->keys()->implode(\",\");",
+      "log": [
+        "west,night"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Record each worker's reported release.",
+        "Remove current workers from the review list.",
+        "Identify the workers needing a restart."
+      ],
+      "output": "west,night"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho $stale->count();",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Record each worker's reported release.",
+        "Remove current workers from the review list.",
+        "Count old processes."
+      ],
+      "output": "2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Identify the workers needing a restart.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho $stale->keys()->implode(\",\");",
+      "expected": "west,night",
+      "why": "Identify the workers needing a restart.",
+      "hints": [
+        "A supervisor keeps processes running. A graceful restart allows current work to finish.",
+        "Identify the workers needing a restart.",
+        "echo $stale->keys…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count old processes."
+    },
+    "first": {
+      "problem": "Print the active east release.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho $workers->get(\"east\");",
+      "expected": "r8",
+      "why": "Read the labelled process.",
+      "hints": [
+        "A supervisor keeps processes running. A graceful restart allows current work to finish.",
+        "Read the labelled process.",
+        "echo $workers…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count old processes."
+    },
+    "second": {
+      "problem": "List unique observed releases.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho $workers->unique()->implode(\",\");",
+      "expected": "r8,r7",
+      "why": "Deduplicate reported versions.",
+      "hints": [
+        "A supervisor keeps processes running. A graceful restart allows current work to finish.",
+        "Deduplicate reported versions.",
+        "echo $workers->uniq…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count old processes."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho $workers->count();",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho $workers->diffKeys($stale)->count();",
+      "expected": "1",
+      "why": "Count only processes already on r8.",
+      "hints": [
+        "A supervisor keeps processes running. A graceful restart allows current work to finish.",
+        "Count only processes already on r8.",
+        "echo $workers->diffK…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count old processes."
+    },
+    "challenge": {
+      "problem": "Model a successful refresh and count stale reports again.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\n$next=$workers->map(fn($v)=>\"r8\"); echo $next->reject(fn($v)=>$v===\"r8\")->count();",
+      "expected": "0",
+      "why": "After replacement every process should report r8.",
+      "hints": [
+        "A supervisor keeps processes running. A graceful restart allows current work to finish.",
+        "After replacement every process should report r8.",
+        "$next=$workers->map(fn($v)=>\"r8\"); echo $…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count old processes."
+    }
+  },
+  "tip": "Count only processes already on r8.",
+  "summary": "Long-lived queue workers can retain loaded code. Identify the workers needing a restart.",
+  "questions": [
+    {
+      "prompt": "Which process may retain old job code?",
+      "answer": "Long-lived queue worker",
+      "lesson": "release-workers",
+      "topic": "Refresh long-lived workers",
+      "difficulty": "Easy",
+      "explanation": "Workers stay resident.",
+      "format": "choice",
+      "choices": [
+        "Long-lived queue worker",
+        "New static file"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-workers-1"
+    },
+    {
+      "prompt": "Which Artisan command signals a graceful queue restart?",
+      "answer": "queue:restart",
+      "lesson": "release-workers",
+      "topic": "Refresh long-lived workers",
+      "difficulty": "Easy",
+      "explanation": "The restart signal asks workers to exit.",
+      "format": "choice",
+      "choices": [
+        "queue:restart",
+        "queue:work"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-workers-2"
+    },
+    {
+      "prompt": "What launches replacement workers?",
+      "answer": "Process supervisor",
+      "lesson": "release-workers",
+      "topic": "Refresh long-lived workers",
+      "difficulty": "Easy",
+      "explanation": "The supervisor maintains the process count.",
+      "format": "choice",
+      "choices": [
+        "Process supervisor",
+        "Browser tab"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-workers-3"
+    },
+    {
+      "prompt": "Which worker already reports r8?",
+      "answer": "east",
+      "lesson": "release-workers",
+      "topic": "Refresh long-lived workers",
+      "difficulty": "Moderate",
+      "explanation": "The other reports show r7.",
+      "format": "text",
+      "id": "release-workers-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho $workers->get(\"east\");",
+      "answer": "r8",
+      "lesson": "release-workers",
+      "topic": "Refresh long-lived workers",
+      "difficulty": "Moderate",
+      "explanation": "Read the labelled process.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho $workers->get(\"east\");",
+      "id": "release-workers-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho $workers->unique()->implode(\",\");",
+      "answer": "r8,r7",
+      "lesson": "release-workers",
+      "topic": "Refresh long-lived workers",
+      "difficulty": "Moderate",
+      "explanation": "Deduplicate reported versions.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho $workers->unique()->implode(\",\");",
+      "id": "release-workers-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\n$next=$workers->map(fn($v)=>\"r8\"); echo $next->reject(fn($v)=>$v===\"r8\")->count();",
+      "answer": "0",
+      "lesson": "release-workers",
+      "topic": "Refresh long-lived workers",
+      "difficulty": "Moderate",
+      "explanation": "After replacement every process should report r8.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\n$next=$workers->map(fn($v)=>\"r8\"); echo $next->reject(fn($v)=>$v===\"r8\")->count();",
+      "id": "release-workers-7"
+    },
+    {
+      "prompt": "Refresh long-lived workers · Which ending gives 1?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");",
+      "answer": "echo $workers->diffKeys($stale)->count();",
+      "lesson": "release-workers",
+      "topic": "Refresh long-lived workers",
+      "difficulty": "Hard",
+      "explanation": "Count only processes already on r8.",
+      "format": "choice",
+      "choices": [
+        "echo $workers->diffKeys($stale)->count();",
+        "echo $workers->count();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-workers-8"
+    },
+    {
+      "prompt": "Supply the missing token for output west,night. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho $stale->____()->implode(\",\");",
+      "answer": "keys",
+      "lesson": "release-workers",
+      "topic": "Refresh long-lived workers",
+      "difficulty": "Hard",
+      "explanation": "Identify the workers needing a restart.",
+      "format": "text",
+      "id": "release-workers-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$workers=collect([\"east\"=>\"r8\",\"west\"=>\"r7\",\"night\"=>\"r7\"]);\n$stale=$workers->reject(fn($v)=>$v===\"r8\");\necho $stale->____();",
+      "answer": "count",
+      "lesson": "release-workers",
+      "topic": "Refresh long-lived workers",
+      "difficulty": "Hard",
+      "explanation": "Count old processes.",
+      "format": "text",
+      "id": "release-workers-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $stale->keys()->implode(\",\");",
+    "west,night"
+  ]
+}

@@ -62,7 +62,8 @@ class KnowledgeCheck extends Component
 
     public function switchMode(): void
     {
-        abort_unless($this->assessment->lesson->course && $this->assessment->scope !== 'lab', 403);
+        abort_unless($this->assessment->lesson->course && $this->assessment->scope !== 'lab'
+            && $this->assessment->slug !== 'level-6-exam', 403);
         $this->practice = ! $this->practice;
         $this->retry();
     }

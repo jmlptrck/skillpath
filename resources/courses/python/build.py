@@ -13,6 +13,7 @@ import nbformat as nb
 from cases import CASES, SUPPORT
 from reporting_lab import write_ledger
 from portable import write_portable
+from runtime_check import TARGET, build_check
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "materials"
@@ -133,6 +134,7 @@ def build():
         write_csv(OUT / (case["name"] + ".csv"), case["fields"], case["rows"])
     for i, case in enumerate(CASES):
         material(case, i % 2)
+    TARGET.write_text(nb.writes(build_check()) + "\n", encoding="utf8", newline="\n")
     for number in sorted({c["module"] for c in CASES}):
         names = [c["name"] for c in CASES if c["module"] == number]
         files = [ROOT/"requirements.txt", ROOT/"SETUP.md"]

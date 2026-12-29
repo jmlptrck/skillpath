@@ -1,0 +1,240 @@
+{
+  "slug": "api-events",
+  "title": "Publish a dispatch event",
+  "topic": "Publish a dispatch event",
+  "language": "php",
+  "minutes": 45,
+  "requires": "api-cache",
+  "goal": "Notify independent listeners about one completed change.",
+  "intro": "Shipping wants a count and customer service needs a tracking reference.",
+  "discussion": "An event announces something that happened. A listener reacts. Register each callback for the same event name and dispatch arguments in order. The local dispatcher calls both synchronously and collects their replies. Real integrations should use committed records and tolerate repeated messages. Avoid coupling checkout success to a slow notification.",
+  "terms": "A listener is a callback registered for an event.",
+  "analogy": "One departure announcement reaches both the ticket counter and luggage office.",
+  "syntax": "Report one departure.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho implode(\",\",$bus->dispatch(\"sent\",[7]));",
+      "log": [
+        "parcel-7,1"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Retrieve Laravel's event dispatcher.",
+        "Create a tracking reference.",
+        "Report one departure.",
+        "Read both listener responses in registration order."
+      ],
+      "output": "parcel-7,1"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho (int)$bus->hasListeners(\"sent\");",
+      "log": [
+        "1"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Retrieve Laravel's event dispatcher.",
+        "Create a tracking reference.",
+        "Report one departure.",
+        "Check whether any listener is registered."
+      ],
+      "output": "1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Read both listener responses in registration order.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho implode(\",\",$bus->dispatch(\"sent\",[7]));",
+      "expected": "parcel-7,1",
+      "why": "Read both listener responses in registration order.",
+      "hints": [
+        "A listener is a callback registered for an event.",
+        "Read both listener responses in registration order.",
+        "echo implode(\",\",$bus-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check whether any listener is registered."
+    },
+    "first": {
+      "problem": "Count responses for an unknown event.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho count($bus->dispatch(\"lost\",[7]));",
+      "expected": "0",
+      "why": "No listener handles lost.",
+      "hints": [
+        "A listener is a callback registered for an event.",
+        "No listener handles lost.",
+        "echo count($bus->di…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check whether any listener is registered."
+    },
+    "second": {
+      "problem": "Return only the first non-null response.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho $bus->until(\"sent\",[9]);",
+      "expected": "parcel-9",
+      "why": "Stop on the first non-null reply.",
+      "hints": [
+        "A listener is a callback registered for an event.",
+        "Stop on the first non-null reply.",
+        "echo $bus->unt…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check whether any listener is registered."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho count($bus->dispatch(\"send\",[2]));",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho count($bus->dispatch(\"sent\",[2]));",
+      "expected": "2",
+      "why": "Dispatch the name used at registration.",
+      "hints": [
+        "A listener is a callback registered for an event.",
+        "Dispatch the name used at registration.",
+        "echo count($bus->di…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check whether any listener is registered."
+    },
+    "challenge": {
+      "problem": "Show tracking references for two departures.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\nforeach([4,8] as $id) echo $bus->dispatch(\"sent\",[$id])[0].\" \";",
+      "expected": "parcel-4 parcel-8",
+      "why": "Select the first listener result on each call.",
+      "hints": [
+        "A listener is a callback registered for an event.",
+        "Select the first listener result on each call.",
+        "foreach([4,8] as $id) echo $bus…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check whether any listener is registered."
+    }
+  },
+  "tip": "Dispatch the name used at registration.",
+  "summary": "An event announces something that happened. Read both listener responses in registration order.",
+  "questions": [
+    {
+      "prompt": "Which verb registers an event callback?",
+      "answer": "listen",
+      "lesson": "api-events",
+      "topic": "Publish a dispatch event",
+      "difficulty": "Easy",
+      "explanation": "Dispatch publishes the event.",
+      "format": "choice",
+      "choices": [
+        "listen",
+        "dispatch"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-events-1"
+    },
+    {
+      "prompt": "What value reaches each sent listener for parcel seven?",
+      "answer": "7",
+      "lesson": "api-events",
+      "topic": "Publish a dispatch event",
+      "difficulty": "Easy",
+      "explanation": "The dispatcher unpacks the argument list.",
+      "format": "text",
+      "id": "api-events-2"
+    },
+    {
+      "prompt": "Does a synchronous listener consume request time?",
+      "answer": "Yes",
+      "lesson": "api-events",
+      "topic": "Publish a dispatch event",
+      "difficulty": "Easy",
+      "explanation": "The caller waits for it.",
+      "format": "choice",
+      "choices": [
+        "Yes",
+        "No"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-events-3"
+    },
+    {
+      "prompt": "How many responses do two normal listeners give here?",
+      "answer": "2",
+      "lesson": "api-events",
+      "topic": "Publish a dispatch event",
+      "difficulty": "Moderate",
+      "explanation": "Both callbacks return a result.",
+      "format": "text",
+      "id": "api-events-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho count($bus->dispatch(\"lost\",[7]));",
+      "answer": "0",
+      "lesson": "api-events",
+      "topic": "Publish a dispatch event",
+      "difficulty": "Moderate",
+      "explanation": "No listener handles lost.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho count($bus->dispatch(\"lost\",[7]));",
+      "id": "api-events-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho $bus->until(\"sent\",[9]);",
+      "answer": "parcel-9",
+      "lesson": "api-events",
+      "topic": "Publish a dispatch event",
+      "difficulty": "Moderate",
+      "explanation": "Stop on the first non-null reply.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho $bus->until(\"sent\",[9]);",
+      "id": "api-events-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\nforeach([4,8] as $id) echo $bus->dispatch(\"sent\",[$id])[0].\" \";",
+      "answer": "parcel-4 parcel-8",
+      "lesson": "api-events",
+      "topic": "Publish a dispatch event",
+      "difficulty": "Moderate",
+      "explanation": "Select the first listener result on each call.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\nforeach([4,8] as $id) echo $bus->dispatch(\"sent\",[$id])[0].\" \";",
+      "id": "api-events-7"
+    },
+    {
+      "prompt": "Publish a dispatch event · Which ending gives 2?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);",
+      "answer": "echo count($bus->dispatch(\"sent\",[2]));",
+      "lesson": "api-events",
+      "topic": "Publish a dispatch event",
+      "difficulty": "Hard",
+      "explanation": "Dispatch the name used at registration.",
+      "format": "choice",
+      "choices": [
+        "echo count($bus->dispatch(\"sent\",[2]));",
+        "echo count($bus->dispatch(\"send\",[2]));"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-events-8"
+    },
+    {
+      "prompt": "Supply the missing token for output parcel-7,1. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho implode(\",\",$bus->____(\"sent\",[7]));",
+      "answer": "dispatch",
+      "lesson": "api-events",
+      "topic": "Publish a dispatch event",
+      "difficulty": "Hard",
+      "explanation": "Read both listener responses in registration order.",
+      "format": "text",
+      "id": "api-events-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 1. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$bus=$app[\"events\"];\n$bus->listen(\"sent\",fn($id)=>\"parcel-\".$id);\n$bus->listen(\"sent\",fn($id)=>1);\necho (int)$bus->____(\"sent\");",
+      "answer": "hasListeners",
+      "lesson": "api-events",
+      "topic": "Publish a dispatch event",
+      "difficulty": "Hard",
+      "explanation": "Check whether any listener is registered.",
+      "format": "text",
+      "id": "api-events-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo implode(\",\",$bus->dispatch(\"sent\",[7]));",
+    "parcel-7,1"
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "slug": "api-contract",
+  "title": "Check an API contract end to end",
+  "topic": "Check an API contract end to end",
+  "language": "php",
+  "minutes": 45,
+  "requires": "api-clock",
+  "goal": "Exercise a success and a failure through the same router.",
+  "intro": "A client needs a stable quote format even when an order is invalid.",
+  "discussion": "Create two requests and observe status and body together. The route validates before calculating. This read-only quote uses fixed test prices, so a repeated request has no database side effect. In a full application use a feature test with postJson, assertStatus and assertJsonPath and add an authorization check before reading any private price.",
+  "terms": "A contract test checks what a consumer can observe.",
+  "analogy": "A test order and a rejected order exercise both lanes at checkout.",
+  "syntax": "Dispatch a synthetic client request through Laravel.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho $send(3)->getContent();",
+      "log": [
+        "{\"php\":75}"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the request and response classes.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Validate one to twenty units and price each at twenty-five pesos.",
+        "Dispatch a synthetic client request through Laravel.",
+        "Confirm the success field and price."
+      ],
+      "output": "{\"php\":75}"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho $send(-1)->getStatusCode();",
+      "log": [
+        "422"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the request and response classes.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Validate one to twenty units and price each at twenty-five pesos.",
+        "Dispatch a synthetic client request through Laravel.",
+        "Check that a negative quantity is rejected."
+      ],
+      "output": "422"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Confirm the success field and price.",
+      "starter": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho ____",
+      "solution": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho $send(3)->getContent();",
+      "expected": "{\"php\":75}",
+      "why": "Confirm the success field and price.",
+      "hints": [
+        "A contract test checks what a consumer can observe.",
+        "Confirm the success field and price.",
+        "echo $send(3)-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check that a negative quantity is rejected."
+    },
+    "first": {
+      "problem": "Read the field named by the zero-unit error.",
+      "starter": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\n",
+      "solution": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho $send(0)->getData()->error;",
+      "expected": "qty",
+      "why": "Identify the corrective action for the client.",
+      "hints": [
+        "A contract test checks what a consumer can observe.",
+        "Identify the corrective action for the client.",
+        "echo $send(0)->g…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check that a negative quantity is rejected."
+    },
+    "second": {
+      "problem": "Read the highest allowed price.",
+      "starter": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\n",
+      "solution": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho $send(20)->getData()->php;",
+      "expected": "500",
+      "why": "Multiply twenty by twenty-five.",
+      "hints": [
+        "A contract test checks what a consumer can observe.",
+        "Multiply twenty by twenty-five.",
+        "echo $send(20)-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check that a negative quantity is rejected."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho $send(21)->getStatusCode();",
+      "solution": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho $send(20)->getStatusCode();",
+      "expected": "200",
+      "why": "Use the inclusive upper boundary for success.",
+      "hints": [
+        "A contract test checks what a consumer can observe.",
+        "Use the inclusive upper boundary for success.",
+        "echo $send(20)->…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check that a negative quantity is rejected."
+    },
+    "challenge": {
+      "problem": "Check the statuses at both boundaries and just outside.",
+      "starter": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\n",
+      "solution": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho implode(\",\",array_map(fn($n)=>$send($n)->getStatusCode(),[0,1,20,21]));",
+      "expected": "422,200,200,422",
+      "why": "Exercise both rejection paths and both accepted limits.",
+      "hints": [
+        "A contract test checks what a consumer can observe.",
+        "Exercise both rejection paths and both accepted limits.",
+        "echo implode(\",\",array_map(fn($n)=>$se…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Check that a negative quantity is rejected."
+    }
+  },
+  "tip": "Use the inclusive upper boundary for success.",
+  "summary": "Create two requests and observe status and body together. Confirm the success field and price.",
+  "questions": [
+    {
+      "prompt": "Which helper sends a JSON POST in a Laravel feature test?",
+      "answer": "postJson",
+      "lesson": "api-contract",
+      "topic": "Check an API contract end to end",
+      "difficulty": "Easy",
+      "explanation": "The endpoint expects POST.",
+      "format": "choice",
+      "choices": [
+        "postJson",
+        "getJson"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-contract-1"
+    },
+    {
+      "prompt": "Which assertion checks one nested JSON field?",
+      "answer": "assertJsonPath",
+      "lesson": "api-contract",
+      "topic": "Check an API contract end to end",
+      "difficulty": "Easy",
+      "explanation": "A successful status alone cannot prove price accuracy.",
+      "format": "choice",
+      "choices": [
+        "assertJsonPath",
+        "assertStatus"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-contract-2"
+    },
+    {
+      "prompt": "What should a rejected quote omit?",
+      "answer": "Calculated price",
+      "lesson": "api-contract",
+      "topic": "Check an API contract end to end",
+      "difficulty": "Easy",
+      "explanation": "Invalid input has no valid total.",
+      "format": "choice",
+      "choices": [
+        "Calculated price",
+        "Error field"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-contract-3"
+    },
+    {
+      "prompt": "What amount is quoted for four units?",
+      "answer": "100",
+      "lesson": "api-contract",
+      "topic": "Check an API contract end to end",
+      "difficulty": "Moderate",
+      "explanation": "Four units cost twenty-five each.",
+      "format": "text",
+      "id": "api-contract-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho $send(0)->getData()->error;",
+      "answer": "qty",
+      "lesson": "api-contract",
+      "topic": "Check an API contract end to end",
+      "difficulty": "Moderate",
+      "explanation": "Identify the corrective action for the client.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho $send(0)->getData()->error;",
+      "id": "api-contract-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho $send(20)->getData()->php;",
+      "answer": "500",
+      "lesson": "api-contract",
+      "topic": "Check an API contract end to end",
+      "difficulty": "Moderate",
+      "explanation": "Multiply twenty by twenty-five.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho $send(20)->getData()->php;",
+      "id": "api-contract-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho implode(\",\",array_map(fn($n)=>$send($n)->getStatusCode(),[0,1,20,21]));",
+      "answer": "422,200,200,422",
+      "lesson": "api-contract",
+      "topic": "Check an API contract end to end",
+      "difficulty": "Moderate",
+      "explanation": "Exercise both rejection paths and both accepted limits.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho implode(\",\",array_map(fn($n)=>$send($n)->getStatusCode(),[0,1,20,21]));",
+      "id": "api-contract-7"
+    },
+    {
+      "prompt": "Check an API contract end to end · Which ending gives 200?\n<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };",
+      "answer": "echo $send(20)->getStatusCode();",
+      "lesson": "api-contract",
+      "topic": "Check an API contract end to end",
+      "difficulty": "Hard",
+      "explanation": "Use the inclusive upper boundary for success.",
+      "format": "choice",
+      "choices": [
+        "echo $send(20)->getStatusCode();",
+        "echo $send(21)->getStatusCode();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-contract-8"
+    },
+    {
+      "prompt": "Supply the missing token for output {\"php\":75}. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho $send(3)->____();",
+      "answer": "getContent",
+      "lesson": "api-contract",
+      "topic": "Check an API contract end to end",
+      "difficulty": "Hard",
+      "explanation": "Confirm the success field and price.",
+      "format": "text",
+      "id": "api-contract-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 422. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->post(\"/quote\",function(Request $r) use ($app){ $v=$app[\"validator\"]->make($r->all(),[\"qty\"=>[\"required\",\"integer\",\"between:1,20\"]]); return $v->fails() ? new JsonResponse([\"error\"=>\"qty\"],422) : new JsonResponse([\"php\"=>25*$v->validated()[\"qty\"]]); });\n$send=function($n) use ($router,$app){ $r=Request::create(\"/quote\",\"POST\",[\"qty\"=>$n]); $app->instance(\"request\",$r); return $router->dispatch($r); };\necho $send(-1)->____();",
+      "answer": "getStatusCode",
+      "lesson": "api-contract",
+      "topic": "Check an API contract end to end",
+      "difficulty": "Hard",
+      "explanation": "Check that a negative quantity is rejected.",
+      "format": "text",
+      "id": "api-contract-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $send(3)->getContent();",
+    "{\"php\":75}"
+  ]
+}

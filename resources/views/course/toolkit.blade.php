@@ -1,6 +1,12 @@
 <x-layouts::app title="Python toolkit">
     <div class="mx-auto max-w-3xl space-y-6 wrap-anywhere">
         <a class="text-link" href="{{ route('paths.show', ['path' => 'python']) }}" wire:navigate>Python for Business Analytics</a>
+        <details class="card space-y-3">
+            <summary class="cursor-pointer font-semibold">Check all 36 cases in Colab or Jupyter</summary>
+            <p>Open this single notebook in a fresh runtime and choose Run all. It includes the synthetic data and reference calculations. Use the separate practice notebooks for independent attempts.</p>
+            <a class="text-link" download href="{{ route('python.runtime-check') }}">Download the Colab test notebook</a>
+            <p class="muted text-sm">Look for 36/36 passed. Save the results JSON from the Files panel before disconnecting. No account details or learner records are included.</p>
+        </details>
         <section class="card space-y-4" id="decision">
             <h2 class="heading">Which Method Should I Use?</h2>
             <form action="{{ route('python.toolkit') }}" class="flex flex-wrap items-end gap-3">

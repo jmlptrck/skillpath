@@ -17,6 +17,7 @@ from cases import CASES, SUPPORT
 from check_diana import check as check_diana
 from reporting_lab import controls, ledger
 from portable import portable
+from runtime_check import TARGET, build_check
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "materials"
@@ -129,6 +130,10 @@ def verify_units(drafts=False):
                 if "source" in q:
                     assert run(q["source"]) == q["answer"], (slug, q)
             print(slug, "examples, practice and output questions passed", flush=True)
+    verify_labs()
+
+
+def verify_labs():
     lab = json.loads((ROOT / "exams/py-ferry-lab.json").read_text(encoding="utf8"))
     items = lab["questions"]
     source = items[0]["reference"]
@@ -160,7 +165,24 @@ print(max(totals, key=totals.get))
         print(path.stem, "laboratory reference passed", flush=True)
 
 
+def verify_runtime_check():
+    doc = nbformat.read(TARGET, as_version=4)
+    assert doc == build_check(), "Regenerate the runtime check with runtime_check.py"
+    with TemporaryDirectory() as work:
+        NotebookClient(doc, timeout=90, kernel_name="python3").execute(cwd=work)
+        output, = Path(work).glob("skillpath-results-*.json")
+        results = json.loads(output.read_text(encoding="utf8"))
+        assert results["cases"] == {case["name"]: "passed" for case in CASES}, results
+        print("Combined runtime check passed locally", len(results["cases"]), results["environment"])
+
+
 if __name__ == "__main__":
+    if "--labs" in sys.argv:
+        verify_labs()
+        sys.exit(0)
+    if "--runtime-check" in sys.argv:
+        verify_runtime_check()
+        sys.exit(0)
     check_diana()
     if "--lessons" not in sys.argv:
         verify_cases(standalone="--portable" in sys.argv)

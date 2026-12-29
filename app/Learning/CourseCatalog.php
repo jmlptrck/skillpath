@@ -18,6 +18,50 @@ class CourseCatalog
         return File::json(resource_path("courses/{$this->path}/course.json"), JSON_THROW_ON_ERROR);
     }
 
+    /** @return list<array<string, string>> */
+    public function debugging(): array
+    {
+        $cases = [];
+        if ($this->path === 'laravel') {
+            foreach (File::json(resource_path('courses/laravel/debugging.json'), JSON_THROW_ON_ERROR) as $row) {
+                if (! is_array($row)) {
+                    throw new RuntimeException('Invalid debugging case');
+                }
+                $case = [];
+                foreach ($row as $field => $value) {
+                    if (! is_string($field) || ! is_string($value)) {
+                        throw new RuntimeException('Invalid debugging detail');
+                    }
+                    $case[$field] = $value;
+                }
+                $cases[] = $case;
+            }
+        }
+
+        return $cases;
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function projects(): array
+    {
+        $projects = [];
+        foreach ($this->manifest()['projects'] ?? [] as $project) {
+            if (! is_array($project) || ! isset($project['title'])) {
+                throw new RuntimeException('Invalid project');
+            }
+            $fields = [];
+            foreach ($project as $key => $value) {
+                if (! is_string($key)) {
+                    throw new RuntimeException('Invalid project field');
+                }
+                $fields[$key] = $value;
+            }
+            $projects[] = $fields;
+        }
+
+        return $projects;
+    }
+
     public function chartPath(int $number, string $slug): ?string
     {
         $module = $this->manifest()['modules'][$number - 1] ?? [];
@@ -128,6 +172,12 @@ class CourseCatalog
                     $this->check(filled($unit[$field] ?? null), $slug, 'missing '.$field);
                 }
                 $this->check(($unit['minutes'] ?? 0) > 0 && count($unit['examples'] ?? []) >= 2, $slug, 'missing examples or duration');
+                if ($this->path === 'laravel') {
+                    $steps = $unit['flow'] ?? [];
+                    $this->check(is_array($steps) && array_is_list($steps) && count($steps) >= 3
+                        && count(array_filter($steps, fn ($step) => is_string($step) && filled($step))) === count($steps),
+                        $slug, 'invalid lesson diagram');
+                }
                 foreach ($unit['examples'] as $example) {
                     $this->check(filled($example['code']) && filled($example['output'])
                         && count(explode("\n", $example['code'])) === count($example['lines'])
@@ -207,11 +257,21 @@ class CourseCatalog
             $this->check(isset($levels[$level]) && isset($assessments['level:'.last($levels[$level])]), $level, 'missing level exam');
         }
 
-        foreach ($this->manifest()['projects'] ?? [] as $project) {
+        foreach ($this->projects() as $project) {
             foreach (['title', 'overview', 'scenario', 'objectives', 'requirements', 'technologies', 'database', 'diagram',
                 'pages', 'interface', 'milestones', 'behavior', 'tests', 'rubric', 'extensions', 'implementation'] as $field) {
                 $this->check(filled($project[$field] ?? null), $project['title'] ?? 'project', 'missing '.$field);
             }
+            foreach ($project['implementation'] as $slug) {
+                $this->check(isset($lessons[$slug]), $project['title'], 'unknown implementation lesson');
+            }
+        }
+
+        foreach ($this->debugging() as $case) {
+            foreach (['title', 'lesson', 'broken', 'symptom', 'expected', 'hint', 'cause', 'fix', 'prevention'] as $field) {
+                $this->check(filled($case[$field] ?? null), 'debugging', 'missing '.$field);
+            }
+            $this->check(isset($lessons[$case['lesson']]) && $case['broken'] !== $case['fix'], $case['title'], 'invalid debugging case');
         }
 
         return $lessons;

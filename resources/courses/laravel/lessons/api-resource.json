@@ -1,0 +1,252 @@
+{
+  "slug": "api-resource",
+  "title": "Design a public resource",
+  "topic": "Design a public resource",
+  "language": "php",
+  "minutes": 45,
+  "requires": "api-rules",
+  "goal": "Separate internal costs from the customer response.",
+  "intro": "A catalogue record includes an acquisition cost buyers should never receive.",
+  "discussion": "A JsonResource gives a server-controlled representation. Override toArray to choose fields and translate names. The local resolve call shows the resulting attributes before the normal HTTP envelope. Returning the model directly can expose new fields after schema changes. Add a test that checks the absent keys as well as the visible ones.",
+  "terms": "A representation is a public view of stored data. An envelope wraps that view.",
+  "analogy": "A shop tag shows the selling price while the purchase ledger stays in the office.",
+  "syntax": "Resolve the representation in the current request context.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho implode(\",\",array_keys($data));",
+      "log": [
+        "item,php"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the API resource base.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Map two properties to explicit public names.",
+        "Wrap one fictional internal record.",
+        "Resolve the representation in the current request context.",
+        "List the exact public contract."
+      ],
+      "output": "item,php"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho $tag->resolve($app[\"request\"])[\"php\"];",
+      "log": [
+        "45"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import the API resource base.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Map two properties to explicit public names.",
+        "Wrap one fictional internal record.",
+        "Resolve the representation in the current request context.",
+        "Read the selling price under its public name."
+      ],
+      "output": "45"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. List the exact public contract.",
+      "starter": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho ____",
+      "solution": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho implode(\",\",array_keys($data));",
+      "expected": "item,php",
+      "why": "List the exact public contract.",
+      "hints": [
+        "A representation is a public view of stored data. An envelope wraps that view.",
+        "List the exact public contract.",
+        "echo implode(\",\",a…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the selling price under its public name."
+    },
+    "first": {
+      "problem": "Count public keys.",
+      "starter": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho count($data);",
+      "expected": "2",
+      "why": "Only two were selected.",
+      "hints": [
+        "A representation is a public view of stored data. An envelope wraps that view.",
+        "Only two were selected.",
+        "echo coun…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the selling price under its public name."
+    },
+    "second": {
+      "problem": "Check for private cost exposure.",
+      "starter": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho (int)isset($data[\"cost\"]);",
+      "expected": "0",
+      "why": "The map omits cost.",
+      "hints": [
+        "A representation is a public view of stored data. An envelope wraps that view.",
+        "The map omits cost.",
+        "echo (int)isset…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the selling price under its public name."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho $tag->resource->cost;",
+      "solution": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho $data[\"php\"];",
+      "expected": "45",
+      "why": "Use the public selling amount instead of the private cost.",
+      "hints": [
+        "A representation is a public view of stored data. An envelope wraps that view.",
+        "Use the public selling amount instead of the private cost.",
+        "echo $dat…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the selling price under its public name."
+    },
+    "challenge": {
+      "problem": "Format the public label with currency.",
+      "starter": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\n",
+      "solution": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho $data[\"item\"].\" PHP \".$data[\"php\"];",
+      "expected": "Mango PHP 45",
+      "why": "Read both values from the mapped result.",
+      "hints": [
+        "A representation is a public view of stored data. An envelope wraps that view.",
+        "Read both values from the mapped result.",
+        "echo $data[\"item\"].\"…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Read the selling price under its public name."
+    }
+  },
+  "tip": "Use the public selling amount instead of the private cost.",
+  "summary": "A JsonResource gives a server-controlled representation. List the exact public contract.",
+  "questions": [
+    {
+      "prompt": "Which resource method declares the field map?",
+      "answer": "toArray",
+      "lesson": "api-resource",
+      "topic": "Design a public resource",
+      "difficulty": "Easy",
+      "explanation": "It builds the public attributes.",
+      "format": "choice",
+      "choices": [
+        "toArray",
+        "getStatusCode"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-resource-1"
+    },
+    {
+      "prompt": "Does resolve here show the outer HTTP envelope?",
+      "answer": "No",
+      "lesson": "api-resource",
+      "topic": "Design a public resource",
+      "difficulty": "Easy",
+      "explanation": "It returns mapped data directly.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-resource-2"
+    },
+    {
+      "prompt": "Which stored property supplies item?",
+      "answer": "name",
+      "lesson": "api-resource",
+      "topic": "Design a public resource",
+      "difficulty": "Easy",
+      "explanation": "The map renames name.",
+      "format": "choice",
+      "choices": [
+        "name",
+        "price"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-resource-3"
+    },
+    {
+      "prompt": "What makes a cost leak test meaningful?",
+      "answer": "Assert cost is absent",
+      "lesson": "api-resource",
+      "topic": "Design a public resource",
+      "difficulty": "Moderate",
+      "explanation": "Expected fields can coexist with a leak.",
+      "format": "choice",
+      "choices": [
+        "Assert cost is absent",
+        "Only check price"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-resource-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho count($data);",
+      "answer": "2",
+      "lesson": "api-resource",
+      "topic": "Design a public resource",
+      "difficulty": "Moderate",
+      "explanation": "Only two were selected.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho count($data);",
+      "id": "api-resource-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho (int)isset($data[\"cost\"]);",
+      "answer": "0",
+      "lesson": "api-resource",
+      "topic": "Design a public resource",
+      "difficulty": "Moderate",
+      "explanation": "The map omits cost.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho (int)isset($data[\"cost\"]);",
+      "id": "api-resource-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho $data[\"item\"].\" PHP \".$data[\"php\"];",
+      "answer": "Mango PHP 45",
+      "lesson": "api-resource",
+      "topic": "Design a public resource",
+      "difficulty": "Moderate",
+      "explanation": "Read both values from the mapped result.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho $data[\"item\"].\" PHP \".$data[\"php\"];",
+      "id": "api-resource-7"
+    },
+    {
+      "prompt": "Design a public resource · Which ending gives 45?\n<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);",
+      "answer": "echo $data[\"php\"];",
+      "lesson": "api-resource",
+      "topic": "Design a public resource",
+      "difficulty": "Hard",
+      "explanation": "Use the public selling amount instead of the private cost.",
+      "format": "choice",
+      "choices": [
+        "echo $data[\"php\"];",
+        "echo $tag->resource->cost;"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-resource-8"
+    },
+    {
+      "prompt": "Supply the missing token for output item,php. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho implode(\",\",array_keys($____));",
+      "answer": "data",
+      "lesson": "api-resource",
+      "topic": "Design a public resource",
+      "difficulty": "Hard",
+      "explanation": "List the exact public contract.",
+      "format": "text",
+      "id": "api-resource-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 45. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Http\\Resources\\Json\\JsonResource;\nrequire getenv(\"SKILLPATH_PRACTICE\");\nclass Tag extends JsonResource { public function toArray($request):array { return [\"item\"=>$this->name,\"php\"=>$this->price]; } }\n$tag=new Tag((object)[\"name\"=>\"Mango\",\"price\"=>45,\"cost\"=>28]);\n$data=$tag->resolve($app[\"request\"]);\necho $tag->____($app[\"request\"])[\"php\"];",
+      "answer": "resolve",
+      "lesson": "api-resource",
+      "topic": "Design a public resource",
+      "difficulty": "Hard",
+      "explanation": "Read the selling price under its public name.",
+      "format": "text",
+      "id": "api-resource-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo implode(\",\",array_keys($data));",
+    "item,php"
+  ]
+}

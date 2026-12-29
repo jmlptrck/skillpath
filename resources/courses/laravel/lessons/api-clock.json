@@ -1,0 +1,245 @@
+{
+  "slug": "api-clock",
+  "title": "Schedule a Manila report",
+  "topic": "Schedule a Manila report",
+  "language": "php",
+  "minutes": 45,
+  "requires": "api-jobs",
+  "goal": "Check day and time boundaries before enabling a recurring command.",
+  "intro": "Managers expect a weekday report at 08:30 in Manila.",
+  "discussion": "A Laravel schedule can declare a command with weekdays, at and timezone in routes/console.php. Run schedule:run once per minute on the host. This local probe uses the framework's cron dependency to test the equivalent expression against explicit Manila time. Keep stored timestamps in UTC. Protect long jobs from overlap with a shared lock and record the last completed period.",
+  "terms": "Cron fields here represent minute, hour, day of month, month and weekday.",
+  "analogy": "A timetable says when to start. A dispatcher must still check the clock.",
+  "syntax": "Test a Manila wall-clock time and return one when due.",
+  "examples": [
+    {
+      "code": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $due(\"2026-01-05 08:30\");",
+      "log": [
+        "1"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the scheduler expression parser.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Match Monday to Friday at 08:30.",
+        "Test a Manila wall-clock time and return one when due.",
+        "Monday at the scheduled minute qualifies."
+      ],
+      "output": "1"
+    },
+    {
+      "code": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $due(\"2026-01-04 08:30\");",
+      "log": [
+        "0"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Load the scheduler expression parser.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Match Monday to Friday at 08:30.",
+        "Test a Manila wall-clock time and return one when due.",
+        "Sunday is excluded."
+      ],
+      "output": "0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Monday at the scheduled minute qualifies.",
+      "starter": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $due(\"2026-01-05 ____",
+      "solution": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $due(\"2026-01-05 08:30\");",
+      "expected": "1",
+      "why": "Monday at the scheduled minute qualifies.",
+      "hints": [
+        "Cron fields here represent minute, hour, day of month, month and weekday.",
+        "Monday at the scheduled minute qualifies.",
+        "echo $due(\"2026…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Sunday is excluded."
+    },
+    "first": {
+      "problem": "Probe a minute early on Monday.",
+      "starter": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\n",
+      "solution": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $due(\"2026-01-05 08:29\");",
+      "expected": "0",
+      "why": "A minute is an exact match.",
+      "hints": [
+        "Cron fields here represent minute, hour, day of month, month and weekday.",
+        "A minute is an exact match.",
+        "echo $due(\"2026…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Sunday is excluded."
+    },
+    "second": {
+      "problem": "Check Friday at opening.",
+      "starter": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\n",
+      "solution": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $due(\"2026-01-09 08:30\");",
+      "expected": "1",
+      "why": "Friday is weekday five.",
+      "hints": [
+        "Cron fields here represent minute, hour, day of month, month and weekday.",
+        "Friday is weekday five.",
+        "echo $due(\"2026…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Sunday is excluded."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $due(\"2026-01-10 08:30\");",
+      "solution": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $due(\"2026-01-09 08:30\");",
+      "expected": "1",
+      "why": "Saturday is outside the weekday range.",
+      "hints": [
+        "Cron fields here represent minute, hour, day of month, month and weekday.",
+        "Saturday is outside the weekday range.",
+        "echo $due(\"2026…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Sunday is excluded."
+    },
+    "challenge": {
+      "problem": "Compare three consecutive minutes around Wednesday opening.",
+      "starter": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\n",
+      "solution": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\nforeach([29,30,31] as $m) echo $due(\"2026-01-07 08:\".$m);",
+      "expected": "010",
+      "why": "Only the middle minute matches.",
+      "hints": [
+        "Cron fields here represent minute, hour, day of month, month and weekday.",
+        "Only the middle minute matches.",
+        "foreach([29,30,31] as $m) ec…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Sunday is excluded."
+    }
+  },
+  "tip": "Saturday is outside the weekday range.",
+  "summary": "A Laravel schedule can declare a command with weekdays, at and timezone in routes/console.php. Monday at the scheduled minute qualifies.",
+  "questions": [
+    {
+      "prompt": "Which cron field contains 30 in this expression?",
+      "answer": "Minute",
+      "lesson": "api-clock",
+      "topic": "Schedule a Manila report",
+      "difficulty": "Easy",
+      "explanation": "The first field controls minutes.",
+      "format": "choice",
+      "choices": [
+        "Minute",
+        "Hour"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-clock-1"
+    },
+    {
+      "prompt": "Which command checks Laravel tasks due at the current time?",
+      "answer": "schedule:run",
+      "lesson": "api-clock",
+      "topic": "Schedule a Manila report",
+      "difficulty": "Easy",
+      "explanation": "An external scheduler triggers this check.",
+      "format": "choice",
+      "choices": [
+        "schedule:run",
+        "queue:restart"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-clock-2"
+    },
+    {
+      "prompt": "What weekday number represents Monday here?",
+      "answer": "1",
+      "lesson": "api-clock",
+      "topic": "Schedule a Manila report",
+      "difficulty": "Easy",
+      "explanation": "Monday starts the selected range.",
+      "format": "text",
+      "id": "api-clock-3"
+    },
+    {
+      "prompt": "Does writing a schedule alone start a production process?",
+      "answer": "No",
+      "lesson": "api-clock",
+      "topic": "Schedule a Manila report",
+      "difficulty": "Moderate",
+      "explanation": "The host must trigger checks.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-clock-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $due(\"2026-01-05 08:29\");",
+      "answer": "0",
+      "lesson": "api-clock",
+      "topic": "Schedule a Manila report",
+      "difficulty": "Moderate",
+      "explanation": "A minute is an exact match.",
+      "format": "text",
+      "source": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $due(\"2026-01-05 08:29\");",
+      "id": "api-clock-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $due(\"2026-01-09 08:30\");",
+      "answer": "1",
+      "lesson": "api-clock",
+      "topic": "Schedule a Manila report",
+      "difficulty": "Moderate",
+      "explanation": "Friday is weekday five.",
+      "format": "text",
+      "source": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $due(\"2026-01-09 08:30\");",
+      "id": "api-clock-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\nforeach([29,30,31] as $m) echo $due(\"2026-01-07 08:\".$m);",
+      "answer": "010",
+      "lesson": "api-clock",
+      "topic": "Schedule a Manila report",
+      "difficulty": "Moderate",
+      "explanation": "Only the middle minute matches.",
+      "format": "text",
+      "source": "<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\nforeach([29,30,31] as $m) echo $due(\"2026-01-07 08:\".$m);",
+      "id": "api-clock-7"
+    },
+    {
+      "prompt": "Schedule a Manila report · Which ending gives 1?\n<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");",
+      "answer": "echo $due(\"2026-01-09 08:30\");",
+      "lesson": "api-clock",
+      "topic": "Schedule a Manila report",
+      "difficulty": "Hard",
+      "explanation": "Saturday is outside the weekday range.",
+      "format": "choice",
+      "choices": [
+        "echo $due(\"2026-01-09 08:30\");",
+        "echo $due(\"2026-01-10 08:30\");"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-clock-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 1. Keep the spelling used in the first worked example.\n<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $____(\"2026-01-05 08:30\");",
+      "answer": "due",
+      "lesson": "api-clock",
+      "topic": "Schedule a Manila report",
+      "difficulty": "Hard",
+      "explanation": "Monday at the scheduled minute qualifies.",
+      "format": "text",
+      "id": "api-clock-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 0. Keep the spelling used in the second worked example.\n<?php\nuse Cron\\CronExpression;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$cron=new CronExpression(\"30 8 * * 1-5\");\n$due=fn($s)=>(int)$cron->isDue(new DateTimeImmutable($s,new DateTimeZone(\"Asia/Manila\")),\"Asia/Manila\");\necho $____(\"2026-01-04 08:30\");",
+      "answer": "due",
+      "lesson": "api-clock",
+      "topic": "Schedule a Manila report",
+      "difficulty": "Hard",
+      "explanation": "Sunday is excluded.",
+      "format": "text",
+      "id": "api-clock-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $due(\"2026-01-05 08:30\");",
+    "1"
+  ]
+}

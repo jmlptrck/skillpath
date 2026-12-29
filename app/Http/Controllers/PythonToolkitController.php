@@ -7,9 +7,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PythonToolkitController extends Controller
 {
+    public function runtimeCheck(): BinaryFileResponse
+    {
+        return response()->download(resource_path('courses/python/SkillPath-Colab-check.ipynb'));
+    }
+
     public function show(Request $request): View
     {
         return $this->page($request);

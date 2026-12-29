@@ -1,0 +1,246 @@
+{
+  "slug": "release-config",
+  "title": "Protect environment configuration",
+  "topic": "Protect environment configuration",
+  "language": "php",
+  "minutes": 45,
+  "requires": "release-build",
+  "goal": "Check effective settings before exposing a release.",
+  "intro": "The team wants to know whether debug output could reach customers.",
+  "discussion": "Point the web server at public and keep secrets outside served files. Supply environment settings through protected deployment configuration. Preserve the existing APP_KEY across releases. Read env values in configuration files and use config elsewhere because cached configuration changes when the cache is rebuilt. Never display secret values during checks.",
+  "terms": "Effective configuration is the setting the running application reads.",
+  "analogy": "A status panel can indicate that a key exists without showing the key itself.",
+  "syntax": "Override only the current practice process. No environment file changes.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho config(\"app.env\");",
+      "log": [
+        "production"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Override only the current practice process. No environment file changes.",
+        "Read the configured environment label."
+      ],
+      "output": "production"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho (int)config(\"app.debug\");",
+      "log": [
+        "0"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Override only the current practice process. No environment file changes.",
+        "Detailed public error output must be disabled."
+      ],
+      "output": "0"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Read the configured environment label.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho config(\"app.env\");",
+      "expected": "production",
+      "why": "Read the configured environment label.",
+      "hints": [
+        "Effective configuration is the setting the running application reads.",
+        "Read the configured environment label.",
+        "echo config…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Detailed public error output must be disabled."
+    },
+    "first": {
+      "problem": "Read the public URL scheme.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho parse_url(config(\"app.url\"),PHP_URL_SCHEME);",
+      "expected": "https",
+      "why": "The scheme indicates the configured protocol.",
+      "hints": [
+        "Effective configuration is the setting the running application reads.",
+        "The scheme indicates the configured protocol.",
+        "echo parse_url(config(\"a…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Detailed public error output must be disabled."
+    },
+    "second": {
+      "problem": "Check a fallback for a missing region.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho config(\"warehouse.zone\",\"Manila\");",
+      "expected": "Manila",
+      "why": "A default handles an absent optional setting.",
+      "hints": [
+        "Effective configuration is the setting the running application reads.",
+        "A default handles an absent optional setting.",
+        "echo config(\"wareho…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Detailed public error output must be disabled."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho (int)(config(\"app.debug\")===\"false\");",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho (int)(config(\"app.debug\")===false);",
+      "expected": "1",
+      "why": "The configured flag is boolean.",
+      "hints": [
+        "Effective configuration is the setting the running application reads.",
+        "The configured flag is boolean.",
+        "echo (int)(config(\"a…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Detailed public error output must be disabled."
+    },
+    "challenge": {
+      "problem": "Flag whether both the label and debug setting meet the release rule.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho (int)(config(\"app.env\")===\"production\" && config(\"app.debug\")===false);",
+      "expected": "1",
+      "why": "Check both values rather than assuming the label controls debug.",
+      "hints": [
+        "Effective configuration is the setting the running application reads.",
+        "Check both values rather than assuming the label controls debug.",
+        "echo (int)(config(\"app.env\")===\"produc…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Detailed public error output must be disabled."
+    }
+  },
+  "tip": "The configured flag is boolean.",
+  "summary": "Point the web server at public and keep secrets outside served files. Read the configured environment label.",
+  "questions": [
+    {
+      "prompt": "Which setting disables detailed exception pages?",
+      "answer": "APP_DEBUG=false",
+      "lesson": "release-config",
+      "topic": "Protect environment configuration",
+      "difficulty": "Easy",
+      "explanation": "Debug is a separate setting.",
+      "format": "choice",
+      "choices": [
+        "APP_DEBUG=false",
+        "APP_ENV alone"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-config-1"
+    },
+    {
+      "prompt": "Which folder should serve as the web root?",
+      "answer": "public",
+      "lesson": "release-config",
+      "topic": "Protect environment configuration",
+      "difficulty": "Easy",
+      "explanation": "Only public files belong under the document root.",
+      "format": "choice",
+      "choices": [
+        "public",
+        "Project root"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-config-2"
+    },
+    {
+      "prompt": "Where should Laravel environment reads normally live?",
+      "answer": "Configuration files",
+      "lesson": "release-config",
+      "topic": "Protect environment configuration",
+      "difficulty": "Easy",
+      "explanation": "Cached settings must work without reading the environment file.",
+      "format": "choice",
+      "choices": [
+        "Configuration files",
+        "Blade templates"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-config-3"
+    },
+    {
+      "prompt": "Should an ordinary release rotate APP_KEY?",
+      "answer": "No",
+      "lesson": "release-config",
+      "topic": "Protect environment configuration",
+      "difficulty": "Moderate",
+      "explanation": "Existing encrypted values rely on the established key.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-config-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho parse_url(config(\"app.url\"),PHP_URL_SCHEME);",
+      "answer": "https",
+      "lesson": "release-config",
+      "topic": "Protect environment configuration",
+      "difficulty": "Moderate",
+      "explanation": "The scheme indicates the configured protocol.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho parse_url(config(\"app.url\"),PHP_URL_SCHEME);",
+      "id": "release-config-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho config(\"warehouse.zone\",\"Manila\");",
+      "answer": "Manila",
+      "lesson": "release-config",
+      "topic": "Protect environment configuration",
+      "difficulty": "Moderate",
+      "explanation": "A default handles an absent optional setting.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho config(\"warehouse.zone\",\"Manila\");",
+      "id": "release-config-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho (int)(config(\"app.env\")===\"production\" && config(\"app.debug\")===false);",
+      "answer": "1",
+      "lesson": "release-config",
+      "topic": "Protect environment configuration",
+      "difficulty": "Moderate",
+      "explanation": "Check both values rather than assuming the label controls debug.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho (int)(config(\"app.env\")===\"production\" && config(\"app.debug\")===false);",
+      "id": "release-config-7"
+    },
+    {
+      "prompt": "Protect environment configuration · Which ending gives 1?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);",
+      "answer": "echo (int)(config(\"app.debug\")===false);",
+      "lesson": "release-config",
+      "topic": "Protect environment configuration",
+      "difficulty": "Hard",
+      "explanation": "The configured flag is boolean.",
+      "format": "choice",
+      "choices": [
+        "echo (int)(config(\"app.debug\")===false);",
+        "echo (int)(config(\"app.debug\")===\"false\");"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-config-8"
+    },
+    {
+      "prompt": "Supply the missing token for output production. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho config(\"app.____\");",
+      "answer": "env",
+      "lesson": "release-config",
+      "topic": "Protect environment configuration",
+      "difficulty": "Hard",
+      "explanation": "Read the configured environment label.",
+      "format": "text",
+      "id": "release-config-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 0. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\nconfig([\"app.env\"=>\"production\",\"app.debug\"=>false,\"app.url\"=>\"https://store.example\"]);\necho (int)config(\"app.____\");",
+      "answer": "debug",
+      "lesson": "release-config",
+      "topic": "Protect environment configuration",
+      "difficulty": "Hard",
+      "explanation": "Detailed public error output must be disabled.",
+      "format": "text",
+      "id": "release-config-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo config(\"app.env\");",
+    "production"
+  ]
+}

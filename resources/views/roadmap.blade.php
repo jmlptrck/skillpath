@@ -25,6 +25,8 @@
                 <x-path-progress :path="$path" />
                 @if ($path->slug === 'python' && $path->lessons->contains('slug', 'py-decisions'))
                     <a class="text-link mt-4" href="{{ route('python.toolkit') }}" wire:navigate>Which Method Should I Use? · Debugging lab and reference library</a>
+                @elseif ($path->slug === 'laravel' && $path->lessons->contains('slug', 'release-decision'))
+                    <a class="text-link mt-4" href="{{ route('laravel.toolkit') }}" wire:navigate>Laravel projects, debugging lab and reference library</a>
                 @endif
                 @foreach ($path->lessons->groupBy('module_id') as $group)
                     @php($module = $group->first()->module)

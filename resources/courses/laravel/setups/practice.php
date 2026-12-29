@@ -16,7 +16,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 $root = dirname(__DIR__, 4);
-require $root.'/vendor/autoload.php';
+require getenv('SKILLPATH_FILAMENT_AUTOLOAD') ?: $root.'/vendor/autoload.php';
 $app = new Application($root);
 $app->instance('config', new Repository([
     'app' => ['env' => 'testing', 'url' => 'http://localhost', 'locale' => 'en'],

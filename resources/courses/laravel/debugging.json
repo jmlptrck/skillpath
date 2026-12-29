@@ -1,0 +1,233 @@
+[
+  {
+    "title": "A route link downloads the wrong folder",
+    "lesson": "file-paths",
+    "broken": "<a href=\"help.html\">Help</a>",
+    "symptom": "From /sales/index.html the request goes to /sales/help.html and returns 404.",
+    "expected": "Open /help.html from the nested page.",
+    "hint": "Resolve the href relative to the current folder.",
+    "cause": "The relative link never leaves sales.",
+    "fix": "<a href=\"../help.html\">Help</a>",
+    "prevention": "Test direct entry at two page depths."
+  },
+  {
+    "title": "A label misses its input",
+    "lesson": "field-labels",
+    "broken": "<label for=\"email\">Contact</label><input id=\"mail\">",
+    "symptom": "Clicking Contact leaves the field unfocused.",
+    "expected": "Clicking the label focuses the contact field.",
+    "hint": "Compare for with id character by character.",
+    "cause": "The label references a different ID.",
+    "fix": "<label for=\"mail\">Contact</label><input id=\"mail\">",
+    "prevention": "Use unique stable input IDs and test keyboard navigation."
+  },
+  {
+    "title": "A branch disappears from a form",
+    "lesson": "form-choices",
+    "broken": "<input id=\"site\" value=\"Cebu\">",
+    "symptom": "Form submission omits the branch.",
+    "expected": "Send site=Cebu.",
+    "hint": "Inspect the submitted key rather than the visible text.",
+    "cause": "A successful text input needs a name for submission.",
+    "fix": "<input id=\"site\" name=\"site\" value=\"Cebu\">",
+    "prevention": "Inspect the request with fictional values before integrating."
+  },
+  {
+    "title": "The summary spills off a phone",
+    "lesson": "box-model",
+    "broken": ".total { width:100%; padding:16px; box-sizing:content-box }",
+    "symptom": "The box occupies 352px in a 320px parent.",
+    "expected": "Keep the outer width at 320px.",
+    "hint": "Add horizontal padding to the content width.",
+    "cause": "Content-box excludes padding from the declared width.",
+    "fix": ".total { width:100%; padding:16px; box-sizing:border-box }",
+    "prevention": "Measure the rendered border box at the narrowest viewport."
+  },
+  {
+    "title": "A grid ignores its mobile rule",
+    "lesson": "media-rules",
+    "broken": "@media (min-width:40rem) { .routes { display:grid } } .routes { display:block }",
+    "symptom": "The layout stays block above the breakpoint.",
+    "expected": "Enable the grid from 40rem.",
+    "hint": "Compare selector specificity and declaration order.",
+    "cause": "A later equally specific rule overrides the grid.",
+    "fix": ".routes { display:block } @media (min-width:40rem) { .routes { display:grid } }",
+    "prevention": "Test both sides of each breakpoint and inspect the winning declaration."
+  },
+  {
+    "title": "The total reads 12030",
+    "lesson": "js-arithmetic",
+    "broken": "console.log(\"120\" + 30)",
+    "symptom": "The console prints 12030.",
+    "expected": "Print 150.",
+    "hint": "Check the type of a form input value.",
+    "cause": "String addition concatenates the operands.",
+    "fix": "console.log(Number(\"120\") + 30)",
+    "prevention": "Validate nonempty finite numeric input before arithmetic."
+  },
+  {
+    "title": "The last basket line is undefined",
+    "lesson": "js-loops",
+    "broken": "const lines=[3,4]; for(let i=0;i<=lines.length;i++) console.log(lines[i]);",
+    "symptom": "A third line prints undefined.",
+    "expected": "Print only 3 and 4.",
+    "hint": "Write out the two valid zero-based positions.",
+    "cause": "The length is one past the last index.",
+    "fix": "const lines=[3,4]; for(let i=0;i<lines.length;i++) console.log(lines[i]);",
+    "prevention": "Test an empty array and a one-item array."
+  },
+  {
+    "title": "A button runs during setup",
+    "lesson": "js-events",
+    "broken": "button.addEventListener(\"click\", recalculate());",
+    "symptom": "The total changes at page load and clicks do nothing when the function returns undefined.",
+    "expected": "Recalculate once per click.",
+    "hint": "Compare a function reference with a function call.",
+    "cause": "Parentheses invoke the callback immediately.",
+    "fix": "button.addEventListener(\"click\", recalculate);",
+    "prevention": "Log the count before and after the first click."
+  },
+  {
+    "title": "An empty balance looks invalid",
+    "lesson": "php-validation",
+    "broken": "if (!filter_var(\"0\", FILTER_VALIDATE_INT)) echo \"bad\";",
+    "symptom": "Zero is rejected as bad.",
+    "expected": "Accept zero as a valid integer.",
+    "hint": "Identify the special failure return.",
+    "cause": "A loose boolean test treats zero like false.",
+    "fix": "if (filter_var(\"0\", FILTER_VALIDATE_INT) === false) echo \"bad\"; else echo \"valid\";",
+    "prevention": "Include zero and a nonnumeric string in boundary tests."
+  },
+  {
+    "title": "A printed supplier becomes markup",
+    "lesson": "php-output",
+    "broken": "echo \"<b>Tea</b>\";",
+    "symptom": "The browser shows bold Tea.",
+    "expected": "Show literal angle brackets as text.",
+    "hint": "Distinguish source characters from HTML tags.",
+    "cause": "The HTML parser interprets unescaped markup.",
+    "fix": "echo htmlspecialchars(\"<b>Tea</b>\", ENT_QUOTES, \"UTF-8\");",
+    "prevention": "Encode at the output boundary for the correct context."
+  },
+  {
+    "title": "Two invoices change together",
+    "lesson": "oop-identity",
+    "broken": "$a=(object)[\"due\"=>40]; $b=$a; $b->due=0; echo $a->due;",
+    "symptom": "The original balance becomes zero.",
+    "expected": "Keep the original at 40.",
+    "hint": "Check whether both names identify one object.",
+    "cause": "Assignment shares the same object handle.",
+    "fix": "$a=(object)[\"due\"=>40]; $b=clone $a; $b->due=0; echo $a->due;",
+    "prevention": "Test nested objects separately since a normal clone is shallow."
+  },
+  {
+    "title": "Missing payments vanish from a report",
+    "lesson": "sql-filter",
+    "broken": "SELECT id FROM receipts WHERE paid_at = NULL",
+    "symptom": "No rows match even with unfilled dates.",
+    "expected": "Return receipts where the date is unknown.",
+    "hint": "Consider SQL three-valued logic.",
+    "cause": "Equality to NULL does not yield true.",
+    "fix": "SELECT id FROM receipts WHERE paid_at IS NULL",
+    "prevention": "Include one null date and one known date in report fixtures."
+  },
+  {
+    "title": "Customers without orders appear to have one",
+    "lesson": "sql-links",
+    "broken": "SELECT c.id, COUNT(*) FROM customers c LEFT JOIN orders o ON c.id=o.customer_id GROUP BY c.id",
+    "symptom": "An unmatched customer has count one.",
+    "expected": "Report zero for customers without orders.",
+    "hint": "Which columns are null on the unmatched row?",
+    "cause": "COUNT(*) includes the preserved customer row.",
+    "fix": "SELECT c.id, COUNT(o.id) FROM customers c LEFT JOIN orders o ON c.id=o.customer_id GROUP BY c.id",
+    "prevention": "Count a non-null child key and reconcile with order totals."
+  },
+  {
+    "title": "A staged edit seems to disappear",
+    "lesson": "git-stage",
+    "broken": "git add price.txt followed by git diff",
+    "symptom": "No unstaged difference appears after staging.",
+    "expected": "Inspect the proposed commit before committing.",
+    "hint": "Distinguish the index from the working tree.",
+    "cause": "The default diff compares working files with the index.",
+    "fix": "git diff --cached -- price.txt",
+    "prevention": "Inspect both status and the staged diff before commit."
+  },
+  {
+    "title": "A numeric route accepts a word",
+    "lesson": "routing-constraints",
+    "broken": "Route::get('/slips/{id}', [SlipController::class, 'show']);",
+    "symptom": "A request for /slips/test reaches the controller.",
+    "expected": "Reject nonnumeric IDs during matching.",
+    "hint": "Check where the parameter is constrained.",
+    "cause": "The placeholder accepts any normal path segment.",
+    "fix": "Route::get('/slips/{id}', [SlipController::class, 'show'])->whereNumber('id');",
+    "prevention": "Test one valid number, one word and an absent record."
+  },
+  {
+    "title": "A Blade zero becomes a dash",
+    "lesson": "blade-if",
+    "broken": "{{ $qty ?: '—' }}",
+    "symptom": "A real stock count of zero displays a dash.",
+    "expected": "Show zero and reserve the dash for missing data.",
+    "hint": "Compare false-like values with null.",
+    "cause": "The short ternary treats zero as false.",
+    "fix": "{{ $qty ?? '—' }}",
+    "prevention": "Render fixtures for zero, null and a positive count."
+  },
+  {
+    "title": "A price looks unchanged after saving",
+    "lesson": "model-dirty",
+    "broken": "$item->price=75; $item->save(); echo (int)$item->isDirty(\"price\");",
+    "symptom": "A stored change from 50 to 75 reports zero.",
+    "expected": "Detect the change made by the last save.",
+    "hint": "Check the timing of the dirty-state check.",
+    "cause": "A successful save syncs original values.",
+    "fix": "$item->price=75; $item->save(); echo (int)$item->wasChanged(\"price\");",
+    "prevention": "Use isDirty before persistence and wasChanged immediately after."
+  },
+  {
+    "title": "A branch search leaks unrelated rows",
+    "lesson": "crud-search",
+    "broken": "Good::where(\"branch\",2)->where(\"sku\",\"A\")->orWhere(\"sku\",\"B\")->get();",
+    "symptom": "Branch three SKU B appears in a branch two list.",
+    "expected": "Keep both SKU choices inside branch two.",
+    "hint": "Write the SQL predicate with explicit parentheses.",
+    "cause": "An ungrouped OR permits B from any branch.",
+    "fix": "Good::where(\"branch\",2)->whereIn(\"sku\",[\"A\",\"B\"])->get();",
+    "prevention": "Scope by verified membership and test a matching SKU in another branch."
+  },
+  {
+    "title": "A quote endpoint returns internal cost",
+    "lesson": "api-resource",
+    "broken": "return response()->json($quote->toArray());",
+    "symptom": "Serialized data includes a private cost attribute.",
+    "expected": "Expose only id and price after authorization.",
+    "hint": "Compare the public contract with all model attributes.",
+    "cause": "The entire model representation was used.",
+    "fix": "return response()->json($quote->only([\"id\",\"price\"]));",
+    "prevention": "Assert absence of sensitive keys and test new model fields."
+  },
+  {
+    "title": "A low-stock card counts five",
+    "lesson": "desk-stat",
+    "broken": "$low=array_filter([1,5,8],fn($n)=>$n<=5); echo count($low);",
+    "symptom": "The dashboard shows two items while the list has one.",
+    "expected": "Count quantities strictly below five.",
+    "hint": "Check the boundary value.",
+    "cause": "The widget includes the threshold itself.",
+    "fix": "$low=array_filter([1,5,8],fn($n)=>$n<5); echo count($low);",
+    "prevention": "Share the same scope and boundary tests across the list and widget."
+  },
+  {
+    "title": "A worker invoices using an earlier release",
+    "lesson": "release-workers",
+    "broken": "php artisan config:cache",
+    "symptom": "The web process uses the new rate while an existing worker still reports the prior release.",
+    "expected": "Refresh long-lived consumers after a compatible release.",
+    "hint": "Find which processes stay resident.",
+    "cause": "Rebuilding configuration does not restart already running workers.",
+    "fix": "php artisan queue:restart",
+    "prevention": "In a supervised training deployment verify replacement workers and drain failures before sign-off."
+  }
+]

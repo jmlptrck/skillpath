@@ -40,6 +40,9 @@
         @endforeach
     </nav>
     <p>{{ $guide['intro'] }}</p>
+    @unless ($python)
+        <a class="text-link" href="{{ route('laravel.toolkit', ['section' => 'reference', 'q' => $lesson->slug]) }}" wire:navigate>Find this lesson in the Laravel reference library</a>
+    @endunless
     @if ($python)
         @include('course.python-setup')
         <a class="text-link" href="{{ route('python.toolkit') }}" wire:navigate>Python reference and debugging lab</a>

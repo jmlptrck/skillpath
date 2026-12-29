@@ -124,6 +124,12 @@ try {
         const packageDownload = page.waitForEvent('download');
         await page.getByRole('link',{name:/Download module 18/}).first().click();
         assert.equal((await packageDownload).suggestedFilename(),'module-18.zip');
+        await page.locator('summary').filter({hasText:'Guided case'}).first().click();
+        const portableDownload = page.waitForEvent('download');
+        await page.getByRole('link',{name:'Portable notebook with inputs'}).first().click();
+        const notebook = await portableDownload;
+        assert.match(notebook.suggestedFilename(), /-portable\.ipynb$/);
+        assert.equal(await notebook.failure(), null);
         await layout();
         await visit('activities/py-business-reporting-exam');
         await layout();
@@ -162,10 +168,37 @@ try {
         await experiment.getByText('Missing wait',{exact:true}).waitFor();
         await layout();
         await page.locator('a[href$="/python/toolkit"]').first().click();
+        await page.getByText('Check all 36 cases in Colab or Jupyter', { exact: true }).click();
+        const runtimeDownload = page.waitForEvent('download');
+        await page.getByRole('link', { name: 'Download the Colab test notebook' }).click();
+        const runtimeCheck = await runtimeDownload;
+        assert.equal(runtimeCheck.suggestedFilename(), 'SkillPath-Colab-check.ipynb');
+        assert.equal(await runtimeCheck.failure(), null);
         await page.locator('input[type=search]').last().fill('interpolate');
         await page.locator('section details:visible').first().waitFor();
         await layout();
         console.log(width, 'Python navigation, comparison, search and layout passed');
+        for (const path of ['lessons/first-page','lessons/box-model','lessons/js-arithmetic','lessons/php-money','lessons/api-contract','lessons/desk-panel','activities/level-6-exam','lessons/release-decision','paths/laravel']) {
+            await visit(path);
+            await layout();
+        }
+        await page.locator('a[href$="/laravel/toolkit"]').first().click();
+        await page.getByText('Release rehearsal and incident review',{exact:true}).click();
+        await layout();
+        await page.getByRole('link',{name:'Debugging lab',exact:true}).click();
+        await page.getByText('A label misses its input',{exact:true}).click();
+        await page.getByText('Diagnosis and repair',{exact:true}).filter({visible:true}).first().click();
+        await layout();
+        await page.getByRole('link',{name:'Reference library',exact:true}).click();
+        await page.getByText('Bookmarked only',{exact:true}).waitFor();
+        await page.getByLabel('Search this section').fill('desk-resource');
+        await page.locator('form:has(input[name=section]) button').click();
+        await page.waitForURL(/section=reference.*q=desk-resource/);
+        await page.waitForLoadState('domcontentloaded');
+        await page.getByText(/1 result\b/).first().waitFor();
+        await page.getByText('Connect a resource to Eloquent',{exact:true}).click();
+        await layout();
+        console.log(width, 'Laravel lessons, practical and workshop passed');
     }
     assert.deepEqual(errors,[]);
 } finally {

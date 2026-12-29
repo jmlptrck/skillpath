@@ -1,0 +1,245 @@
+{
+  "slug": "api-pages",
+  "title": "Bound the cost of listing orders",
+  "topic": "Bound the cost of listing orders",
+  "language": "php",
+  "minutes": 45,
+  "requires": "api-resource",
+  "goal": "Calculate page metadata and avoid repeating records.",
+  "intro": "A shop asks for two orders per screen from a five-order list.",
+  "discussion": "Sort by a stable unique key before slicing. A length-aware paginator needs the current slice and the total count. In Eloquent an ordered query followed by paginate handles both operations. Newly inserted rows can move offsets between requests. Consider cursor pagination for a busy feed ordered by a unique key. Bound the requested page size on the server.",
+  "terms": "An offset counts rows skipped. A page size limits rows returned.",
+  "analogy": "A ledger page contains a few entries but the index covers every page.",
+  "syntax": "Use one-based page numbers and skip two records per previous page.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho $page(2)->firstItem();",
+      "log": [
+        "3"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import a paginator that knows the overall count.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Use five ordered order numbers.",
+        "Use one-based page numbers and skip two records per previous page.",
+        "Read the ordinal position within the entire list."
+      ],
+      "output": "3"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho $page(2)->lastPage();",
+      "log": [
+        "3"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Import a paginator that knows the overall count.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Use five ordered order numbers.",
+        "Use one-based page numbers and skip two records per previous page.",
+        "Five records need three pages at two per page."
+      ],
+      "output": "3"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Read the ordinal position within the entire list.",
+      "starter": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho ____",
+      "solution": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho $page(2)->firstItem();",
+      "expected": "3",
+      "why": "Read the ordinal position within the entire list.",
+      "hints": [
+        "An offset counts rows skipped. A page size limits rows returned.",
+        "Read the ordinal position within the entire list.",
+        "echo $page(2)…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Five records need three pages at two per page."
+    },
+    "first": {
+      "problem": "List identifiers on page two.",
+      "starter": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\n",
+      "solution": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho implode(\",\",$page(2)->items());",
+      "expected": "13,14",
+      "why": "Skip two and take the next two.",
+      "hints": [
+        "An offset counts rows skipped. A page size limits rows returned.",
+        "Skip two and take the next two.",
+        "echo implode(\",\",$…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Five records need three pages at two per page."
+    },
+    "second": {
+      "problem": "Count visible orders on the last page.",
+      "starter": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\n",
+      "solution": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho $page(3)->count();",
+      "expected": "1",
+      "why": "Only one item remains.",
+      "hints": [
+        "An offset counts rows skipped. A page size limits rows returned.",
+        "Only one item remains.",
+        "echo $page(…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Five records need three pages at two per page."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho $page(1)->count();",
+      "solution": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho $page(1)->total();",
+      "expected": "5",
+      "why": "The total includes records beyond the current slice.",
+      "hints": [
+        "An offset counts rows skipped. A page size limits rows returned.",
+        "The total includes records beyond the current slice.",
+        "echo $page(…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Five records need three pages at two per page."
+    },
+    "challenge": {
+      "problem": "Determine whether pages two and three have successors.",
+      "starter": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\n",
+      "solution": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\nforeach([2,3] as $p) echo (int)$page($p)->hasMorePages();",
+      "expected": "10",
+      "why": "Only page two has a successor.",
+      "hints": [
+        "An offset counts rows skipped. A page size limits rows returned.",
+        "Only page two has a successor.",
+        "foreach([2,3] as $p) echo (i…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Five records need three pages at two per page."
+    }
+  },
+  "tip": "The total includes records beyond the current slice.",
+  "summary": "Sort by a stable unique key before slicing. Read the ordinal position within the entire list.",
+  "questions": [
+    {
+      "prompt": "What is the first offset for page one?",
+      "answer": "0",
+      "lesson": "api-pages",
+      "topic": "Bound the cost of listing orders",
+      "difficulty": "Easy",
+      "explanation": "Skip no rows initially.",
+      "format": "choice",
+      "choices": [
+        "0",
+        "1"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-pages-1"
+    },
+    {
+      "prompt": "Which paginator method counts every matching order?",
+      "answer": "total",
+      "lesson": "api-pages",
+      "topic": "Bound the cost of listing orders",
+      "difficulty": "Easy",
+      "explanation": "Count covers the current slice.",
+      "format": "choice",
+      "choices": [
+        "total",
+        "count"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-pages-2"
+    },
+    {
+      "prompt": "How many pages hold seven records at three per page?",
+      "answer": "3",
+      "lesson": "api-pages",
+      "topic": "Bound the cost of listing orders",
+      "difficulty": "Easy",
+      "explanation": "Two full pages leave one record.",
+      "format": "text",
+      "id": "api-pages-3"
+    },
+    {
+      "prompt": "Is alphabetical ordering by a repeated name alone stable enough?",
+      "answer": "No",
+      "lesson": "api-pages",
+      "topic": "Bound the cost of listing orders",
+      "difficulty": "Moderate",
+      "explanation": "Add a unique tie breaker.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-pages-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho implode(\",\",$page(2)->items());",
+      "answer": "13,14",
+      "lesson": "api-pages",
+      "topic": "Bound the cost of listing orders",
+      "difficulty": "Moderate",
+      "explanation": "Skip two and take the next two.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho implode(\",\",$page(2)->items());",
+      "id": "api-pages-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho $page(3)->count();",
+      "answer": "1",
+      "lesson": "api-pages",
+      "topic": "Bound the cost of listing orders",
+      "difficulty": "Moderate",
+      "explanation": "Only one item remains.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho $page(3)->count();",
+      "id": "api-pages-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\nforeach([2,3] as $p) echo (int)$page($p)->hasMorePages();",
+      "answer": "10",
+      "lesson": "api-pages",
+      "topic": "Bound the cost of listing orders",
+      "difficulty": "Moderate",
+      "explanation": "Only page two has a successor.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\nforeach([2,3] as $p) echo (int)$page($p)->hasMorePages();",
+      "id": "api-pages-7"
+    },
+    {
+      "prompt": "Bound the cost of listing orders · Which ending gives 5?\n<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);",
+      "answer": "echo $page(1)->total();",
+      "lesson": "api-pages",
+      "topic": "Bound the cost of listing orders",
+      "difficulty": "Hard",
+      "explanation": "The total includes records beyond the current slice.",
+      "format": "choice",
+      "choices": [
+        "echo $page(1)->total();",
+        "echo $page(1)->count();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "api-pages-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 3. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho $page(2)->____();",
+      "answer": "firstItem",
+      "lesson": "api-pages",
+      "topic": "Bound the cost of listing orders",
+      "difficulty": "Hard",
+      "explanation": "Read the ordinal position within the entire list.",
+      "format": "text",
+      "id": "api-pages-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 3. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Pagination\\LengthAwarePaginator;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ids=[11,12,13,14,15];\n$page=fn($p)=>new LengthAwarePaginator(array_slice($ids,($p-1)*2,2),count($ids),2,$p);\necho $page(2)->____();",
+      "answer": "lastPage",
+      "lesson": "api-pages",
+      "topic": "Bound the cost of listing orders",
+      "difficulty": "Hard",
+      "explanation": "Five records need three pages at two per page.",
+      "format": "text",
+      "id": "api-pages-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $page(2)->firstItem();",
+    "3"
+  ]
+}

@@ -10,7 +10,9 @@ import csv
 from contextlib import chdir, redirect_stdout
 from io import StringIO
 import json
+from math import isclose, sqrt
 from pathlib import Path
+from statistics import mean, median, pvariance
 import sys
 from tempfile import TemporaryDirectory
 
@@ -73,20 +75,95 @@ def check_unit(unit, counts):
         counts["charts"] += 1
 
 
+def check_calculations(answers):
+    """Recalculate short answers from the case facts, independently of lesson code."""
+    import numpy as np
+
+    checks = {
+        "shares-trace-third": 25 * 3 / (3 + 2),
+        "growth-trace-second": (2 * 0.5 - 1) * 100,
+        "dispersion-trace-third": 3 * 60,
+        "quantiles-trace-second": (8 - 1) * 0.5,
+        "probability-trace-third": (1 - 0.1) ** 2,
+        "shape-trace-third": 12 / 2**2 - 3,
+        "sampling-trace-second": (26 - 18) / 2,
+        "testing-trace-third": 2**5,
+        "shares-9": 100 * (10 / 2 + 40 / 4) / (10 + 40),
+        "quantiles-8": 15 - 1.5 * (35 - 15),
+        "normal-9": (120 - 100) / 5,
+        "quant-1": 5 * 40 - 30,
+        "quant-2": 100 * 2 / (2 + 3),
+        "quant-3": 100 * (sqrt(144 / 100) - 1),
+        "quant-4": 100 * (8 - 6) / 8,
+        "quant-5": mean([50] * 10 + [90] * 30),
+        "quant-7": median([100, 110, 120, 130, 9000]),
+        "quant-9": pvariance([3, 7]),
+        "quant-10": sqrt(16),
+        "quant-11": np.percentile([0, 4, 8, 12, 20], 87.5, method="linear"),
+        "quant-13": 3 / 12,
+        "quant-14": 50 - (20 + 15 - 5),
+        "quant-15": 250 - 2 * 5,
+        "quant-16": 1 - 0.84,
+        "quant-17": 2 + 3,
+        "quant-19": 12 / (4 * 6),
+        "quant-21": 12 / sqrt(36),
+        "quant-23": 2**7,
+        "quant-25": 12 / 4,
+        "quant-27": np.empty((5, 7, 2)).size,
+        "quant-30": np.empty((3, 5))[:, 0].ndim,
+        "quant-31": np.arange(48).reshape(-1, 12).shape[0],
+        "quant-33": np.dot([2, 4], [6, 9]),
+        "quant-39": 10 - 4,
+        "quant-41": np.argmax([5, 12, 9]),
+        "quant-43": 5 - 1,
+        "quant-45": 5 - 2,
+        "quant-52": np.nanmean([0, 10, np.nan, 20]),
+        "preparation-45": sum(payment for _ in range(3) for payment in [300, 300]),
+        "preparation-46": np.average([100, 200], weights=[20, 80]),
+        "preparation-48": 6 * 4,
+        "exploration-5": 100 * 40 / (40 + 40),
+        "exploration-26": 360 * 0.25,
+        "ml-importance-11": -3 - (-8),
+        "prediction-15": 100 - 100 / 5,
+        "prediction-25": mean(map(abs, [-4, 4])),
+        "prediction-27": 1 - 40 / 100,
+        "prediction-37": 100 * 7 / 14,
+        "prediction-38": 100 * 9 / (9 + 3),
+        "diana-9": 6 - 4,
+        "segmentation-3": abs(4) + abs(3),
+        "segmentation-10": (4 - 1) / max(1, 4),
+        "segmentation-14": mean([2, 4, 8, 10]),
+        "segmentation-39": 100 * 8 / 20,
+        "local-density-11": 6 / 2,
+        "business-reporting-3": 100 * 60 / 500,
+        "business-reporting-16": 100 * (10 + 45) / (100 + 900),
+        "business-reporting-17": 12 * 50 - 700,
+        "business-reporting-19": 100 * (8 + 2) / 10,
+    }
+    for key, result in checks.items():
+        assert isclose(float(answers["py-" + key]), result, abs_tol=1e-10), key
+    print(len(checks), "independent calculation checks passed")
+
+
 def check_assessments(course):
     units = [read("lessons/" + slug + ".json") for m in course["modules"] for slug in m["lessons"]]
     exams = [read("exams/" + slug + ".json") for slug in course["exams"]]
     assert Counter(exam["scope"] for exam in exams) == {"module": 18, "level": 8, "lab": 6}
+    check_calculations({q["id"]: q["answer"] for paper in units + exams for q in paper["questions"]})
     counts = Counter()
     for paper in units + exams:
         for item in paper["questions"]:
             answer = item["answer"]
+            assert item["explanation"].strip() and item["prompt"].strip(), item["id"]
+            choices = item.get("choices", [])
+            assert len(choices) == len({choice.strip() for choice in choices}), item["id"]
             counts[item["format"]] += 1
             if item["format"] == "text":
                 # The Livewire short-answer control is a single-line input.
                 assert answer == answer.strip() and len(answer) <= 250, item["id"]
                 assert "\n" not in answer and "\r" not in answer, item["id"]
             elif item["format"] == "multi":
+                assert set(item["keys"]) < set(choices), item["id"]
                 selected = [option for option in item["choices"] if option in item["keys"]]
                 assert " · ".join(selected) == answer, item["id"]
             else:

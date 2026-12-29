@@ -1,0 +1,250 @@
+{
+  "slug": "release-backup",
+  "title": "Rehearse a restore",
+  "topic": "Rehearse a restore",
+  "language": "php",
+  "minutes": 45,
+  "requires": "release-schema",
+  "goal": "Compare recovered records against the original controls.",
+  "intro": "A backup job succeeded but nobody has restored a receipt yet.",
+  "discussion": "Use the database engine's consistent backup method and include required uploads. Restrict access, protect backups and practise recovery in a separate environment. The exercise serializes fictional rows and loads a fresh in-memory table. It demonstrates reconciliation only. Real drills must include schema, relationships, files and time to recovery.",
+  "terms": "Recovery point concerns tolerable data loss. Recovery time concerns service downtime.",
+  "analogy": "A spare key is useful only after you test it in the lock.",
+  "syntax": "Restore into a separate empty table.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho DB::table(\"recovered\")->sum(\"php\");",
+      "log": [
+        "300"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use the isolated database.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Capture a small logical snapshot with explicit IDs.",
+        "Restore into a separate empty table.",
+        "Compare the recovered pesos with the control."
+      ],
+      "output": "300"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho DB::table(\"recovered\")->count();",
+      "log": [
+        "2"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Use the isolated database.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Capture a small logical snapshot with explicit IDs.",
+        "Restore into a separate empty table.",
+        "Count restored receipts."
+      ],
+      "output": "2"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Compare the recovered pesos with the control.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho ____",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho DB::table(\"recovered\")->sum(\"php\");",
+      "expected": "300",
+      "why": "Compare the recovered pesos with the control.",
+      "hints": [
+        "Recovery point concerns tolerable data loss. Recovery time concerns service downtime.",
+        "Compare the recovered pesos with the control.",
+        "echo DB::table(\"reco…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count restored receipts."
+    },
+    "first": {
+      "problem": "Check the second receipt amount.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho DB::table(\"recovered\")->find(2)->php;",
+      "expected": "80",
+      "why": "Verify a known individual record.",
+      "hints": [
+        "Recovery point concerns tolerable data loss. Recovery time concerns service downtime.",
+        "Verify a known individual record.",
+        "echo DB::table(\"recov…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count restored receipts."
+    },
+    "second": {
+      "problem": "Count missing source keys.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho count(array_diff(array_column($source,\"id\"),DB::table(\"recovered\")->pluck(\"id\")->all()));",
+      "expected": "0",
+      "why": "Every source key should appear.",
+      "hints": [
+        "Recovery point concerns tolerable data loss. Recovery time concerns service downtime.",
+        "Every source key should appear.",
+        "echo count(array_diff(array_column($source,\"id\"…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count restored receipts."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho DB::table(\"recovered\")->max(\"php\");",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho DB::table(\"recovered\")->sum(\"php\");",
+      "expected": "300",
+      "why": "The largest receipt understates the recovered total.",
+      "hints": [
+        "Recovery point concerns tolerable data loss. Recovery time concerns service downtime.",
+        "The largest receipt understates the recovered total.",
+        "echo DB::table(\"reco…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count restored receipts."
+    },
+    "challenge": {
+      "problem": "Compare every restored record in stable key order with the original.",
+      "starter": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\n",
+      "solution": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho (int)(DB::table(\"recovered\")->orderBy(\"id\")->get()->map(fn($r)=>(array)$r)->all()===$source);",
+      "expected": "1",
+      "why": "Match both fields and ordering explicitly.",
+      "hints": [
+        "Recovery point concerns tolerable data loss. Recovery time concerns service downtime.",
+        "Match both fields and ordering explicitly.",
+        "echo (int)(DB::table(\"recovered\")->orderBy(\"id\")-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count restored receipts."
+    }
+  },
+  "tip": "The largest receipt understates the recovered total.",
+  "summary": "Use the database engine's consistent backup method and include required uploads. Compare the recovered pesos with the control.",
+  "questions": [
+    {
+      "prompt": "Which action proves a backup can be read?",
+      "answer": "Isolated restore",
+      "lesson": "release-backup",
+      "topic": "Rehearse a restore",
+      "difficulty": "Easy",
+      "explanation": "Recover and inspect the data.",
+      "format": "choice",
+      "choices": [
+        "Isolated restore",
+        "A filename listing"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-backup-1"
+    },
+    {
+      "prompt": "Which recovery objective measures tolerated downtime?",
+      "answer": "RTO",
+      "lesson": "release-backup",
+      "topic": "Rehearse a restore",
+      "difficulty": "Easy",
+      "explanation": "Recovery time sets the duration target.",
+      "format": "choice",
+      "choices": [
+        "RTO",
+        "RPO"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-backup-2"
+    },
+    {
+      "prompt": "What does RPO concern?",
+      "answer": "Tolerable data loss",
+      "lesson": "release-backup",
+      "topic": "Rehearse a restore",
+      "difficulty": "Easy",
+      "explanation": "The recovery point limits the lost interval.",
+      "format": "choice",
+      "choices": [
+        "Tolerable data loss",
+        "Page colour"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-backup-3"
+    },
+    {
+      "prompt": "Where should a practice restore run?",
+      "answer": "Separate environment",
+      "lesson": "release-backup",
+      "topic": "Rehearse a restore",
+      "difficulty": "Moderate",
+      "explanation": "Protect the working data.",
+      "format": "choice",
+      "choices": [
+        "Separate environment",
+        "Live customer database"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-backup-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho DB::table(\"recovered\")->find(2)->php;",
+      "answer": "80",
+      "lesson": "release-backup",
+      "topic": "Rehearse a restore",
+      "difficulty": "Moderate",
+      "explanation": "Verify a known individual record.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho DB::table(\"recovered\")->find(2)->php;",
+      "id": "release-backup-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho count(array_diff(array_column($source,\"id\"),DB::table(\"recovered\")->pluck(\"id\")->all()));",
+      "answer": "0",
+      "lesson": "release-backup",
+      "topic": "Rehearse a restore",
+      "difficulty": "Moderate",
+      "explanation": "Every source key should appear.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho count(array_diff(array_column($source,\"id\"),DB::table(\"recovered\")->pluck(\"id\")->all()));",
+      "id": "release-backup-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho (int)(DB::table(\"recovered\")->orderBy(\"id\")->get()->map(fn($r)=>(array)$r)->all()===$source);",
+      "answer": "1",
+      "lesson": "release-backup",
+      "topic": "Rehearse a restore",
+      "difficulty": "Moderate",
+      "explanation": "Match both fields and ordering explicitly.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho (int)(DB::table(\"recovered\")->orderBy(\"id\")->get()->map(fn($r)=>(array)$r)->all()===$source);",
+      "id": "release-backup-7"
+    },
+    {
+      "prompt": "Rehearse a restore · Which ending gives 300?\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));",
+      "answer": "echo DB::table(\"recovered\")->sum(\"php\");",
+      "lesson": "release-backup",
+      "topic": "Rehearse a restore",
+      "difficulty": "Hard",
+      "explanation": "The largest receipt understates the recovered total.",
+      "format": "choice",
+      "choices": [
+        "echo DB::table(\"recovered\")->sum(\"php\");",
+        "echo DB::table(\"recovered\")->max(\"php\");"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-backup-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 300. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho DB::____(\"recovered\")->sum(\"php\");",
+      "answer": "table",
+      "lesson": "release-backup",
+      "topic": "Rehearse a restore",
+      "difficulty": "Hard",
+      "explanation": "Compare the recovered pesos with the control.",
+      "format": "text",
+      "id": "release-backup-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 2. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Support\\Facades\\DB;\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$source=[[\"id\"=>1,\"php\"=>220],[\"id\"=>2,\"php\"=>80]]; $copy=json_encode($source,JSON_THROW_ON_ERROR);\nDB::statement(\"CREATE TABLE recovered (id INTEGER PRIMARY KEY, php INTEGER)\"); DB::table(\"recovered\")->insert(json_decode($copy,true,512,JSON_THROW_ON_ERROR));\necho DB::table(\"recovered\")->____();",
+      "answer": "count",
+      "lesson": "release-backup",
+      "topic": "Rehearse a restore",
+      "difficulty": "Hard",
+      "explanation": "Count restored receipts.",
+      "format": "text",
+      "id": "release-backup-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo DB::table(\"recovered\")->sum(\"php\");",
+    "300"
+  ]
+}

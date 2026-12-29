@@ -66,6 +66,25 @@ Content lives in `resources/courses/laravel`. The manifest orders the lessons an
 
 The browser tests use local Chrome, a temporary folder and port 8081. Stop your practice listener before testing. The first Tailwind exercise needs npm access to download packages. The installation and layout lessons follow the [Tailwind CLI guide](https://tailwindcss.com/docs/installation/tailwind-cli) and [responsive design guide](https://tailwindcss.com/docs/responsive-design). The request lessons use the [MDN HTTP overview](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview).
 
+### Laravel framework practice and workshop
+
+Level 4 covers [Laravel 13 routing](https://laravel.com/docs/13.x/routing), controllers and [Blade](https://laravel.com/docs/13.x/blade). Level 5 covers Eloquent relationships, inventory CRUD, authentication, authorization, background jobs and [API resources](https://laravel.com/docs/13.x/eloquent-resources). Each lesson includes its own PowerShell setup. Save one example per file and run it outside the website. Each process uses a new in-memory database.
+
+Level 6 uses a separate Composer directory for [Filament 5](https://filamentphp.com/docs/5.x/introduction/installation). The exercises inspect component configuration in a CLI application. The receiving desk practical has a local rubric and a reference after submission. Only the 50 exam answers affect the recorded grade. Level 7 covers [deployment](https://laravel.com/docs/13.x/deployment), restore rehearsals, monitoring and recovery in isolation.
+
+From the project root, use the following commands for the full framework example check. Use PHP 8.5 with intl and SQLite. Composer needs network access for missing packages. Keep the generated practice directory and lockfile for repeat runs. To check one module, append its number to the Node command.
+
+```powershell
+$work = Join-Path $env:TEMP ("filament-practice-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $work
+Copy-Item .\resources\courses\laravel\setups\filament.json (Join-Path $work composer.json)
+composer install --working-dir="$work" --no-plugins --no-scripts
+$env:SKILLPATH_FILAMENT_AUTOLOAD = (Resolve-Path (Join-Path $work vendor\autoload.php)).Path
+node tests/Browser/laravel-examples.mjs
+```
+
+Open **Laravel projects, debugging lab and reference library** on the Laravel path. Use the 15 project briefs in order. Test each project locally and compare your work with the rubric and linked implementations. The 21 standalone debugging cases have an optional hint and a separate repair. Search the reference library for a method or lesson and bookmark the lesson for later.
+
 ## Python for Business Analytics
 
 Open **Curriculum roadmap → Python for Business Analytics → Introduction to Business Analytics**. Begin with the Pasig permit desk. Compare the Raw and Prepared tables, then decide whether an extra desk is worth testing. Continue through Python Fundamentals and Python Programming and Data Structures. In Level 2, work through Mathematics and Statistics on paper before checking the examples and moving to NumPy. The original three Python lessons retain their own progression.

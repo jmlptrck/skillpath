@@ -15,6 +15,19 @@ beforeEach(function () {
     $this->python = new CourseCatalog('python');
 });
 
+test('the toolkit serves one fixed offline runtime check with all 36 investigations', function () {
+    $this->get(route('python.toolkit'))->assertOk()->assertSee(route('python.runtime-check'));
+    $response = $this->get(route('python.runtime-check'))->assertOk()->assertDownload('SkillPath-Colab-check.ipynb');
+    $file = $response->baseResponse->getFile()->getPathname();
+    $doc = json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+    $cases = collect($this->python->manifest()['modules'])->pluck('materials')->flatten()->all();
+    expect($doc['nbformat'])->toBe(4)->and($cases)->toHaveCount(36);
+    foreach ($cases as $name) {
+        expect(file_get_contents($file))->toContain("check_case('$name', exercise");
+    }
+    $this->get(route('python.runtime-check').'/other.ipynb')->assertNotFound();
+});
+
 test('published python readers, case files and assessments match the checked catalog', function () {
     $this->learner->free_study = true;
     $this->learner->save();

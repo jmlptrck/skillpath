@@ -181,11 +181,44 @@ test('multiple selection requires the complete valid set and supports private re
         ->and($this->learner->rewards()->sum('points'))->toBe(20);
 });
 
+test('the seven Laravel levels include the workshop with personal reference bookmarks', function () {
+    $catalog = app(CourseCatalog::class);
+    $manifest = $catalog->manifest();
+    expect($manifest['modules'])->toHaveCount(17)
+        ->and($manifest['completed_levels'])->toHaveCount(7)
+        ->and(array_unique(array_column($manifest['projects'], 'title')))->toHaveCount(15)
+        ->and(array_unique(array_column($catalog->debugging(), 'title')))->toHaveCount(21);
+    $this->get(route('laravel.toolkit'))->assertOk()->assertSee('Release rehearsal and incident review');
+    $this->get(route('laravel.toolkit', ['section' => 'debugging']))
+        ->assertOk()->assertSee('A Blade zero becomes a dash')->assertSee('<label for="mail">Contact</label>');
+    $filters = ['section' => 'reference', 'q' => 'release-decision'];
+    $lesson = Lesson::whereSlug('release-decision')->firstOrFail();
+    $this->get(route('laravel.toolkit', $filters))->assertOk()->assertSee($lesson->title)->assertDontSee($this->first->title);
+    $saved = route('laravel.toolkit', $filters + ['saved' => 1]);
+    $this->get($saved)->assertSee('No matches');
+    $this->put(route('bookmarks.save', ['kind' => 'lesson', 'id' => $lesson->id]), ['saved' => 1])->assertRedirect();
+    $this->get($saved)->assertSee($lesson->title)->assertSee('Remove bookmark');
+    $this->get(route('laravel.toolkit', ['section' => 'other']))->assertSessionHasErrors('section');
+});
+
+test('the receiving practical stays private through an incomplete submission and resets after a retry', function () {
+    $this->learner->free_study = true;
+    $this->learner->save();
+    $exam = Assessment::whereSlug('level-6-exam')->firstOrFail();
+    Livewire::test(KnowledgeCheck::class, ['assessment' => $exam])
+        ->assertSee('Practical exam')->assertDontSee('Practical reference solution')
+        ->call('submit')->assertHasErrors()->assertDontSee('Practical reference solution')
+        ->set('answers', array_column($exam->questions, 'answer'))->call('submit')
+        ->assertHasNoErrors()->assertSet('score', 50)->assertSee('Practical reference solution')
+        ->call('retry')->assertDontSee('Practical reference solution');
+    Livewire::test(KnowledgeCheck::class, ['assessment' => $exam])->call('switchMode')->assertForbidden();
+});
+
 test('project entries cannot omit functional requirements', function () {
     $catalog = Mockery::mock(CourseCatalog::class, ['laravel'])->makePartial();
-    $catalog->shouldReceive('manifest')->andReturn(app(CourseCatalog::class)->manifest() + [
+    $catalog->shouldReceive('manifest')->andReturn(array_replace(app(CourseCatalog::class)->manifest(), [
         'projects' => [['title' => 'Test', 'overview' => 'Case', 'scenario' => 'School', 'objectives' => ['Plan']]],
-    ]);
+    ]));
     expect(fn () => $catalog->validated())->toThrow(RuntimeException::class, 'missing requirements');
 });
 

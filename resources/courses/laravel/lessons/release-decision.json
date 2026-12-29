@@ -1,0 +1,243 @@
+{
+  "slug": "release-decision",
+  "title": "Make and verify a rollback decision",
+  "topic": "Make and verify a rollback decision",
+  "language": "php",
+  "minutes": 45,
+  "requires": "release-logs",
+  "goal": "Use error rates and compatibility to choose a response.",
+  "intro": "A new checkout release raises failures during a busy evening.",
+  "discussion": "Define the failure threshold and minimum traffic before release. Compare like windows. If the threshold is breached, check that the previous build understands the current schema and queued data. Switch to a known compatible build or pause and repair forward. Preserve new orders. Recheck traffic, logs, queues and business totals. Record timing, owners and preventive action.",
+  "terms": "A rollback returns to earlier code. A forward fix repairs the current version.",
+  "analogy": "A detour helps only if the old road is still open.",
+  "syntax": "Use a two percent limit and at least one hundred requests. Only switch when compatible.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $rate(12,300);",
+      "log": [
+        "4"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Express failures per hundred requests and leave empty windows unknown.",
+        "Use a two percent limit and at least one hundred requests. Only switch when compatible.",
+        "Twelve failures in three hundred exceed the threshold."
+      ],
+      "output": "4"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $decide(12,300,true);",
+      "log": [
+        "switch"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Express failures per hundred requests and leave empty windows unknown.",
+        "Use a two percent limit and at least one hundred requests. Only switch when compatible.",
+        "The previous build is compatible and the rate is high."
+      ],
+      "output": "switch"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Twelve failures in three hundred exceed the threshold.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $rate(12,300);",
+      "expected": "4",
+      "why": "Twelve failures in three hundred exceed the threshold.",
+      "hints": [
+        "A rollback returns to earlier code. A forward fix repairs the current version.",
+        "Twelve failures in three hundred exceed the threshold.",
+        "echo $rat…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The previous build is compatible and the rate is high."
+    },
+    "first": {
+      "problem": "Test the exact two percent boundary.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $decide(2,100,true);",
+      "expected": "keep",
+      "why": "The breach requires more than two percent.",
+      "hints": [
+        "A rollback returns to earlier code. A forward fix repairs the current version.",
+        "The breach requires more than two percent.",
+        "echo $decide…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The previous build is compatible and the rate is high."
+    },
+    "second": {
+      "problem": "Handle a tiny window with three failures.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $decide(3,10,true);",
+      "expected": "observe",
+      "why": "This rule requires more traffic. Investigate immediately while monitoring.",
+      "hints": [
+        "A rollback returns to earlier code. A forward fix repairs the current version.",
+        "This rule requires more traffic. Investigate immediately while monitoring.",
+        "echo $decide…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The previous build is compatible and the rate is high."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $decide(12,300,true);",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $decide(12,300,false);",
+      "expected": "pause",
+      "why": "A known incompatible release cannot safely resume.",
+      "hints": [
+        "A rollback returns to earlier code. A forward fix repairs the current version.",
+        "A known incompatible release cannot safely resume.",
+        "echo $decide(…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The previous build is compatible and the rate is high."
+    },
+    "challenge": {
+      "problem": "Compare the pre-switch and recovery rates in percentage points for twelve then three failures in three hundred.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $rate(12,300)-$rate(3,300);",
+      "expected": "3",
+      "why": "Subtract one percent from four percent.",
+      "hints": [
+        "A rollback returns to earlier code. A forward fix repairs the current version.",
+        "Subtract one percent from four percent.",
+        "echo $rate(12,30…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The previous build is compatible and the rate is high."
+    }
+  },
+  "tip": "A known incompatible release cannot safely resume.",
+  "summary": "Define the failure threshold and minimum traffic before release. Twelve failures in three hundred exceed the threshold.",
+  "questions": [
+    {
+      "prompt": "Which denominator defines the release failure rate?",
+      "answer": "Total requests",
+      "lesson": "release-decision",
+      "topic": "Make and verify a rollback decision",
+      "difficulty": "Easy",
+      "explanation": "Include all requests in the window.",
+      "format": "choice",
+      "choices": [
+        "Total requests",
+        "Failed requests only"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-decision-1"
+    },
+    {
+      "prompt": "What rate do three failures in three hundred represent in percent?",
+      "answer": "1",
+      "lesson": "release-decision",
+      "topic": "Make and verify a rollback decision",
+      "difficulty": "Easy",
+      "explanation": "Divide three by three hundred and multiply by one hundred.",
+      "format": "text",
+      "id": "release-decision-2"
+    },
+    {
+      "prompt": "Which state represents an incompatible fallback during a breach?",
+      "answer": "pause",
+      "lesson": "release-decision",
+      "topic": "Make and verify a rollback decision",
+      "difficulty": "Easy",
+      "explanation": "Protect the data while repairing.",
+      "format": "choice",
+      "choices": [
+        "pause",
+        "switch"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-decision-3"
+    },
+    {
+      "prompt": "Should rolling code back erase newer customer orders?",
+      "answer": "No",
+      "lesson": "release-decision",
+      "topic": "Make and verify a rollback decision",
+      "difficulty": "Moderate",
+      "explanation": "Preserve committed business records.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-decision-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $decide(2,100,true);",
+      "answer": "keep",
+      "lesson": "release-decision",
+      "topic": "Make and verify a rollback decision",
+      "difficulty": "Moderate",
+      "explanation": "The breach requires more than two percent.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $decide(2,100,true);",
+      "id": "release-decision-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $decide(3,10,true);",
+      "answer": "observe",
+      "lesson": "release-decision",
+      "topic": "Make and verify a rollback decision",
+      "difficulty": "Moderate",
+      "explanation": "This rule requires more traffic. Investigate immediately while monitoring.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $decide(3,10,true);",
+      "id": "release-decision-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $rate(12,300)-$rate(3,300);",
+      "answer": "3",
+      "lesson": "release-decision",
+      "topic": "Make and verify a rollback decision",
+      "difficulty": "Moderate",
+      "explanation": "Subtract one percent from four percent.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $rate(12,300)-$rate(3,300);",
+      "id": "release-decision-7"
+    },
+    {
+      "prompt": "Make and verify a rollback decision · Which ending gives pause?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };",
+      "answer": "echo $decide(12,300,false);",
+      "lesson": "release-decision",
+      "topic": "Make and verify a rollback decision",
+      "difficulty": "Hard",
+      "explanation": "A known incompatible release cannot safely resume.",
+      "format": "choice",
+      "choices": [
+        "echo $decide(12,300,false);",
+        "echo $decide(12,300,true);"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-decision-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 4. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $____(12,300);",
+      "answer": "rate",
+      "lesson": "release-decision",
+      "topic": "Make and verify a rollback decision",
+      "difficulty": "Hard",
+      "explanation": "Twelve failures in three hundred exceed the threshold.",
+      "format": "text",
+      "id": "release-decision-9"
+    },
+    {
+      "prompt": "Supply the missing token for output switch. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$rate=fn($bad,$total)=>$total>0 ? 100*$bad/$total : null;\n$decide=function($bad,$total,$safe) use ($rate){ if($total<100) return \"observe\"; if($rate($bad,$total)<=2) return \"keep\"; return $safe ? \"switch\" : \"pause\"; };\necho $____(12,300,true);",
+      "answer": "decide",
+      "lesson": "release-decision",
+      "topic": "Make and verify a rollback decision",
+      "difficulty": "Hard",
+      "explanation": "The previous build is compatible and the rate is high.",
+      "format": "text",
+      "id": "release-decision-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $rate(12,300);",
+    "4"
+  ]
+}

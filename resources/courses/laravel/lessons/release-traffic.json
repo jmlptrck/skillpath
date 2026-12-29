@@ -1,0 +1,243 @@
+{
+  "slug": "release-traffic",
+  "title": "Plan a traffic switch",
+  "topic": "Plan a traffic switch",
+  "language": "php",
+  "minutes": 45,
+  "requires": "release-backup",
+  "goal": "Decide when to keep the old release serving.",
+  "intro": "An upgrade must preserve checkout access while the new build warms up.",
+  "discussion": "Prepare a versioned release, install matching dependencies and run php artisan optimize against its intended environment. Test before switching the active path. If downtime is necessary, plan php artisan down and php artisan up with a recovery owner. The exercise models readiness flags without taking a site offline. A failed check should keep the old target in service.",
+  "terms": "A cutover changes the active release. Readiness means it can handle traffic.",
+  "analogy": "A replacement cashier opens a lane before the old lane closes.",
+  "syntax": "Require all three known boolean checks for this fixed list.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\necho $target($ready);",
+      "log": [
+        "old"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "A smoke request still fails.",
+        "Require all three known boolean checks for this fixed list.",
+        "Keep the current target while a probe fails."
+      ],
+      "output": "old"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\necho implode(\",\",array_keys($ready,false,true));",
+      "log": [
+        "probe"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "A smoke request still fails.",
+        "Require all three known boolean checks for this fixed list.",
+        "List the blocking check."
+      ],
+      "output": "probe"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Keep the current target while a probe fails.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\necho ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\necho $target($ready);",
+      "expected": "old",
+      "why": "Keep the current target while a probe fails.",
+      "hints": [
+        "A cutover changes the active release. Readiness means it can handle traffic.",
+        "Keep the current target while a probe fails.",
+        "echo $targ…"
+      ],
+      "alternative": "Use the second worked example as a comparison. List the blocking check."
+    },
+    "first": {
+      "problem": "Fix the probe and show the next target.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\n$ready[\"probe\"]=true; echo $target($ready);",
+      "expected": "new",
+      "why": "All three checks now pass.",
+      "hints": [
+        "A cutover changes the active release. Readiness means it can handle traffic.",
+        "All three checks now pass.",
+        "$ready[\"probe\"]=true;…"
+      ],
+      "alternative": "Use the second worked example as a comparison. List the blocking check."
+    },
+    "second": {
+      "problem": "Test an empty checklist.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\necho $target([]);",
+      "expected": "old",
+      "why": "An absent checklist cannot approve a switch.",
+      "hints": [
+        "A cutover changes the active release. Readiness means it can handle traffic.",
+        "An absent checklist cannot approve a switch.",
+        "echo $ta…"
+      ],
+      "alternative": "Use the second worked example as a comparison. List the blocking check."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\necho count($ready);",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\necho count(array_filter($ready));",
+      "expected": "2",
+      "why": "Count successful checks instead of every check.",
+      "hints": [
+        "A cutover changes the active release. Readiness means it can handle traffic.",
+        "Count successful checks instead of every check.",
+        "echo count(array…"
+      ],
+      "alternative": "Use the second worked example as a comparison. List the blocking check."
+    },
+    "challenge": {
+      "problem": "Test a passed probe but missing assets.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\n$ready[\"probe\"]=true; $ready[\"assets\"]=false; echo $target($ready);",
+      "expected": "old",
+      "why": "Every named gate matters.",
+      "hints": [
+        "A cutover changes the active release. Readiness means it can handle traffic.",
+        "Every named gate matters.",
+        "$ready[\"probe\"]=true; $ready[\"ass…"
+      ],
+      "alternative": "Use the second worked example as a comparison. List the blocking check."
+    }
+  },
+  "tip": "Count successful checks instead of every check.",
+  "summary": "Prepare a versioned release, install matching dependencies and run php artisan optimize against its intended environment. Keep the current target while a probe fails.",
+  "questions": [
+    {
+      "prompt": "Which command prepares Laravel production caches?",
+      "answer": "optimize",
+      "lesson": "release-traffic",
+      "topic": "Plan a traffic switch",
+      "difficulty": "Easy",
+      "explanation": "Optimization builds the framework caches.",
+      "format": "choice",
+      "choices": [
+        "optimize",
+        "migrate:status"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-traffic-1"
+    },
+    {
+      "prompt": "Which Artisan command ends maintenance mode?",
+      "answer": "up",
+      "lesson": "release-traffic",
+      "topic": "Plan a traffic switch",
+      "difficulty": "Easy",
+      "explanation": "Up restores availability.",
+      "format": "choice",
+      "choices": [
+        "up",
+        "down"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-traffic-2"
+    },
+    {
+      "prompt": "Should a failed smoke request permit traffic here?",
+      "answer": "No",
+      "lesson": "release-traffic",
+      "topic": "Plan a traffic switch",
+      "difficulty": "Easy",
+      "explanation": "One required test remains red.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-traffic-3"
+    },
+    {
+      "prompt": "Which practice check failed initially?",
+      "answer": "probe",
+      "lesson": "release-traffic",
+      "topic": "Plan a traffic switch",
+      "difficulty": "Moderate",
+      "explanation": "Assets and schema passed.",
+      "format": "text",
+      "id": "release-traffic-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\n$ready[\"probe\"]=true; echo $target($ready);",
+      "answer": "new",
+      "lesson": "release-traffic",
+      "topic": "Plan a traffic switch",
+      "difficulty": "Moderate",
+      "explanation": "All three checks now pass.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\n$ready[\"probe\"]=true; echo $target($ready);",
+      "id": "release-traffic-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\necho $target([]);",
+      "answer": "old",
+      "lesson": "release-traffic",
+      "topic": "Plan a traffic switch",
+      "difficulty": "Moderate",
+      "explanation": "An absent checklist cannot approve a switch.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\necho $target([]);",
+      "id": "release-traffic-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\n$ready[\"probe\"]=true; $ready[\"assets\"]=false; echo $target($ready);",
+      "answer": "old",
+      "lesson": "release-traffic",
+      "topic": "Plan a traffic switch",
+      "difficulty": "Moderate",
+      "explanation": "Every named gate matters.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\n$ready[\"probe\"]=true; $ready[\"assets\"]=false; echo $target($ready);",
+      "id": "release-traffic-7"
+    },
+    {
+      "prompt": "Plan a traffic switch · Which ending gives 2?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";",
+      "answer": "echo count(array_filter($ready));",
+      "lesson": "release-traffic",
+      "topic": "Plan a traffic switch",
+      "difficulty": "Hard",
+      "explanation": "Count successful checks instead of every check.",
+      "format": "choice",
+      "choices": [
+        "echo count(array_filter($ready));",
+        "echo count($ready);"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-traffic-8"
+    },
+    {
+      "prompt": "Supply the missing token for output old. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\necho $target($____);",
+      "answer": "ready",
+      "lesson": "release-traffic",
+      "topic": "Plan a traffic switch",
+      "difficulty": "Hard",
+      "explanation": "Keep the current target while a probe fails.",
+      "format": "text",
+      "id": "release-traffic-9"
+    },
+    {
+      "prompt": "Supply the missing token for output probe. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$ready=[\"assets\"=>true,\"schema\"=>true,\"probe\"=>false];\n$target=fn($checks)=>count($checks)===3 && !in_array(false,$checks,true) ? \"new\" : \"old\";\necho implode(\",\",array_keys($____,false,true));",
+      "answer": "ready",
+      "lesson": "release-traffic",
+      "topic": "Plan a traffic switch",
+      "difficulty": "Hard",
+      "explanation": "List the blocking check.",
+      "format": "text",
+      "id": "release-traffic-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $target($ready);",
+    "old"
+  ]
+}

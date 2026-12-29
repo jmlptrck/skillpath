@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AssessmentController;
+use App\Http\Controllers\LaravelToolkitController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\PythonToolkitController;
@@ -25,6 +26,8 @@ Route::prefix('{current_team}')
         Route::get('python/lab/ferry.csv', [AssessmentController::class, 'ferry'])->name('python.ferry');
         Route::get('python/lab/{assessment:slug}/dataset', [AssessmentController::class, 'laboratory'])->name('python.laboratory');
         Route::get('python/toolkit', [PythonToolkitController::class, 'show'])->name('python.toolkit');
+        Route::get('python/toolkit/runtime-check', [PythonToolkitController::class, 'runtimeCheck'])->name('python.runtime-check');
+        Route::get('laravel/toolkit', LaravelToolkitController::class)->name('laravel.toolkit');
         Route::post('python/toolkit', [PythonToolkitController::class, 'compare'])->name('python.compare');
         Route::get('python/{lesson:slug}/materials/{file}', [LearningController::class, 'material'])->name('python.material');
         Route::get('python/{lesson:slug}/chart', [LearningController::class, 'chart'])->name('python.chart');

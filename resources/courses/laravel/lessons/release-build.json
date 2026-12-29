@@ -1,0 +1,248 @@
+{
+  "slug": "release-build",
+  "title": "Assemble immutable release artifacts",
+  "topic": "Assemble immutable release artifacts",
+  "language": "php",
+  "minutes": 45,
+  "requires": "release-platform",
+  "goal": "Verify asset references before traffic changes.",
+  "intro": "A new checkout loads without styling after a deployment.",
+  "discussion": "Build in a clean release directory with composer install --no-dev --optimize-autoloader and npm ci followed by npm run build. Respect both lockfiles. Ship the matching public/build manifest and files together. This in-memory manifest simulates a release without modifying the live build. Keep the previous assets available while older pages still reference them.",
+  "terms": "An artifact is a built file. A manifest maps source names to outputs.",
+  "analogy": "A packing list is useful only when its boxes arrived.",
+  "syntax": "Simulate a transfer missing the stylesheet.",
+  "examples": [
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho $manifest[\"resources/css/app.css\"][\"file\"];",
+      "log": [
+        "assets/app-B.css"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Map two entry points to versioned filenames.",
+        "Simulate a transfer missing the stylesheet.",
+        "Find the expected stylesheet."
+      ],
+      "output": "assets/app-B.css"
+    },
+    {
+      "code": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho count(array_diff(array_column($manifest,\"file\"),$files));",
+      "log": [
+        "1"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Map two entry points to versioned filenames.",
+        "Simulate a transfer missing the stylesheet.",
+        "Count absent artifacts."
+      ],
+      "output": "1"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. Find the expected stylesheet.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho ____",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho $manifest[\"resources/css/app.css\"][\"file\"];",
+      "expected": "assets/app-B.css",
+      "why": "Find the expected stylesheet.",
+      "hints": [
+        "An artifact is a built file. A manifest maps source names to outputs.",
+        "Find the expected stylesheet.",
+        "echo $manifest[\"resource…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count absent artifacts."
+    },
+    "first": {
+      "problem": "Name the missing asset.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho implode(\",\",array_diff(array_column($manifest,\"file\"),$files));",
+      "expected": "assets/app-B.css",
+      "why": "Compare expected names against delivered names.",
+      "hints": [
+        "An artifact is a built file. A manifest maps source names to outputs.",
+        "Compare expected names against delivered names.",
+        "echo implode(\",\",array_diff(array_…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count absent artifacts."
+    },
+    "second": {
+      "problem": "Report whether the script arrived.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho (int)in_array($manifest[\"resources/js/app.js\"][\"file\"],$files,true);",
+      "expected": "1",
+      "why": "The script is present.",
+      "hints": [
+        "An artifact is a built file. A manifest maps source names to outputs.",
+        "The script is present.",
+        "echo (int)in_array($manifest[\"resour…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count absent artifacts."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho count(array_diff($files,array_column($manifest,\"file\")));",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho count(array_diff(array_column($manifest,\"file\"),$files));",
+      "expected": "1",
+      "why": "Reverse the subtraction to detect missing files.",
+      "hints": [
+        "An artifact is a built file. A manifest maps source names to outputs.",
+        "Reverse the subtraction to detect missing files.",
+        "echo count(array_diff(array_col…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count absent artifacts."
+    },
+    "challenge": {
+      "problem": "Simulate completing the transfer and count missing entries again.",
+      "starter": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\n",
+      "solution": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\n$files[]=\"assets/app-B.css\"; echo count(array_diff(array_column($manifest,\"file\"),$files));",
+      "expected": "0",
+      "why": "Both versions now match the manifest.",
+      "hints": [
+        "An artifact is a built file. A manifest maps source names to outputs.",
+        "Both versions now match the manifest.",
+        "$files[]=\"assets/app-B.css\"; echo count(array…"
+      ],
+      "alternative": "Use the second worked example as a comparison. Count absent artifacts."
+    }
+  },
+  "tip": "Reverse the subtraction to detect missing files.",
+  "summary": "Build in a clean release directory with composer install --no-dev --optimize-autoloader and npm ci followed by npm run build. Find the expected stylesheet.",
+  "questions": [
+    {
+      "prompt": "Which npm command performs a clean locked dependency install?",
+      "answer": "ci",
+      "lesson": "release-build",
+      "topic": "Assemble immutable release artifacts",
+      "difficulty": "Easy",
+      "explanation": "Use npm ci in the build workspace.",
+      "format": "choice",
+      "choices": [
+        "ci",
+        "update"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-build-1"
+    },
+    {
+      "prompt": "Which Composer command respects an existing lock during deployment?",
+      "answer": "install",
+      "lesson": "release-build",
+      "topic": "Assemble immutable release artifacts",
+      "difficulty": "Easy",
+      "explanation": "Updating resolves new versions.",
+      "format": "choice",
+      "choices": [
+        "install",
+        "update"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-build-2"
+    },
+    {
+      "prompt": "What lists versioned entry files?",
+      "answer": "Build manifest",
+      "lesson": "release-build",
+      "topic": "Assemble immutable release artifacts",
+      "difficulty": "Easy",
+      "explanation": "The asset resolver uses the manifest.",
+      "format": "choice",
+      "choices": [
+        "Build manifest",
+        "Session cookie"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-build-3"
+    },
+    {
+      "prompt": "Should a release ship its manifest alone?",
+      "answer": "No",
+      "lesson": "release-build",
+      "topic": "Assemble immutable release artifacts",
+      "difficulty": "Moderate",
+      "explanation": "Referenced files must also exist.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-build-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho implode(\",\",array_diff(array_column($manifest,\"file\"),$files));",
+      "answer": "assets/app-B.css",
+      "lesson": "release-build",
+      "topic": "Assemble immutable release artifacts",
+      "difficulty": "Moderate",
+      "explanation": "Compare expected names against delivered names.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho implode(\",\",array_diff(array_column($manifest,\"file\"),$files));",
+      "id": "release-build-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho (int)in_array($manifest[\"resources/js/app.js\"][\"file\"],$files,true);",
+      "answer": "1",
+      "lesson": "release-build",
+      "topic": "Assemble immutable release artifacts",
+      "difficulty": "Moderate",
+      "explanation": "The script is present.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho (int)in_array($manifest[\"resources/js/app.js\"][\"file\"],$files,true);",
+      "id": "release-build-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\n$files[]=\"assets/app-B.css\"; echo count(array_diff(array_column($manifest,\"file\"),$files));",
+      "answer": "0",
+      "lesson": "release-build",
+      "topic": "Assemble immutable release artifacts",
+      "difficulty": "Moderate",
+      "explanation": "Both versions now match the manifest.",
+      "format": "text",
+      "source": "<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\n$files[]=\"assets/app-B.css\"; echo count(array_diff(array_column($manifest,\"file\"),$files));",
+      "id": "release-build-7"
+    },
+    {
+      "prompt": "Assemble immutable release artifacts · Which ending gives 1?\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];",
+      "answer": "echo count(array_diff(array_column($manifest,\"file\"),$files));",
+      "lesson": "release-build",
+      "topic": "Assemble immutable release artifacts",
+      "difficulty": "Hard",
+      "explanation": "Reverse the subtraction to detect missing files.",
+      "format": "choice",
+      "choices": [
+        "echo count(array_diff(array_column($manifest,\"file\"),$files));",
+        "echo count(array_diff($files,array_column($manifest,\"file\")));"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-build-8"
+    },
+    {
+      "prompt": "Supply the missing token for output assets/app-B.css. Keep the spelling used in the first worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho $manifest[\"resources/css/app.css\"][\"____\"];",
+      "answer": "file",
+      "lesson": "release-build",
+      "topic": "Assemble immutable release artifacts",
+      "difficulty": "Hard",
+      "explanation": "Find the expected stylesheet.",
+      "format": "text",
+      "id": "release-build-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 1. Keep the spelling used in the second worked example.\n<?php\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$manifest=[\"resources/js/app.js\"=>[\"file\"=>\"assets/app-A.js\"],\"resources/css/app.css\"=>[\"file\"=>\"assets/app-B.css\"]];\n$files=[\"assets/app-A.js\"];\necho count(array_diff(array_column($manifest,\"file\"),$____));",
+      "answer": "files",
+      "lesson": "release-build",
+      "topic": "Assemble immutable release artifacts",
+      "difficulty": "Hard",
+      "explanation": "Count absent artifacts.",
+      "format": "text",
+      "id": "release-build-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $manifest[\"resources/css/app.css\"][\"file\"];",
+    "assets/app-B.css"
+  ]
+}

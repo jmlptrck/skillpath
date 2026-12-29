@@ -1,0 +1,245 @@
+{
+  "slug": "release-probe",
+  "title": "Probe a deployed service",
+  "topic": "Probe a deployed service",
+  "language": "php",
+  "minutes": 45,
+  "requires": "release-traffic",
+  "goal": "Distinguish framework availability from checkout readiness.",
+  "intro": "The home page loads but inventory reads fail.",
+  "discussion": "Laravel's usual /up route reports whether the application boots. Inspect the actual route configuration and add a separate safe read probe for critical dependencies. Use a short timeout and check expected body as well as status. This simulation calls two local routes without sending a network request. Never post a real sale as a health check.",
+  "terms": "A liveness probe tests basic availability. Readiness tests ability to serve.",
+  "analogy": "An open front door does not prove the till works.",
+  "syntax": "Dispatch a read against the practice router.",
+  "examples": [
+    {
+      "code": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho $probe(\"/up\")->getStatusCode();",
+      "log": [
+        "200"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Create test requests and structured results.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Model a healthy boot and unavailable stock service.",
+        "Dispatch a read against the practice router.",
+        "The simulated boot route succeeds."
+      ],
+      "output": "200"
+    },
+    {
+      "code": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho $probe(\"/stock-check\")->getStatusCode();",
+      "log": [
+        "503"
+      ],
+      "lines": [
+        "Begin a fresh PHP file. Run this example separately so each type is declared only once.",
+        "Create test requests and structured results.",
+        "Start Laravel in an isolated process with an empty in-memory database.",
+        "Model a healthy boot and unavailable stock service.",
+        "Dispatch a read against the practice router.",
+        "The stock dependency is unavailable."
+      ],
+      "output": "503"
+    }
+  ],
+  "tasks": {
+    "guided": {
+      "problem": "Complete the missing operation. The simulated boot route succeeds.",
+      "starter": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho ____",
+      "solution": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho $probe(\"/up\")->getStatusCode();",
+      "expected": "200",
+      "why": "The simulated boot route succeeds.",
+      "hints": [
+        "A liveness probe tests basic availability. Readiness tests ability to serve.",
+        "The simulated boot route succeeds.",
+        "echo $probe(\"/up\")…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The stock dependency is unavailable."
+    },
+    "first": {
+      "problem": "Read the ready flag as an integer.",
+      "starter": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho (int)$probe(\"/stock-check\")->getData()->ready;",
+      "expected": "0",
+      "why": "The response explicitly denies readiness.",
+      "hints": [
+        "A liveness probe tests basic availability. Readiness tests ability to serve.",
+        "The response explicitly denies readiness.",
+        "echo (int)$probe(\"/stock-…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The stock dependency is unavailable."
+    },
+    "second": {
+      "problem": "Check whether boot is successful.",
+      "starter": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho (int)$probe(\"/up\")->isSuccessful();",
+      "expected": "1",
+      "why": "A 200 is a successful status.",
+      "hints": [
+        "A liveness probe tests basic availability. Readiness tests ability to serve.",
+        "A 200 is a successful status.",
+        "echo (int)$probe(\"/u…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The stock dependency is unavailable."
+    },
+    "debug": {
+      "problem": "Trace the final instruction. Explain the discrepancy and repair it to meet the acceptance check.",
+      "starter": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho (int)$probe(\"/up\")->isSuccessful();",
+      "solution": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho (int)$probe(\"/stock-check\")->isSuccessful();",
+      "expected": "0",
+      "why": "Test the dependency that matters to checkout.",
+      "hints": [
+        "A liveness probe tests basic availability. Readiness tests ability to serve.",
+        "Test the dependency that matters to checkout.",
+        "echo (int)$probe(\"/stock…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The stock dependency is unavailable."
+    },
+    "challenge": {
+      "problem": "List the two status codes in request order.",
+      "starter": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\n",
+      "solution": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\nforeach([\"/up\",\"/stock-check\"] as $uri) echo $probe($uri)->getStatusCode().\" \";",
+      "expected": "200 503",
+      "why": "The two probes answer different questions.",
+      "hints": [
+        "A liveness probe tests basic availability. Readiness tests ability to serve.",
+        "The two probes answer different questions.",
+        "foreach([\"/up\",\"/stock-check\"] as $uri)…"
+      ],
+      "alternative": "Use the second worked example as a comparison. The stock dependency is unavailable."
+    }
+  },
+  "tip": "Test the dependency that matters to checkout.",
+  "summary": "Laravel's usual /up route reports whether the application boots. The simulated boot route succeeds.",
+  "questions": [
+    {
+      "prompt": "Which route usually checks basic Laravel boot?",
+      "answer": "/up",
+      "lesson": "release-probe",
+      "topic": "Probe a deployed service",
+      "difficulty": "Easy",
+      "explanation": "A standard Laravel application configures the health path.",
+      "format": "text",
+      "id": "release-probe-1"
+    },
+    {
+      "prompt": "What response means service unavailable?",
+      "answer": "503",
+      "lesson": "release-probe",
+      "topic": "Probe a deployed service",
+      "difficulty": "Easy",
+      "explanation": "The dependency is unavailable.",
+      "format": "choice",
+      "choices": [
+        "503",
+        "201"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-probe-2"
+    },
+    {
+      "prompt": "Should a health probe create a customer order?",
+      "answer": "No",
+      "lesson": "release-probe",
+      "topic": "Probe a deployed service",
+      "difficulty": "Easy",
+      "explanation": "Use read-only checks.",
+      "format": "choice",
+      "choices": [
+        "No",
+        "Yes"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-probe-3"
+    },
+    {
+      "prompt": "Which method tests a successful HTTP status range?",
+      "answer": "isSuccessful",
+      "lesson": "release-probe",
+      "topic": "Probe a deployed service",
+      "difficulty": "Moderate",
+      "explanation": "It checks the status.",
+      "format": "choice",
+      "choices": [
+        "isSuccessful",
+        "getData"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-probe-4"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho (int)$probe(\"/stock-check\")->getData()->ready;",
+      "answer": "0",
+      "lesson": "release-probe",
+      "topic": "Probe a deployed service",
+      "difficulty": "Moderate",
+      "explanation": "The response explicitly denies readiness.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho (int)$probe(\"/stock-check\")->getData()->ready;",
+      "id": "release-probe-5"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho (int)$probe(\"/up\")->isSuccessful();",
+      "answer": "1",
+      "lesson": "release-probe",
+      "topic": "Probe a deployed service",
+      "difficulty": "Moderate",
+      "explanation": "A 200 is a successful status.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho (int)$probe(\"/up\")->isSuccessful();",
+      "id": "release-probe-6"
+    },
+    {
+      "prompt": "Predict the exact output.\n<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\nforeach([\"/up\",\"/stock-check\"] as $uri) echo $probe($uri)->getStatusCode().\" \";",
+      "answer": "200 503",
+      "lesson": "release-probe",
+      "topic": "Probe a deployed service",
+      "difficulty": "Moderate",
+      "explanation": "The two probes answer different questions.",
+      "format": "text",
+      "source": "<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\nforeach([\"/up\",\"/stock-check\"] as $uri) echo $probe($uri)->getStatusCode().\" \";",
+      "id": "release-probe-7"
+    },
+    {
+      "prompt": "Probe a deployed service · Which ending gives 0?\n<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));",
+      "answer": "echo (int)$probe(\"/stock-check\")->isSuccessful();",
+      "lesson": "release-probe",
+      "topic": "Probe a deployed service",
+      "difficulty": "Hard",
+      "explanation": "Test the dependency that matters to checkout.",
+      "format": "choice",
+      "choices": [
+        "echo (int)$probe(\"/stock-check\")->isSuccessful();",
+        "echo (int)$probe(\"/up\")->isSuccessful();"
+      ],
+      "incorrect": "Check the conditions in the question against the worked example.",
+      "id": "release-probe-8"
+    },
+    {
+      "prompt": "Supply the missing token for output 200. Keep the spelling used in the first worked example.\n<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho $probe(\"/up\")->____();",
+      "answer": "getStatusCode",
+      "lesson": "release-probe",
+      "topic": "Probe a deployed service",
+      "difficulty": "Hard",
+      "explanation": "The simulated boot route succeeds.",
+      "format": "text",
+      "id": "release-probe-9"
+    },
+    {
+      "prompt": "Supply the missing token for output 503. Keep the spelling used in the second worked example.\n<?php\nuse Illuminate\\Http\\{Request,JsonResponse};\nrequire getenv(\"SKILLPATH_PRACTICE\");\n$router->get(\"/up\",fn()=>new JsonResponse([\"boot\"=>true])); $router->get(\"/stock-check\",fn()=>new JsonResponse([\"ready\"=>false],503));\n$probe=fn($path)=>$router->dispatch(Request::create($path));\necho $probe(\"/stock-check\")->____();",
+      "answer": "getStatusCode",
+      "lesson": "release-probe",
+      "topic": "Probe a deployed service",
+      "difficulty": "Hard",
+      "explanation": "The stock dependency is unavailable.",
+      "format": "text",
+      "id": "release-probe-10"
+    }
+  ],
+  "flow": [
+    "Laravel CLI",
+    "echo $probe(\"/up\")->getStatusCode();",
+    "200"
+  ]
+}

@@ -14,15 +14,21 @@ const run = code => {
     try {
         writeFileSync(join(cwd,'lesson.php'), code);
         const out = execFileSync('php', ['-d', 'display_errors=1', '-d', 'error_reporting=-1', 'lesson.php'],
-            {cwd, env, windowsHide:true, encoding:'utf8', timeout:15000});
+            {cwd, env, windowsHide:true, encoding:'utf8', timeout:45000});
         total++;
         return out.trimEnd().replaceAll('\r\n','\n');
+    } catch (error) {
+        throw new Error([error.message.slice(0,150), code, error.stdout, error.stderr].join('\n').slice(0,1800));
     } finally {
         rmSync(cwd, {recursive:true, force:true, maxRetries:3});
     }
 };
 for (const mod of read('course').modules.filter(m => m.number >= 9)) {
     if (process.argv[2] && mod.number !== Number(process.argv[2])) continue;
+    if (mod.number === 16) {
+        env.SKILLPATH_FILAMENT_AUTOLOAD = process.env.SKILLPATH_FILAMENT_AUTOLOAD || resolve('storage/app/filament-check/vendor/autoload.php');
+        assert.equal(run(readFileSync(join(root,'setups/receiving.php'),'utf8')), 'ops /stock qty 1–50 sku approve 2');
+    } else delete env.SKILLPATH_FILAMENT_AUTOLOAD;
     for (const slug of mod.lessons) {
         const lesson = read('lessons/'+slug);
         if (lesson.language !== 'php') continue;
