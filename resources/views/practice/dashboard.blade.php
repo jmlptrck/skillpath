@@ -1,5 +1,8 @@
 <x-layouts::app title="Practice dashboard">
     @include('practice.nav')
+    <p class="mb-4 text-sm">Digos branch sales · Python tutorial
+        <a class="text-link ml-2" href="{{ route('coding.show',['kind'=>'drill','ref'=>'digos','task'=>'guided']) }}" wire:navigate>Open in Playground</a>
+    </p>
     <section class="hero p-6 sm:p-9">
         <p class="text-xs font-bold uppercase tracking-widest text-indigo-100">Business analytics · Practice Lab</p>
         <h2 class="mt-3 text-2xl font-extrabold sm:text-3xl">{{ $incomplete->first()?->title ?? $catalog[$recommended]['title'] }}</h2>

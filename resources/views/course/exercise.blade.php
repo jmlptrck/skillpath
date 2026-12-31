@@ -2,6 +2,7 @@
     x-data="{ step: 0, tried: @js((bool) $work) }">
     <summary>{{ $label }}{{ $work?->verified ? ' · Self-checked' : ($work ? ' · Draft' : '') }}</summary>
     <p>{{ $task['problem'] }}</p>
+    <a class="text-link" href="{{ route('coding.show',['kind'=>'lesson','ref'=>$lesson->slug,'task'=>$key]) }}" target="_blank" rel="noopener">Open in Playground ↗</a>
     @if ($task['starter']) <pre class="my-3"><code class="language-{{ $language }}">{{ $task['starter'] }}</code></pre> @endif
     <p class="my-3 whitespace-pre-wrap text-sm"><strong>Acceptance check:</strong> {{ $task['expected'] }}</p>
     <form class="grid gap-3" method="POST" action="{{ route('lessons.exercise', ['lesson' => $lesson->slug, 'task' => $key]) }}">

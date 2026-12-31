@@ -2,7 +2,10 @@ import './study';
 
 function openEditor() {
     const root = document.querySelector('[data-coding]');
-    if (root) import('./coding').then(({ mount }) => mount(root));
+    if (root) import('./coding').then(({ mount }) => mount(root)).catch(()=>{
+        root.inert=false;
+        root.querySelector('[data-error]').textContent='Editor failed to load. Reload the page or rebuild your local frontend assets.';
+    });
 }
 document.addEventListener('livewire:navigated', openEditor);
 openEditor();

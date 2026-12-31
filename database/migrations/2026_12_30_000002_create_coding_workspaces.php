@@ -16,14 +16,23 @@ return new class extends Migration
             $table->string('title');
             $table->text('source');
             $table->unsignedInteger('revision')->default(0);
+            $table->text('notes')->nullable();
+            $table->unsignedInteger('generation')->default(1);
+            $table->unsignedTinyInteger('hints')->default(0);
+            $table->timestamp('deadline')->nullable();
+            $table->timestamp('submitted_at')->nullable();
             $table->timestamps();
-            $table->unique(['user_id','context']);
+            $table->unique(['user_id', 'context']);
         });
         Schema::create('coding_checks', function (Blueprint $table) {
             $table->id();
             $table->foreignId('coding_workspace_id')->constrained()->cascadeOnDelete();
             $table->text('source');
             $table->text('output');
+            $table->text('notes')->nullable();
+            $table->unsignedInteger('generation')->default(1);
+            $table->unsignedTinyInteger('hints')->default(0);
+            $table->boolean('submitted')->default(false);
             $table->boolean('matched')->nullable();
             $table->text('feedback');
             $table->timestamps();

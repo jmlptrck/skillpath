@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\CodingController;
+use App\Http\Controllers\CodingReviewController;
 use App\Http\Controllers\DatasetController;
 use App\Http\Controllers\LaravelToolkitController;
 use App\Http\Controllers\LearningController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\PythonToolkitController;
 use App\Http\Controllers\StudyController;
+use App\Http\Controllers\StudyNextController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +21,16 @@ Route::prefix('{current_team}')
     ->group(function () {
         Route::get('dashboard', [LearningController::class, 'dashboard'])->name('dashboard');
         Route::prefix('coding')->name('coding.')->controller(CodingController::class)->group(function () {
+            Route::get('history', 'history')->name('history');
+            Route::get('evidence/{check}', [CodingReviewController::class, 'evidence'])->whereNumber('check')->name('evidence');
+            Route::post('evidence/{check}', [CodingReviewController::class, 'share'])->whereNumber('check')->middleware('throttle:15,1')->name('share');
+            Route::delete('evidence/{check}/{ticket}', [CodingReviewController::class, 'withdraw'])->whereUuid('ticket')->name('withdraw');
+            Route::get('reviews', [CodingReviewController::class, 'inbox'])->name('inbox');
+            Route::get('reviews/{ticket}', [CodingReviewController::class, 'read'])->whereUuid('ticket')->name('read');
+            Route::post('reviews/{ticket}', [CodingReviewController::class, 'grade'])->whereUuid('ticket')->middleware('throttle:15,1')->name('grade');
+            Route::get('next/{track}', [StudyNextController::class, 'show'])->name('next');
+            Route::match(['get', 'post'], 'weekly/{track}', [StudyNextController::class, 'weekly'])->name('weekly');
+            Route::post('exam/{ref}', 'exam')->name('exam');
             Route::get('{kind}/{ref}/{task}', 'show')->name('show');
             Route::put('{kind}/{ref}/{task}', 'update')->middleware('throttle:120,1')->name('update');
         });

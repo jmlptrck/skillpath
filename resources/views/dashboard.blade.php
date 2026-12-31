@@ -1,5 +1,11 @@
 <x-layouts::app title="Dashboard">
     <livewire:pages::teams.pending-invitations-modal />
+    <div class="mb-4 flex flex-wrap gap-4 text-sm">
+        <strong>What Should I Study Next?</strong>
+        @foreach(['python','laravel'] as $track)
+            <a class="text-link" href="{{ route('coding.next',compact('track')) }}" wire:navigate>{{ ucfirst($track) }} recommendations →</a>
+        @endforeach
+    </div>
 
     @php($next = $resume ?? $upNext->first())
     <section class="hero flex min-h-54 items-center p-6 sm:px-9">
