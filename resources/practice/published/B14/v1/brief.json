@@ -1,0 +1,201 @@
+{
+  "id": "B14",
+  "title": "Mean, Median, and Mode",
+  "topic": "Statistics",
+  "lesson": "py-resistant",
+  "seed": 5114,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A Cagayan de Oro service counter had two confirmed escalations. Management wants one number for the typical wait and another for total customer time.",
+  "objective": "Choose a representative wait and explain why legitimate long cases should remain in workload planning.",
+  "description": "A ticket records minutes before service. Both escalations have been verified.",
+  "example": "For waits 2, 2 and 20, the mean is 24 ÷ 3 = 8. The middle value and most common wait are both 2. Their meanings differ.",
+  "dictionary": {
+    "ticket": "Queue code",
+    "minutes": "Wait in whole minutes",
+    "kind": "Service path"
+  },
+  "key": "ticket",
+  "target": "above_median",
+  "export": "queue_times.csv",
+  "tasks": [
+    {
+      "question": "How many waiting minutes accumulated?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.minutes.sum())",
+      "why": "Measure the full burden.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Sum every verified minute."
+      ],
+      "pitfall": "Do not omit escalations.",
+      "alternative": "Multiply the unrounded mean by count."
+    },
+    {
+      "question": "Calculate the mean wait rounded to two decimals.",
+      "code": "print(round(df.minutes.mean(),2))",
+      "why": "Mean allocates the full burden equally.",
+      "function": "mean",
+      "explanation": [
+        "Divide the total by observed tickets and round last."
+      ],
+      "pitfall": "Minutes and hours differ.",
+      "alternative": "Divide sum by count."
+    },
+    {
+      "question": "What is the median wait?",
+      "code": "print(df.minutes.median())",
+      "why": "Describe the center despite a long tail.",
+      "function": "median",
+      "explanation": [
+        "Average the two central ordered times."
+      ],
+      "pitfall": "The midpoint of the range is different.",
+      "alternative": "Sort and inspect the two middle values."
+    },
+    {
+      "question": "Report the single most common wait.",
+      "code": "print(df.minutes.mode().iloc[0])",
+      "why": "Identify the modal experience.",
+      "function": "mode",
+      "explanation": [
+        "Select the one modal value in this sample."
+      ],
+      "pitfall": "Check for multiple modes first.",
+      "alternative": "Use the most frequent value in value_counts."
+    },
+    {
+      "question": "How many tickets share that modal wait?",
+      "code": "print(df.minutes.value_counts().max())",
+      "why": "Quantify how common the mode is.",
+      "function": "value_counts",
+      "explanation": [
+        "Take the maximum frequency."
+      ],
+      "pitfall": "The highest count is not the longest wait.",
+      "alternative": "Count equality to the mode."
+    },
+    {
+      "question": "Add above_median as 1 for strictly longer waits and 0 otherwise. Give its sum.",
+      "code": "df[\"above_median\"] = (df.minutes > df.minutes.median()).astype(int)\nprint(df.above_median.sum())",
+      "why": "Ties can leave fewer than half above the median.",
+      "function": "median and gt",
+      "explanation": [
+        "Create flags using a strict comparison.",
+        "Count flagged tickets."
+      ],
+      "pitfall": "Do not include equal waits.",
+      "alternative": "Count records above the 50th percentile."
+    },
+    {
+      "question": "How many minutes would excluding escalations hide?",
+      "code": "print(df.loc[df.kind==\"Escalation\",\"minutes\"].sum())",
+      "why": "Quantify exclusion bias.",
+      "function": "loc",
+      "explanation": [
+        "Sum real escalated waits."
+      ],
+      "pitfall": "Rare does not imply invalid.",
+      "alternative": "Subtract standard minutes from total minutes."
+    },
+    {
+      "question": "Save all rows and the new column in queue_times.csv. Reopen it. How many distinct ticket values survived?",
+      "code": "df.to_csv(\"queue_times.csv\", index=False)\nsaved = pd.read_csv(\"queue_times.csv\", dtype={\"ticket\":\"string\"})\nprint(saved[\"ticket\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    648,
+    7.9,
+    5.0,
+    5,
+    30,
+    38,
+    140,
+    82
+  ],
+  "interpretation": "Communicate the 5.0-minute median alongside the 7.9-minute mean. Keep the full 648 customer-minutes in the burden report, including 140 escalation minutes.",
+  "challenge": "Compare the median with the 90th percentile before proposing a service promise.",
+  "follow": "Minimum, Maximum, and Range",
+  "count": 82,
+  "preview": [
+    [
+      "Q000",
+      9,
+      "Standard"
+    ],
+    [
+      "Q001",
+      7,
+      "Standard"
+    ],
+    [
+      "Q002",
+      7,
+      "Standard"
+    ],
+    [
+      "Q003",
+      3,
+      "Standard"
+    ],
+    [
+      "Q004",
+      9,
+      "Standard"
+    ],
+    [
+      "Q005",
+      9,
+      "Standard"
+    ]
+  ],
+  "after": [
+    [
+      "Q000",
+      9,
+      "Standard",
+      1
+    ],
+    [
+      "Q001",
+      7,
+      "Standard",
+      1
+    ],
+    [
+      "Q002",
+      7,
+      "Standard",
+      1
+    ],
+    [
+      "Q003",
+      3,
+      "Standard",
+      0
+    ],
+    [
+      "Q004",
+      9,
+      "Standard",
+      1
+    ],
+    [
+      "Q005",
+      9,
+      "Standard",
+      1
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

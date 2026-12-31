@@ -1,0 +1,240 @@
+{
+  "id": "B02",
+  "title": "Importing Excel Files",
+  "seed": 5102,
+  "minutes": 40,
+  "topic": "Data preparation",
+  "lesson": "py-excel-import",
+  "prerequisite": "Read a table in Pandas. Install openpyxl from the learner requirements.",
+  "scenario": "A Cebu training provider prepays meals by session. Instructors submit attendance in a workbook. Each empty seat leaves a nonrefundable meal charge.",
+  "objective": "Check the first worksheet and quantify unused meals. Decide if a ₱12,000 reminder trial can break even by eliminating at most half the waste.",
+  "description": "Each event is one completed workshop. Meal prices are per booked participant. All sessions have final attendance.",
+  "dictionary": {
+    "session": "Unique workshop code",
+    "campus": "Teaching site",
+    "slot": "AM or PM session",
+    "booked": "Meals ordered",
+    "attended": "People present",
+    "meal_php": "Pesos per meal"
+  },
+  "key": "session",
+  "target": "unused",
+  "export": "meals.csv",
+  "example": "A workbook is a cabinet of named sheets. pd.ExcelFile('raw_dataset.xlsx').sheet_names lists the folders. A worksheet number starts at zero. A name in quotes selects a specific tab.",
+  "tasks": [
+    {
+      "question": "List the workbook tabs. What is the exact name of the first sheet?",
+      "code": "print(pd.ExcelFile(\"raw_dataset.xlsx\").sheet_names[0])",
+      "why": "A different tab could hold a summary or a previous period.",
+      "function": "pd.ExcelFile and sheet_names",
+      "explanation": [
+        "Open the workbook metadata and take the first name in its sheet list."
+      ],
+      "pitfall": "An index of 1 requests the second tab.",
+      "alternative": "Inspect the tab names in a spreadsheet first."
+    },
+    {
+      "question": "Import the first worksheet and count the workshops held in Cebu.",
+      "code": "df = pd.read_excel(\"raw_dataset.xlsx\", sheet_name=0)\nprint(df[\"campus\"].eq(\"Cebu\").sum())",
+      "why": "Confirm the selected sheet includes the expected teaching site.",
+      "function": "pd.read_excel",
+      "explanation": [
+        "Open the first tab using a zero-based position. The first row supplies headers.",
+        "Compare each campus to Cebu. Each True adds one."
+      ],
+      "pitfall": "sheet_name=None returns a dictionary of sheets.",
+      "alternative": "Read the verified tab by its exact name."
+    },
+    {
+      "question": "How many meals were booked across all sites?",
+      "code": "print(df[\"booked\"].sum())",
+      "why": "This is the volume invoiced.",
+      "function": "sum",
+      "explanation": [
+        "Sum the booked field down the column."
+      ],
+      "pitfall": "Counting sessions understates covers.",
+      "alternative": "Add the three campus booking totals."
+    },
+    {
+      "question": "Count impossible sessions where attendance exceeds bookings.",
+      "code": "print((df[\"attended\"] > df[\"booked\"]).sum())",
+      "why": "A walk-in would invalidate the simple waste estimate.",
+      "function": "A row-wise comparison and sum",
+      "explanation": [
+        "Compare the two fields on the same rows. Count the violations."
+      ],
+      "pitfall": "Comparing totals can hide individual errors.",
+      "alternative": "Filter the violations with loc and count rows."
+    },
+    {
+      "question": "Add unused as booked minus attended. How many meals were unused?",
+      "code": "df[\"unused\"] = df[\"booked\"] - df[\"attended\"]\nprint(df[\"unused\"].sum())",
+      "why": "Estimate the avoidable volume before assigning a price.",
+      "function": "Column subtraction",
+      "explanation": [
+        "Subtract attendance for the same event and retain both source columns.",
+        "Sum the unconsumed meals."
+      ],
+      "pitfall": "Reversing the subtraction gives negative waste.",
+      "alternative": "Use booked.sub(attended) on the two Series."
+    },
+    {
+      "question": "What is the peso cost of unused meals at each session's own rate, summed across sessions?",
+      "code": "print((df[\"unused\"] * df[\"meal_php\"]).sum())",
+      "why": "A reminder system can only recover avoidable spending.",
+      "function": "Multiply aligned Series",
+      "explanation": [
+        "Multiply each unused count by its local price before summing."
+      ],
+      "pitfall": "A simple average price ignores the distribution of waste.",
+      "alternative": "Group unused counts by meal price before multiplying."
+    },
+    {
+      "question": "If exactly half of this cost could be prevented, how many pesos remain after paying ₱12,000? Give a signed number.",
+      "code": "print((df[\"unused\"] * df[\"meal_php\"]).sum() / 2 - 12000)",
+      "why": "Test a plausible ceiling before commissioning the pilot.",
+      "function": "Scalar division and subtraction",
+      "explanation": [
+        "Halve total recoverable cost then deduct the single trial expense."
+      ],
+      "pitfall": "Do not halve the expense too.",
+      "alternative": "Compare twice the fee with avoidable spending and halve the gap."
+    },
+    {
+      "question": "Save all rows and the new column in meals.csv. Reopen it. How many distinct session values survived?",
+      "code": "df.to_csv(\"meals.csv\", index=False)\nsaved = pd.read_csv(\"meals.csv\", dtype={\"session\":\"string\"})\nprint(saved[\"session\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    "Sheet1",
+    24,
+    1091,
+    0,
+    206,
+    39250,
+    7625.0,
+    72
+  ],
+  "interpretation": "Unused meals cost ₱39,250. At the proposed ceiling the net benefit is ₱7,625.00. Test reminders on randomly selected sessions before expanding.",
+  "challenge": "Would the result change if AM attendance improved but PM attendance did not?",
+  "follow": "Understanding Dataset Structure",
+  "count": 72,
+  "preview": [
+    [
+      "W001",
+      "Cebu",
+      "AM",
+      9,
+      4,
+      150
+    ],
+    [
+      "W002",
+      "Mandaue",
+      "PM",
+      19,
+      15,
+      200
+    ],
+    [
+      "W003",
+      "Talisay",
+      "AM",
+      9,
+      7,
+      200
+    ],
+    [
+      "W004",
+      "Cebu",
+      "PM",
+      13,
+      8,
+      250
+    ],
+    [
+      "W005",
+      "Mandaue",
+      "AM",
+      18,
+      14,
+      150
+    ],
+    [
+      "W006",
+      "Talisay",
+      "PM",
+      18,
+      18,
+      150
+    ]
+  ],
+  "after": [
+    [
+      "W001",
+      "Cebu",
+      "AM",
+      9,
+      4,
+      150,
+      5
+    ],
+    [
+      "W002",
+      "Mandaue",
+      "PM",
+      19,
+      15,
+      200,
+      4
+    ],
+    [
+      "W003",
+      "Talisay",
+      "AM",
+      9,
+      7,
+      200,
+      2
+    ],
+    [
+      "W004",
+      "Cebu",
+      "PM",
+      13,
+      8,
+      250,
+      5
+    ],
+    [
+      "W005",
+      "Mandaue",
+      "AM",
+      18,
+      14,
+      150,
+      4
+    ],
+    [
+      "W006",
+      "Talisay",
+      "PM",
+      18,
+      18,
+      150,
+      0
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

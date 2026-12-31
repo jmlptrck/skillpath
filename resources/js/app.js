@@ -1,4 +1,14 @@
 import './study';
+
+function openEditor() {
+    const root = document.querySelector('[data-coding]');
+    if (root) import('./coding').then(({ mount }) => mount(root)).catch(()=>{
+        root.inert=false;
+        root.querySelector('[data-error]').textContent='Editor failed to load. Reload the page or rebuild your local frontend assets.';
+    });
+}
+document.addEventListener('livewire:navigated', openEditor);
+openEditor();
 import { ArcElement, BarController, BarElement, CategoryScale, Chart, DoughnutController, Legend, LinearScale, Tooltip } from 'chart.js';
 
 Chart.register(ArcElement, DoughnutController, Tooltip, BarController, BarElement, CategoryScale, LinearScale, Legend);
@@ -16,7 +26,9 @@ function showProgress() {
                     { label: 'Score (%)', data: rows.map(row => row.score), backgroundColor: '#8564ee' },
                 ] : [
                     { label: 'Minutes', data: rows.map(row => row.minutes), backgroundColor: '#7060ed' },
-                    { label: 'XP', data: rows.map(row => row.xp), backgroundColor: '#18af99', yAxisID: 'points' },
+                    ...(rows[0]?.xp === undefined ? [] : [
+                        { label: 'XP', data: rows.map(row => row.xp), backgroundColor: '#18af99', yAxisID: 'points' },
+                    ]),
                 ],
             },
             options: {
@@ -27,7 +39,7 @@ function showProgress() {
                 scales: {
                     x: { ticks: { color: '#8996ae' }, grid: { display: false } },
                     y: { beginAtZero: true, suggestedMax: scores ? 100 : 1, ticks: { color: '#8996ae' }, grid: { color: '#8392ba26' } },
-                    ...(scores ? {} : { points: { beginAtZero: true, position: 'right', ticks: { color: '#18af99' }, grid: { display: false } } }),
+                    ...(scores || rows[0]?.xp === undefined ? {} : { points: { beginAtZero: true, position: 'right', ticks: { color: '#18af99' }, grid: { display: false } } }),
                 },
             },
         });

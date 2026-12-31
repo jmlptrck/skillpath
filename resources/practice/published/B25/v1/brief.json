@@ -1,0 +1,418 @@
+{
+  "id": "B25",
+  "title": "Exporting a Cleaned Dataset",
+  "topic": "Data cleaning",
+  "lesson": "py-exports",
+  "seed": 5125,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A Zamboanga school book fair needs a clean supplier statement. Mixed desk spellings previously split commissions.",
+  "objective": "Deliver an approved UTF-8 export and verify the exact IDs and totals on disk.",
+  "description": "Each receipt covers a quantity of one title at a price per copy. The owner approved West and East as the only two desks.",
+  "example": "An export is a handoff. Read the delivered file into a new variable. Compare keys, counts and signed totals with your working table before releasing it.",
+  "dictionary": {
+    "receipt": "Unique sale",
+    "desk": "Raw sales desk",
+    "copies": "Number sold",
+    "unit_php": "Price per book"
+  },
+  "key": "receipt",
+  "target": "line_php",
+  "export": "release.csv",
+  "tasks": [
+    {
+      "question": "How many raw desk labels appear?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.desk.nunique())",
+      "why": "Profile label variation.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count the exact desk strings."
+      ],
+      "pitfall": "Title case alone does not trim spaces.",
+      "alternative": "List the unique values."
+    },
+    {
+      "question": "Standardize desk in the working table to East or West. Count unapproved labels left.",
+      "code": "df[\"desk\"] = df.desk.str.strip().str.title()\nprint((~df.desk.isin([\"East\",\"West\"])).sum())",
+      "why": "Regroup the approved aliases.",
+      "function": "strip, title and isin",
+      "explanation": [
+        "Clean only the working copy.",
+        "Count values outside the permitted set."
+      ],
+      "pitfall": "Do not overwrite the raw file.",
+      "alternative": "Map each approved alias explicitly."
+    },
+    {
+      "question": "Add line_php as copies times unit_php. What is total revenue?",
+      "code": "df[\"line_php\"] = df.copies*df.unit_php\nprint(df.line_php.sum())",
+      "why": "Give the supplier a checkable extension.",
+      "function": "Multiplication",
+      "explanation": [
+        "Value each receipt at its own price.",
+        "Sum revenue."
+      ],
+      "pitfall": "Do not average prices without weights.",
+      "alternative": "Group quantity by price."
+    },
+    {
+      "question": "Give East revenue in pesos.",
+      "code": "print(df.loc[df.desk==\"East\",\"line_php\"].sum())",
+      "why": "Check the desk reconciliation.",
+      "function": "loc",
+      "explanation": [
+        "Sum all approved East labels."
+      ],
+      "pitfall": "Calculate after normalization.",
+      "alternative": "Group by desk."
+    },
+    {
+      "question": "Export release.csv without index, reopen it and report its column count.",
+      "code": "df.to_csv(\"release.csv\",index=False,encoding=\"utf-8\")\ncheck = pd.read_csv(\"release.csv\",dtype={\"receipt\":\"string\"})\nprint(check.shape[1])",
+      "why": "Validate the delivered representation.",
+      "function": "to_csv and read_csv",
+      "explanation": [
+        "Write only approved fields.",
+        "Read key strings from the saved export.",
+        "Check the second dimension."
+      ],
+      "pitfall": "An extra index produces an unexpected column.",
+      "alternative": "Inspect the CSV header with csv.reader."
+    },
+    {
+      "question": "How many receipt codes are lost or newly introduced?",
+      "code": "print(len(set(df.receipt) ^ set(check.receipt)))",
+      "why": "Check identity despite any reordering.",
+      "function": "Set symmetric difference",
+      "explanation": [
+        "Count keys found on just one side."
+      ],
+      "pitfall": "Set checks alone ignore duplicates.",
+      "alternative": "Outer join distinct keys with an indicator."
+    },
+    {
+      "question": "What is exported revenue minus working revenue?",
+      "code": "print(check.line_php.sum()-df.line_php.sum())",
+      "why": "Confirm the peso bridge.",
+      "function": "sum",
+      "explanation": [
+        "Compare reopened and working values."
+      ],
+      "pitfall": "Reading the working table twice proves nothing.",
+      "alternative": "Reconcile desk subtotals separately."
+    },
+    {
+      "question": "How many unique receipt IDs are in the reopened export?",
+      "code": "print(check.receipt.nunique())",
+      "why": "Check multiplicity after testing the key set.",
+      "function": "nunique",
+      "explanation": [
+        "Count distinct delivered receipt codes and compare with row count."
+      ],
+      "pitfall": "A duplicate can coexist with an unchanged set.",
+      "alternative": "Use duplicated on the key."
+    }
+  ],
+  "answers": [
+    4,
+    0,
+    95920,
+    55560,
+    5,
+    0,
+    0,
+    88
+  ],
+  "interpretation": "Release the statement for ₱95,920 only after the zero key difference and zero peso variance. Keep the raw spellings for traceability.",
+  "challenge": "Create a versioned Excel statement with a separate reconciliation tab.",
+  "follow": "Cleaning E-Commerce Customer Records",
+  "strict": true,
+  "issues": [
+    {
+      "row": 0,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 4,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 5,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 6,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 8,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 11,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 12,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 14,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 16,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 20,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 23,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 27,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 29,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 30,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 32,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 34,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 35,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 37,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 38,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 39,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 40,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 41,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 44,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 45,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 46,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 47,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 49,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 50,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 51,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 52,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 54,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 56,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 58,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 61,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 64,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 66,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 69,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 70,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 71,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 72,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 73,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 74,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 75,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 77,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 78,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 79,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 80,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 81,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 84,
+      "reason": "Desk alias approved"
+    },
+    {
+      "row": 87,
+      "reason": "Desk alias approved"
+    }
+  ],
+  "count": 88,
+  "preview": [
+    [
+      "B0000",
+      " East ",
+      8,
+      120
+    ],
+    [
+      "B0001",
+      "East",
+      8,
+      120
+    ],
+    [
+      "B0002",
+      "West",
+      3,
+      120
+    ],
+    [
+      "B0003",
+      "West",
+      18,
+      80
+    ],
+    [
+      "B0004",
+      "WEST",
+      10,
+      80
+    ],
+    [
+      "B0005",
+      " East ",
+      7,
+      120
+    ]
+  ],
+  "after": [
+    [
+      "B0000",
+      "East",
+      8,
+      120,
+      960
+    ],
+    [
+      "B0001",
+      "East",
+      8,
+      120,
+      960
+    ],
+    [
+      "B0002",
+      "West",
+      3,
+      120,
+      360
+    ],
+    [
+      "B0003",
+      "West",
+      18,
+      80,
+      1440
+    ],
+    [
+      "B0004",
+      "West",
+      10,
+      80,
+      800
+    ],
+    [
+      "B0005",
+      "East",
+      7,
+      120,
+      840
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

@@ -1,0 +1,223 @@
+{
+  "id": "B06",
+  "title": "Selecting Rows and Columns",
+  "seed": 5106,
+  "minutes": 40,
+  "topic": "Data preparation",
+  "lesson": "py-labels",
+  "prerequisite": "Read a CSV, compare strings and use a row filter.",
+  "scenario": "A Baguio shuttle coordinator requests only Blue inbound trips for a seat audit. The council needs trip, riders and service. Staff identifiers must stay internal.",
+  "objective": "Create a three-field extract and establish whether a proposed 20-seat vehicle can cover every observed trip.",
+  "description": "One row per departure. Riders are counted at the busiest point of the trip. Driver codes are fictional.",
+  "dictionary": {
+    "trip": "Departure key",
+    "route": "Line color",
+    "direction": "Travel direction",
+    "riders": "Peak on board",
+    "service": "Fare class",
+    "badge": "Internal operator code"
+  },
+  "key": "trip",
+  "target": "riders",
+  "export": "blue.csv",
+  "output_columns": [
+    "trip",
+    "riders",
+    "service"
+  ],
+  "strict": true,
+  "example": "Selecting rows chooses which trips belong. Selecting columns chooses which facts may leave the office. Try df.loc[df['route']=='Red', ['trip','service']] on a different line first.",
+  "tasks": [
+    {
+      "question": "Read the ledger. How many source fields are present?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(len(df.columns))",
+      "why": "Review the scope of the raw extract.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count the column labels."
+      ],
+      "pitfall": "The number of rows measures departures.",
+      "alternative": "Inspect shape[1]."
+    },
+    {
+      "question": "How many Blue departures are there in both directions?",
+      "code": "print(df[\"route\"].eq(\"Blue\").sum())",
+      "why": "Check the route before refining direction.",
+      "function": "eq",
+      "explanation": [
+        "Count exact matches to Blue."
+      ],
+      "pitfall": "Line color does not imply direction.",
+      "alternative": "Use route frequencies."
+    },
+    {
+      "question": "Which field identifies staff? Enter the exact column name.",
+      "code": "print(df.columns[-1])",
+      "why": "Avoid disclosing staff details.",
+      "function": "columns",
+      "explanation": [
+        "Read the final field label and confirm it in the dictionary."
+      ],
+      "pitfall": "Do not rely on position in a revised delivery.",
+      "alternative": "Read the dictionary without printing staff IDs."
+    },
+    {
+      "question": "Keep Blue inbound trips and only trip, riders, service. How many rows remain?",
+      "code": "match = (df.route == \"Blue\") & (df.direction == \"Inbound\")\ndf = df.loc[match, [\"trip\",\"riders\",\"service\"]].copy()\nprint(len(df))",
+      "why": "Enforce both eligibility and the release contract.",
+      "function": "loc with a Boolean mask",
+      "explanation": [
+        "Build one joint mask.",
+        "Select the allowed names and copy the result.",
+        "Count the eligible departures."
+      ],
+      "pitfall": "An OR would admit other routes.",
+      "alternative": "Apply two filters before projecting the same fields."
+    },
+    {
+      "question": "What is the sum of peak rider counts for these departures?",
+      "code": "print(df.riders.sum())",
+      "why": "Describe observed use without claiming unique travelers.",
+      "function": "sum",
+      "explanation": [
+        "Sum the rider column."
+      ],
+      "pitfall": "People can appear on several trips.",
+      "alternative": "Sum the two service totals."
+    },
+    {
+      "question": "What is the maximum occupied seat count?",
+      "code": "print(df.riders.max())",
+      "why": "A replacement must handle peaks.",
+      "function": "max",
+      "explanation": [
+        "Return the largest observed count."
+      ],
+      "pitfall": "An average can conceal crowding.",
+      "alternative": "Sort riders descending and take the first row."
+    },
+    {
+      "question": "How many selected trips exceed 20 seats?",
+      "code": "print((df.riders > 20).sum())",
+      "why": "Quantify the exceptions.",
+      "function": "gt",
+      "explanation": [
+        "Count values strictly above 20."
+      ],
+      "pitfall": "Exactly 20 fits.",
+      "alternative": "Subtract counts at or below capacity from total trips."
+    },
+    {
+      "question": "Save all rows and the new column in blue.csv. Reopen it. How many distinct trip values survived?",
+      "code": "df.to_csv(\"blue.csv\", index=False)\nsaved = pd.read_csv(\"blue.csv\", dtype={\"trip\":\"string\"})\nprint(saved[\"trip\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    6,
+    33,
+    "badge",
+    12,
+    211,
+    26,
+    5,
+    12
+  ],
+  "interpretation": "5 of 12 departures exceed 20 seats. Keep larger vehicles on those runs and request departure times before assigning smaller units.",
+  "challenge": "Compare overflow frequency by service without adding badge to the release.",
+  "follow": "Filtering Sales Transactions",
+  "count": 110,
+  "preview": [
+    [
+      "T000",
+      "Blue",
+      "Inbound",
+      13,
+      "Local",
+      "Badge-00"
+    ],
+    [
+      "T001",
+      "Blue",
+      "Inbound",
+      10,
+      "Express",
+      "Badge-01"
+    ],
+    [
+      "T002",
+      "Red",
+      "Inbound",
+      23,
+      "Local",
+      "Badge-02"
+    ],
+    [
+      "T003",
+      "Green",
+      "Inbound",
+      14,
+      "Express",
+      "Badge-03"
+    ],
+    [
+      "T004",
+      "Blue",
+      "Inbound",
+      26,
+      "Local",
+      "Badge-04"
+    ],
+    [
+      "T005",
+      "Red",
+      "Inbound",
+      26,
+      "Local",
+      "Badge-05"
+    ]
+  ],
+  "after": [
+    [
+      "T000",
+      13,
+      "Local"
+    ],
+    [
+      "T001",
+      10,
+      "Express"
+    ],
+    [
+      "T004",
+      26,
+      "Local"
+    ],
+    [
+      "T029",
+      25,
+      "Express"
+    ],
+    [
+      "T038",
+      9,
+      "Express"
+    ],
+    [
+      "T041",
+      22,
+      "Local"
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

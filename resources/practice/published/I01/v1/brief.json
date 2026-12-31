@@ -1,0 +1,1070 @@
+{
+  "id": "I01",
+  "title": "Cleaning E-Commerce Customer Records",
+  "topic": "Data cleaning",
+  "seed": 5201,
+  "minutes": 75,
+  "lesson": "py-duplicate-proof",
+  "prerequisite": "Complete beginner CSV import, filtering, cleaning and export. Use a fresh working directory.",
+  "scenario": "A Davao online grocer is selecting households for delivery vouchers. The CRM team retransmitted one batch. A mailing vendor proposes contacting every frequent shopper.",
+  "objective": "Reconcile the customer register and quantify the difference between frequent customers and those approved for contact.",
+  "description": "Each upload line represents an account snapshot over the same quarter. The owner confirmed Replay rows are retransmissions only when all five account facts match an Original. City labels are Davao City, Digos and Tagum. Only Yes permits contact. Blank means Unknown. A frequent shopper placed at least three orders.",
+  "dictionary": {
+    "upload": "Upload line identifier",
+    "customer": "Stable account key",
+    "city": "Delivery city",
+    "consent": "Marketing permission or blank",
+    "orders": "Quarterly order count",
+    "net_php": "Quarterly spend in whole PHP",
+    "source": "Original or Replay from the upload log"
+  },
+  "key": "customer",
+  "target": "eligible",
+  "export": "review-01.csv",
+  "output_columns": [
+    "customer",
+    "city",
+    "consent",
+    "orders",
+    "net_php",
+    "eligible"
+  ],
+  "strict": true,
+  "tasks": [
+    {
+      "question": "How many lines arrived before reconciliation?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(len(df))",
+      "why": "Separate import traffic from account count.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count every received record."
+      ],
+      "pitfall": "The header is already excluded.",
+      "alternative": "Use shape."
+    },
+    {
+      "question": "How many distinct customer codes arrived?",
+      "code": "print(df.customer.nunique())",
+      "why": "Test the proposed account grain.",
+      "function": "nunique",
+      "explanation": [
+        "Count distinct keys."
+      ],
+      "pitfall": "The upload ID is a line key.",
+      "alternative": "Count customer groups."
+    },
+    {
+      "question": "How many rows belong to repeated customer codes?",
+      "code": "print(df.customer.duplicated(keep=False).sum())",
+      "why": "Inspect originals alongside potential copies.",
+      "function": "duplicated",
+      "explanation": [
+        "Flag all members of each repeated key."
+      ],
+      "pitfall": "The default omits the first record.",
+      "alternative": "Use group sizes."
+    },
+    {
+      "question": "How many Original rows repeat a customer after its first appearance?",
+      "code": "print(df.loc[df.source==\"Original\",\"customer\"].duplicated().sum())",
+      "why": "Check uniqueness of the trusted side.",
+      "function": "loc and duplicated",
+      "explanation": [
+        "Count additional original records per customer."
+      ],
+      "pitfall": "A source flag alone cannot establish uniqueness.",
+      "alternative": "Compare count to nunique on originals."
+    },
+    {
+      "question": "How many Replay records match an Original on all five account fields?",
+      "code": "facts = [\"customer\",\"city\",\"consent\",\"orders\",\"net_php\"]\nreplays = df[df.source==\"Replay\"]\nmatched = replays.merge(df[df.source==\"Original\"],on=facts,validate=\"many_to_one\")\nprint(len(matched))",
+      "why": "Confirm data equivalence in addition to the source log.",
+      "function": "merge with validate",
+      "explanation": [
+        "Identify the business facts.",
+        "Separate transmissions labeled as repeats.",
+        "Match exactly. Pandas also matches two blank consent fields here. The nonblank customer key is essential.",
+        "Count confirmed matches."
+      ],
+      "pitfall": "Never match on a blank consent field alone.",
+      "alternative": "Compare all facts after aligning by verified customer key."
+    },
+    {
+      "question": "What excess net spend in PHP comes from those replays?",
+      "code": "print(matched.net_php.sum())",
+      "why": "Quantify the potential overstatement.",
+      "function": "sum",
+      "explanation": [
+        "Total only confirmed copies."
+      ],
+      "pitfall": "Do not subtract the originals too.",
+      "alternative": "Subtract original spend from raw spend after validation."
+    },
+    {
+      "question": "After checking all replays, retain the originals. How many distinct raw city strings remain?",
+      "code": "assert len(matched)==len(replays)\ndf = df.loc[df.source==\"Original\"].copy()\nprint(df.city.nunique())",
+      "why": "Do not let retransmission frequency influence profiling.",
+      "function": "loc and copy",
+      "explanation": [
+        "Stop if the evidence is incomplete.",
+        "Preserve one original per account.",
+        "Count exact city strings."
+      ],
+      "pitfall": "Do not rely on upload order for the survivor.",
+      "alternative": "Exclude the matched upload IDs only."
+    },
+    {
+      "question": "Standardize the approved city aliases. How many customers belong to Davao City?",
+      "code": "df[\"city\"] = df.city.str.strip().str.title()\nprint(df.city.eq(\"Davao City\").sum())",
+      "why": "Define a consistent city rollup.",
+      "function": "str.strip and str.title",
+      "explanation": [
+        "Normalize confirmed aliases.",
+        "Count the canonical Davao City label."
+      ],
+      "pitfall": "Do not collapse unrecognized towns into Davao City.",
+      "alternative": "Use an explicit alias lookup."
+    },
+    {
+      "question": "How many unique accounts have no recorded permission?",
+      "code": "print(df.consent.isna().sum())",
+      "why": "Distinguish missing evidence from refusal.",
+      "function": "isna",
+      "explanation": [
+        "Count blanks after replay correction."
+      ],
+      "pitfall": "Do not impute a Yes.",
+      "alternative": "Subtract nonempty permissions from account count."
+    },
+    {
+      "question": "Mark missing consent as Unknown. How many shoppers meet the order threshold before applying permission?",
+      "code": "df[\"consent\"] = df.consent.fillna(\"Unknown\")\nprint(df.orders.ge(3).sum())",
+      "why": "Measure the behavioral pool independently of authorization.",
+      "function": "fillna and ge",
+      "explanation": [
+        "Label only the unrecorded permissions.",
+        "Count accounts with three or more orders."
+      ],
+      "pitfall": "An Unknown status cannot authorize outreach.",
+      "alternative": "Group by whether orders reach three."
+    },
+    {
+      "question": "Create eligible as 1 for frequent shoppers with Yes and 0 otherwise. How many can receive a voucher?",
+      "code": "df[\"eligible\"] = (df.orders.ge(3) & df.consent.eq(\"Yes\")).astype(int)\nprint(df.eligible.sum())",
+      "why": "Apply both rules.",
+      "function": "Boolean masks",
+      "explanation": [
+        "Require both frequency and evidence of consent.",
+        "Count eligible accounts."
+      ],
+      "pitfall": "An OR condition could include people who declined.",
+      "alternative": "Select frequent accounts and then retain Yes."
+    },
+    {
+      "question": "How many frequent shoppers must be excluded from outreach?",
+      "code": "print(((df.orders>=3) & (df.eligible==0)).sum())",
+      "why": "Measure the change from the vendor proposal.",
+      "function": "Boolean intersection",
+      "explanation": [
+        "Count frequent but ineligible accounts."
+      ],
+      "pitfall": "Do not include low-frequency shoppers.",
+      "alternative": "Subtract eligible from frequent."
+    },
+    {
+      "question": "How much historical net spend in pesos belongs to the eligible pool?",
+      "code": "print(df.loc[df.eligible==1,\"net_php\"].sum())",
+      "why": "Measure historical scale.",
+      "function": "loc",
+      "explanation": [
+        "Sum eligible accounts once."
+      ],
+      "pitfall": "Historical spend is not incremental revenue.",
+      "alternative": "Sum weighted by the binary eligibility flag."
+    },
+    {
+      "question": "Keep only the approved export fields. What is total net spend in PHP for all retained accounts?",
+      "code": "df = df[[\"customer\",\"city\",\"consent\",\"orders\",\"net_php\",\"eligible\"]]\nprint(df.net_php.sum())",
+      "why": "Retain every account for the internal audit.",
+      "function": "Column selection",
+      "explanation": [
+        "Remove import metadata after reconciliation.",
+        "Sum the entire corrected ledger."
+      ],
+      "pitfall": "Do not filter the audit file down to contacts.",
+      "alternative": "Reconcile raw spend minus confirmed replay spend."
+    },
+    {
+      "question": "Save all rows and the new column in review-01.csv. Reopen it. How many distinct customer values survived?",
+      "code": "df.to_csv(\"review-01.csv\", index=False)\nsaved = pd.read_csv(\"review-01.csv\", dtype={\"customer\":\"string\"})\nprint(saved[\"customer\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    612,
+    600,
+    24,
+    0,
+    12,
+    27949,
+    6,
+    195,
+    47,
+    465,
+    268,
+    197,
+    777732,
+    1366819,
+    600
+  ],
+  "example": "Keep the source intact. Reconcile every excluded row to an approved rule and report any unresolved values. Export exactly these fields: customer, city, consent, orders, net_php, eligible.",
+  "decision_prompt": "Should the grocer approve the vendor's proposal? Quantify overstatement, exclusions and the difference between historical spend and campaign impact. Export review-01.csv with only customer, city, consent, orders, net_php, eligible.",
+  "issues": [
+    {
+      "row": 0,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 0,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 7,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 13,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 14,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 21,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 26,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 28,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 35,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 39,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 42,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 49,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 52,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 56,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 63,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 65,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 70,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 77,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 78,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 84,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 91,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 91,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 98,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 104,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 105,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 112,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 117,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 119,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 126,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 130,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 133,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 140,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 143,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 147,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 154,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 156,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 161,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 168,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 169,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 175,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 182,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 182,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 189,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 195,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 196,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 203,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 208,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 210,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 217,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 221,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 224,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 231,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 234,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 238,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 245,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 247,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 252,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 259,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 260,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 266,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 273,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 273,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 280,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 286,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 287,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 294,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 299,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 301,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 308,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 312,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 315,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 322,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 325,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 329,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 336,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 338,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 343,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 350,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 351,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 357,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 364,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 364,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 371,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 377,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 378,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 385,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 390,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 392,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 399,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 403,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 406,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 413,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 416,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 420,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 427,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 429,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 434,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 441,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 442,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 448,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 455,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 455,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 462,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 468,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 469,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 476,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 481,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 483,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 490,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 494,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 497,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 504,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 507,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 511,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 518,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 520,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 525,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 532,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 533,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 539,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 546,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 546,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 553,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 559,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 560,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 567,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 572,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 574,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 581,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 585,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 588,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 595,
+      "issue": "City alias",
+      "action": "Trim and standardize approved spelling"
+    },
+    {
+      "row": 598,
+      "issue": "Missing consent",
+      "action": "Preserve as Unknown and exclude from contact"
+    },
+    {
+      "row": 600,
+      "issue": "Confirmed retransmission",
+      "original": 37
+    },
+    {
+      "row": 601,
+      "issue": "Confirmed retransmission",
+      "original": 511
+    },
+    {
+      "row": 602,
+      "issue": "Confirmed retransmission",
+      "original": 464
+    },
+    {
+      "row": 603,
+      "issue": "Confirmed retransmission",
+      "original": 315
+    },
+    {
+      "row": 604,
+      "issue": "Confirmed retransmission",
+      "original": 522
+    },
+    {
+      "row": 605,
+      "issue": "Confirmed retransmission",
+      "original": 111
+    },
+    {
+      "row": 606,
+      "issue": "Confirmed retransmission",
+      "original": 565
+    },
+    {
+      "row": 607,
+      "issue": "Confirmed retransmission",
+      "original": 138
+    },
+    {
+      "row": 608,
+      "issue": "Confirmed retransmission",
+      "original": 321
+    },
+    {
+      "row": 609,
+      "issue": "Confirmed retransmission",
+      "original": 91
+    },
+    {
+      "row": 610,
+      "issue": "Confirmed retransmission",
+      "original": 388
+    },
+    {
+      "row": 611,
+      "issue": "Confirmed retransmission",
+      "original": 34
+    }
+  ],
+  "interpretation": "Exclude 197 frequent accounts under the contact policy. The remaining 268 eligible accounts spent ₱777,732 historically. Send only approved contacts to the campaign team and measure incremental orders against a holdout.",
+  "challenge": "Compare eligible shares by city. Explain why a different mix need not imply a stronger campaign response.",
+  "follow": "Cleaning Supermarket Transactions",
+  "count": 612,
+  "preview": [
+    [
+      "U0000",
+      "C00000",
+      " DIGOS ",
+      "",
+      7,
+      3290,
+      "Original"
+    ],
+    [
+      "U0001",
+      "C00001",
+      "Tagum",
+      "No",
+      10,
+      3600,
+      "Original"
+    ],
+    [
+      "U0002",
+      "C00002",
+      "Digos",
+      "No",
+      0,
+      0,
+      "Original"
+    ],
+    [
+      "U0003",
+      "C00003",
+      "Tagum",
+      "No",
+      0,
+      0,
+      "Original"
+    ],
+    [
+      "U0004",
+      "C00004",
+      "Digos",
+      "Yes",
+      9,
+      3447,
+      "Original"
+    ],
+    [
+      "U0005",
+      "C00005",
+      "Digos",
+      "Yes",
+      1,
+      453,
+      "Original"
+    ]
+  ],
+  "after": [
+    [
+      "C00000",
+      "Digos",
+      "Unknown",
+      7,
+      3290,
+      0
+    ],
+    [
+      "C00001",
+      "Tagum",
+      "No",
+      10,
+      3600,
+      0
+    ],
+    [
+      "C00002",
+      "Digos",
+      "No",
+      0,
+      0,
+      0
+    ],
+    [
+      "C00003",
+      "Tagum",
+      "No",
+      0,
+      0,
+      0
+    ],
+    [
+      "C00004",
+      "Digos",
+      "Yes",
+      9,
+      3447,
+      1
+    ],
+    [
+      "C00005",
+      "Digos",
+      "Yes",
+      1,
+      453,
+      0
+    ]
+  ],
+  "difficulty": "Intermediate",
+  "version": "v1"
+}

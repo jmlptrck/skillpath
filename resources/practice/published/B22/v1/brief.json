@@ -1,0 +1,256 @@
+{
+  "id": "B22",
+  "title": "Standardizing Categories",
+  "topic": "Data cleaning",
+  "lesson": "py-category-repair",
+  "seed": 5122,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A Tacloban market combines payment exports from two tills. A new code XX appeared during a software upgrade.",
+  "objective": "Apply an approved crosswalk and reconcile the unassigned amount without guessing what XX means.",
+  "description": "One posted receipt per row. CASH and COD mean Cash, GC and EW mean Wallet, CC means Card. Route all other codes to Review.",
+  "example": "Mapping is a translation table. Series.map returns a missing value when a key is unknown. A separate Review group makes the uncertainty visible.",
+  "dictionary": {
+    "receipt": "Receipt ID",
+    "method": "Original till code",
+    "php": "Settled pesos"
+  },
+  "key": "receipt",
+  "target": "channel",
+  "export": "payments.csv",
+  "tasks": [
+    {
+      "question": "Count the observed source codes.",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.method.nunique())",
+      "why": "Establish coverage before translating.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count distinct method values."
+      ],
+      "pitfall": "The approved list can be shorter.",
+      "alternative": "Inspect method frequencies."
+    },
+    {
+      "question": "Count codes on receipts that are not in the approved list.",
+      "code": "print((~df.method.isin([\"CASH\",\"COD\",\"GC\",\"EW\",\"CC\"])).sum())",
+      "why": "Flag unsupported rows.",
+      "function": "isin",
+      "explanation": [
+        "Invert membership and count rows."
+      ],
+      "pitfall": "The question asks for receipts, not unique strings.",
+      "alternative": "Filter for methods outside the approved set."
+    },
+    {
+      "question": "Create channel using the approved mapping and Review fallback. How many groups result?",
+      "code": "mapping = {\"CASH\":\"Cash\",\"COD\":\"Cash\",\"GC\":\"Wallet\",\"EW\":\"Wallet\",\"CC\":\"Card\"}\ndf[\"channel\"] = df.method.map(mapping).fillna(\"Review\")\nprint(df.channel.nunique())",
+      "why": "Protect the ledger from silent exclusions.",
+      "function": "map and fillna",
+      "explanation": [
+        "Specify the approved codebook.",
+        "Assign Review only where the codebook failed.",
+        "Count all final groups."
+      ],
+      "pitfall": "Never treat unknown as Cash.",
+      "alternative": "Use a validated lookup join and inspect left-only rows."
+    },
+    {
+      "question": "How many Wallet receipts are present?",
+      "code": "print(df.channel.eq(\"Wallet\").sum())",
+      "why": "Combine aliases consistently.",
+      "function": "eq",
+      "explanation": [
+        "Count the normalized Wallet group."
+      ],
+      "pitfall": "GC alone misses EW.",
+      "alternative": "Count both raw wallet codes."
+    },
+    {
+      "question": "Give pesos recorded as Cash.",
+      "code": "print(df.loc[df.channel==\"Cash\",\"php\"].sum())",
+      "why": "Set the cash reconciliation control.",
+      "function": "loc",
+      "explanation": [
+        "Include both approved cash codes."
+      ],
+      "pitfall": "COD has a different name but the same settlement group.",
+      "alternative": "Read the Cash grouped subtotal."
+    },
+    {
+      "question": "Give pesos requiring attribution review.",
+      "code": "print(df.loc[df.channel==\"Review\",\"php\"].sum())",
+      "why": "Quantify exposure.",
+      "function": "loc and sum",
+      "explanation": [
+        "Sum only the Review group."
+      ],
+      "pitfall": "An unknown method does not invalidate the receipt.",
+      "alternative": "Subtract approved group totals from all sales."
+    },
+    {
+      "question": "What net difference remains between all grouped pesos and the source total?",
+      "code": "print(df.groupby(\"channel\").php.sum().sum()-df.php.sum())",
+      "why": "Reconcile the translation.",
+      "function": "groupby",
+      "explanation": [
+        "Sum each group, then compare their total to raw receipts."
+      ],
+      "pitfall": "Grouping missing labels can drop unresolved amounts.",
+      "alternative": "Verify the same receipt IDs before and after."
+    },
+    {
+      "question": "Save all rows and the new column in payments.csv. Reopen it. How many distinct receipt values survived?",
+      "code": "df.to_csv(\"payments.csv\", index=False)\nsaved = pd.read_csv(\"payments.csv\", dtype={\"receipt\":\"string\"})\nprint(saved[\"receipt\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    6,
+    13,
+    4,
+    24,
+    9945,
+    6255,
+    0,
+    76
+  ],
+  "interpretation": "Reconcile ₱9,945 as Cash. Ask the till owner to clarify ₱6,255 under Review. The all-channel difference is ₱0.",
+  "challenge": "Compare wallet share using all payments versus only approved groups.",
+  "follow": "Creating Bar Charts",
+  "issues": [
+    {
+      "row": 4,
+      "reason": "Unknown method"
+    },
+    {
+      "row": 14,
+      "reason": "Unknown method"
+    },
+    {
+      "row": 19,
+      "reason": "Unknown method"
+    },
+    {
+      "row": 22,
+      "reason": "Unknown method"
+    },
+    {
+      "row": 25,
+      "reason": "Unknown method"
+    },
+    {
+      "row": 28,
+      "reason": "Unknown method"
+    },
+    {
+      "row": 30,
+      "reason": "Unknown method"
+    },
+    {
+      "row": 50,
+      "reason": "Unknown method"
+    },
+    {
+      "row": 52,
+      "reason": "Unknown method"
+    },
+    {
+      "row": 59,
+      "reason": "Unknown method"
+    },
+    {
+      "row": 67,
+      "reason": "Unknown method"
+    },
+    {
+      "row": 72,
+      "reason": "Unknown method"
+    },
+    {
+      "row": 75,
+      "reason": "Unknown method"
+    }
+  ],
+  "count": 76,
+  "preview": [
+    [
+      "Y000",
+      "GC",
+      630
+    ],
+    [
+      "Y001",
+      "CASH",
+      495
+    ],
+    [
+      "Y002",
+      "CC",
+      360
+    ],
+    [
+      "Y003",
+      "COD",
+      90
+    ],
+    [
+      "Y004",
+      "XX",
+      180
+    ],
+    [
+      "Y005",
+      "GC",
+      180
+    ]
+  ],
+  "after": [
+    [
+      "Y000",
+      "GC",
+      630,
+      "Wallet"
+    ],
+    [
+      "Y001",
+      "CASH",
+      495,
+      "Cash"
+    ],
+    [
+      "Y002",
+      "CC",
+      360,
+      "Card"
+    ],
+    [
+      "Y003",
+      "COD",
+      90,
+      "Cash"
+    ],
+    [
+      "Y004",
+      "XX",
+      180,
+      "Review"
+    ],
+    [
+      "Y005",
+      "GC",
+      180,
+      "Wallet"
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

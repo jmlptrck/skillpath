@@ -1,0 +1,574 @@
+{
+  "id": "I08",
+  "title": "Correcting Mixed Date Formats",
+  "topic": "Data cleaning",
+  "seed": 5208,
+  "minutes": 95,
+  "lesson": "py-date-formats",
+  "prerequisite": "Complete beginner CSV import, filtering, cleaning and export. Use a fresh working directory.",
+  "scenario": "A Siargao inn sees an unexpected April peak. Its front desk and a foreign booking partner both send slash dates with opposite conventions. The portal uses ISO dates. Some arrivals are impossible or precede the reservation.",
+  "objective": "Build an arrival register for staffing and measure lead time only where chronology is supported.",
+  "description": "One reservation per row. Desk uses DD/MM/YYYY, Partner uses MM/DD/YYYY and Portal uses YYYY-MM-DD. Append arrival in ISO format or blank if impossible. Mark Invalid for impossible dates, Reversed when arrival predates booking and Ready otherwise. Report lead_days only for Ready reservations.",
+  "dictionary": {
+    "reservation": "Reservation key",
+    "source": "Desk, Partner or Portal",
+    "booked": "Booking day in ISO format",
+    "raw_date": "Arrival in source notation"
+  },
+  "key": "reservation",
+  "target": "lead_days",
+  "export": "review-08.csv",
+  "output_columns": [
+    "reservation",
+    "source",
+    "booked",
+    "raw_date",
+    "arrival",
+    "flag",
+    "lead_days"
+  ],
+  "strict": true,
+  "tasks": [
+    {
+      "question": "How many reservations came from Partner?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.source.eq(\"Partner\").sum())",
+      "why": "Identify the month-first population.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count partner bookings."
+      ],
+      "pitfall": "Separators cannot identify the locale.",
+      "alternative": "Use source frequencies."
+    },
+    {
+      "question": "How many raw arrivals contain slashes?",
+      "code": "print(df.raw_date.str.contains(\"/\",regex=False).sum())",
+      "why": "Measure the exposed feeds.",
+      "function": "str.contains",
+      "explanation": [
+        "Count literal separators."
+      ],
+      "pitfall": "Do not infer locale from punctuation.",
+      "alternative": "Sum Desk and Partner counts."
+    },
+    {
+      "question": "How many slash dates have two different leading numbers both at most 12?",
+      "code": "parts=df.raw_date.str.extract(r\"^([0-9]{2})/([0-9]{2})/\").astype(float)\nprint((parts.le(12).all(axis=1) & parts[0].ne(parts[1])).sum())",
+      "why": "Measure silent day-month swaps.",
+      "function": "str.extract",
+      "explanation": [
+        "Capture the first two slash components. Nonmatches are absent.",
+        "Require both components within range and exclude identical pairs."
+      ],
+      "pitfall": "Some wrong parses still produce real dates.",
+      "alternative": "Compare the two explicit parses where both succeed."
+    },
+    {
+      "question": "Parse using each source contract. How many dates are impossible?",
+      "code": "formats={\"Desk\":\"%d/%m/%Y\",\"Partner\":\"%m/%d/%Y\",\"Portal\":\"%Y-%m-%d\"}\narrival=pd.Series(pd.NaT,index=df.index,dtype=\"datetime64[ns]\")\nfor source,fmt in formats.items():\n    mask=df.source.eq(source)\n    arrival.loc[mask]=pd.to_datetime(df.loc[mask,\"raw_date\"],format=fmt,errors=\"coerce\")\nprint(arrival.isna().sum())",
+      "why": "Separate invalid calendar values from locale ambiguity.",
+      "function": "to_datetime",
+      "explanation": [
+        "Declare the three source formats.",
+        "Reserve one output position per key.",
+        "Visit each contract.",
+        "Identify rows from that feed.",
+        "Parse with the exact pattern. Retain failures as NaT.",
+        "Count the dates needing repair."
+      ],
+      "pitfall": "A single dayfirst switch cannot handle both feeds.",
+      "alternative": "Split by source and recombine by original index."
+    },
+    {
+      "question": "Append arrival in ISO form. How many parseable arrivals fall in March, even if reversed?",
+      "code": "df[\"arrival\"] = arrival.dt.strftime(\"%Y-%m-%d\")\nprint(arrival.dt.month.eq(3).sum())",
+      "why": "Make the normalized calendar portable.",
+      "function": "dt.strftime",
+      "explanation": [
+        "Format valid timestamps without replacing the raw date.",
+        "Count March arrivals before chronology review."
+      ],
+      "pitfall": "A parsed date alone does not establish validity.",
+      "alternative": "Filter the ISO month prefix."
+    },
+    {
+      "question": "How many bookings have negative lead time?",
+      "code": "days=(arrival-pd.to_datetime(df.booked,format=\"%Y-%m-%d\")).dt.days\nprint(days.lt(0).sum())",
+      "why": "Identify chronology errors.",
+      "function": "dt.days",
+      "explanation": [
+        "Subtract booking from arrival.",
+        "Count negative differences."
+      ],
+      "pitfall": "Do not take absolute values.",
+      "alternative": "Compare the two dates directly."
+    },
+    {
+      "question": "Assign flag and count Ready bookings.",
+      "code": "df[\"flag\"]=\"Ready\"\ndf.loc[arrival.isna(),\"flag\"]=\"Invalid\"\ndf.loc[days<0,\"flag\"]=\"Reversed\"\nprint(df.flag.eq(\"Ready\").sum())",
+      "why": "Keep exclusions auditable.",
+      "function": "loc",
+      "explanation": [
+        "Initialize the status.",
+        "Mark calendar errors.",
+        "Label negative lead times.",
+        "Count the usable reservations."
+      ],
+      "pitfall": "Do not delete the exception register.",
+      "alternative": "Create mutually exclusive masks."
+    },
+    {
+      "question": "Set lead_days for Ready bookings. What is their maximum?",
+      "code": "df[\"lead_days\"] = days.where(df.flag==\"Ready\").astype(\"Int64\")\nprint(df.lead_days.max())",
+      "why": "Size the planning horizon.",
+      "function": "where",
+      "explanation": [
+        "Preserve nullable whole days.",
+        "Read the longest supported lead."
+      ],
+      "pitfall": "An invalid lead is not zero.",
+      "alternative": "Filter valid differences first."
+    },
+    {
+      "question": "What is the median usable lead time?",
+      "code": "print(float(df.lead_days.median()))",
+      "why": "Report a typical planning window.",
+      "function": "median",
+      "explanation": [
+        "Ignore unresolved durations."
+      ],
+      "pitfall": "The median cannot show peaks.",
+      "alternative": "Use the 50th percentile."
+    },
+    {
+      "question": "How many Ready arrivals fall in April?",
+      "code": "print(((df.flag==\"Ready\") & arrival.dt.month.eq(4)).sum())",
+      "why": "Test the staffing signal.",
+      "function": "dt.month",
+      "explanation": [
+        "Limit April to Ready bookings."
+      ],
+      "pitfall": "Reservations are not room nights.",
+      "alternative": "Group by month after filtering."
+    },
+    {
+      "question": "How many Ready April arrivals are from Partner?",
+      "code": "print(((df.flag==\"Ready\") & arrival.dt.month.eq(4) & df.source.eq(\"Partner\")).sum())",
+      "why": "Check dependence on one channel.",
+      "function": "Boolean intersection",
+      "explanation": [
+        "Count the partner subset in April."
+      ],
+      "pitfall": "All partner orders span several months.",
+      "alternative": "Cross-tabulate channel against valid month."
+    },
+    {
+      "question": "How many Ready arrivals fall on Saturday or Sunday?",
+      "code": "print((df.flag.eq(\"Ready\") & arrival.dt.dayofweek.ge(5)).sum())",
+      "why": "Plan weekend staffing.",
+      "function": "dt.dayofweek",
+      "explanation": [
+        "Monday is zero. Weekend starts at five."
+      ],
+      "pitfall": "Booking weekday answers a different question.",
+      "alternative": "Count weekend day names."
+    },
+    {
+      "question": "How many Ready bookings have fewer than seven days of notice?",
+      "code": "print(df.lead_days.lt(7).sum())",
+      "why": "Estimate short-notice work.",
+      "function": "lt",
+      "explanation": [
+        "Count usable leads below seven."
+      ],
+      "pitfall": "Seven full days are excluded.",
+      "alternative": "Count leads from zero through six."
+    },
+    {
+      "question": "How many exceptions still have a lead_days value?",
+      "code": "print(df.loc[df.flag!=\"Ready\",\"lead_days\"].count())",
+      "why": "Prevent unresolved dates from reaching staffing.",
+      "function": "count",
+      "explanation": [
+        "Count populated leads among excluded bookings."
+      ],
+      "pitfall": "size includes missing cells.",
+      "alternative": "Assert that all excluded leads are null."
+    },
+    {
+      "question": "Save all rows and the new column in review-08.csv. Reopen it. How many distinct reservation values survived?",
+      "code": "df.to_csv(\"review-08.csv\", index=False)\nsaved = pd.read_csv(\"review-08.csv\", dtype={\"reservation\":\"string\"})\nprint(saved[\"reservation\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    232,
+    459,
+    165,
+    19,
+    405,
+    29,
+    632,
+    39,
+    20.0,
+    112,
+    42,
+    193,
+    98,
+    0,
+    680
+  ],
+  "example": "Keep the source intact. Reconcile every excluded row to an approved rule and report any unresolved values. Export exactly these fields: reservation, source, booked, raw_date, arrival, flag, lead_days.",
+  "decision_prompt": "Explain why a plausible date can still be wrong. Identify what else the inn needs to translate arrivals into staffing. Export review-08.csv with only reservation, source, booked, raw_date, arrival, flag, lead_days.",
+  "issues": [
+    {
+      "row": 0,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 23,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 37,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 46,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 69,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 74,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 92,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 111,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 115,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 138,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 148,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 161,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 184,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 185,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 207,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 222,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 230,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 253,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 259,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 276,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 296,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 299,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 322,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 333,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 345,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 368,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 370,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 391,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 407,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 414,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 437,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 444,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 460,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 481,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 483,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 506,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 518,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 529,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 552,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 555,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 575,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 592,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 598,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 621,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 629,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 644,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 666,
+      "issue": "Invalid",
+      "action": "Ask booking owner for evidence before using in forecast"
+    },
+    {
+      "row": 667,
+      "issue": "Reversed",
+      "action": "Ask booking owner for evidence before using in forecast"
+    }
+  ],
+  "interpretation": "Plan around 112 verified April arrivals, including 42 partner bookings. Follow up 19 calendar errors and 29 chronology errors. Compare with other months using equal coverage before claiming a peak.",
+  "challenge": "Quantify the April error from assuming day-first on every slash date.",
+  "follow": "Cleaning Currency and Percentages",
+  "count": 680,
+  "preview": [
+    [
+      "H0000",
+      "Desk",
+      "2026-02-13",
+      "31/02/2026"
+    ],
+    [
+      "H0001",
+      "Partner",
+      "2026-02-25",
+      "02/27/2026"
+    ],
+    [
+      "H0002",
+      "Desk",
+      "2026-02-10",
+      "21/03/2026"
+    ],
+    [
+      "H0003",
+      "Partner",
+      "2026-02-22",
+      "04/01/2026"
+    ],
+    [
+      "H0004",
+      "Partner",
+      "2026-02-15",
+      "03/26/2026"
+    ],
+    [
+      "H0005",
+      "Portal",
+      "2026-02-22",
+      "2026-03-29"
+    ]
+  ],
+  "after": [
+    [
+      "H0000",
+      "Desk",
+      "2026-02-13",
+      "31/02/2026",
+      "",
+      "Invalid",
+      ""
+    ],
+    [
+      "H0001",
+      "Partner",
+      "2026-02-25",
+      "02/27/2026",
+      "2026-02-27",
+      "Ready",
+      2
+    ],
+    [
+      "H0002",
+      "Desk",
+      "2026-02-10",
+      "21/03/2026",
+      "2026-03-21",
+      "Ready",
+      39
+    ],
+    [
+      "H0003",
+      "Partner",
+      "2026-02-22",
+      "04/01/2026",
+      "2026-04-01",
+      "Ready",
+      38
+    ],
+    [
+      "H0004",
+      "Partner",
+      "2026-02-15",
+      "03/26/2026",
+      "2026-03-26",
+      "Ready",
+      39
+    ],
+    [
+      "H0005",
+      "Portal",
+      "2026-02-22",
+      "2026-03-29",
+      "2026-03-29",
+      "Ready",
+      35
+    ]
+  ],
+  "difficulty": "Intermediate",
+  "version": "v1"
+}

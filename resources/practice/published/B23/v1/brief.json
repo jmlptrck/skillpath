@@ -1,0 +1,222 @@
+{
+  "id": "B23",
+  "title": "Creating Bar Charts",
+  "topic": "Data visualization",
+  "lesson": "py-bar-view",
+  "seed": 5123,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A bakery supplies three Panay kiosks. Operations wants a simple comparison of sold loaves over the same 30 trading days.",
+  "objective": "Build a zero-based bar chart and identify where to investigate a larger allocation first.",
+  "description": "Each shop submits one row per trading day. Unsold bread is returned to the bakery. No other movements occurred.",
+  "example": "A bar length represents a total. Set a common baseline at zero so a small gap between sites stays small. Use explicit units in the label.",
+  "dictionary": {
+    "report": "Daily report key",
+    "shop": "Kiosk",
+    "delivered": "Loaves supplied",
+    "back": "Unsold returns"
+  },
+  "key": "report",
+  "target": "sold",
+  "export": "kiosks.csv",
+  "tasks": [
+    {
+      "question": "How many shops must appear in the chart?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.shop.nunique())",
+      "why": "Check chart coverage.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count shop names."
+      ],
+      "pitfall": "One bar per row is too detailed.",
+      "alternative": "Read the shop frequency table."
+    },
+    {
+      "question": "How many daily reports does the least represented shop have?",
+      "code": "print(df.shop.value_counts().min())",
+      "why": "Check equal exposure.",
+      "function": "value_counts",
+      "explanation": [
+        "Take the smallest reporting count."
+      ],
+      "pitfall": "Different observation windows can distort totals.",
+      "alternative": "Count records grouped by shop."
+    },
+    {
+      "question": "Create sold as delivered less back. Give loaves sold across the network.",
+      "code": "df[\"sold\"] = df.delivered-df.back\nprint(df.sold.sum())",
+      "why": "Chart net units moved.",
+      "function": "Subtraction",
+      "explanation": [
+        "Deduct returns from each delivery.",
+        "Add across all shops."
+      ],
+      "pitfall": "Supplied units can overstate sales.",
+      "alternative": "Subtract total returns from deliveries."
+    },
+    {
+      "question": "Aggregate by shop and draw descending bars with a zero baseline and units. Save chart.png. Which shop leads?",
+      "code": "import matplotlib.pyplot as plt\ntotals = df.groupby(\"shop\").sold.sum().sort_values(ascending=False)\nax = totals.plot.bar(rot=0, color=\"#087f8c\")\nax.set(ylabel=\"Loaves sold\", title=\"Panay kiosks · 30 days\", ylim=(0,None))\nplt.tight_layout()\nplt.savefig(\"chart.png\")\nplt.show()\nprint(totals.index[0])",
+      "why": "Rank independent categories with honest bar lengths.",
+      "function": "groupby and plot.bar",
+      "explanation": [
+        "Load plotting tools.",
+        "Sum sold by kiosk and sort largest first.",
+        "Draw vertical bars with horizontal labels.",
+        "Name the unit and period and start at zero.",
+        "Fit text within the figure.",
+        "Save before displaying.",
+        "Render the chart.",
+        "Read the leading shop name."
+      ],
+      "pitfall": "A truncated axis exaggerates small differences.",
+      "alternative": "Use horizontal bars for longer labels."
+    },
+    {
+      "question": "What height in loaves does the tallest bar represent?",
+      "code": "print(totals.max())",
+      "why": "Confirm the numeric label.",
+      "function": "max",
+      "explanation": [
+        "Read the greatest aggregated value."
+      ],
+      "pitfall": "The maximum daily observation is different.",
+      "alternative": "Read the first sorted subtotal."
+    },
+    {
+      "question": "Which shop is last in the displayed order?",
+      "code": "print(totals.index[-1])",
+      "why": "Check the lower end.",
+      "function": "Index position",
+      "explanation": [
+        "Select the final label."
+      ],
+      "pitfall": "Use the index, not the count.",
+      "alternative": "Find idxmin on totals."
+    },
+    {
+      "question": "How many loaves separate the tallest and shortest bars?",
+      "code": "print(totals.max()-totals.min())",
+      "why": "Quantify the visual gap.",
+      "function": "max and min",
+      "explanation": [
+        "Subtract the two bar heights."
+      ],
+      "pitfall": "The difference is not a percentage.",
+      "alternative": "Subtract last subtotal from first."
+    },
+    {
+      "question": "Save all rows and the new column in kiosks.csv. Reopen it. How many distinct report values survived?",
+      "code": "df.to_csv(\"kiosks.csv\", index=False)\nsaved = pd.read_csv(\"kiosks.csv\", dtype={\"report\":\"string\"})\nprint(saved[\"report\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    3,
+    30,
+    1657,
+    "Roxas",
+    588,
+    "Iloilo",
+    73,
+    90
+  ],
+  "interpretation": "Read the three bars from zero. Roxas leads with 588 loaves, 73 above Iloilo. Check days sold out before reallocating stock. The chart itself is for self-review.",
+  "challenge": "Redraw using sell-through percentages. Explain any ranking change.",
+  "follow": "Creating Line Charts",
+  "chart": true,
+  "count": 90,
+  "preview": [
+    [
+      "U000",
+      "Iloilo",
+      30,
+      4
+    ],
+    [
+      "U001",
+      "Roxas",
+      29,
+      1
+    ],
+    [
+      "U002",
+      "Kalibo",
+      10,
+      3
+    ],
+    [
+      "U003",
+      "Iloilo",
+      19,
+      3
+    ],
+    [
+      "U004",
+      "Roxas",
+      34,
+      0
+    ],
+    [
+      "U005",
+      "Kalibo",
+      24,
+      1
+    ]
+  ],
+  "after": [
+    [
+      "U000",
+      "Iloilo",
+      30,
+      4,
+      26
+    ],
+    [
+      "U001",
+      "Roxas",
+      29,
+      1,
+      28
+    ],
+    [
+      "U002",
+      "Kalibo",
+      10,
+      3,
+      7
+    ],
+    [
+      "U003",
+      "Iloilo",
+      19,
+      3,
+      16
+    ],
+    [
+      "U004",
+      "Roxas",
+      34,
+      0,
+      34
+    ],
+    [
+      "U005",
+      "Kalibo",
+      24,
+      1,
+      23
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

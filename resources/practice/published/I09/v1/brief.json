@@ -1,0 +1,6093 @@
+{
+  "id": "I09",
+  "title": "Cleaning Currency and Percentages",
+  "topic": "Data cleaning",
+  "seed": 5209,
+  "minutes": 90,
+  "lesson": "py-percent-text",
+  "prerequisite": "Complete beginner CSV import, filtering, cleaning and export. Use a fresh working directory.",
+  "scenario": "A Batangas distributor combines vendor statements for a rebate settlement. Credits use accounting parentheses, while some rebate rates arrive as fractions and others as percentages.",
+  "objective": "Reconcile signed invoice amounts, contractual rebates and net payable without multiplying rates by one hundred twice.",
+  "description": "One statement line per document. Parentheses indicate a genuine supplier credit. Amounts are whole pesos. A percent suffix denotes percentage points. Bare rates are fractions. Export rate in whole percentage points. Signed rebate equals amount times rate divided by 100. Net equals signed amount less signed rebate.",
+  "dictionary": {
+    "document": "Document key",
+    "supplier": "Supplier territory",
+    "amount": "PHP text or accounting credit",
+    "rate": "Contract rate in percent or fraction"
+  },
+  "key": "document",
+  "target": "net",
+  "export": "review-09.csv",
+  "output_columns": [
+    "document",
+    "supplier",
+    "amount",
+    "rate",
+    "rebate",
+    "net"
+  ],
+  "strict": true,
+  "tasks": [
+    {
+      "question": "How many documents use accounting parentheses?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.amount.str.startswith(\"(\").sum())",
+      "why": "Locate credit conventions.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count opening parentheses."
+      ],
+      "pitfall": "Removing punctuation first erases the sign.",
+      "alternative": "Match trailing parentheses."
+    },
+    {
+      "question": "How many amount strings include grouping commas?",
+      "code": "print(df.amount.str.contains(\",\",regex=False).sum())",
+      "why": "Identify thousands separators.",
+      "function": "str.contains",
+      "explanation": [
+        "Check the parsed amount field."
+      ],
+      "pitfall": "Split on commas only with a CSV reader.",
+      "alternative": "Count amounts that change after comma removal."
+    },
+    {
+      "question": "How many rates already have a percent sign?",
+      "code": "print(df.rate.str.endswith(\"%\").sum())",
+      "why": "Separate the two scales.",
+      "function": "str.endswith",
+      "explanation": [
+        "Count percentage-point labels."
+      ],
+      "pitfall": "A bare 0.10 is ten percent.",
+      "alternative": "Count the complement of bare rates."
+    },
+    {
+      "question": "Clean amount with its accounting sign. What is the total of positive documents?",
+      "code": "credit=df.amount.str.startswith(\"(\")\nbase=pd.to_numeric(df.amount.str.strip(\"()\").str.replace(\"₱\",\"\",regex=False).str.replace(\",\",\"\",regex=False))\ndf[\"amount\"]=base.where(~credit,-base)\nprint(df.loc[~credit,\"amount\"].sum())",
+      "why": "Recover full invoice values.",
+      "function": "str.strip and where",
+      "explanation": [
+        "Save the credit mask first.",
+        "Remove only approved notation and parse whole pesos.",
+        "Negate credits.",
+        "Total positive invoices."
+      ],
+      "pitfall": "Removing all nondigits can change decimal amounts.",
+      "alternative": "Convert parentheses to a leading minus before parsing."
+    },
+    {
+      "question": "What is the signed credit total before rebates?",
+      "code": "print(df.loc[credit,\"amount\"].sum())",
+      "why": "Verify that credits reduce exposure.",
+      "function": "loc",
+      "explanation": [
+        "Add negative lines using the saved mask."
+      ],
+      "pitfall": "Report a negative number.",
+      "alternative": "Sum amounts below zero."
+    },
+    {
+      "question": "What is the signed total before rebates?",
+      "code": "print(df.amount.sum())",
+      "why": "Establish a reconciliation baseline.",
+      "function": "sum",
+      "explanation": [
+        "Combine invoices and credits once."
+      ],
+      "pitfall": "Subtracting a negative increases the total.",
+      "alternative": "Add the positive and signed negative subtotals."
+    },
+    {
+      "question": "Express rate as whole percentage points. How many documents have a 15 percent rate?",
+      "code": "percent=df.rate.str.endswith(\"%\")\nr=pd.to_numeric(df.rate.str.removesuffix(\"%\"))\ndf[\"rate\"]=r.where(percent,r*100).round().astype(int)\nprint(df.rate.eq(15).sum())",
+      "why": "Unify scale without double conversion.",
+      "function": "where and round",
+      "explanation": [
+        "Remember the source scale.",
+        "Remove the suffix to permit conversion.",
+        "Scale fractions only and round the contracted whole points.",
+        "Count both encodings of fifteen percent."
+      ],
+      "pitfall": "Converting a fraction to int first loses its value.",
+      "alternative": "Use fractions throughout, multiplying by 100 at export."
+    },
+    {
+      "question": "How many rates fall outside zero through twenty inclusive?",
+      "code": "print((~df.rate.between(0,20)).sum())",
+      "why": "Catch scale errors.",
+      "function": "between",
+      "explanation": [
+        "Count values beyond the agreed range."
+      ],
+      "pitfall": "Passing a range check cannot prove each rate is correct.",
+      "alternative": "Inspect sorted unique rates."
+    },
+    {
+      "question": "Add signed rebate. What is the total rebate including reversals?",
+      "code": "df[\"rebate\"] = df.amount*df.rate//100\nprint(df.rebate.sum())",
+      "why": "Calculate the contractual reduction.",
+      "function": "integer arithmetic",
+      "explanation": [
+        "These amounts are multiples of 100 so division is exact.",
+        "Add signed rebates."
+      ],
+      "pitfall": "A general ledger with centavos requires explicit rounding rules.",
+      "alternative": "Use decimal arithmetic."
+    },
+    {
+      "question": "How much rebate is reversed on credits, as a positive magnitude?",
+      "code": "print(int(-df.loc[credit,\"rebate\"].sum()))",
+      "why": "Avoid overclaiming benefits.",
+      "function": "loc",
+      "explanation": [
+        "Negate the signed rebate on credits."
+      ],
+      "pitfall": "Ignoring credit terms overstates the rebate.",
+      "alternative": "Sum absolute credit rebates."
+    },
+    {
+      "question": "Add net. What is the total amount payable?",
+      "code": "df[\"net\"] = df.amount-df.rebate\nprint(df.net.sum())",
+      "why": "Translate terms into a settlement.",
+      "function": "subtraction",
+      "explanation": [
+        "Subtract signed rebates from signed base amounts.",
+        "Total the resulting obligation."
+      ],
+      "pitfall": "Credit rebates are themselves negative.",
+      "alternative": "Multiply base amounts by the retained fraction."
+    },
+    {
+      "question": "How much is payable to Palawan suppliers?",
+      "code": "print(df.groupby(\"supplier\").net.sum()[\"Palawan\"])",
+      "why": "Check one payment batch.",
+      "function": "groupby",
+      "explanation": [
+        "Read the Palawan net subtotal."
+      ],
+      "pitfall": "A mean is not the payment amount.",
+      "alternative": "Filter to Palawan and sum."
+    },
+    {
+      "question": "How many zero-rate documents changed value after rebate?",
+      "code": "print((df.rate.eq(0) & df.amount.ne(df.net)).sum())",
+      "why": "Check the no-discount boundary.",
+      "function": "ne",
+      "explanation": [
+        "Look for any change when rate is zero."
+      ],
+      "pitfall": "Count invoices and credits alike.",
+      "alternative": "Check absolute differences for zero rates."
+    },
+    {
+      "question": "What is the signed residual of total amount less total rebate less total net?",
+      "code": "print(df.amount.sum()-df.rebate.sum()-df.net.sum())",
+      "why": "Prove the totals reconcile.",
+      "function": "sum and subtraction",
+      "explanation": [
+        "Recompute the ledger identity."
+      ],
+      "pitfall": "Offsetting line errors may cancel.",
+      "alternative": "Also compare the identity per document."
+    },
+    {
+      "question": "Save all rows and the new column in review-09.csv. Reopen it. How many distinct document values survived?",
+      "code": "df.to_csv(\"review-09.csv\", index=False)\nsaved = pd.read_csv(\"review-09.csv\", dtype={\"document\":\"string\"})\nprint(saved[\"document\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    75,
+    533,
+    611,
+    7582900,
+    -779600,
+    6803300,
+    166,
+    0,
+    662620,
+    95420,
+    6140680,
+    1951605,
+    0,
+    0,
+    815
+  ],
+  "example": "Keep the source intact. Reconcile every excluded row to an approved rule and report any unresolved values. Export exactly these fields: document, supplier, amount, rate, rebate, net.",
+  "decision_prompt": "Explain what happens if you strip parentheses or treat 0.15 as 0.15 percent. Recommend two settlement checks. Export review-09.csv with only document, supplier, amount, rate, rebate, net.",
+  "issues": [
+    {
+      "row": 1,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 1,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 2,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 2,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 3,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 4,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 5,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 5,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 6,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 7,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 7,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 8,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 9,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 10,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 10,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 11,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 11,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 13,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 13,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 14,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 14,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 15,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 16,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 17,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 17,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 18,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 19,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 19,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 20,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 21,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 22,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 22,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 23,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 23,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 25,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 25,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 26,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 26,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 27,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 28,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 29,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 29,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 30,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 31,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 31,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 32,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 33,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 34,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 34,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 35,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 35,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 37,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 37,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 38,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 38,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 39,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 40,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 41,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 41,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 42,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 43,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 43,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 44,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 45,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 46,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 46,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 47,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 47,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 49,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 49,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 50,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 50,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 51,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 52,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 53,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 53,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 54,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 55,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 55,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 56,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 57,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 58,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 58,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 59,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 59,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 61,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 61,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 62,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 62,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 63,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 64,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 65,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 65,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 66,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 67,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 67,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 68,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 69,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 70,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 70,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 71,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 71,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 73,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 73,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 74,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 74,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 75,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 76,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 77,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 77,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 78,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 79,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 79,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 80,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 81,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 82,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 82,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 83,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 83,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 85,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 85,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 86,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 86,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 87,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 88,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 89,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 89,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 90,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 91,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 91,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 92,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 93,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 94,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 94,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 95,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 95,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 97,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 97,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 98,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 98,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 99,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 100,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 101,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 101,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 102,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 103,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 103,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 104,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 105,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 106,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 106,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 107,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 107,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 109,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 109,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 110,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 110,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 111,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 112,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 113,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 113,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 114,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 115,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 115,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 116,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 117,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 118,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 118,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 119,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 119,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 121,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 121,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 122,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 122,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 123,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 124,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 125,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 125,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 126,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 127,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 127,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 128,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 129,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 130,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 130,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 131,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 131,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 133,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 133,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 134,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 134,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 135,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 136,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 137,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 137,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 138,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 139,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 139,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 140,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 141,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 142,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 142,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 143,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 143,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 145,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 145,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 146,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 146,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 147,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 148,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 149,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 149,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 150,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 151,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 151,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 152,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 153,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 154,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 154,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 155,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 155,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 157,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 157,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 158,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 158,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 159,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 160,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 161,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 161,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 162,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 163,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 163,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 164,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 165,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 166,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 166,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 167,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 167,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 169,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 169,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 170,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 170,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 171,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 172,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 173,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 173,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 174,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 175,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 175,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 176,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 177,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 178,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 178,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 179,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 179,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 181,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 181,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 182,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 182,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 183,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 184,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 185,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 185,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 186,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 187,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 187,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 188,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 189,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 190,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 190,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 191,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 191,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 193,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 193,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 194,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 194,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 195,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 196,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 197,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 197,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 198,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 199,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 199,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 200,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 201,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 202,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 202,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 203,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 203,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 205,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 205,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 206,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 206,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 207,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 208,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 209,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 209,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 210,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 211,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 211,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 212,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 213,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 214,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 214,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 215,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 215,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 217,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 217,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 218,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 218,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 219,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 220,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 221,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 221,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 222,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 223,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 223,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 224,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 225,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 226,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 226,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 227,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 227,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 229,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 229,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 230,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 230,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 231,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 232,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 233,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 233,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 234,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 235,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 235,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 236,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 237,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 238,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 238,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 239,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 239,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 241,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 241,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 242,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 242,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 243,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 244,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 245,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 245,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 246,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 247,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 247,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 248,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 249,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 250,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 250,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 251,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 251,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 253,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 253,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 254,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 254,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 255,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 256,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 257,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 257,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 258,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 259,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 259,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 260,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 261,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 262,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 262,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 263,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 263,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 265,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 265,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 266,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 266,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 267,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 268,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 269,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 269,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 270,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 271,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 271,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 272,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 273,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 274,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 274,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 275,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 275,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 277,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 277,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 278,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 278,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 279,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 280,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 281,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 281,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 282,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 283,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 283,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 284,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 285,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 286,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 286,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 287,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 287,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 289,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 289,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 290,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 290,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 291,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 292,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 293,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 293,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 294,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 295,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 295,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 296,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 297,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 298,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 298,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 299,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 299,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 301,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 301,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 302,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 302,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 303,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 304,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 305,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 305,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 306,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 307,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 307,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 308,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 309,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 310,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 310,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 311,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 311,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 313,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 313,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 314,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 314,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 315,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 316,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 317,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 317,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 318,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 319,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 319,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 320,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 321,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 322,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 322,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 323,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 323,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 325,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 325,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 326,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 326,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 327,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 328,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 329,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 329,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 330,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 331,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 331,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 332,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 333,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 334,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 334,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 335,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 335,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 337,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 337,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 338,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 338,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 339,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 340,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 341,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 341,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 342,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 343,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 343,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 344,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 345,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 346,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 346,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 347,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 347,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 349,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 349,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 350,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 350,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 351,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 352,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 353,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 353,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 354,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 355,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 355,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 356,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 357,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 358,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 358,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 359,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 359,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 361,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 361,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 362,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 362,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 363,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 364,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 365,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 365,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 366,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 367,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 367,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 368,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 369,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 370,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 370,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 371,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 371,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 373,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 373,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 374,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 374,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 375,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 376,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 377,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 377,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 378,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 379,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 379,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 380,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 381,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 382,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 382,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 383,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 383,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 385,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 385,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 386,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 386,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 387,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 388,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 389,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 389,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 390,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 391,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 391,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 392,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 393,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 394,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 394,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 395,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 395,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 397,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 397,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 398,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 398,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 399,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 400,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 401,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 401,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 402,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 403,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 403,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 404,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 405,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 406,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 406,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 407,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 407,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 409,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 409,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 410,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 410,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 411,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 412,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 413,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 413,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 414,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 415,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 415,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 416,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 417,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 418,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 418,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 419,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 419,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 421,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 421,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 422,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 422,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 423,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 424,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 425,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 425,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 426,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 427,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 427,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 428,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 429,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 430,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 430,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 431,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 431,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 433,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 433,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 434,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 434,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 435,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 436,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 437,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 437,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 438,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 439,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 439,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 440,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 441,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 442,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 442,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 443,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 443,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 445,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 445,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 446,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 446,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 447,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 448,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 449,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 449,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 450,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 451,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 451,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 452,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 453,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 454,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 454,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 455,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 455,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 457,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 457,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 458,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 458,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 459,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 460,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 461,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 461,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 462,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 463,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 463,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 464,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 465,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 466,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 466,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 467,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 467,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 469,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 469,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 470,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 470,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 471,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 472,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 473,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 473,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 474,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 475,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 475,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 476,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 477,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 478,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 478,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 479,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 479,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 481,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 481,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 482,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 482,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 483,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 484,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 485,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 485,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 486,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 487,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 487,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 488,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 489,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 490,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 490,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 491,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 491,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 493,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 493,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 494,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 494,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 495,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 496,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 497,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 497,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 498,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 499,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 499,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 500,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 501,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 502,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 502,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 503,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 503,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 505,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 505,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 506,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 506,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 507,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 508,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 509,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 509,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 510,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 511,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 511,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 512,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 513,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 514,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 514,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 515,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 515,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 517,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 517,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 518,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 518,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 519,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 520,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 521,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 521,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 522,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 523,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 523,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 524,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 525,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 526,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 526,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 527,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 527,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 529,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 529,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 530,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 530,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 531,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 532,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 533,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 533,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 534,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 535,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 535,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 536,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 537,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 538,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 538,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 539,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 539,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 541,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 541,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 542,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 542,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 543,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 544,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 545,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 545,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 546,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 547,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 547,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 548,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 549,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 550,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 550,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 551,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 551,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 553,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 553,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 554,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 554,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 555,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 556,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 557,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 557,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 558,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 559,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 559,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 560,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 561,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 562,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 562,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 563,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 563,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 565,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 565,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 566,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 566,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 567,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 568,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 569,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 569,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 570,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 571,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 571,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 572,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 573,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 574,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 574,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 575,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 575,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 577,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 577,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 578,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 578,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 579,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 580,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 581,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 581,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 582,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 583,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 583,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 584,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 585,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 586,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 586,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 587,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 587,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 589,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 589,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 590,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 590,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 591,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 592,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 593,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 593,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 594,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 595,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 595,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 596,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 597,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 598,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 598,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 599,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 599,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 601,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 601,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 602,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 602,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 603,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 604,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 605,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 605,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 606,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 607,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 607,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 608,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 609,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 610,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 610,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 611,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 611,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 613,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 613,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 614,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 614,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 615,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 616,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 617,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 617,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 618,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 619,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 619,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 620,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 621,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 622,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 622,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 623,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 623,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 625,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 625,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 626,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 626,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 627,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 628,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 629,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 629,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 630,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 631,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 631,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 632,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 633,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 634,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 634,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 635,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 635,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 637,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 637,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 638,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 638,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 639,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 640,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 641,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 641,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 642,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 643,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 643,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 644,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 645,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 646,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 646,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 647,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 647,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 649,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 649,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 650,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 650,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 651,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 652,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 653,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 653,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 654,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 655,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 655,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 656,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 657,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 658,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 658,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 659,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 659,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 661,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 661,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 662,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 662,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 663,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 664,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 665,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 665,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 666,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 667,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 667,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 668,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 669,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 670,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 670,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 671,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 671,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 673,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 673,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 674,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 674,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 675,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 676,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 677,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 677,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 678,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 679,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 679,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 680,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 681,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 682,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 682,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 683,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 683,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 685,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 685,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 686,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 686,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 687,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 688,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 689,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 689,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 690,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 691,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 691,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 692,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 693,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 694,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 694,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 695,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 695,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 697,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 697,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 698,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 698,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 699,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 700,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 701,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 701,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 702,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 703,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 703,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 704,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 705,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 706,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 706,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 707,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 707,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 709,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 709,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 710,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 710,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 711,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 712,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 713,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 713,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 714,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 715,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 715,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 716,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 717,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 718,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 718,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 719,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 719,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 721,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 721,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 722,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 722,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 723,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 724,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 725,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 725,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 726,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 727,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 727,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 728,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 729,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 730,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 730,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 731,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 731,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 733,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 733,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 734,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 734,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 735,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 736,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 737,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 737,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 738,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 739,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 739,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 740,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 741,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 742,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 742,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 743,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 743,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 745,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 745,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 746,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 746,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 747,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 748,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 749,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 749,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 750,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 751,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 751,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 752,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 753,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 754,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 754,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 755,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 755,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 757,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 757,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 758,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 758,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 759,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 760,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 761,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 761,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 762,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 763,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 763,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 764,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 765,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 766,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 766,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 767,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 767,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 769,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 769,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 770,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 770,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 771,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 772,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 773,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 773,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 774,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 775,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 775,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 776,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 777,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 778,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 778,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 779,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 779,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 781,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 781,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 782,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 782,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 783,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 784,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 785,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 785,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 786,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 787,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 787,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 788,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 789,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 790,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 790,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 791,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 791,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 793,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 793,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 794,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 794,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 795,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 796,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 797,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 797,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 798,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 799,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 799,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 800,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 801,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 802,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 802,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 803,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 803,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 805,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 805,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 806,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 806,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 807,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 808,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 809,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 809,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 810,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 811,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 811,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 812,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 813,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    },
+    {
+      "row": 814,
+      "issue": "Peso display format",
+      "action": "Remove currency symbol and grouping separators"
+    },
+    {
+      "row": 814,
+      "issue": "Percentage suffix",
+      "action": "Convert percentage points to fraction"
+    }
+  ],
+  "interpretation": "Settle PHP 6,140,680 after PHP 662,620 net rebates. The 75 credits reverse PHP 95,420 of rebates. Reconcile Palawan’s PHP 1,951,605 batch to supplier documents before releasing cash.",
+  "challenge": "Estimate the peso error from losing every credit sign.",
+  "follow": "Standardizing Categorical Data",
+  "count": 815,
+  "preview": [
+    [
+      "N0000",
+      "Romblon",
+      "(16500)",
+      "0.20"
+    ],
+    [
+      "N0001",
+      "Romblon",
+      "₱8,100",
+      "0%"
+    ],
+    [
+      "N0002",
+      "Mindoro",
+      "₱11,500",
+      "0%"
+    ],
+    [
+      "N0003",
+      "Mindoro",
+      "11400",
+      "0%"
+    ],
+    [
+      "N0004",
+      "Mindoro",
+      "₱11,100",
+      "0.00"
+    ],
+    [
+      "N0005",
+      "Romblon",
+      "₱15,100",
+      "10%"
+    ]
+  ],
+  "after": [
+    [
+      "N0000",
+      "Romblon",
+      -16500,
+      20,
+      -3300,
+      -13200
+    ],
+    [
+      "N0001",
+      "Romblon",
+      8100,
+      0,
+      0,
+      8100
+    ],
+    [
+      "N0002",
+      "Mindoro",
+      11500,
+      0,
+      0,
+      11500
+    ],
+    [
+      "N0003",
+      "Mindoro",
+      11400,
+      0,
+      0,
+      11400
+    ],
+    [
+      "N0004",
+      "Mindoro",
+      11100,
+      0,
+      0,
+      11100
+    ],
+    [
+      "N0005",
+      "Romblon",
+      15100,
+      10,
+      1510,
+      13590
+    ]
+  ],
+  "difficulty": "Intermediate",
+  "version": "v1"
+}

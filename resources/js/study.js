@@ -37,6 +37,7 @@ function startStudy() {
 
     async function send(seconds) {
         const data = { seconds };
+        if (panel.dataset.practice) data.practice = Number(panel.dataset.practice);
         if (panel.dataset.lesson) {
             data.lesson = Number(panel.dataset.lesson);
             data.position = position;

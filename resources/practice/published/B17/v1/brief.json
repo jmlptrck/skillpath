@@ -1,0 +1,253 @@
+{
+  "id": "B17",
+  "title": "Handling Missing Values",
+  "topic": "Data cleaning",
+  "lesson": "py-group-fill",
+  "seed": 5117,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A courier dispatcher lost some City travel times during a device outage. Management approves the City median for a temporary staffing scenario only.",
+  "objective": "Estimate the workload missing from the schedule while preserving recorded durations and documenting the assumption.",
+  "description": "One trip per row. The known outage affects City devices. Hill trips normally take longer. Use the lower whole minute if the City median is fractional.",
+  "example": "A group median respects route differences. Try df.groupby('zone')['minutes'].median(). Keep estimates in another column so an audit can always recover the original.",
+  "dictionary": {
+    "trip": "Trip code",
+    "zone": "City or Hill",
+    "minutes": "Observed travel minutes, blank during outage"
+  },
+  "key": "trip",
+  "target": "plan_minutes",
+  "export": "staffing.csv",
+  "tasks": [
+    {
+      "question": "How many trip times are missing?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\", dtype={\"minutes\":\"Int64\"})\nprint(df.minutes.isna().sum())",
+      "why": "Determine the outage scope.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Use Pandas nullable Int64 for minutes so observed times retain integer formatting.",
+        "Count missing times."
+      ],
+      "pitfall": "Zero is an observed duration.",
+      "alternative": "Compare count and size."
+    },
+    {
+      "question": "How many Hill trips lack times?",
+      "code": "print(df.loc[df.zone==\"Hill\",\"minutes\"].isna().sum())",
+      "why": "Check whether the City assumption applies.",
+      "function": "loc",
+      "explanation": [
+        "Count missing values for Hill only."
+      ],
+      "pitfall": "A route label alone does not guarantee coverage.",
+      "alternative": "Check group counts versus sizes."
+    },
+    {
+      "question": "How many minutes were actually observed in total?",
+      "code": "print(int(df.minutes.sum()))",
+      "why": "Provide the measured baseline.",
+      "function": "sum",
+      "explanation": [
+        "Add known whole minutes. Missing values are skipped."
+      ],
+      "pitfall": "Do not label the partial sum as full workload.",
+      "alternative": "Filter to observed records first."
+    },
+    {
+      "question": "Report the approved whole-minute City estimate.",
+      "code": "print(int(df.loc[df.zone==\"City\",\"minutes\"].median()))",
+      "why": "Estimate from comparable trips.",
+      "function": "median",
+      "explanation": [
+        "Use the middle of observed City times and take the lower whole minute."
+      ],
+      "pitfall": "Using Hill timings would distort the estimate.",
+      "alternative": "Order City values and inspect the central positions."
+    },
+    {
+      "question": "Create plan_minutes using the approved estimate only for blanks. What is total planned workload?",
+      "code": "df[\"plan_minutes\"] = df.minutes.fillna(int(df.loc[df.zone==\"City\",\"minutes\"].median())).astype(int)\nprint(df.plan_minutes.sum())",
+      "why": "Build a separate planning scenario.",
+      "function": "fillna",
+      "explanation": [
+        "Fill the verified City gaps while retaining raw minutes.",
+        "Total the planning column."
+      ],
+      "pitfall": "Never overwrite observations with the median.",
+      "alternative": "Assign the replacement only where isna is true."
+    },
+    {
+      "question": "How many minutes of the plan are imputed?",
+      "code": "print(df.loc[df.minutes.isna(),\"plan_minutes\"].sum())",
+      "why": "Separate estimates from measurements.",
+      "function": "isna and loc",
+      "explanation": [
+        "Sum only values at the original gaps."
+      ],
+      "pitfall": "Find gaps in the source column.",
+      "alternative": "Subtract observed total from plan."
+    },
+    {
+      "question": "How many original blanks remain in minutes after planning?",
+      "code": "print(df.minutes.isna().sum())",
+      "why": "Preserve evidence for review.",
+      "function": "isna",
+      "explanation": [
+        "Recount original nulls after the new column is created."
+      ],
+      "pitfall": "A filled source loses the audit trail.",
+      "alternative": "Match missing row keys to the source."
+    },
+    {
+      "question": "Save all rows and the new column in staffing.csv. Reopen it. How many distinct trip values survived?",
+      "code": "df.to_csv(\"staffing.csv\", index=False)\nsaved = pd.read_csv(\"staffing.csv\", dtype={\"trip\":\"string\"})\nprint(saved[\"trip\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    10,
+    0,
+    2412,
+    25,
+    2662,
+    250,
+    10,
+    80
+  ],
+  "interpretation": "Budget 2662 minutes provisionally. Label 250 minutes as estimated and compare against device logs when restored.",
+  "challenge": "Estimate the sensitivity of the workload to a ten-minute traffic delay on each missing trip.",
+  "follow": "Identifying Duplicate Records",
+  "issues": [
+    {
+      "row": 0,
+      "field": "minutes",
+      "reason": "City device outage"
+    },
+    {
+      "row": 8,
+      "field": "minutes",
+      "reason": "City device outage"
+    },
+    {
+      "row": 16,
+      "field": "minutes",
+      "reason": "City device outage"
+    },
+    {
+      "row": 24,
+      "field": "minutes",
+      "reason": "City device outage"
+    },
+    {
+      "row": 32,
+      "field": "minutes",
+      "reason": "City device outage"
+    },
+    {
+      "row": 40,
+      "field": "minutes",
+      "reason": "City device outage"
+    },
+    {
+      "row": 48,
+      "field": "minutes",
+      "reason": "City device outage"
+    },
+    {
+      "row": 56,
+      "field": "minutes",
+      "reason": "City device outage"
+    },
+    {
+      "row": 64,
+      "field": "minutes",
+      "reason": "City device outage"
+    },
+    {
+      "row": 72,
+      "field": "minutes",
+      "reason": "City device outage"
+    }
+  ],
+  "count": 80,
+  "preview": [
+    [
+      "R000",
+      "City",
+      ""
+    ],
+    [
+      "R001",
+      "Hill",
+      "47"
+    ],
+    [
+      "R002",
+      "City",
+      "27"
+    ],
+    [
+      "R003",
+      "Hill",
+      "48"
+    ],
+    [
+      "R004",
+      "City",
+      "20"
+    ],
+    [
+      "R005",
+      "Hill",
+      "35"
+    ]
+  ],
+  "after": [
+    [
+      "R000",
+      "City",
+      "",
+      25
+    ],
+    [
+      "R001",
+      "Hill",
+      "47",
+      47
+    ],
+    [
+      "R002",
+      "City",
+      "27",
+      27
+    ],
+    [
+      "R003",
+      "Hill",
+      "48",
+      48
+    ],
+    [
+      "R004",
+      "City",
+      "20",
+      20
+    ],
+    [
+      "R005",
+      "Hill",
+      "35",
+      35
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

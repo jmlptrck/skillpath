@@ -1,0 +1,241 @@
+{
+  "id": "B01",
+  "title": "Importing CSV Files",
+  "topic": "Data preparation",
+  "seed": 5101,
+  "minutes": 35,
+  "lesson": "py-raw-copy",
+  "prerequisite": "Open Jupyter and run a code cell. No Pandas experience is needed.",
+  "scenario": "A Davao delivery cooperative closes its June dispatch ledger. A spreadsheet has stripped zeros from receipt codes. Finance needs a replacement settlement file before paying the three desks.",
+  "objective": "Import a comma-separated file without losing receipt identity. Determine whether posted receipts clear the ₱15,000 payout threshold.",
+  "description": "One row is a ledger event, not a customer. A refund is already signed. Pending collections remain in the source but contribute zero to posted receipts.",
+  "dictionary": {
+    "receipt": "Text · five digits including leading zeros. Unique event key.",
+    "day": "Date · local ledger day in YYYY-MM-DD format.",
+    "desk": "Text · dispatch desk in Davao City.",
+    "status": "Text · Paid and Refund are posted. Pending awaits confirmation.",
+    "amount_php": "Whole pesos · signed event value including pending collections.",
+    "vehicle": "Text · Bike or Van used for the delivery."
+  },
+  "example": "Think of a CSV as a paper register. Commas separate the fields and the first line supplies the column names. Try pd.read_csv('raw_dataset.csv', nrows=2) to inspect two rows. Compare the first code against a text editor. A number loses its leading zeros. In dtype, pair the column name with 'string' to preserve the printed code.",
+  "tasks": [
+    {
+      "question": "Read raw_dataset.csv with receipt stored as text. What is the first receipt code, including zeros?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\", dtype={\"receipt\": \"string\"})\nprint(df.iloc[0][\"receipt\"])",
+      "why": "A receipt is a lookup key. Treating it as a quantity breaks matching to the bank file.",
+      "function": "pd.read_csv with dtype, then iloc",
+      "explanation": [
+        "Load the file beside the notebook. The dtype dictionary assigns the string type to receipt. Other types are inferred.",
+        "Select row position zero, then its receipt. print displays the literal code."
+      ],
+      "pitfall": "Converting an inferred integer to text later does not restore its original width.",
+      "alternative": "Read all columns as strings and convert the money field separately."
+    },
+    {
+      "question": "Check the dimensions. How many events arrived, excluding the header?",
+      "code": "print(df.shape[0])",
+      "why": "Compare record count to the dispatch handover before trusting totals.",
+      "function": "DataFrame.shape",
+      "explanation": [
+        "shape is the pair (rows, columns). Position zero reports the row count."
+      ],
+      "pitfall": "Position one counts fields.",
+      "alternative": "len(df) also counts records."
+    },
+    {
+      "question": "How many distinct receipts are present?",
+      "code": "print(df[\"receipt\"].nunique())",
+      "why": "A repeated identifier warrants investigation before payment.",
+      "function": "Series.nunique",
+      "explanation": [
+        "Select receipt and count distinct nonmissing codes. Compare this with the event count."
+      ],
+      "pitfall": "count() includes repeated codes.",
+      "alternative": "Check is_unique and inspect duplicated(keep=False)."
+    },
+    {
+      "question": "How many collections are still Pending?",
+      "code": "print((df[\"status\"] == \"Pending\").sum())",
+      "why": "Open collections must be tracked separately.",
+      "function": "Series.eq and sum",
+      "explanation": [
+        "The comparison creates a True or False for each event. Summing counts True as one."
+      ],
+      "pitfall": "Status comparisons are case sensitive.",
+      "alternative": "Use value_counts and read the Pending row."
+    },
+    {
+      "question": "What is the signed total of refunds in pesos?",
+      "code": "print(df.loc[df[\"status\"] == \"Refund\", \"amount_php\"].sum())",
+      "why": "Refunds lower the settlement even when many deliveries were paid.",
+      "function": "DataFrame.loc",
+      "explanation": [
+        "The condition before the comma selects refund rows. The column after it provides signed amounts to sum."
+      ],
+      "pitfall": "Taking absolute values would reverse their effect.",
+      "alternative": "Sum by status and read the Refund group."
+    },
+    {
+      "question": "Create posted_php. Count Pending as zero and keep all other signs. What is the posted total in pesos?",
+      "code": "df[\"posted_php\"] = df[\"amount_php\"].where(df[\"status\"] != \"Pending\", 0)\nprint(df[\"posted_php\"].sum())",
+      "why": "Keep the raw amount visible for later settlement review.",
+      "function": "Series.where",
+      "explanation": [
+        "where keeps the amount when the condition is true and substitutes zero otherwise. Assign the result to a new column.",
+        "Add the posted amounts once across all desks."
+      ],
+      "pitfall": "Excluding all negative values would overstate the payout.",
+      "alternative": "Multiply amount_php by a Boolean eligibility mask."
+    },
+    {
+      "question": "How many posted pesos belong to Toril?",
+      "code": "print(df.loc[df[\"desk\"] == \"Toril\", \"posted_php\"].sum())",
+      "why": "The desk needs its own payout subtotal.",
+      "function": "DataFrame.loc with a column label",
+      "explanation": [
+        "Match the desk exactly and sum the new eligibility-adjusted column."
+      ],
+      "pitfall": "Summing amount_php may count pending cash.",
+      "alternative": "Group posted_php by desk."
+    },
+    {
+      "question": "Export all original columns plus posted_php to settlement.csv. Reopen it preserving codes. How many columns did you deliver?",
+      "code": "df.to_csv(\"settlement.csv\", index=False)\ncheck = pd.read_csv(\"settlement.csv\", dtype={\"receipt\":\"string\"})\nprint(check.shape[1])",
+      "why": "A round trip verifies the file Finance will receive.",
+      "function": "DataFrame.to_csv and pd.read_csv",
+      "explanation": [
+        "Use a new filename and omit the Pandas row index.",
+        "Read the delivered file using the same receipt rule.",
+        "Position one of shape counts the delivered fields."
+      ],
+      "pitfall": "index=True adds a field outside the contract.",
+      "alternative": "Inspect list(check.columns) and compare the names with the agreed schema."
+    }
+  ],
+  "key": "receipt",
+  "target": "posted_php",
+  "export": "settlement.csv",
+  "answers": [
+    "00001",
+    84,
+    84,
+    7,
+    -2350,
+    15725,
+    4800,
+    7
+  ],
+  "challenge": "If every pending collection clears, how much headroom would there be above or below ₱15,000? Explain why this is a scenario.",
+  "interpretation": "Posted receipts are ₱15,725 after ₱-2,350 of signed refunds. Compare this to ₱15,000. Keep the 7 pending entries in a separate collection queue. Release the payout with ₱725 to spare.",
+  "follow": "Importing Excel Files",
+  "follow_lesson": "py-raw-copy",
+  "count": 84,
+  "preview": [
+    [
+      "00001",
+      "2026-06-01",
+      "Buhangin",
+      "Paid",
+      325,
+      "Van"
+    ],
+    [
+      "00002",
+      "2026-06-01",
+      "Matina",
+      "Paid",
+      425,
+      "Van"
+    ],
+    [
+      "00003",
+      "2026-06-01",
+      "Toril",
+      "Paid",
+      150,
+      "Van"
+    ],
+    [
+      "00004",
+      "2026-06-02",
+      "Matina",
+      "Paid",
+      425,
+      "Van"
+    ],
+    [
+      "00005",
+      "2026-06-02",
+      "Matina",
+      "Paid",
+      225,
+      "Van"
+    ],
+    [
+      "00006",
+      "2026-06-02",
+      "Toril",
+      "Paid",
+      400,
+      "Van"
+    ]
+  ],
+  "after": [
+    [
+      "00001",
+      "2026-06-01",
+      "Buhangin",
+      "Paid",
+      325,
+      "Van",
+      325
+    ],
+    [
+      "00002",
+      "2026-06-01",
+      "Matina",
+      "Paid",
+      425,
+      "Van",
+      425
+    ],
+    [
+      "00003",
+      "2026-06-01",
+      "Toril",
+      "Paid",
+      150,
+      "Van",
+      150
+    ],
+    [
+      "00004",
+      "2026-06-02",
+      "Matina",
+      "Paid",
+      425,
+      "Van",
+      425
+    ],
+    [
+      "00005",
+      "2026-06-02",
+      "Matina",
+      "Paid",
+      225,
+      "Van",
+      225
+    ],
+    [
+      "00006",
+      "2026-06-02",
+      "Toril",
+      "Paid",
+      400,
+      "Van",
+      400
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

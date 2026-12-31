@@ -51,6 +51,18 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasMany(LessonProgress::class);
     }
 
+    /** @return HasMany<CodingWorkspace, $this> */
+    public function codingWorkspaces(): HasMany
+    {
+        return $this->hasMany(CodingWorkspace::class);
+    }
+
+    /** @return HasMany<PracticeRun, $this> */
+    public function practiceRuns(): HasMany
+    {
+        return $this->hasMany(PracticeRun::class);
+    }
+
     /** @return HasMany<ExerciseSubmission, $this> */
     public function submissions(): HasMany
     {

@@ -52,6 +52,36 @@ try {
             await page.waitForFunction(dark => document.documentElement.classList.contains('dark') === dark, width === 320);
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth-innerWidth), 0, page.url());
         };
+        await visit('practice');
+        await layout();
+        await page.locator('nav[aria-label="Practice Lab"] a[href$="/practice/browse"]').first().click();
+        await page.getByRole('heading',{name:'Importing CSV Files'}).waitFor();
+        await layout();
+        await page.locator('form[action$="/practice/start/B01"] button').first().click();
+        await page.getByLabel('Answer 1',{exact:true}).fill('00001');
+        await page.locator('button[formaction$="/hint/0"]').click();
+        await page.getByText('Reveal hint 2',{exact:true}).first().waitFor();
+        assert.equal(await page.getByLabel('Answer 1',{exact:true}).inputValue(),'00001');
+        await layout();
+        for (let answer=2; answer<=8; answer++) {
+            await page.getByLabel('Answer '+answer,{exact:true}).fill('0');
+        }
+        await page.locator('input[name=table]').setInputFiles({
+            name:'incomplete.csv',mimeType:'text/csv',buffer:Buffer.from('receipt,day\n00001,unknown\n')
+        });
+        await page.getByRole('button',{name:'Submit for grading'}).click();
+        await page.getByText('First mismatched values',{exact:true}).waitFor();
+        await page.locator('#task-0 summary').click();
+        await page.getByRole('region',{name:/DataFrame after step 1/}).first().waitFor();
+        await layout();
+        await visit('practice/generator');
+        await page.getByLabel('Customize issue percentages').check();
+        await layout();
+        await page.getByLabel('Missing values (%)',{exact:true}).fill('5');
+        await page.getByRole('button',{name:'Generate dataset',exact:true}).click();
+        await page.getByText('Your investigation',{exact:true}).waitFor();
+        await layout();
+        console.log(width,'Practice dashboard, navigation, answers, hints and generator passed');
         await visit('paths/python');
         await layout();
         await page.locator('summary').filter({hasText:'Data Cleaning'}).first().click();

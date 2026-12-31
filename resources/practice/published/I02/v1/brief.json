@@ -1,0 +1,1249 @@
+{
+  "id": "I02",
+  "title": "Cleaning Supermarket Transactions",
+  "topic": "Data cleaning",
+  "seed": 5202,
+  "minutes": 75,
+  "lesson": "py-negative-values",
+  "prerequisite": "Complete beginner CSV import, filtering, cleaning and export. Use a fresh working directory.",
+  "scenario": "A General Santos supermarket's daily close is high. A replacement till mixed formatted prices with plain numbers and sometimes added ₱25 to the printed extension. Both returns and voids appear as positive print values.",
+  "objective": "Reconstruct posted sales from scanner facts. Explain the gap between printed extensions and the final signed ledger.",
+  "description": "One row is a till event. The scanner quantity, verified unit price and event flag take precedence over the unsigned printed amount. Keep the printed amount unchanged for reconciliation. Voids have no sales effect and returns reverse value.",
+  "dictionary": {
+    "event_id": "Till key",
+    "lane": "Checkout lane",
+    "product": "Scanned product",
+    "units": "Positive unit count",
+    "price": "Verified price in PHP, sometimes prefixed with ₱",
+    "kind": "Sale, Return or Void",
+    "printed": "Untrusted line extension before sign in whole pesos"
+  },
+  "key": "event_id",
+  "target": "posted_php",
+  "export": "review-02.csv",
+  "output_columns": [
+    "event_id",
+    "lane",
+    "product",
+    "units",
+    "price",
+    "kind",
+    "printed",
+    "posted_php"
+  ],
+  "strict": true,
+  "tasks": [
+    {
+      "question": "What is the total unsigned printed amount?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.printed.sum())",
+      "why": "Rebuild the amount that triggered the investigation.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Sum each ticket line once."
+      ],
+      "pitfall": "Keep non-sale events in the baseline.",
+      "alternative": "Sum the lane reports."
+    },
+    {
+      "question": "How many different event codes appear?",
+      "code": "print(df.kind.nunique())",
+      "why": "Check the expected event vocabulary.",
+      "function": "nunique",
+      "explanation": [
+        "Count different event labels."
+      ],
+      "pitfall": "A distinct count cannot confirm the labels themselves.",
+      "alternative": "Review value_counts."
+    },
+    {
+      "question": "How many events are returns?",
+      "code": "print(df.kind.eq(\"Return\").sum())",
+      "why": "Assess the number of reversals.",
+      "function": "eq",
+      "explanation": [
+        "Count Return flags."
+      ],
+      "pitfall": "A positive printed number can be a return.",
+      "alternative": "Group by kind."
+    },
+    {
+      "question": "How many zero-impact events should remain in the audit?",
+      "code": "print(df.kind.eq(\"Void\").sum())",
+      "why": "Retain void documentation.",
+      "function": "Boolean mask",
+      "explanation": [
+        "Count Void classifications."
+      ],
+      "pitfall": "Zero impact does not mean a missing record.",
+      "alternative": "Select the void subset and count keys."
+    },
+    {
+      "question": "How many verified prices have a peso prefix?",
+      "code": "print(df.price.str.startswith(\"₱\").sum())",
+      "why": "Locate mixed representations.",
+      "function": "str.startswith",
+      "explanation": [
+        "Count values starting with the approved currency sign."
+      ],
+      "pitfall": "Coercing these prices directly could introduce missing values.",
+      "alternative": "Use a literal prefix test on a sample first."
+    },
+    {
+      "question": "Convert price into whole pesos. What is the highest price?",
+      "code": "df[\"price\"] = pd.to_numeric(df.price.str.removeprefix(\"₱\"),errors=\"raise\")\nprint(df.price.max())",
+      "why": "Use one measurement type before arithmetic.",
+      "function": "to_numeric",
+      "explanation": [
+        "Remove only the known prefix and require valid digits.",
+        "Read the largest parsed value."
+      ],
+      "pitfall": "Do not replace failed conversions with zero.",
+      "alternative": "Use a strictly validated integer parser."
+    },
+    {
+      "question": "Count mismatches between printed extensions and quantity times verified price.",
+      "code": "base = df.units * df.price\nmismatch = base.ne(df.printed)\nprint(mismatch.sum())",
+      "why": "Separate the arithmetic error from sign rules.",
+      "function": "ne",
+      "explanation": [
+        "Calculate unsigned extensions.",
+        "Compare each to its printed counterpart.",
+        "Count discrepancies."
+      ],
+      "pitfall": "Signing returns before this comparison creates false mismatches.",
+      "alternative": "Compare the absolute difference to a tolerance."
+    },
+    {
+      "question": "What is the summed printed excess before accounting for event types?",
+      "code": "print((df.printed-base).sum())",
+      "why": "Explain the first correction.",
+      "function": "Series subtraction",
+      "explanation": [
+        "Subtract corrected extensions from the printed values and sum."
+      ],
+      "pitfall": "This is not yet the settlement difference.",
+      "alternative": "Sum the differences by lane."
+    },
+    {
+      "question": "What unsigned value is tied to voids?",
+      "code": "print(base[df.kind==\"Void\"].sum())",
+      "why": "Remove voids from the financial total only.",
+      "function": "Boolean selection",
+      "explanation": [
+        "Sum recomputed charges on void rows."
+      ],
+      "pitfall": "The printed value may have a fee error.",
+      "alternative": "Group the recomputed base by kind."
+    },
+    {
+      "question": "What unsigned amount is due back to customers?",
+      "code": "print(base[df.kind==\"Return\"].sum())",
+      "why": "Size the refund pool.",
+      "function": "Boolean selection",
+      "explanation": [
+        "Sum recomputed return magnitudes."
+      ],
+      "pitfall": "Refunds are still unsigned here.",
+      "alternative": "Use base.where with the return condition."
+    },
+    {
+      "question": "Add posted_php using the event rules. What is the net total?",
+      "code": "df[\"posted_php\"] = base * df.kind.map({\"Sale\":1,\"Return\":-1,\"Void\":0})\nprint(df.posted_php.sum())",
+      "why": "Apply the direction exactly once.",
+      "function": "Series.map",
+      "explanation": [
+        "Map event types to signed multipliers and apply to the verified extensions.",
+        "Sum all signed events."
+      ],
+      "pitfall": "Changing a positive return to a negative has twice its magnitude as an effect.",
+      "alternative": "Apply separate masks and verify no unknown events remain."
+    },
+    {
+      "question": "What is Lane B's posted value?",
+      "code": "print(df.loc[df.lane==\"Lane B\",\"posted_php\"].sum())",
+      "why": "Give the supervisor a lane-level control.",
+      "function": "loc",
+      "explanation": [
+        "Use the signed ledger for Lane B."
+      ],
+      "pitfall": "Do not group the printed values.",
+      "alternative": "Read the group subtotal."
+    },
+    {
+      "question": "How many negative posted lines are valid?",
+      "code": "print(df.posted_php.lt(0).sum())",
+      "why": "Check that legitimate credits survived.",
+      "function": "lt",
+      "explanation": [
+        "Count signed negatives after applying the rules."
+      ],
+      "pitfall": "Do not remove negatives as errors.",
+      "alternative": "Compare the negative count with the Return count."
+    },
+    {
+      "question": "Report printed total minus posted total.",
+      "code": "print(df.printed.sum()-df.posted_php.sum())",
+      "why": "Close the full reconciliation.",
+      "function": "sum",
+      "explanation": [
+        "Subtract the signed total from printed extensions."
+      ],
+      "pitfall": "Only subtracting the arithmetic mismatch omits voids and reversals.",
+      "alternative": "Add extension excess, voids and twice the refund magnitude."
+    },
+    {
+      "question": "Save all rows and the new column in review-02.csv. Reopen it. How many distinct event_id values survived?",
+      "code": "df.to_csv(\"review-02.csv\", index=False)\nsaved = pd.read_csv(\"review-02.csv\", dtype={\"event_id\":\"string\"})\nprint(saved[\"event_id\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    215725,
+    3,
+    45,
+    65,
+    152,
+    120,
+    27,
+    675,
+    17305,
+    13835,
+    170075,
+    50660,
+    45,
+    45650,
+    760
+  ],
+  "example": "Keep the source intact. Reconcile every excluded row to an approved rule and report any unresolved values. Export exactly these fields: event_id, lane, product, units, price, kind, printed, posted_php.",
+  "decision_prompt": "Explain why the difference is larger than the extension errors alone. Recommend one daily till control. Export review-02.csv with only event_id, lane, product, units, price, kind, printed, posted_php.",
+  "issues": [
+    {
+      "row": 0,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 0,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 5,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 10,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 15,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 20,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 25,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 29,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 30,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 35,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 40,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 45,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 50,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 55,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 58,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 60,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 65,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 70,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 75,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 80,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 85,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 87,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 90,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 95,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 100,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 105,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 110,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 115,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 116,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 120,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 125,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 130,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 135,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 140,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 145,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 145,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 150,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 155,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 160,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 165,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 170,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 174,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 175,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 180,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 185,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 190,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 195,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 200,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 203,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 205,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 210,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 215,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 220,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 225,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 230,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 232,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 235,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 240,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 245,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 250,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 255,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 260,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 261,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 265,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 270,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 275,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 280,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 285,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 290,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 290,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 295,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 300,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 305,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 310,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 315,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 319,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 320,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 325,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 330,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 335,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 340,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 345,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 348,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 350,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 355,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 360,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 365,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 370,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 375,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 377,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 380,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 385,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 390,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 395,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 400,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 405,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 406,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 410,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 415,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 420,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 425,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 430,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 435,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 435,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 440,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 445,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 450,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 455,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 460,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 464,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 465,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 470,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 475,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 480,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 485,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 490,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 493,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 495,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 500,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 505,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 510,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 515,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 520,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 522,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 525,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 530,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 535,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 540,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 545,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 550,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 551,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 555,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 560,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 565,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 570,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 575,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 580,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 580,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 585,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 590,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 595,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 600,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 605,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 609,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 610,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 615,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 620,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 625,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 630,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 635,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 638,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 640,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 645,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 650,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 655,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 660,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 665,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 667,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 670,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 675,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 680,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 685,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 690,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 695,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 696,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 700,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 705,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 710,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 715,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 720,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 725,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 725,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 730,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 735,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 740,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 745,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 750,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    },
+    {
+      "row": 754,
+      "issue": "Wrong extension",
+      "action": "Use scanned quantity times verified unit price"
+    },
+    {
+      "row": 755,
+      "issue": "Price as currency string",
+      "action": "Remove approved peso prefix"
+    }
+  ],
+  "interpretation": "Post ₱170,075 and preserve the 45 valid credits. The ₱45,650 printed excess includes ₱675 in arithmetic errors, ₱17,305 in voids and twice the ₱13,835 refund base. Ask the vendor to correct the print routine.",
+  "challenge": "Identify which product has the highest ratio of return value to gross sale value.",
+  "follow": "Cleaning Employee Attendance",
+  "count": 760,
+  "preview": [
+    [
+      "S0000",
+      "Lane C",
+      "Milk",
+      3,
+      "₱95",
+      "Return",
+      310
+    ],
+    [
+      "S0001",
+      "Lane A",
+      "Soap",
+      6,
+      "40",
+      "Sale",
+      240
+    ],
+    [
+      "S0002",
+      "Lane C",
+      "Rice",
+      4,
+      "65",
+      "Sale",
+      260
+    ],
+    [
+      "S0003",
+      "Lane A",
+      "Rice",
+      3,
+      "65",
+      "Sale",
+      195
+    ],
+    [
+      "S0004",
+      "Lane C",
+      "Rice",
+      5,
+      "65",
+      "Sale",
+      325
+    ],
+    [
+      "S0005",
+      "Lane C",
+      "Milk",
+      4,
+      "₱95",
+      "Sale",
+      380
+    ]
+  ],
+  "after": [
+    [
+      "S0000",
+      "Lane C",
+      "Milk",
+      3,
+      95,
+      "Return",
+      310,
+      -285
+    ],
+    [
+      "S0001",
+      "Lane A",
+      "Soap",
+      6,
+      40,
+      "Sale",
+      240,
+      240
+    ],
+    [
+      "S0002",
+      "Lane C",
+      "Rice",
+      4,
+      65,
+      "Sale",
+      260,
+      260
+    ],
+    [
+      "S0003",
+      "Lane A",
+      "Rice",
+      3,
+      65,
+      "Sale",
+      195,
+      195
+    ],
+    [
+      "S0004",
+      "Lane C",
+      "Rice",
+      5,
+      65,
+      "Sale",
+      325,
+      325
+    ],
+    [
+      "S0005",
+      "Lane C",
+      "Milk",
+      4,
+      95,
+      "Sale",
+      380,
+      380
+    ]
+  ],
+  "difficulty": "Intermediate",
+  "version": "v1"
+}

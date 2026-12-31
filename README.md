@@ -119,6 +119,12 @@ py -3.12 -m venv .venv
 
 After installation only the last command is needed. The notebooks work with local files. Use **Restart Kernel and Run All Cells** before trusting results. For Colab, open the **Portable notebook with inputs** download by itself in a fresh runtime. Its setup cell restores the synthetic CSVs and stops if an existing file differs. Regular ZIP notebooks require their adjacent CSVs. Only use fictional data online. Both formats were tested locally with Python 3.12. Colab remains unverified.
 
+For a single compatibility check, open the Python toolkit and expand **Check all 36 cases in Colab or Jupyter**. Download [SkillPath-Colab-check.ipynb](resources/courses/python/SkillPath-Colab-check.ipynb). This check contains reference calculations, so use the separate practice notebooks for independent work.
+
+1. In [Google Colab](https://colab.research.google.com/), choose **File → Upload notebook** and select this one file. Start with a fresh CPU runtime. No ZIP, Drive mount or private dataset is needed.
+2. Choose **Runtime → Run all**. Each case uses its own temporary folder in the same kernel. The check compares printed results, raw inputs and prepared rows. It also checks chart rendering and report exports where applicable.
+3. Look for **36/36 passed**. If a case fails, expand its cell for details. Download the new `skillpath-results-…json` from the Files panel before disconnecting. Share only that file for review. It records software versions, the kernel module, case names and outcomes. A local run does not verify a hosted runtime.
+
 The toolkit on the path page includes method selection and a searchable reference with links to debugging tasks. Compare your written reasoning with the feedback. The method check is ungraded. Complete each lesson check at 80% or higher before marking that lesson complete. The Cebu ferry exam opens after Module 3 in guided study. It scores ten submitted answers including three exact expressions. It never runs your code. Review the reference program after submitting.
 
 To verify the repository materials, use a dedicated environment from the project root. Review the course files before running them locally. The build command regenerates the teaching cases from their definitions. The verifier runs trusted course examples in isolated folders, checks DataFrame snapshots and runs notebooks extracted from their ZIPs. Use the optional frames.py command only when deliberately refreshing lesson inputs and previews. Review those changes before publishing.
@@ -134,13 +140,14 @@ $python = Join-Path $envPath 'Scripts\python.exe'
 # & $python -B -X utf8 "$course\figures.py" --write
 & $python -B -X utf8 "$course\verify.py"
 & $python -B -X utf8 "$course\verify.py" --notebooks --portable
+& $python -B -X utf8 "$course\verify.py" --runtime-check
 & $python -B -X utf8 "$course\audit.py"
 php artisan course:check
 npm.cmd run build
 node tests/Browser/python.mjs
 ```
 
-Use `verify.py --notebooks` for a focused ZIP, notebook and laboratory run. The full verifier also runs trusted lesson programs in separate processes. The audit checks published coverage, mathematical controls, examples, exercise solutions, debugging cases, executable questions and figures.
+Use `verify.py --notebooks` for the ZIP notebooks, `--labs` for the six laboratory solutions and `--runtime-check` for the combined notebook in a fresh local kernel. Rebuild just the combined notebook with `runtime_check.py` after changing portable materials. The full verifier also runs trusted lesson programs in separate processes. The audit checks question IDs, prompt uniqueness, assessment sizes, mathematical controls, examples, exercise solutions, debugging cases, executable questions and figures.
 
 The browser check uses local Chrome, PHP on 127.0.0.1 port 8947 and a temporary SQLite file with a test account. It checks the configured test database before migrations. Use `frames.py --write --drafts` and `verify.py --lessons --drafts` for reviewed lessons outside the published manifest.
 
@@ -182,3 +189,134 @@ npm.cmd audit
 ```
 
 Tests use SQLite in memory. See `PROGRESS.md` for the checklist and `AGENTS.md` for conventions.
+
+## Business Analytics Practice Lab
+
+The new Practice Lab menu opens the practice dashboard, browse view, dataset generator and personal history. Store sales practice still opens the original exercise. On a restored checkout, keep the existing .env, APP_KEY, SQLite database and private files. Do not run a fresh migration or regenerate the key.
+
+Run these commands in PowerShell at the repository root. PHP needs SQLite and the zip extension. The small local worker environment needs Python 3.12. To reuse an installed Python environment with the packages in resources/practice/requirements.txt, set PRACTICE_PYTHON in .env to its absolute python.exe path using forward slashes.
+
+```powershell
+py -3.12 -m venv storage/app/practice-venv
+& .\storage\app\practice-venv\Scripts\python.exe -m pip install -r resources/practice/requirements.txt
+php artisan migrate
+npm.cmd run build
+php artisan serve
+```
+
+Once installed, start the local server with php artisan serve. Browse a topic or search for B01. In guided mode use hints as needed. In independent mode work from the brief. Extract the learner ZIP into a new folder. Use your existing Jupyter environment with the ZIP's requirements installed. Run starter_notebook.ipynb beside the raw files. Keep your working copy separate. Use synthetic data only.
+
+There are 25 beginner and 10 intermediate investigations. Start with B01 for CSV import or search for I01 to practice cleaning customer records. Intermediate tasks require a written decision supported by evidence.
+
+Submit the objective answers and a UTF-8 CSV or single-sheet, value-only XLSX file up to 2 MB. Beginner code attachments are optional. Intermediate submissions require an interpretation, recommendation and a .py or .ipynb file up to 1 MB. SkillPath checks source format and the presence of code. Your written analysis and code quality remain for self-review. Attachments stay private. The application does not run them. Check all required values before submitting. A failed table check caps the verified score at 79. Open each solution step to inspect the DataFrame, including its index and types. Read the feedback after submitting, then extract the reference ZIP into a separate folder with a copy of the learner inputs. Practice history keeps attempts separate. For a new attempt use Retry activity. A first pass awards 50 XP once per activity across modes.
+
+The generator saves the configuration, seed, version and preview. It rebuilds files on demand. The ZIP includes the ledger, account table, starter notebook, dictionary and instructions. Excel is a separate download. Rates are whole percentages rounded to rows with half rounded up. Each problem uses separate rows and two verified examples are reserved. Review the confirmed credit and exceptional bulk entry before deciding what to exclude. Submit findings to unlock the clean ledger, issue log and control totals. Generated cases are self-reviewed and excluded from catalog scores.
+
+Practice runs, notes on generated cases and bookmarks live in SQLite. Submitted files stay on the private local disk under practice. Back up the database and private files together. Generated downloads use temporary files and are removed after transfer. Keep PHP upload and post limits at least 2 MB and 4 MB respectively. Allow time for the largest Excel exports. Everything runs locally after dependencies are installed.
+
+### Practice authoring checks
+
+Use the separate Python authoring environment described under Python for Business Analytics above. It includes Jupyter, Pandas and the plotting packages. Run the checks from the project root. Only run reviewed repository code with these utilities.
+
+```powershell
+$python = Join-Path $env:LOCALAPPDATA 'SkillPath\course-check\Scripts\python.exe'
+& $python -B -X utf8 resources/practice/preflight.py
+& $python -B -X utf8 resources/practice/build.py --check
+& $python -B -X utf8 resources/practice/check_generator.py
+& .\storage\app\practice-venv\Scripts\python.exe -B -X utf8 resources/practice/check_workbook.py
+npm.cmd run build
+php artisan test --filter=PracticeLearning
+node tests/Browser/python.mjs
+```
+
+The authoring build validates each learner and reference notebook in separate kernels, compares exported rows to independently calculated answers and checks archived files and DataFrame previews. The workbook check runs on the smaller runtime environment. It sends each solution through the XLSX reader and exercises rejected inputs. Use build.py --new to publish newly authored activities after review. Keep existing version directories for old attempts. Use a new version for any revised teaching material.
+
+## Phase 6 · Coding Playground on Windows
+
+Keep the existing checkout, .env, APP_KEY, SQLite database and private storage. Back up the database and private storage together before an upgrade. Use PHP 8.5 with SQLite and ZIP, Composer, Node 22 or newer, npm, and Python 3.12. Allow several GB for the local Python environment, package caches and generated files. No container or second web application is needed for the notebook workflow.
+
+### Setup and start
+
+Use PowerShell in the SkillPath root. Install the Phase 5 worker as described above if needed. These commands install the locked dependencies and apply outstanding additive migrations. Review migration status first. Keep the existing key and accounts.
+
+```powershell
+composer install
+npm.cmd install --ignore-scripts
+npm.cmd run build
+php artisan migrate:status
+php artisan migrate
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+In a second PowerShell window at the repository root, reuse the course-check environment or create it once. The packages include Pandas 2.3.3, NumPy 2.3.5, Matplotlib 3.10.8 and scikit-learn 1.7.2.
+
+```powershell
+$envPath = Join-Path $env:LOCALAPPDATA 'SkillPath\course-check'
+$python = Join-Path $envPath 'Scripts\python.exe'
+if (!(Test-Path $python)) { py -3.12 -m venv $envPath }
+& $python -m pip install -r resources/courses/python/requirements.txt
+$work = Join-Path $env:USERPROFILE 'SkillPath exercises'
+New-Item -ItemType Directory -Path $work -Force
+Set-Location -LiteralPath $work
+& $python -m jupyter lab --ip=127.0.0.1
+```
+
+Open [local SkillPath](http://127.0.0.1:8000), sign in and select **Coding playground**. Jupyter prints its own loopback address, usually on port 8888. Keep its sign-in token private. After installation start just the Laravel server and Jupyter from their respective folders. Stop each with Ctrl+C and confirm Jupyter shutdown. No isolated runner is configured. Run, Stop and Restart in SkillPath remain unavailable. Jupyter and local PHP have access to your Windows account. Only execute code you trust. Keep downloaded work outside the app and use synthetic data.
+
+### Five-minute Digos walkthrough
+
+1. Open Digos branch sales in guided mode. Read the raw rows and column definitions. On a phone switch between Brief, Editor and Results.
+2. Edit the analysis in the playground. The exported notebook supplies the input as raw and includes a final export cell. Resolve duplicate events, set aside unpriced rows, keep signed returns and group by branch. Use the hints if needed. Explain one decision in the scratch area. Wait for Draft saved, then refresh to resume.
+3. Download Notebook .ipynb to a new exercise folder under the Jupyter working directory. Open it in Jupyter and choose Restart Kernel and Run All Cells. Keep clean.csv and review.csv. The .py download also includes setup and export code. Use a fresh folder for each attempt because export writes fixed filenames.
+4. Save the executed notebook with outputs to preview console text, diagnostics and PNG charts in Results. Upload result.json separately and select Check Results. Correct discrepancies in the editor and export a new notebook. If you edit in Jupyter, copy that analysis back to the playground before loading its results.
+5. Submit for review when ready. Compare the saved source with the reference and start a fresh retry. History preserves earlier checks. No playground XP or final score is assigned for unverified work. For Phase 5 activities use Return to linked activity to submit your exported file and answers for existing official grading.
+
+### Practice and assessment
+
+Choose another exercise to work on joins, monthly performance, segmentation, churn or transaction review. Guided hints are progressive. Independent hints are tracked separately. Starting a 30-minute Python exam starts a server deadline. Switching modes is locked for that investigation until submission or expiry. Refreshing does not restart the clock. The last saved draft is read only after timeout. Previously downloaded work cannot be recalled. This is a practice assessment on a known fixture, not a proctored examination. In the Laravel project and quiz scratchpads use their linked local checks or original assessments instead.
+
+Table checks use the specified output columns, stable keys and a numeric difference below 0.005. For the six investigations the automatic portion is 60 points. Code and interpretation each need 20 points of manual review. No automated final grade is assigned. **Study next** separates paths and explains limited evidence, missed questions, due dates and the latest five comparable results. The local options are in config/adaptive.php. The weekly practice check gives immediate feedback without changing the original grades.
+
+### Optional review of Python investigations
+
+Open **Coding playground → History** after submitting an investigation. Choose **Self-assess or request review** to compare your work with four criteria. The checklist stays on the page. You can keep learning alone with the 60 automatic points and reference solution. Unreviewed work stays out of grade averages.
+
+To enable human review on this installation, the operator can designate one existing verified account. Both people must belong to the same team. Use a separate account for the reviewer. Confirm the account with its owner first. From PowerShell, run `php artisan tinker`, look up the account with `App\Models\User::where('email', 'replace-with-verified-address')->value('id')` and exit with `exit`. In the existing local `.env` set `CODING_REVIEWER_ID` to that numeric ID. Run `php artisan config:clear` and restart the local server. Leave the setting absent or set it to 0 to disable reviewer access. Keep the server bound to loopback.
+
+1. **Learner** — Select the shared team, open one submission and confirm the displayed name before sharing. The request covers that snapshot only. The consent form expires after 30 minutes. Refresh the page to renew the form. Withdraw a pending request here if necessary. If the configured reviewer changes, withdraw and request again.
+2. **Reviewer** — Sign in separately and open **Coding playground → History → Review requests** in that team. Inspect the source as text. Never run a submission. For each criterion choose demonstrated (10), partial (5) or missing (0). Explain the evidence and suggest a next step. Finalizing locks the grade and closes access. Active exams hide the matching topic from the reviewer.
+3. **Learner** — Reopen History for the score and feedback. The first reviewed pass at 80% or above in independent or exam mode without hints earns 20 XP per investigation. Retries retain earlier reviews. Study next groups finalized results by investigation version. Course quizzes and Practice Lab grades stay separate.
+
+### Laravel file practice
+
+Choose Laravel · Student directory, edit a file in the tree and download Project ZIP. Starter ZIP always contains the original exercise. In PowerShell at the SkillPath root set the bootstrap path and extract to a new folder, adjusting the ZIP path if needed.
+
+```powershell
+$env:SKILLPATH_PRACTICE = (Resolve-Path .\resources\courses\laravel\setups\practice.php).Path
+$env:SKILLPATH_FILAMENT_AUTOLOAD = $null
+$work = Join-Path $env:TEMP ("student-lab-" + [guid]::NewGuid())
+Expand-Archive -LiteralPath "$env:USERPROFILE\Downloads\students-edited.zip" -DestinationPath $work
+Set-Location -LiteralPath $work
+php -l StudentController.php
+php verify.php
+```
+
+The CLI simulates GET /students, checks both empty and populated Blade pages and uses a separate in-memory database. The starter intentionally fails until you complete it. Fix the first failing check and rerun. Paste the output in Results for self-review. Never copy the example routes into SkillPath.
+
+### Offline use and troubleshooting
+
+Installed assets, checks, recommendations and notebook exports work with the local services running and no external internet. If syntax colors or the editor fail to load, rebuild the frontend and reload. If a newer draft exists, download your local copy before reloading. Keep one tab for editing. Use Ctrl+Z for undo and Ctrl+Shift+Z for redo. Press Escape then Tab to leave the editor. If a Python import fails, check the kernel environment against the course requirements. Use the correct dataset version and a result.json of at most 64,000 bytes. Notebook previews are browser-only, up to 4 MB with bounded text and four PNG images. HTML and widgets are ignored.
+
+For developer verification, run these from the project root after setup. The coding browser test uses Chrome, a temporary SQLite database and reviewed reference code only. It blocks non-loopback browser requests.
+
+```powershell
+$env:SKILLPATH_TEST_PYTHON = Join-Path $env:LOCALAPPDATA 'SkillPath\course-check\Scripts\python.exe'
+npm.cmd run build
+php artisan course:check
+php tests/Browser/students.php
+& $env:SKILLPATH_TEST_PYTHON -B -X utf8 resources/coding/build_cases.py --check
+php artisan test --filter=Learning
+node tests/Browser/coding.mjs
+node tests/Browser/python.mjs
+composer ci:check
+```

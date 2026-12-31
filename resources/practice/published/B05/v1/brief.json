@@ -1,0 +1,240 @@
+{
+  "id": "B05",
+  "title": "Exploring Customer Information",
+  "seed": 5105,
+  "minutes": 45,
+  "topic": "Exploratory data analysis",
+  "lesson": "py-frequencies",
+  "prerequisite": "Select fields and count values using Boolean conditions.",
+  "scenario": "A Mindanao coffee roaster plans a tasting for returning buyers. Only customers who opted in and placed at least two orders may receive invitations. There are 25 seats.",
+  "objective": "Build a defensible invitation pool and assess whether a waitlist is needed if every invitee accepts.",
+  "description": "One pseudonymous account per row over the same 90 days. A zero means no purchases during that window. Unknown permission is unresolved.",
+  "dictionary": {
+    "account": "Unique account",
+    "city": "Service city",
+    "channel": "Signup channel",
+    "orders": "Orders in 90 days",
+    "spend_php": "Net paid pesos in 90 days",
+    "permission": "Yes, No or Unknown for tasting invitations"
+  },
+  "key": "account",
+  "target": "eligible",
+  "export": "tasting.csv",
+  "example": "An invitation requires both a repeat purchase and permission. Build two checklists separately. In Pandas use & between parenthesized comparisons to keep people on both lists.",
+  "tasks": [
+    {
+      "question": "Import the account register. How many distinct customers appear?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df[\"account\"].nunique())",
+      "why": "Use customers as the denominator for invitation coverage.",
+      "function": "read_csv and nunique",
+      "explanation": [
+        "Load all account records.",
+        "Count different account keys."
+      ],
+      "pitfall": "Counting orders changes the population.",
+      "alternative": "Inspect the length of the set of account codes."
+    },
+    {
+      "question": "How many customers registered online through Web?",
+      "code": "print(df[\"channel\"].eq(\"Web\").sum())",
+      "why": "Signup channel describes acquisition.",
+      "function": "eq",
+      "explanation": [
+        "Count exact Web matches."
+      ],
+      "pitfall": "Signup channel is not permission.",
+      "alternative": "Use channel frequencies."
+    },
+    {
+      "question": "How many accounts had no orders?",
+      "code": "print(df[\"orders\"].eq(0).sum())",
+      "why": "A registered account need not be a buyer.",
+      "function": "eq(0)",
+      "explanation": [
+        "Count the actual zeros in the order field."
+      ],
+      "pitfall": "A missing count and zero are different.",
+      "alternative": "Read the zero row from value_counts."
+    },
+    {
+      "question": "How many buyers had at least two orders, regardless of permission?",
+      "code": "print(df[\"orders\"].ge(2).sum())",
+      "why": "Establish the behavior threshold independently of contact eligibility.",
+      "function": "ge",
+      "explanation": [
+        "Include both exactly two and larger values."
+      ],
+      "pitfall": "Using > excludes two-order buyers.",
+      "alternative": "Filter orders >= 2 and count matching rows."
+    },
+    {
+      "question": "How many repeat buyers have Unknown permission?",
+      "code": "print(((df[\"orders\"] >= 2) & (df[\"permission\"] == \"Unknown\")).sum())",
+      "why": "Unresolved consent is a separate follow-up group.",
+      "function": "Boolean intersection",
+      "explanation": [
+        "Count rows satisfying both conditions."
+      ],
+      "pitfall": "A nonempty string can still be Unknown.",
+      "alternative": "Cross-tabulate permission against the repeat flag."
+    },
+    {
+      "question": "Add eligible as 1 for opted-in repeat buyers and 0 otherwise. Report the eligible count.",
+      "code": "df[\"eligible\"] = ((df[\"orders\"] >= 2) & (df[\"permission\"] == \"Yes\")).astype(int)\nprint(df[\"eligible\"].sum())",
+      "why": "Apply the business rule to the complete register.",
+      "function": "Boolean masks and astype",
+      "explanation": [
+        "Convert the joint condition into zeros and ones.",
+        "Add the ones for the invitation count."
+      ],
+      "pitfall": "An OR condition would include people who did not opt in.",
+      "alternative": "Select repeat buyers then check permission."
+    },
+    {
+      "question": "If everyone eligible accepts, how many people would need a waitlist beyond 25 seats?",
+      "code": "print(max(0, df[\"eligible\"].sum() - 25))",
+      "why": "Do not promise more seats than the venue holds.",
+      "function": "max",
+      "explanation": [
+        "Subtract capacity and use zero as a floor."
+      ],
+      "pitfall": "This is a capacity scenario, not a forecast of acceptance.",
+      "alternative": "Count eligible records beyond the first 25."
+    },
+    {
+      "question": "Save all rows and the new column in tasting.csv. Reopen it. How many distinct account values survived?",
+      "code": "df.to_csv(\"tasting.csv\", index=False)\nsaved = pd.read_csv(\"tasting.csv\", dtype={\"account\":\"string\"})\nprint(saved[\"account\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    120,
+    69,
+    16,
+    94,
+    33,
+    34,
+    9,
+    120
+  ],
+  "interpretation": "Only 34 customers meet both rules. Plan for up to 9 waitlisted guests if all accept. Keep 33 repeat buyers with unknown permission out of the mailing list.",
+  "challenge": "Compare eligibility rates across cities. Describe what the data cannot tell you about actual attendance.",
+  "follow": "Selecting Rows and Columns",
+  "count": 120,
+  "preview": [
+    [
+      "A0001",
+      "Panabo",
+      "Web",
+      3,
+      1284,
+      "Yes"
+    ],
+    [
+      "A0002",
+      "Panabo",
+      "Store",
+      1,
+      280,
+      "Unknown"
+    ],
+    [
+      "A0003",
+      "Panabo",
+      "Web",
+      0,
+      0,
+      "Unknown"
+    ],
+    [
+      "A0004",
+      "Digos",
+      "Web",
+      4,
+      1388,
+      "Unknown"
+    ],
+    [
+      "A0005",
+      "Mati",
+      "Store",
+      7,
+      2765,
+      "Unknown"
+    ],
+    [
+      "A0006",
+      "Panabo",
+      "Store",
+      8,
+      2832,
+      "Yes"
+    ]
+  ],
+  "after": [
+    [
+      "A0001",
+      "Panabo",
+      "Web",
+      3,
+      1284,
+      "Yes",
+      1
+    ],
+    [
+      "A0002",
+      "Panabo",
+      "Store",
+      1,
+      280,
+      "Unknown",
+      0
+    ],
+    [
+      "A0003",
+      "Panabo",
+      "Web",
+      0,
+      0,
+      "Unknown",
+      0
+    ],
+    [
+      "A0004",
+      "Digos",
+      "Web",
+      4,
+      1388,
+      "Unknown",
+      0
+    ],
+    [
+      "A0005",
+      "Mati",
+      "Store",
+      7,
+      2765,
+      "Unknown",
+      0
+    ],
+    [
+      "A0006",
+      "Panabo",
+      "Store",
+      8,
+      2832,
+      "Yes",
+      1
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

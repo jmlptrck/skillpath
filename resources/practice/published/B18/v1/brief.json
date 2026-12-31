@@ -1,0 +1,248 @@
+{
+  "id": "B18",
+  "title": "Identifying Duplicate Records",
+  "topic": "Data cleaning",
+  "lesson": "py-duplicate-proof",
+  "seed": 5118,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A packaging wholesaler notices repeated invoice numbers. Each invoice can legitimately have two lines. Four pairs match on all commercial fields but have different audit keys.",
+  "objective": "Separate repeated invoices from suspected repeated lines. Flag every member of a suspect pair and retain all evidence.",
+  "description": "One imported line per audit key. No replay has been confirmed. Business similarity is defined by invoice, product and quantity together.",
+  "example": "Two customers can buy the same thing. A key identifies the event. duplicated(subset=..., keep=False) flags both sides of a possible replay for review.",
+  "dictionary": {
+    "audit": "Unique import key",
+    "invoice": "Invoice header",
+    "product": "Box or Tape",
+    "qty": "Units"
+  },
+  "key": "audit",
+  "target": "review",
+  "export": "suspects.csv",
+  "tasks": [
+    {
+      "question": "How many different invoices arrived?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.invoice.nunique())",
+      "why": "Establish the header grain.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count distinct invoice numbers."
+      ],
+      "pitfall": "Line count overstates invoices.",
+      "alternative": "Count invoice groups."
+    },
+    {
+      "question": "How many rows share an invoice number with another row?",
+      "code": "print(df.invoice.duplicated(keep=False).sum())",
+      "why": "See why invoice alone is too broad.",
+      "function": "duplicated",
+      "explanation": [
+        "Flag every occurrence of each repeated invoice."
+      ],
+      "pitfall": "Default keep excludes first occurrences.",
+      "alternative": "Compare group size to one."
+    },
+    {
+      "question": "How many full rows match including audit key?",
+      "code": "print(df.duplicated(keep=False).sum())",
+      "why": "Distinguish exact copies from similar events.",
+      "function": "DataFrame.duplicated",
+      "explanation": [
+        "Compare every field."
+      ],
+      "pitfall": "Unique audit keys can conceal repeated business facts.",
+      "alternative": "Compare row and distinct audit counts."
+    },
+    {
+      "question": "Using invoice, product and qty, how many occurrences come after the first matching row?",
+      "code": "print(df.duplicated([\"invoice\",\"product\",\"qty\"]).sum())",
+      "why": "Count excess occurrences.",
+      "function": "duplicated",
+      "explanation": [
+        "Use the three-field key and default keep first."
+      ],
+      "pitfall": "Excess counts omit the first member of each pair.",
+      "alternative": "Subtract distinct business combinations from row count."
+    },
+    {
+      "question": "Create review as 1 on every suspect row and 0 elsewhere. How many rows need review?",
+      "code": "df[\"review\"] = df.duplicated([\"invoice\",\"product\",\"qty\"],keep=False).astype(int)\nprint(df.review.sum())",
+      "why": "Investigators need both records.",
+      "function": "duplicated with keep=False",
+      "explanation": [
+        "Exclude audit from the comparison and mark every pair member.",
+        "Count the flags."
+      ],
+      "pitfall": "Do not delete suspected repeats.",
+      "alternative": "Use group size via transform."
+    },
+    {
+      "question": "How many invoice headers need investigation?",
+      "code": "print(df.loc[df.review==1,\"invoice\"].nunique())",
+      "why": "Estimate follow-up calls.",
+      "function": "nunique",
+      "explanation": [
+        "Count affected invoices only."
+      ],
+      "pitfall": "A pair needs one invoice review.",
+      "alternative": "Group flagged rows by invoice."
+    },
+    {
+      "question": "How many units sit on flagged rows, counting both sides?",
+      "code": "print(df.loc[df.review==1,\"qty\"].sum())",
+      "why": "Measure exposure without claiming a loss.",
+      "function": "loc and sum",
+      "explanation": [
+        "Sum quantities on all review rows."
+      ],
+      "pitfall": "Exposure is not confirmed overstatement.",
+      "alternative": "Multiply qty by the review flag and sum."
+    },
+    {
+      "question": "Save all rows and the new column in suspects.csv. Reopen it. How many distinct audit values survived?",
+      "code": "df.to_csv(\"suspects.csv\", index=False)\nsaved = pd.read_csv(\"suspects.csv\", dtype={\"audit\":\"string\"})\nprint(saved[\"audit\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    40,
+    80,
+    0,
+    4,
+    8,
+    4,
+    28,
+    80
+  ],
+  "interpretation": "Investigate 4 invoices covering 28 units. Retain both lines until the order slips establish what actually shipped.",
+  "challenge": "Explain which extra evidence would let you confirm a retransmission.",
+  "follow": "Removing Confirmed Duplicates",
+  "issues": [
+    {
+      "row": 8,
+      "reason": "Repeated commercial fields, unresolved"
+    },
+    {
+      "row": 9,
+      "reason": "Repeated commercial fields, unresolved"
+    },
+    {
+      "row": 20,
+      "reason": "Repeated commercial fields, unresolved"
+    },
+    {
+      "row": 21,
+      "reason": "Repeated commercial fields, unresolved"
+    },
+    {
+      "row": 46,
+      "reason": "Repeated commercial fields, unresolved"
+    },
+    {
+      "row": 47,
+      "reason": "Repeated commercial fields, unresolved"
+    },
+    {
+      "row": 72,
+      "reason": "Repeated commercial fields, unresolved"
+    },
+    {
+      "row": 73,
+      "reason": "Repeated commercial fields, unresolved"
+    }
+  ],
+  "count": 80,
+  "preview": [
+    [
+      "A000",
+      "INV000",
+      "Box",
+      5
+    ],
+    [
+      "A001",
+      "INV000",
+      "Tape",
+      6
+    ],
+    [
+      "A002",
+      "INV001",
+      "Box",
+      4
+    ],
+    [
+      "A003",
+      "INV001",
+      "Tape",
+      8
+    ],
+    [
+      "A004",
+      "INV002",
+      "Box",
+      3
+    ],
+    [
+      "A005",
+      "INV002",
+      "Tape",
+      8
+    ]
+  ],
+  "after": [
+    [
+      "A000",
+      "INV000",
+      "Box",
+      5,
+      0
+    ],
+    [
+      "A001",
+      "INV000",
+      "Tape",
+      6,
+      0
+    ],
+    [
+      "A002",
+      "INV001",
+      "Box",
+      4,
+      0
+    ],
+    [
+      "A003",
+      "INV001",
+      "Tape",
+      8,
+      0
+    ],
+    [
+      "A004",
+      "INV002",
+      "Box",
+      3,
+      0
+    ],
+    [
+      "A005",
+      "INV002",
+      "Tape",
+      8,
+      0
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

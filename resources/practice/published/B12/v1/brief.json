@@ -1,0 +1,214 @@
+{
+  "id": "B12",
+  "title": "Calculating Discounts",
+  "topic": "Data transformation",
+  "lesson": "py-shares",
+  "seed": 5112,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A Cavite appliance outlet advertised percentage coupons capped at ₱250 per receipt. Accounting modeled the offer without the cap.",
+  "objective": "Measure the cap's effect on customer savings and determine the correct cash collection.",
+  "description": "One completed purchase per row. Percent points apply to the full ticket before the cap.",
+  "example": "A 15% coupon on ₱2,000 first gives ₱300. Apply the ₱250 limit to that receipt before adding any others.",
+  "dictionary": {
+    "ticket": "Transaction ID",
+    "gross": "Before discount, PHP",
+    "pct": "Percent points, e.g. 5 means 5%",
+    "channel": "Local or Online"
+  },
+  "key": "ticket",
+  "target": "saving_php",
+  "export": "coupons.csv",
+  "tasks": [
+    {
+      "question": "What is the highest advertised percentage in points?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.pct.max())",
+      "why": "Identify the promotion ceiling.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Read the maximum offered rate."
+      ],
+      "pitfall": "The percentage and peso caps are different.",
+      "alternative": "Sort pct descending."
+    },
+    {
+      "question": "How many receipts received no coupon?",
+      "code": "print(df.pct.eq(0).sum())",
+      "why": "Keep full-price receipts in collections.",
+      "function": "eq",
+      "explanation": [
+        "Count rate zero."
+      ],
+      "pitfall": "Zero is a known rate.",
+      "alternative": "Read value_counts."
+    },
+    {
+      "question": "What would uncapped savings total in pesos?",
+      "code": "print((df.gross * df.pct / 100).sum())",
+      "why": "Reconstruct the initial estimate.",
+      "function": "Multiply and divide",
+      "explanation": [
+        "Turn points into proportions and sum the per-ticket amounts."
+      ],
+      "pitfall": "A 5 in the source means 0.05.",
+      "alternative": "Weight the rates by ticket size."
+    },
+    {
+      "question": "How many receipts exceed the cap before limiting?",
+      "code": "print((df.gross * df.pct / 100 > 250).sum())",
+      "why": "Measure exposure to the rule.",
+      "function": "Comparison and sum",
+      "explanation": [
+        "Count strictly larger values."
+      ],
+      "pitfall": "A value equal to the cap is unchanged.",
+      "alternative": "Count positive excess amounts."
+    },
+    {
+      "question": "Create saving_php with the cap. Give the actual savings total.",
+      "code": "df[\"saving_php\"] = (df.gross * df.pct / 100).clip(upper=250).astype(int)\nprint(df.saving_php.sum())",
+      "why": "Apply the receipt-level promise.",
+      "function": "clip with upper",
+      "explanation": [
+        "Cap each amount. Whole pesos are exact for these ticket multiples.",
+        "Sum savings across the ledger."
+      ],
+      "pitfall": "Capping the total applies the limit only once.",
+      "alternative": "Use minimum of 250 and each amount."
+    },
+    {
+      "question": "How many pesos does the cap save the retailer?",
+      "code": "print((df.gross * df.pct / 100 - df.saving_php).sum())",
+      "why": "Explain the reconciliation.",
+      "function": "Series difference",
+      "explanation": [
+        "Add the reductions in coupon cost."
+      ],
+      "pitfall": "Customer savings move in the opposite direction.",
+      "alternative": "Subtract the two totals."
+    },
+    {
+      "question": "Give cash collected after valid coupons.",
+      "code": "print((df.gross - df.saving_php).sum())",
+      "why": "Reconcile tills.",
+      "function": "sum",
+      "explanation": [
+        "Sum net ticket values."
+      ],
+      "pitfall": "Subtract the capped amount only once.",
+      "alternative": "Subtract savings from total gross."
+    },
+    {
+      "question": "Save all rows and the new column in coupons.csv. Reopen it. How many distinct ticket values survived?",
+      "code": "df.to_csv(\"coupons.csv\", index=False)\nsaved = pd.read_csv(\"coupons.csv\", dtype={\"ticket\":\"string\"})\nprint(saved[\"ticket\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    20,
+    15,
+    17280.0,
+    30,
+    12770,
+    4510.0,
+    155030,
+    86
+  ],
+  "interpretation": "Apply the receipt cap before reconciling ₱155,030 in collections. The initial coupon estimate overstated expense by ₱4,510.0.",
+  "challenge": "Compare average effective savings rates for the two channels.",
+  "follow": "Calculating Employee Salaries",
+  "count": 86,
+  "preview": [
+    [
+      "K000",
+      1400,
+      0,
+      "Online"
+    ],
+    [
+      "K001",
+      700,
+      10,
+      "Local"
+    ],
+    [
+      "K002",
+      1200,
+      10,
+      "Online"
+    ],
+    [
+      "K003",
+      1800,
+      10,
+      "Online"
+    ],
+    [
+      "K004",
+      1400,
+      20,
+      "Local"
+    ],
+    [
+      "K005",
+      2200,
+      5,
+      "Local"
+    ]
+  ],
+  "after": [
+    [
+      "K000",
+      1400,
+      0,
+      "Online",
+      0
+    ],
+    [
+      "K001",
+      700,
+      10,
+      "Local",
+      70
+    ],
+    [
+      "K002",
+      1200,
+      10,
+      "Online",
+      120
+    ],
+    [
+      "K003",
+      1800,
+      10,
+      "Online",
+      180
+    ],
+    [
+      "K004",
+      1400,
+      20,
+      "Local",
+      250
+    ],
+    [
+      "K005",
+      2200,
+      5,
+      "Local",
+      110
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

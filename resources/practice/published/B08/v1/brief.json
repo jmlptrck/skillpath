@@ -1,0 +1,215 @@
+{
+  "id": "B08",
+  "title": "Sorting Product Records",
+  "seed": 5108,
+  "minutes": 35,
+  "topic": "Data transformation",
+  "lesson": "py-ordering",
+  "prerequisite": "Read an inventory table and use positional indexing.",
+  "scenario": "A Tagum school supply shop can inspect only ten items before opening. Prioritize the fewest units on hand, then the highest weekly sales, then SKU alphabetically.",
+  "objective": "Create a reproducible restock queue. Decide if ten inspections cover all stockouts.",
+  "description": "One row per SKU. Weekly sales describe last week. Stock is measured this morning.",
+  "dictionary": {
+    "sku": "Unique product code",
+    "department": "Shelf family",
+    "stock": "Units on hand",
+    "sold": "Units sold last week"
+  },
+  "key": "sku",
+  "target": "stock",
+  "export": "queue.csv",
+  "output_columns": [
+    "sku",
+    "department",
+    "stock",
+    "sold"
+  ],
+  "ordered": true,
+  "example": "A queue needs a tie rule. sort_values(['stock','sku'], ascending=[True,True]) prioritizes low stock then code. Where would a demand tie breaker belong?",
+  "tasks": [
+    {
+      "question": "What is the smallest on-hand balance?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.stock.min())",
+      "why": "Identify the most urgent stock level.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Return the smallest inventory count."
+      ],
+      "pitfall": "The first file row need not be urgent.",
+      "alternative": "Inspect the smallest sorted value."
+    },
+    {
+      "question": "How many products have no units left?",
+      "code": "print(df.stock.eq(0).sum())",
+      "why": "Count the stockout workload.",
+      "function": "eq",
+      "explanation": [
+        "Count the rows with zero balance."
+      ],
+      "pitfall": "Zero is a meaningful observation.",
+      "alternative": "Use the stock frequency table."
+    },
+    {
+      "question": "How many different stock levels appear?",
+      "code": "print(df.stock.nunique())",
+      "why": "Few levels imply many ties.",
+      "function": "nunique",
+      "explanation": [
+        "Count distinct balances."
+      ],
+      "pitfall": "Counting rows does not count values.",
+      "alternative": "Use a set of stock values."
+    },
+    {
+      "question": "Sort the entire table by the agreed three keys. Which SKU leads the queue?",
+      "code": "df = df.sort_values([\"stock\",\"sold\",\"sku\"],ascending=[True,False,True])\nprint(df.sku.iloc[0])",
+      "why": "Make tie handling deterministic.",
+      "function": "sort_values and iloc",
+      "explanation": [
+        "Sort low stock first, high sales next and SKU ascending last.",
+        "Take the first SKU by position."
+      ],
+      "pitfall": "loc[0] may point to the old first row.",
+      "alternative": "Use a composite sort key with negative sales."
+    },
+    {
+      "question": "How many units did the first SKU sell last week?",
+      "code": "print(df.sold.iloc[0])",
+      "why": "Check the priority explanation.",
+      "function": "iloc",
+      "explanation": [
+        "Read sales at the new first position."
+      ],
+      "pitfall": "Maximum sales overall can belong to a stocked item.",
+      "alternative": "Read the first row with head."
+    },
+    {
+      "question": "Which SKU takes the tenth inspection slot?",
+      "code": "print(df.sku.iloc[9])",
+      "why": "Set a reproducible cutoff.",
+      "function": "iloc",
+      "explanation": [
+        "Position nine is the tenth record."
+      ],
+      "pitfall": "Position ten selects the eleventh.",
+      "alternative": "Take the last SKU in head(10)."
+    },
+    {
+      "question": "How many stockouts fall outside the first ten inspections?",
+      "code": "print(df.iloc[10:].stock.eq(0).sum())",
+      "why": "Estimate unmet work.",
+      "function": "iloc slice",
+      "explanation": [
+        "Skip ten rows then count zeros."
+      ],
+      "pitfall": "Do not remove ten from the source.",
+      "alternative": "Count stockouts in the unselected queue."
+    },
+    {
+      "question": "Save all rows and the new column in queue.csv. Reopen it. How many distinct sku values survived?",
+      "code": "df.to_csv(\"queue.csv\", index=False)\nsaved = pd.read_csv(\"queue.csv\", dtype={\"sku\":\"string\"})\nprint(saved[\"sku\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    0,
+    10,
+    9,
+    "S063",
+    12,
+    "S072",
+    0,
+    90
+  ],
+  "interpretation": "Start with S063 and end this round at S072. 0 stockouts remain outside the inspection list. Check supplier lead times before placing orders.",
+  "challenge": "Compare the first ten if recent sales take priority over stock.",
+  "follow": "Renaming Columns",
+  "count": 90,
+  "preview": [
+    [
+      "S000",
+      "Paint",
+      1,
+      14
+    ],
+    [
+      "S001",
+      "Paper",
+      3,
+      14
+    ],
+    [
+      "S002",
+      "Tools",
+      0,
+      11
+    ],
+    [
+      "S003",
+      "Paper",
+      3,
+      10
+    ],
+    [
+      "S004",
+      "Tools",
+      8,
+      9
+    ],
+    [
+      "S005",
+      "Paper",
+      5,
+      13
+    ]
+  ],
+  "after": [
+    [
+      "S063",
+      "Paper",
+      0,
+      12
+    ],
+    [
+      "S067",
+      "Tools",
+      0,
+      12
+    ],
+    [
+      "S002",
+      "Tools",
+      0,
+      11
+    ],
+    [
+      "S017",
+      "Tools",
+      0,
+      11
+    ],
+    [
+      "S055",
+      "Tools",
+      0,
+      11
+    ],
+    [
+      "S026",
+      "Paint",
+      0,
+      8
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

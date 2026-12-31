@@ -1,0 +1,222 @@
+{
+  "id": "B24",
+  "title": "Creating Line Charts",
+  "topic": "Data visualization",
+  "lesson": "py-line-view",
+  "seed": 5124,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A Puerto Princesa ticket office sends shifts in upload order. A manager suspects daily bookings rose over April and needs a chronological view.",
+  "objective": "Plot a single total for each day and compare the first and last seven days before recommending a staffing review.",
+  "description": "Two shifts cover every day in April. No dates are omitted. Preserve shift observations and attach the daily total to each row.",
+  "example": "Connecting points makes a claim about sequence. Parse dates before sorting. A duplicated daily total on two shifts is a label for each shift, not another sale.",
+  "dictionary": {
+    "shift": "Shift identifier",
+    "day": "ISO trading day",
+    "period": "AM or PM",
+    "tickets": "Shift ticket count"
+  },
+  "key": "shift",
+  "target": "day_total",
+  "export": "timeline.csv",
+  "tasks": [
+    {
+      "question": "How many different days appear?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.day.nunique())",
+      "why": "Check calendar coverage.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count distinct daily keys."
+      ],
+      "pitfall": "Two records can represent one day.",
+      "alternative": "Count date groups."
+    },
+    {
+      "question": "How many repeated day and period pairs occur after the first?",
+      "code": "print(df.duplicated([\"day\",\"period\"]).sum())",
+      "why": "Detect repeated shifts.",
+      "function": "duplicated",
+      "explanation": [
+        "Use the compound shift key."
+      ],
+      "pitfall": "A repeated date alone is expected.",
+      "alternative": "Compare unique pairs to number of records."
+    },
+    {
+      "question": "Attach day_total to each shift. Give the daily total on April 1.",
+      "code": "df[\"day_total\"] = df.groupby(\"day\").tickets.transform(\"sum\")\nprint(df.loc[df.day==\"2026-04-01\",\"day_total\"].iloc[0])",
+      "why": "Retain shift detail for drill-down.",
+      "function": "groupby.transform",
+      "explanation": [
+        "Broadcast each day's sum back to both shifts.",
+        "Read one copy for April 1."
+      ],
+      "pitfall": "Never add two copies of a total.",
+      "alternative": "Merge a validated daily lookup."
+    },
+    {
+      "question": "Plot daily tickets in date order with axis labels. Save chart.png. Report April 30 tickets.",
+      "code": "import matplotlib.pyplot as plt\ndaily = df.groupby(pd.to_datetime(df.day)).tickets.sum().sort_index()\nax = daily.plot(marker=\"o\", figsize=(9,4))\nax.set(title=\"April ticket volume\", ylabel=\"Tickets per day\", xlabel=\"Trading day\")\nplt.tight_layout()\nplt.savefig(\"chart.png\")\nplt.show()\nprint(daily.iloc[-1])",
+      "why": "Time order is essential to interpreting a trend.",
+      "function": "to_datetime and Series.plot",
+      "explanation": [
+        "Import Matplotlib.",
+        "Parse dates and sum original shift counts by day in chronological order.",
+        "Draw a line with a marker per observation.",
+        "State period, measure and date axis.",
+        "Make room for labels.",
+        "Store the PNG.",
+        "Display the trend.",
+        "Read the last point."
+      ],
+      "pitfall": "Joining shifts in upload order creates an artificial zigzag.",
+      "alternative": "Sort an aggregated table by parsed date and call plt.plot."
+    },
+    {
+      "question": "How many daily points exceed 55 tickets?",
+      "code": "print(daily.gt(55).sum())",
+      "why": "Check frequency of high-load days.",
+      "function": "gt",
+      "explanation": [
+        "Count totals strictly above the threshold."
+      ],
+      "pitfall": "Count days rather than shifts.",
+      "alternative": "Filter above 55 and count rows."
+    },
+    {
+      "question": "How many tickets sold in the first seven days?",
+      "code": "print(daily.head(7).sum())",
+      "why": "Compare equal observation periods.",
+      "function": "head",
+      "explanation": [
+        "Add the first seven sorted daily points."
+      ],
+      "pitfall": "The first seven upload rows are shifts.",
+      "alternative": "Select April 1 through April 7."
+    },
+    {
+      "question": "How many tickets sold in the last seven days?",
+      "code": "print(daily.tail(7).sum())",
+      "why": "Measure recent workload.",
+      "function": "tail",
+      "explanation": [
+        "Add the last seven points."
+      ],
+      "pitfall": "Do not compare seven days to the full month.",
+      "alternative": "Select April 24 through 30."
+    },
+    {
+      "question": "Save all rows and the new column in timeline.csv. Reopen it. How many distinct shift values survived?",
+      "code": "df.to_csv(\"timeline.csv\", index=False)\nsaved = pd.read_csv(\"timeline.csv\", dtype={\"shift\":\"string\"})\nprint(saved[\"shift\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    30,
+    0,
+    33,
+    55,
+    5,
+    235,
+    399,
+    60
+  ],
+  "interpretation": "The first seven days sold 235 tickets and the last seven sold 399. Review staffing for peak dates. One month cannot establish seasonality. Inspect the saved chart yourself.",
+  "challenge": "Overlay a trailing seven-day mean and explain its delay.",
+  "follow": "Exporting a Cleaned Dataset",
+  "chart": true,
+  "count": 60,
+  "preview": [
+    [
+      "A050",
+      "2026-04-26",
+      "AM",
+      30
+    ],
+    [
+      "A019",
+      "2026-04-10",
+      "PM",
+      18
+    ],
+    [
+      "A009",
+      "2026-04-05",
+      "PM",
+      19
+    ],
+    [
+      "A058",
+      "2026-04-30",
+      "AM",
+      28
+    ],
+    [
+      "A037",
+      "2026-04-19",
+      "PM",
+      26
+    ],
+    [
+      "A015",
+      "2026-04-08",
+      "PM",
+      16
+    ]
+  ],
+  "after": [
+    [
+      "A050",
+      "2026-04-26",
+      "AM",
+      30,
+      56
+    ],
+    [
+      "A019",
+      "2026-04-10",
+      "PM",
+      18,
+      42
+    ],
+    [
+      "A009",
+      "2026-04-05",
+      "PM",
+      19,
+      36
+    ],
+    [
+      "A058",
+      "2026-04-30",
+      "AM",
+      28,
+      55
+    ],
+    [
+      "A037",
+      "2026-04-19",
+      "PM",
+      26,
+      49
+    ],
+    [
+      "A015",
+      "2026-04-08",
+      "PM",
+      16,
+      39
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}
