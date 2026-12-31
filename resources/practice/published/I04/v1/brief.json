@@ -1,0 +1,1219 @@
+{
+  "id": "I04",
+  "title": "Cleaning Restaurant Orders",
+  "topic": "Data cleaning",
+  "seed": 5204,
+  "minutes": 85,
+  "lesson": "py-validate-clean",
+  "prerequisite": "Complete beginner CSV import, filtering, cleaning and export. Use a fresh working directory.",
+  "scenario": "A Dumaguete restaurant replaced its order terminals. Management suspects that guests taking meals away have been charged a table service fee. Only closed tickets have settled.",
+  "objective": "Build a ticket-level service audit and quantify settled overcharges separately from provisional charges and missed fees.",
+  "description": "Each ticket is unique. Map dine IN to Dine-in, To Go to Takeaway and RIDER to Delivery after trimming spaces. Only Closed Dine-in owes 10% of food. Record all other expected fees as zero. A positive variance is the listed fee above policy. Never issue refunds for unpaid orders.",
+  "dictionary": {
+    "ticket": "Ticket key",
+    "channel": "Terminal service label",
+    "state": "Open, Void or Closed",
+    "food": "Food subtotal before service in PHP",
+    "listed": "Fee printed in PHP, possibly provisional"
+  },
+  "key": "ticket",
+  "target": "variance",
+  "export": "review-04.csv",
+  "output_columns": [
+    "ticket",
+    "channel",
+    "state",
+    "food",
+    "listed",
+    "expected",
+    "variance"
+  ],
+  "strict": true,
+  "tasks": [
+    {
+      "question": "How many labels did the terminals send?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.channel.nunique())",
+      "why": "Scope the crosswalk.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count raw channel names."
+      ],
+      "pitfall": "Trimming first hides evidence of dirty labels.",
+      "alternative": "Inspect value_counts."
+    },
+    {
+      "question": "How many labels contain outer spaces?",
+      "code": "print(df.channel.ne(df.channel.str.strip()).sum())",
+      "why": "Separate padding from spelling problems.",
+      "function": "str.strip",
+      "explanation": [
+        "Compare each value with its trimmed form."
+      ],
+      "pitfall": "Removing internal spaces can break names.",
+      "alternative": "Match whitespace at either edge."
+    },
+    {
+      "question": "Standardize channel. How many tickets are Delivery?",
+      "code": "df[\"channel\"]=df.channel.str.strip().replace({\"dine IN\":\"Dine-in\",\"To Go\":\"Takeaway\",\"RIDER\":\"Delivery\"})\nprint(df.channel.eq(\"Delivery\").sum())",
+      "why": "Align policy with the underlying service.",
+      "function": "replace",
+      "explanation": [
+        "Trim outer spaces, then translate only confirmed aliases.",
+        "Include deliveries from both terminal systems."
+      ],
+      "pitfall": "Title case alone cannot translate RIDER.",
+      "alternative": "Create and join a channel mapping table."
+    },
+    {
+      "question": "How many rows fall outside the three approved services?",
+      "code": "print((~df.channel.isin([\"Dine-in\",\"Delivery\",\"Takeaway\"])).sum())",
+      "why": "Validate mapping coverage.",
+      "function": "isin",
+      "explanation": [
+        "Negate membership and count exceptions."
+      ],
+      "pitfall": "A null label is also unresolved.",
+      "alternative": "Compare unique labels with the approved set."
+    },
+    {
+      "question": "How many bills are still open?",
+      "code": "print(df.state.eq(\"Open\").sum())",
+      "why": "Avoid treating estimates as payments.",
+      "function": "eq",
+      "explanation": [
+        "Count Open bills."
+      ],
+      "pitfall": "Void tickets do not await settlement.",
+      "alternative": "Use the Open entry of value_counts."
+    },
+    {
+      "question": "How many settled tickets qualify for table service?",
+      "code": "print(((df.channel==\"Dine-in\") & (df.state==\"Closed\")).sum())",
+      "why": "Define eligibility.",
+      "function": "Boolean intersection",
+      "explanation": [
+        "Require both conditions."
+      ],
+      "pitfall": "An OR test includes deliveries.",
+      "alternative": "Use a query with both rules."
+    },
+    {
+      "question": "Add expected in whole pesos. How much service is due?",
+      "code": "eligible=(df.channel==\"Dine-in\") & (df.state==\"Closed\")\ndf[\"expected\"]=(df.food//10).where(eligible,0)\nprint(df.expected.sum())",
+      "why": "Rebuild the policy amount independently.",
+      "function": "where",
+      "explanation": [
+        "Identify closed dine-in tickets.",
+        "Divide these multiples of ten by ten. Assign zero elsewhere.",
+        "Sum the policy entitlement."
+      ],
+      "pitfall": "Integer division loses centavos if other food amounts are introduced.",
+      "alternative": "Use decimal arithmetic for general bills."
+    },
+    {
+      "question": "What is the listed amount across unpaid tickets?",
+      "code": "print(df.loc[df.state!=\"Closed\",\"listed\"].sum())",
+      "why": "Separate provisional entries from collections.",
+      "function": "loc",
+      "explanation": [
+        "Add printed fees for Open and Void."
+      ],
+      "pitfall": "Do not include these fees in the refund budget.",
+      "alternative": "Sum the two unpaid state groups."
+    },
+    {
+      "question": "Create variance as listed less expected. Count settled tickets with a nonzero variance.",
+      "code": "df[\"variance\"]=df.listed-df.expected\npaid=df.loc[df.state==\"Closed\"]\nprint(paid.variance.ne(0).sum())",
+      "why": "Direct the cashier to settled exceptions.",
+      "function": "subtraction and ne",
+      "explanation": [
+        "Use a positive sign for a potential overcharge.",
+        "Keep settled tickets in a separate view.",
+        "Count mismatches of either sign."
+      ],
+      "pitfall": "Discarding nonsettled rows breaks the ticket trail.",
+      "alternative": "Compare listed and expected directly."
+    },
+    {
+      "question": "What positive settled variance needs refund review?",
+      "code": "print(paid.variance.clip(lower=0).sum())",
+      "why": "Budget the gross customer exposure.",
+      "function": "clip",
+      "explanation": [
+        "Count only excess pesos."
+      ],
+      "pitfall": "Never offset one guest against another.",
+      "alternative": "Sum positive settled variances."
+    },
+    {
+      "question": "How many closed Takeaway orders have positive variance?",
+      "code": "print(((paid.channel==\"Takeaway\") & (paid.variance>0)).sum())",
+      "why": "Test management’s suspicion.",
+      "function": "Boolean mask",
+      "explanation": [
+        "Restrict overcharges to takeaway."
+      ],
+      "pitfall": "Deliveries are a separate service.",
+      "alternative": "Count positive exceptions by service."
+    },
+    {
+      "question": "What is the magnitude of uncollected fees on closed tickets?",
+      "code": "print(paid.variance.clip(upper=0).abs().sum())",
+      "why": "Measure missed fees separately.",
+      "function": "clip and abs",
+      "explanation": [
+        "Turn only shortfalls into positive amounts."
+      ],
+      "pitfall": "A shortfall is not an approved recovery.",
+      "alternative": "Negate the sum of negative entries."
+    },
+    {
+      "question": "What signed variance remains across all closed tickets?",
+      "code": "print(paid.variance.sum())",
+      "why": "Reconcile the two exposures.",
+      "function": "sum",
+      "explanation": [
+        "Subtract missed fees from excess fees."
+      ],
+      "pitfall": "A small net can hide substantial errors.",
+      "alternative": "Subtract policy total from settled listed total."
+    },
+    {
+      "question": "What food subtotal on void tickets must stay out of sales?",
+      "code": "print(df.loc[df.state==\"Void\",\"food\"].sum())",
+      "why": "Protect the revenue ledger.",
+      "function": "loc",
+      "explanation": [
+        "Sum void subtotals."
+      ],
+      "pitfall": "Voids preserve an audit trail.",
+      "alternative": "Use a subtotal by state."
+    },
+    {
+      "question": "Save all rows and the new column in review-04.csv. Reopen it. How many distinct ticket values survived?",
+      "code": "df.to_csv(\"review-04.csv\", index=False)\nsaved = pd.read_csv(\"review-04.csv\", dtype={\"ticket\":\"string\"})\nprint(saved[\"ticket\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    6,
+    38,
+    271,
+    0,
+    100,
+    220,
+    17974,
+    1407,
+    43,
+    2264,
+    12,
+    1099,
+    1165,
+    62620,
+    840
+  ],
+  "example": "Keep the source intact. Reconcile every excluded row to an approved rule and report any unresolved values. Export exactly these fields: ticket, channel, state, food, listed, expected, variance.",
+  "decision_prompt": "Explain which tickets require customer follow-up and which require a terminal fix. Reconcile the signed gap to both exposures. Export review-04.csv with only ticket, channel, state, food, listed, expected, variance.",
+  "issues": [
+    {
+      "row": 0,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 7,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 13,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 14,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 21,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 26,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 28,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 35,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 39,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 42,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 49,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 51,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 56,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 63,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 65,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 70,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 77,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 78,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 84,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 91,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 91,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 98,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 104,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 105,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 112,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 117,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 119,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 126,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 130,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 133,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 136,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 140,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 147,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 153,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 154,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 161,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 168,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 169,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 175,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 182,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 189,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 196,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 203,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 208,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 210,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 217,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 221,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 224,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 231,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 234,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 238,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 238,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 245,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 247,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 252,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 259,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 260,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 266,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 273,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 280,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 287,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 294,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 299,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 301,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 306,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 308,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 315,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 322,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 325,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 329,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 336,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 343,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 350,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 351,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 357,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 357,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 364,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 371,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 374,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 377,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 378,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 385,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 390,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 392,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 399,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 403,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 406,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 413,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 420,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 427,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 429,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 434,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 441,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 448,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 455,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 455,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 459,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 462,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 468,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 469,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 476,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 483,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 490,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 493,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 497,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 504,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 507,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 511,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 518,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 525,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 527,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 532,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 539,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 546,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 546,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 553,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 559,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 560,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 561,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 567,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 572,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 574,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 578,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 581,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 585,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 588,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 595,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 595,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 598,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 602,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 609,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 616,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 623,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 630,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 637,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 637,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 644,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 646,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 650,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 651,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 658,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 665,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 672,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 676,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 679,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 680,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 686,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 693,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 700,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 702,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 707,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 714,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 715,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 721,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 728,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 728,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 735,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 741,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 742,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 749,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 756,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 763,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 770,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 777,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 780,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 784,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 791,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 793,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 798,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 805,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 806,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 812,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 819,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 819,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 826,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    },
+    {
+      "row": 832,
+      "issue": "Service mismatch",
+      "action": "Compare against closed dine-in policy"
+    },
+    {
+      "row": 833,
+      "issue": "Till alias",
+      "action": "Use the channel crosswalk"
+    }
+  ],
+  "interpretation": "Review PHP 2,264 in settled overcharges, including 12 affected takeaway bills. PHP 1,099 in missed fees reduces the signed gap to PHP 1,165 but does not reduce the customer obligation. Check receipts before reimbursement.",
+  "challenge": "Compare overcharge rates per 100 settled orders for takeaway and delivery.",
+  "follow": "Cleaning Online Shopping Data",
+  "count": 840,
+  "preview": [
+    [
+      "D0000",
+      " dine IN ",
+      "Closed",
+      1520,
+      152
+    ],
+    [
+      "D0001",
+      "Delivery",
+      "Closed",
+      1580,
+      0
+    ],
+    [
+      "D0002",
+      "Dine-in",
+      "Void",
+      1150,
+      0
+    ],
+    [
+      "D0003",
+      "Takeaway",
+      "Closed",
+      1380,
+      0
+    ],
+    [
+      "D0004",
+      "Dine-in",
+      "Closed",
+      1370,
+      137
+    ],
+    [
+      "D0005",
+      "Takeaway",
+      "Closed",
+      1290,
+      0
+    ]
+  ],
+  "after": [
+    [
+      "D0000",
+      "Dine-in",
+      "Closed",
+      1520,
+      152,
+      152,
+      0
+    ],
+    [
+      "D0001",
+      "Delivery",
+      "Closed",
+      1580,
+      0,
+      0,
+      0
+    ],
+    [
+      "D0002",
+      "Dine-in",
+      "Void",
+      1150,
+      0,
+      0,
+      0
+    ],
+    [
+      "D0003",
+      "Takeaway",
+      "Closed",
+      1380,
+      0,
+      0,
+      0
+    ],
+    [
+      "D0004",
+      "Dine-in",
+      "Closed",
+      1370,
+      137,
+      137,
+      0
+    ],
+    [
+      "D0005",
+      "Takeaway",
+      "Closed",
+      1290,
+      0,
+      0,
+      0
+    ]
+  ],
+  "difficulty": "Intermediate",
+  "version": "v1"
+}

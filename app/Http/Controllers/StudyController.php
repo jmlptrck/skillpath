@@ -33,6 +33,7 @@ class StudyController extends Controller
         $data = $request->validate([
             'seconds' => ['required', 'integer', 'between:0,15'],
             'lesson' => ['nullable', 'integer', 'exists:lessons,id'],
+            'practice' => ['nullable', 'integer', 'prohibits:lesson'],
             'position' => ['required_with:lesson', 'integer', 'between:0,100'],
         ]);
         $learner = $request->user();
@@ -45,7 +46,11 @@ class StudyController extends Controller
             }
         }
 
-        return response()->json(['credited' => $history->pulse($learner, $data['seconds'])]);
+        if (isset($data['practice'])) {
+            $learner->practiceRuns()->whereNull('submitted_at')->findOrFail($data['practice']);
+        }
+
+        return response()->json(['credited' => $history->pulse($learner, $data['seconds'], isset($data['practice']))]);
     }
 
     public function analytics(Request $request, StudyHistory $history, Performance $performance): View

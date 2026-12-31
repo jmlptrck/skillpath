@@ -1,6 +1,6 @@
-@props(['lesson' => null, 'position' => 0])
+@props(['lesson' => null, 'position' => 0, 'practice' => null])
 <div data-study="{{ route('study.pulse') }}" data-token="{{ csrf_token() }}" data-lesson="{{ $lesson?->id }}" data-position="{{ $position }}"
-    class="muted flex flex-wrap items-center gap-2 text-xs font-medium">
+    data-practice="{{ $practice }}" class="muted flex flex-wrap items-center gap-2 text-xs font-medium">
     <flux:icon.clock class="size-4" />
     <span data-timer>Tracking active study</span>
     @if ($lesson)

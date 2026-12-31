@@ -1,0 +1,237 @@
+{
+  "id": "B10",
+  "title": "Adding and Removing Columns",
+  "seed": 5110,
+  "minutes": 40,
+  "topic": "Data transformation",
+  "lesson": "py-edit-table",
+  "prerequisite": "Use a named column in an arithmetic expression.",
+  "scenario": "A General Santos fruit processor must allocate saleable jars to a 6,300-jar order. The buyer needs the production bridge without the internal machine label or upload index.",
+  "objective": "Derive the available quantity, remove internal fields from the export and assess whether the order can ship.",
+  "description": "One quality-tested production batch per row. Units held for inspection cannot ship yet.",
+  "dictionary": {
+    "batch": "Batch key",
+    "fruit": "Flavour",
+    "packed": "Jars sealed",
+    "hold": "Jars awaiting clearance",
+    "machine": "Internal equipment label",
+    "upload_row": "Internal import position"
+  },
+  "key": "batch",
+  "target": "available",
+  "export": "release.csv",
+  "output_columns": [
+    "batch",
+    "fruit",
+    "packed",
+    "hold",
+    "available"
+  ],
+  "strict": true,
+  "example": "Keep the arrival file unchanged. On a copy, df['review'] = df['hold'] > 0 adds a flag. df.drop(columns=['review']) returns a table without it. Neither step needs to overwrite the CSV.",
+  "tasks": [
+    {
+      "question": "How many jars were originally packed?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.packed.sum())",
+      "why": "Create the starting reconciliation total.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Add packed jars across all batches."
+      ],
+      "pitfall": "The upload row number is not a quantity.",
+      "alternative": "Sum the fruit subtotals."
+    },
+    {
+      "question": "How many batches have hold greater than packed?",
+      "code": "print((df.hold > df.packed).sum())",
+      "why": "A negative release volume would require investigation.",
+      "function": "Boolean comparison",
+      "explanation": [
+        "Check the constraint within each batch."
+      ],
+      "pitfall": "Checking only grand totals can miss violations.",
+      "alternative": "Calculate the minimum packed-minus-hold difference."
+    },
+    {
+      "question": "How many jars are still awaiting inspection?",
+      "code": "print(df.hold.sum())",
+      "why": "Separate the unavailable inventory.",
+      "function": "sum",
+      "explanation": [
+        "Add all held quantities."
+      ],
+      "pitfall": "Held stock has not been confirmed as waste.",
+      "alternative": "Sum by flavour first."
+    },
+    {
+      "question": "Create available as packed minus hold. What is the total available count?",
+      "code": "df[\"available\"] = df.packed - df.hold\nprint(df.available.sum())",
+      "why": "Count only cleared jars.",
+      "function": "Series subtraction",
+      "explanation": [
+        "Deduct held jars from the same batch.",
+        "Sum available jars across batches."
+      ],
+      "pitfall": "Dropping any batch with a hold would remove its cleared portion too.",
+      "alternative": "Use packed.sub(hold) on Series."
+    },
+    {
+      "question": "How many jars over or under the order are available? Use available minus 6,300.",
+      "code": "print(df.available.sum() - 6300)",
+      "why": "A signed gap identifies the direction of the decision.",
+      "function": "sum",
+      "explanation": [
+        "Deduct the order quantity from confirmed supply."
+      ],
+      "pitfall": "Reversing the subtraction flips the interpretation.",
+      "alternative": "Compare confirmed supply with the order in a one-row reconciliation."
+    },
+    {
+      "question": "Remove machine and upload_row from the working export. How many fields remain?",
+      "code": "df = df.drop(columns=[\"machine\",\"upload_row\"])\nprint(df.shape[1])",
+      "why": "Exclude internal labels while retaining the quantity bridge.",
+      "function": "drop with columns",
+      "explanation": [
+        "Remove exactly the internal fields from the working table.",
+        "Count the retained fields."
+      ],
+      "pitfall": "Omitting columns can target rows instead.",
+      "alternative": "Select only approved columns by name."
+    },
+    {
+      "question": "How many release rows fail packed = available + hold?",
+      "code": "print((df.packed != df.available + df.hold).sum())",
+      "why": "Check the release arithmetic even after projection.",
+      "function": "Row comparison",
+      "explanation": [
+        "Count rows whose parts fail to reconcile."
+      ],
+      "pitfall": "Equal grand totals can hide offsets.",
+      "alternative": "Check residuals by batch."
+    },
+    {
+      "question": "Save all rows and the new column in release.csv. Reopen it. How many distinct batch values survived?",
+      "code": "df.to_csv(\"release.csv\", index=False)\nsaved = pd.read_csv(\"release.csv\", dtype={\"batch\":\"string\"})\nprint(saved[\"batch\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    7230,
+    0,
+    313,
+    6917,
+    617,
+    5,
+    0,
+    64
+  ],
+  "interpretation": "The release contains 6,917 saleable jars. The signed gap is 617 jars. Confirm dispatch after checking the required flavour mix.",
+  "challenge": "Can a customer requiring at least 2,100 jars of each flavour be served?",
+  "follow": "Calculating Total Revenue",
+  "count": 64,
+  "preview": [
+    [
+      "F000",
+      "Mango",
+      107,
+      2,
+      "line-1",
+      101
+    ],
+    [
+      "F001",
+      "Guava",
+      123,
+      9,
+      "line-2",
+      102
+    ],
+    [
+      "F002",
+      "Mango",
+      107,
+      9,
+      "line-3",
+      103
+    ],
+    [
+      "F003",
+      "Pineapple",
+      138,
+      6,
+      "line-1",
+      104
+    ],
+    [
+      "F004",
+      "Pineapple",
+      107,
+      3,
+      "line-2",
+      105
+    ],
+    [
+      "F005",
+      "Guava",
+      135,
+      3,
+      "line-3",
+      106
+    ]
+  ],
+  "after": [
+    [
+      "F000",
+      "Mango",
+      107,
+      2,
+      105
+    ],
+    [
+      "F001",
+      "Guava",
+      123,
+      9,
+      114
+    ],
+    [
+      "F002",
+      "Mango",
+      107,
+      9,
+      98
+    ],
+    [
+      "F003",
+      "Pineapple",
+      138,
+      6,
+      132
+    ],
+    [
+      "F004",
+      "Pineapple",
+      107,
+      3,
+      104
+    ],
+    [
+      "F005",
+      "Guava",
+      135,
+      3,
+      132
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

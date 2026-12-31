@@ -1,0 +1,230 @@
+{
+  "id": "B09",
+  "title": "Renaming Columns",
+  "seed": 5109,
+  "minutes": 35,
+  "topic": "Data transformation",
+  "lesson": "py-edit-table",
+  "prerequisite": "Read column names and select a field by its label.",
+  "scenario": "A resort receives a legacy reservation file. Its dashboard rejects headers with spaces and assumes every rate is the total booking value. Repair the schema before reporting.",
+  "objective": "Rename the fields to the exact reporting contract and distinguish booked nights from booking value.",
+  "description": "One confirmed reservation per row. The legacy field Amt is the rate for one night. Rates exclude extras and are fixed throughout the stay.",
+  "dictionary": {
+    "Res #": "Reservation identifier",
+    "Property": "Property label",
+    "From": "Booking source",
+    "Qty": "Room nights",
+    "Amt": "Rate per night in PHP"
+  },
+  "key": "reservation_id",
+  "target": "nightly_php",
+  "export": "reservations.csv",
+  "output_columns": [
+    "reservation_id",
+    "property",
+    "channel",
+    "nights",
+    "nightly_php"
+  ],
+  "strict": true,
+  "example": "Renaming changes the label on a box. The contents should stay the same. df.rename(columns={'Qty':'nights'}) returns a new table. Without assigning that result your old header remains.",
+  "tasks": [
+    {
+      "question": "Read the CSV. What is the exact original header of the nightly rate?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.columns[-1])",
+      "why": "Confirm meaning from the dictionary before mapping.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Read the last field label in this delivery."
+      ],
+      "pitfall": "The rate is not a booking total.",
+      "alternative": "Inspect list(df.columns)."
+    },
+    {
+      "question": "How many original headers contain a space?",
+      "code": "print(df.columns.str.contains(\" \").sum())",
+      "why": "Identify names that violate the import contract.",
+      "function": "str.contains",
+      "explanation": [
+        "Test each header for a literal space and count matches."
+      ],
+      "pitfall": "Check the header, not the cell values.",
+      "alternative": "Use a comprehension over df.columns."
+    },
+    {
+      "question": "What is the original Qty total?",
+      "code": "print(df[\"Qty\"].sum())",
+      "why": "Establish a room-night control before changing names.",
+      "function": "sum",
+      "explanation": [
+        "Add booked nights across all rows."
+      ],
+      "pitfall": "Counting reservations misses longer stays.",
+      "alternative": "Use the sum of grouped Qty values."
+    },
+    {
+      "question": "Rename Res # to reservation_id, Property to property, From to channel, Qty to nights and Amt to nightly_php. How many distinct headers remain?",
+      "code": "names = {\"Res #\":\"reservation_id\",\"Property\":\"property\",\"From\":\"channel\",\"Qty\":\"nights\",\"Amt\":\"nightly_php\"}\ndf = df.rename(columns=names, errors=\"raise\")\nprint(df.columns.nunique())",
+      "why": "Use stable, unambiguous names for the reporting contract.",
+      "function": "rename with columns and errors",
+      "explanation": [
+        "Map existing headers to requested names.",
+        "Assign the returned table. A missing source label raises an error.",
+        "Count distinct labels to catch name collisions."
+      ],
+      "pitfall": "Reversing the mapping targets fields that do not exist.",
+      "alternative": "Set the entire column list after checking the original field order."
+    },
+    {
+      "question": "After the rename, what is the difference between the new nights total and your original Qty total?",
+      "code": "print(df.nights.sum() - pd.read_csv(\"raw_dataset.csv\")[\"Qty\"].sum())",
+      "why": "A rename must not change booked volume.",
+      "function": "sum and subtraction",
+      "explanation": [
+        "Compare the new measure to the untouched input."
+      ],
+      "pitfall": "A zero difference alone cannot verify each booking.",
+      "alternative": "Compare nights by reservation ID."
+    },
+    {
+      "question": "How many nights came from Direct reservations?",
+      "code": "print(df.loc[df.channel==\"Direct\",\"nights\"].sum())",
+      "why": "The owner needs the volume sold without agents.",
+      "function": "loc",
+      "explanation": [
+        "Filter on channel and sum nights."
+      ],
+      "pitfall": "Counting rows would give bookings.",
+      "alternative": "Group nights by channel."
+    },
+    {
+      "question": "What is full booking value in pesos before extras?",
+      "code": "print((df.nights * df.nightly_php).sum())",
+      "why": "Apply each rate to its actual stay length.",
+      "function": "Series multiplication",
+      "explanation": [
+        "Multiply per reservation, then sum all stays."
+      ],
+      "pitfall": "Adding nightly rates treats each stay as one night.",
+      "alternative": "Group nights by rate, then weight by price."
+    },
+    {
+      "question": "Save all rows and the new column in reservations.csv. Reopen it. How many distinct reservation_id values survived?",
+      "code": "df.to_csv(\"reservations.csv\", index=False)\nsaved = pd.read_csv(\"reservations.csv\", dtype={\"reservation_id\":\"string\"})\nprint(saved[\"reservation_id\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    "Amt",
+    1,
+    224,
+    5,
+    0,
+    97,
+    432600,
+    78
+  ],
+  "interpretation": "The mapping preserves 224 room nights with 97 sold directly. Use ₱432,600 as the booked value before extras. Actual receipts require payment evidence.",
+  "challenge": "Quantify the understatement caused by adding nightly rates without weighting by nights.",
+  "follow": "Adding and Removing Columns",
+  "count": 78,
+  "preview": [
+    [
+      "H000",
+      "Panglao",
+      "Agent",
+      3,
+      1850
+    ],
+    [
+      "H001",
+      "Bohol",
+      "Agent",
+      2,
+      1850
+    ],
+    [
+      "H002",
+      "Bohol",
+      "Direct",
+      5,
+      1850
+    ],
+    [
+      "H003",
+      "Bohol",
+      "Agent",
+      2,
+      1650
+    ],
+    [
+      "H004",
+      "Panglao",
+      "Agent",
+      2,
+      2450
+    ],
+    [
+      "H005",
+      "Bohol",
+      "Direct",
+      2,
+      1850
+    ]
+  ],
+  "after": [
+    [
+      "H000",
+      "Panglao",
+      "Agent",
+      3,
+      1850
+    ],
+    [
+      "H001",
+      "Bohol",
+      "Agent",
+      2,
+      1850
+    ],
+    [
+      "H002",
+      "Bohol",
+      "Direct",
+      5,
+      1850
+    ],
+    [
+      "H003",
+      "Bohol",
+      "Agent",
+      2,
+      1650
+    ],
+    [
+      "H004",
+      "Panglao",
+      "Agent",
+      2,
+      2450
+    ],
+    [
+      "H005",
+      "Bohol",
+      "Direct",
+      2,
+      1850
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

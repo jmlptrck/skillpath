@@ -1,0 +1,1382 @@
+{
+  "id": "I03",
+  "title": "Cleaning Employee Attendance",
+  "topic": "Data cleaning",
+  "seed": 5203,
+  "minutes": 90,
+  "lesson": "py-date-formats",
+  "prerequisite": "Complete beginner CSV import, filtering, cleaning and export. Use a fresh working directory.",
+  "scenario": "A Bohol hotel exports daily punches. Overnight shifts appear to end before they begin, some entries lack a clock-out, and several durations exceed the supervisor review threshold.",
+  "objective": "Produce an attendance control file that keeps unresolved shifts visible while reporting only verified elapsed minutes.",
+  "description": "One shift per employee per start date. Slash dates mean day/month/year. Clock times are local 24-hour HH:MM. An earlier end crosses midnight once. Above 720 minutes requires Review. An absent end is Missing. Other rows are Ready. Keep elapsed minutes blank for unresolved cases. Do not infer pay.",
+  "dictionary": {
+    "punch": "Punch key",
+    "worker": "Fictional employee ID",
+    "day": "Date of shift start",
+    "shift": "Day or Night",
+    "start": "Clock in",
+    "end": "Clock out or blank"
+  },
+  "key": "punch",
+  "target": "status",
+  "export": "review-03.csv",
+  "output_columns": [
+    "punch",
+    "worker",
+    "day",
+    "shift",
+    "start",
+    "end",
+    "verified_minutes",
+    "status"
+  ],
+  "strict": true,
+  "tasks": [
+    {
+      "question": "How many workers appear?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.worker.nunique())",
+      "why": "Check roster size.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count employee IDs."
+      ],
+      "pitfall": "Shifts and workers have different grain.",
+      "alternative": "Group by worker."
+    },
+    {
+      "question": "How many start dates use slashes?",
+      "code": "print(df.day.str.contains(\"/\",regex=False).sum())",
+      "why": "Spot the secondary format.",
+      "function": "str.contains",
+      "explanation": [
+        "Count literal slash separators."
+      ],
+      "pitfall": "Text sorting will mix date conventions.",
+      "alternative": "Check the third character of each date."
+    },
+    {
+      "question": "Convert day to ISO format. How many different start dates remain?",
+      "code": "df[\"day\"] = pd.to_datetime(df.day.str.replace(r\"^(\\d{2})/04/2026$\",r\"2026-04-\\1\",regex=True),format=\"%Y-%m-%d\").dt.strftime(\"%Y-%m-%d\")\nprint(df.day.nunique())",
+      "why": "Recover a common reporting calendar.",
+      "function": "to_datetime",
+      "explanation": [
+        "Capture the two leading day digits in April slash dates. Move them after the ISO year and month before parsing both sources.",
+        "Count actual calendar days."
+      ],
+      "pitfall": "Assuming US date order changes the schedule.",
+      "alternative": "Parse each source format with its own mask."
+    },
+    {
+      "question": "How many employee and start-date pairs repeat after the first occurrence?",
+      "code": "print(df.duplicated([\"worker\",\"day\"]).sum())",
+      "why": "Verify the shift grain.",
+      "function": "duplicated",
+      "explanation": [
+        "Compare normalized dates within worker."
+      ],
+      "pitfall": "Date text differences can hide duplicate days.",
+      "alternative": "Inspect group sizes."
+    },
+    {
+      "question": "How many shifts lack an end?",
+      "code": "print(df.end.isna().sum())",
+      "why": "Identify missing evidence.",
+      "function": "isna",
+      "explanation": [
+        "Count blank clock-outs."
+      ],
+      "pitfall": "Do not use midnight for a blank.",
+      "alternative": "Subtract the end count from the shift count."
+    },
+    {
+      "question": "How many observed ends are earlier than the corresponding starts?",
+      "code": "start = pd.to_datetime(df.start,format=\"%H:%M\")\nend = pd.to_datetime(df.end,format=\"%H:%M\")\nprint((end<start).sum())",
+      "why": "Identify midnight rollovers.",
+      "function": "to_datetime and comparison",
+      "explanation": [
+        "Parse the start clock against a common anchor.",
+        "Parse end clocks on the same anchor. Blanks stay missing.",
+        "Count earlier ends."
+      ],
+      "pitfall": "Do not treat all earlier ends as bad punches.",
+      "alternative": "Compare times in minutes after midnight."
+    },
+    {
+      "question": "After resolving one midnight crossing, what is the longest observed shift in minutes?",
+      "code": "elapsed = (end-start).dt.total_seconds()/60\nelapsed = elapsed.where(elapsed>=0,elapsed+1440)\nprint(int(elapsed.max()))",
+      "why": "Distinguish ordinary nights from unusually long shifts.",
+      "function": "Timedelta and where",
+      "explanation": [
+        "Calculate signed minutes.",
+        "Add one day to negative values. Missing durations stay missing.",
+        "Inspect the upper endpoint."
+      ],
+      "pitfall": "Taking an absolute value changes the overnight length.",
+      "alternative": "Build full timestamps and advance the end date when needed."
+    },
+    {
+      "question": "How many durations exceed 720 minutes?",
+      "code": "print(elapsed.gt(720).sum())",
+      "why": "Size the review queue.",
+      "function": "gt",
+      "explanation": [
+        "Count observed lengths above the policy ceiling."
+      ],
+      "pitfall": "Exactly 720 is permitted.",
+      "alternative": "Filter with a strict comparison."
+    },
+    {
+      "question": "Add verified_minutes for durations up to 720 only. How many minutes are verified?",
+      "code": "df[\"verified_minutes\"] = elapsed.where(elapsed<=720).astype(\"Int64\")\nprint(df.verified_minutes.sum())",
+      "why": "Keep uncertain time separate from observed work.",
+      "function": "where and nullable Int64",
+      "explanation": [
+        "Exclude excessive durations from the verified field and retain missing cells.",
+        "Add only verified durations."
+      ],
+      "pitfall": "A missing duration is not a zero-length shift.",
+      "alternative": "Assign values using the acceptable-duration mask."
+    },
+    {
+      "question": "Set status to Ready, Missing or Review. Count Ready rows.",
+      "code": "df[\"status\"]=\"Ready\"\ndf.loc[df.end.isna(),\"status\"]=\"Missing\"\ndf.loc[elapsed>720,\"status\"]=\"Review\"\nprint(df.status.eq(\"Ready\").sum())",
+      "why": "Route exceptions to the right team.",
+      "function": "loc assignment",
+      "explanation": [
+        "Start with normal shifts.",
+        "Label missing clock-outs.",
+        "Flag excessive durations.",
+        "Count verified shifts."
+      ],
+      "pitfall": "A blanket fill can hide missing punches.",
+      "alternative": "Use mutually exclusive conditions with numpy.select."
+    },
+    {
+      "question": "What verified total belongs to nights?",
+      "code": "print(df.loc[df[\"shift\"]==\"Night\",\"verified_minutes\"].sum())",
+      "why": "Measure supported overnight workload.",
+      "function": "loc",
+      "explanation": [
+        "Sum verified minutes in Night shifts."
+      ],
+      "pitfall": "Never discard all rollover rows.",
+      "alternative": "Sum by shift."
+    },
+    {
+      "question": "What is the median verified duration in minutes?",
+      "code": "print(float(df.verified_minutes.median()))",
+      "why": "Give supervisors a typical shift length.",
+      "function": "median",
+      "explanation": [
+        "Use the observed middle length."
+      ],
+      "pitfall": "Do not impute this length to create a work record.",
+      "alternative": "Use the 50th percentile of verified shifts."
+    },
+    {
+      "question": "How many distinct workers have unresolved shifts?",
+      "code": "print(df.loc[df.status!=\"Ready\",\"worker\"].nunique())",
+      "why": "Count people needing follow-up.",
+      "function": "nunique",
+      "explanation": [
+        "Select all unresolved records then count workers once."
+      ],
+      "pitfall": "An employee may have several issues.",
+      "alternative": "Count distinct keys in the combined review queue."
+    },
+    {
+      "question": "How many unresolved rows still carry a numeric verified duration?",
+      "code": "print(df.loc[df.status!=\"Ready\",\"verified_minutes\"].notna().sum())",
+      "why": "Test the release rule.",
+      "function": "notna",
+      "explanation": [
+        "Count inappropriate values among exceptions."
+      ],
+      "pitfall": "A zero would fail this rule too.",
+      "alternative": "Assert all unresolved values are null."
+    },
+    {
+      "question": "Save all rows and the new column in review-03.csv. Reopen it. How many distinct punch values survived?",
+      "code": "df.to_csv(\"review-03.csv\", index=False)\nsaved = pd.read_csv(\"review-03.csv\", dtype={\"punch\":\"string\"})\nprint(saved[\"punch\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    30,
+    158,
+    21,
+    0,
+    34,
+    317,
+    1080,
+    14,
+    280320,
+    582,
+    146190,
+    480.0,
+    30,
+    0,
+    630
+  ],
+  "example": "Keep the source intact. Reconcile every excluded row to an approved rule and report any unresolved values. Export exactly these fields: punch, worker, day, shift, start, end, verified_minutes, status.",
+  "decision_prompt": "Explain why an earlier clock-out can be legitimate. Prioritize a follow-up queue and describe why verified time is incomplete. Export review-03.csv with only punch, worker, day, shift, start, end, verified_minutes, status.",
+  "issues": [
+    {
+      "row": 0,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 0,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 1,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 4,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 8,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 12,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 16,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 20,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 20,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 24,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 28,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 32,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 36,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 39,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 40,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 44,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 47,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 48,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 52,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 56,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 58,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 60,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 64,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 68,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 72,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 76,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 77,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 80,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 84,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 88,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 92,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 94,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 96,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 96,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 100,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 104,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 108,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 112,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 115,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 116,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 120,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 124,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 128,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 132,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 134,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 136,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 140,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 141,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 144,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 148,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 152,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 153,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 156,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 160,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 164,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 168,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 172,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 172,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 176,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 180,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 184,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 188,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 188,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 191,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 192,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 196,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 200,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 204,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 208,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 210,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 212,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 216,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 220,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 224,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 228,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 229,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 232,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 235,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 236,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 240,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 244,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 248,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 248,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 252,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 256,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 260,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 264,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 267,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 268,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 272,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 276,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 280,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 282,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 284,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 286,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 288,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 292,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 296,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 300,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 304,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 305,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 308,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 312,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 316,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 320,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 324,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 324,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 328,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 329,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 332,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 336,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 340,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 343,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 344,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 348,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 352,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 356,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 360,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 362,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 364,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 368,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 372,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 376,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 376,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 380,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 381,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 384,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 388,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 392,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 396,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 400,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 400,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 404,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 408,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 412,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 416,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 419,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 420,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 423,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 424,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 428,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 432,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 436,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 438,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 440,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 444,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 448,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 452,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 456,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 457,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 460,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 464,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 468,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 470,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 472,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 476,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 476,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 480,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 484,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 488,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 492,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 495,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 496,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 500,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 504,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 508,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 512,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 514,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 516,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 517,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 520,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 524,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 528,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 532,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 533,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 536,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 540,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 544,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 548,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 552,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 552,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 556,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 560,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 564,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 564,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 568,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 571,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 572,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 576,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 580,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 584,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 588,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 590,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 592,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 596,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 600,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 604,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 608,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 609,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 611,
+      "issue": "Over 12 hours",
+      "action": "Refer to supervisor"
+    },
+    {
+      "row": 612,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 616,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 620,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 624,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    },
+    {
+      "row": 628,
+      "issue": "Missing clock out",
+      "action": "Do not invent a zero"
+    },
+    {
+      "row": 628,
+      "issue": "Day-first date",
+      "action": "Convert using the source contract"
+    }
+  ],
+  "interpretation": "Release 280,320 verified minutes for scheduling. Obtain evidence for 34 missing ends and 14 long shifts before drawing conclusions about those workers. The 317 earlier end times include ordinary night work.",
+  "challenge": "Compare unresolved shares by shift and assess whether totals alone are fair.",
+  "follow": "Cleaning Restaurant Orders",
+  "count": 630,
+  "preview": [
+    [
+      "T0000",
+      "W001",
+      "01/04/2026",
+      "Day",
+      "08:00",
+      "02:00"
+    ],
+    [
+      "T0001",
+      "W002",
+      "2026-04-01",
+      "Night",
+      "22:00",
+      ""
+    ],
+    [
+      "T0002",
+      "W003",
+      "2026-04-01",
+      "Day",
+      "08:00",
+      "16:00"
+    ],
+    [
+      "T0003",
+      "W004",
+      "2026-04-01",
+      "Night",
+      "22:00",
+      "06:00"
+    ],
+    [
+      "T0004",
+      "W005",
+      "01/04/2026",
+      "Night",
+      "22:00",
+      "06:30"
+    ],
+    [
+      "T0005",
+      "W006",
+      "2026-04-01",
+      "Night",
+      "22:00",
+      "06:00"
+    ]
+  ],
+  "after": [
+    [
+      "T0000",
+      "W001",
+      "2026-04-01",
+      "Day",
+      "08:00",
+      "02:00",
+      "",
+      "Review"
+    ],
+    [
+      "T0001",
+      "W002",
+      "2026-04-01",
+      "Night",
+      "22:00",
+      "",
+      "",
+      "Missing"
+    ],
+    [
+      "T0002",
+      "W003",
+      "2026-04-01",
+      "Day",
+      "08:00",
+      "16:00",
+      480,
+      "Ready"
+    ],
+    [
+      "T0003",
+      "W004",
+      "2026-04-01",
+      "Night",
+      "22:00",
+      "06:00",
+      480,
+      "Ready"
+    ],
+    [
+      "T0004",
+      "W005",
+      "2026-04-01",
+      "Night",
+      "22:00",
+      "06:30",
+      510,
+      "Ready"
+    ],
+    [
+      "T0005",
+      "W006",
+      "2026-04-01",
+      "Night",
+      "22:00",
+      "06:00",
+      480,
+      "Ready"
+    ]
+  ],
+  "difficulty": "Intermediate",
+  "version": "v1"
+}

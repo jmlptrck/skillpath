@@ -1,0 +1,227 @@
+{
+  "id": "B11",
+  "title": "Calculating Total Revenue",
+  "topic": "Data transformation",
+  "lesson": "py-line-economics",
+  "seed": 5111,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A Digos juice bottler reports all shipments as sales. Resellers can return unopened bottles for a full credit.",
+  "objective": "Reconstruct earned sales and compare the corrected figure with a ₱70,000 bonus threshold.",
+  "description": "One consignment per row. Price applies equally to shipments and returns. All returns refer to this same consignment.",
+  "example": "A delivery of ten bottles with two returned earns eight times the unit price. Multiply inside each row before adding up.",
+  "dictionary": {
+    "load": "Load ID",
+    "channel": "Counter or Reseller",
+    "price": "PHP per bottle",
+    "shipped": "Bottles sent",
+    "returned": "Bottles credited"
+  },
+  "key": "load",
+  "target": "earned_php",
+  "export": "earned.csv",
+  "tasks": [
+    {
+      "question": "How many bottles were shipped?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.shipped.sum())",
+      "why": "Identify the gross quantity.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Sum shipped units."
+      ],
+      "pitfall": "A load can contain several bottles.",
+      "alternative": "Sum by channel first."
+    },
+    {
+      "question": "How many loads had returns?",
+      "code": "print(df.returned.gt(0).sum())",
+      "why": "Measure the review queue.",
+      "function": "gt",
+      "explanation": [
+        "Count positive return quantities."
+      ],
+      "pitfall": "The number of units can differ from the number of loads.",
+      "alternative": "Filter affected loads and take len."
+    },
+    {
+      "question": "How many bottles stayed with customers?",
+      "code": "print((df.shipped - df.returned).sum())",
+      "why": "Only retained bottles earn sales.",
+      "function": "Series subtraction",
+      "explanation": [
+        "Subtract returns per load and add."
+      ],
+      "pitfall": "Return counts are positive magnitudes.",
+      "alternative": "Subtract total returned from total shipped."
+    },
+    {
+      "question": "What are gross shipments worth in pesos?",
+      "code": "print((df.price * df.shipped).sum())",
+      "why": "Rebuild the old bonus basis.",
+      "function": "multiply then sum",
+      "explanation": [
+        "Value each shipment at its own price."
+      ],
+      "pitfall": "Unweighted average price ignores lot size.",
+      "alternative": "Sum quantities by price then weight."
+    },
+    {
+      "question": "Create earned_php after credits. Give the total.",
+      "code": "df[\"earned_php\"] = df.price * (df.shipped - df.returned)\nprint(df.earned_php.sum())",
+      "why": "Correct the revenue basis.",
+      "function": "Column arithmetic",
+      "explanation": [
+        "Multiply retained bottles by their price.",
+        "Total net pesos across loads."
+      ],
+      "pitfall": "Subtracting counts from pesos mixes units.",
+      "alternative": "Value the credits and deduct them from gross."
+    },
+    {
+      "question": "How many pesos would be overstated without credits?",
+      "code": "print((df.price * df.returned).sum())",
+      "why": "Quantify the old report error.",
+      "function": "sum of products",
+      "explanation": [
+        "Multiply returned units by their own price."
+      ],
+      "pitfall": "Using today's price can change the result.",
+      "alternative": "Subtract earned from gross."
+    },
+    {
+      "question": "Give earned revenue minus the bonus threshold.",
+      "code": "print(df.earned_php.sum() - 70000)",
+      "why": "Test eligibility.",
+      "function": "sum",
+      "explanation": [
+        "Subtract the threshold once."
+      ],
+      "pitfall": "Use signed variance.",
+      "alternative": "Compare revenue and threshold in a two-line bridge."
+    },
+    {
+      "question": "Save all rows and the new column in earned.csv. Reopen it. How many distinct load values survived?",
+      "code": "df.to_csv(\"earned.csv\", index=False)\nsaved = pd.read_csv(\"earned.csv\", dtype={\"load\":\"string\"})\nprint(saved[\"load\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    785,
+    16,
+    769,
+    72000,
+    70540,
+    1460,
+    540,
+    105
+  ],
+  "interpretation": "Credits remove ₱1,460 from reported shipments. The bonus variance is ₱540. Release the bonus.",
+  "challenge": "Check whether one channel accounts for most credits after adjusting for volume.",
+  "follow": "Calculating Discounts",
+  "count": 105,
+  "preview": [
+    [
+      "J000",
+      "Counter",
+      70,
+      2,
+      1
+    ],
+    [
+      "J001",
+      "Counter",
+      110,
+      10,
+      0
+    ],
+    [
+      "J002",
+      "Reseller",
+      95,
+      4,
+      0
+    ],
+    [
+      "J003",
+      "Reseller",
+      110,
+      8,
+      0
+    ],
+    [
+      "J004",
+      "Reseller",
+      95,
+      12,
+      0
+    ],
+    [
+      "J005",
+      "Reseller",
+      70,
+      2,
+      0
+    ]
+  ],
+  "after": [
+    [
+      "J000",
+      "Counter",
+      70,
+      2,
+      1,
+      70
+    ],
+    [
+      "J001",
+      "Counter",
+      110,
+      10,
+      0,
+      1100
+    ],
+    [
+      "J002",
+      "Reseller",
+      95,
+      4,
+      0,
+      380
+    ],
+    [
+      "J003",
+      "Reseller",
+      110,
+      8,
+      0,
+      880
+    ],
+    [
+      "J004",
+      "Reseller",
+      95,
+      12,
+      0,
+      1140
+    ],
+    [
+      "J005",
+      "Reseller",
+      70,
+      2,
+      0,
+      140
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

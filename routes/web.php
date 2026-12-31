@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\AssessmentController;
+use App\Http\Controllers\CodingController;
+use App\Http\Controllers\DatasetController;
 use App\Http\Controllers\LaravelToolkitController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\PythonToolkitController;
 use App\Http\Controllers\StudyController;
 use App\Http\Middleware\EnsureTeamMembership;
@@ -15,6 +18,26 @@ Route::prefix('{current_team}')
     ->middleware(['auth', 'verified', EnsureTeamMembership::class])
     ->group(function () {
         Route::get('dashboard', [LearningController::class, 'dashboard'])->name('dashboard');
+        Route::prefix('coding')->name('coding.')->controller(CodingController::class)->group(function () {
+            Route::get('{kind}/{ref}/{task}', 'show')->name('show');
+            Route::put('{kind}/{ref}/{task}', 'update')->middleware('throttle:120,1')->name('update');
+        });
+        Route::prefix('practice')->name('practice.')->controller(PracticeController::class)->group(function () {
+            Route::get('generator', [DatasetController::class, 'index'])->name('generator');
+            Route::post('generator', [DatasetController::class, 'create'])->middleware('throttle:15,1')->name('generate');
+            Route::post('generator/{run}/regenerate', [DatasetController::class, 'regenerate'])->whereNumber('run')->middleware('throttle:15,1')->name('regenerate');
+            Route::post('generator/{run}/review', [DatasetController::class, 'review'])->whereNumber('run')->name('review');
+            Route::get('generator/{run}/{file}', [DatasetController::class, 'download'])->whereNumber('run')->middleware('throttle:20,1')->name('generated');
+            Route::get('/', 'dashboard')->name('dashboard');
+            Route::get('browse', 'browse')->name('browse');
+            Route::get('history', 'history')->name('history');
+            Route::post('start/{activity}', 'start')->name('start');
+            Route::post('bookmark/{activity}', 'bookmark')->name('bookmark');
+            Route::get('runs/{run}', 'show')->whereNumber('run')->name('show');
+            Route::post('runs/{run}/hint/{step}', 'hint')->whereNumber(['run', 'step'])->name('hint');
+            Route::post('runs/{run}', 'submit')->whereNumber('run')->middleware('throttle:30,1')->name('submit');
+            Route::get('runs/{run}/files/{file}', 'download')->whereNumber('run')->name('download');
+        });
         Route::get('roadmap', [LearningController::class, 'roadmap'])->name('roadmap');
         Route::get('paths/{path:slug}', [LearningController::class, 'path'])->name('paths.show');
         Route::get('lessons/{lesson:slug}', [LearningController::class, 'lesson'])->name('lessons.show');

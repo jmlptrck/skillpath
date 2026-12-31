@@ -129,12 +129,71 @@ def check_calculations(answers):
         "prediction-27": 1 - 40 / 100,
         "prediction-37": 100 * 7 / 14,
         "prediction-38": 100 * 9 / (9 + 3),
+        "prediction-49": round(2 * 6 / (2 * 6 + 4 + 2), 3),
+        "sales-line-2": (350 - 150) / (3 - 1),
+        "sales-line-7": 470 - 450,
+        "demand-inputs-5": 35 - 25,
+        "demand-inputs-8": 48 - 45,
+        "regression-errors-3": sum(x**2 for x in [0, -3, 4]),
+        "regression-errors-6": abs(12 - 15),
+        "r-squared-1": sum((x - mean([2, 4, 6]))**2 for x in [2, 4, 6]),
+        "r-squared-9": 1 - 30 / 20,
+        "attrition-tree-10": 1 - .8**2 - .2**2,
+        "neighbor-choice-8": round(1 / 3, 3),
+        "confusion-review-3": 5 - 2,
+        "confusion-review-5": 100 * 2 / 4,
+        "model-policy-2": 60 // 15,
+        "model-policy-5": (220 - 20) / 2,
+        "model-policy-11": 200 + 20,
+        "distance-grid-2": abs(3) + abs(4),
+        "kmeans-5": mean([2, 9]),
+        "cluster-count-5": abs(3 - 1),
+        "cluster-count-6": mean([8 - 1, 10 - 1]),
+        "cluster-linkage-6": mean([5, 9, 3, 7]),
+        "cluster-linkage-7": (2 * 2 / (2 + 2)) * (8 - 2)**2,
+        "agglomerative-5": max(abs(a - b) for a in [1, 2] for b in [8, 10]),
         "diana-9": 6 - 4,
         "segmentation-3": abs(4) + abs(3),
         "segmentation-10": (4 - 1) / max(1, 4),
         "segmentation-14": mean([2, 4, 8, 10]),
         "segmentation-39": 100 * 8 / 20,
         "local-density-11": 6 / 2,
+        "alert-scope-5": 12370 - 370,
+        "alert-context-3": 60 / 3,
+        "alert-sequence-8": sum([80, 75, 0]),
+        "alert-fences-2": 16 - 12,
+        "alert-standard-2": mean([98, 100, 102]),
+        "local-density-7": abs(300 - 490),
+        "inventory-check-1": 20 + 10 - 25,
+        "inventory-check-7": sum(map(abs, [0, -2, 2])),
+        "review-policy-5": 100 * len(set("AB") & set("BE")) / len("BE"),
+        "rfm-profiles-3": 150 + 250,
+        "rfm-profiles-7": len(set("ABA")),
+        "retention-window-3": len(set("ABCD") & set("ACDE")),
+        "basket-rules-3": 3 / 3,
+        "basket-rules-7": 3 / 4,
+        "apriori-search-3": sum(count / 4 >= .5 for count in [3, 3, 2, 1]),
+        "seasonal-plan-5": mean([20, 12]),
+        "stock-coverage-3": 45 / 9,
+        "stock-coverage-6": 50 - 55,
+        "profit-bridge-2": 100 + 80,
+        "profit-bridge-7": 100 * 180 / 1200,
+        "campaign-lift-2": 14 - 10,
+        "campaign-lift-3": 100 * (14 / 10 - 1),
+        "campaign-lift-6": 4 * 80 - 400,
+        "campaign-lift-8": 400 / 100,
+        "campaign-lift-10": 4 * 80,
+        "kpi-contract-3": 100 * 9 / 10,
+        "report-profile-2": len(set(["North", " north ", "North", "South", "South"])),
+        "report-corrections-6": 300 + 250 - 50,
+        "report-reconcile-1": 1000 - 100,
+        "report-reconcile-6": 500 + 400 - 900,
+        "report-question-3": 500 - 400,
+        "report-question-6": 100 * (500 + 400) / (500 + 500),
+        "csv-release-5": 900 + 100,
+        "workbook-release-8": 500 + 400,
+        "executive-brief-2": 1000 - 900,
+        "report-join-9": 2 * (2 - 1),
         "business-reporting-3": 100 * 60 / 500,
         "business-reporting-16": 100 * (10 + 45) / (100 + 900),
         "business-reporting-17": 12 * 50 - 700,
@@ -149,7 +208,15 @@ def check_assessments(course):
     units = [read("lessons/" + slug + ".json") for m in course["modules"] for slug in m["lessons"]]
     exams = [read("exams/" + slug + ".json") for slug in course["exams"]]
     assert Counter(exam["scope"] for exam in exams) == {"module": 18, "level": 8, "lab": 6}
-    check_calculations({q["id"]: q["answer"] for paper in units + exams for q in paper["questions"]})
+    minimum = {"module": 30, "level": 50, "lab": 10}
+    for paper in units + exams:
+        assert len(paper["questions"]) >= minimum.get(paper.get("scope"), 10), paper["slug"]
+    questions = [q for paper in units + exams for q in paper["questions"]]
+    for field in ("id", "prompt"):
+        occurrences = Counter(" ".join(q[field].casefold().split()) for q in questions)
+        duplicates = [value for value, count in occurrences.items() if count > 1]
+        assert not duplicates, (field, duplicates)
+    check_calculations({q["id"]: q["answer"] for q in questions})
     counts = Counter()
     for paper in units + exams:
         for item in paper["questions"]:

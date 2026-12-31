@@ -1,0 +1,266 @@
+{
+  "id": "B16",
+  "title": "Identifying Missing Values",
+  "topic": "Data cleaning",
+  "lesson": "py-missing-rates",
+  "seed": 5116,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A ferry operator wants to compare passenger ratings by channel. Some open service cases have no rating. A missing rating is not a zero.",
+  "objective": "Diagnose whether missing ratings are evenly distributed. Produce a coverage flag without dropping any cases.",
+  "description": "Each case allows one optional rating. Open means the desk has not yet closed the request.",
+  "example": "Use df.isna() to turn absence into True. A column mean of these flags gives a fraction. Compare within channels before drawing conclusions.",
+  "dictionary": {
+    "case": "Service case ID",
+    "channel": "Kiosk or App",
+    "rating": "Optional score, 1 to 5",
+    "status": "Case progress"
+  },
+  "key": "case",
+  "target": "unrated",
+  "export": "coverage.csv",
+  "tasks": [
+    {
+      "question": "How many ratings are observed?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\", dtype={\"rating\":\"Int64\"})\nprint(df.rating.count())",
+      "why": "Determine the usable denominator.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Use nullable Int64 for rating so blanks stay missing and whole scores keep their format.",
+        "count excludes blanks read as missing."
+      ],
+      "pitfall": "len includes every case.",
+      "alternative": "Use notna and sum."
+    },
+    {
+      "question": "How many ratings are missing?",
+      "code": "print(df.rating.isna().sum())",
+      "why": "Quantify missing evidence.",
+      "function": "isna",
+      "explanation": [
+        "Count True values in the missing mask."
+      ],
+      "pitfall": "Comparisons with NaN are unreliable.",
+      "alternative": "Subtract count from len."
+    },
+    {
+      "question": "Give the missing percentage across all cases.",
+      "code": "print(df.rating.isna().mean()*100)",
+      "why": "Measure overall exposure.",
+      "function": "Boolean mean",
+      "explanation": [
+        "Average flags and convert to percent."
+      ],
+      "pitfall": "A fraction must be multiplied by 100.",
+      "alternative": "Divide missing by all cases."
+    },
+    {
+      "question": "How many App cases are missing a rating?",
+      "code": "print(df.loc[df.channel==\"App\",\"rating\"].isna().sum())",
+      "why": "Find channel concentration.",
+      "function": "loc",
+      "explanation": [
+        "Restrict to App before counting nulls."
+      ],
+      "pitfall": "Apply the mask to the same table.",
+      "alternative": "Group flags by channel."
+    },
+    {
+      "question": "What percentage of open cases lack a rating?",
+      "code": "print(df.loc[df.status==\"Open\",\"rating\"].isna().mean()*100)",
+      "why": "Use a relevant denominator.",
+      "function": "loc and mean",
+      "explanation": [
+        "Average missing indicators among open cases."
+      ],
+      "pitfall": "Dividing by all rows changes the question.",
+      "alternative": "Build a cross-tab by status."
+    },
+    {
+      "question": "Add unrated as 1 for missing scores and 0 otherwise. Report its sum.",
+      "code": "df[\"unrated\"] = df.rating.isna().astype(int)\nprint(df.unrated.sum())",
+      "why": "Carry uncertainty into later analysis.",
+      "function": "isna and astype",
+      "explanation": [
+        "Create flags without changing ratings.",
+        "Reconcile flagged count to null count."
+      ],
+      "pitfall": "Keep observed ratings unchanged.",
+      "alternative": "Use where on a column of zeros."
+    },
+    {
+      "question": "How many unrated cases are already closed?",
+      "code": "print(df.loc[df.status==\"Closed\",\"unrated\"].sum())",
+      "why": "Separate collection gaps from open cases.",
+      "function": "loc",
+      "explanation": [
+        "Sum flags only on closed cases."
+      ],
+      "pitfall": "A missing rating alone cannot prove dissatisfaction.",
+      "alternative": "Inspect the cross-tab of status and unrated."
+    },
+    {
+      "question": "Save all rows and the new column in coverage.csv. Reopen it. How many distinct case values survived?",
+      "code": "df.to_csv(\"coverage.csv\", index=False)\nsaved = pd.read_csv(\"coverage.csv\", dtype={\"case\":\"string\"})\nprint(saved[\"case\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    90,
+    10,
+    10.0,
+    10,
+    50.0,
+    10,
+    0,
+    100
+  ],
+  "interpretation": "All 10 missing ratings are from App requests still open. Report coverage beside observed satisfaction and reassess after closure.",
+  "challenge": "Compare the average rating under hypothetical scores of 1 and 5 for unresolved cases.",
+  "follow": "Handling Missing Values",
+  "issues": [
+    {
+      "row": 0,
+      "field": "rating",
+      "reason": "No response recorded"
+    },
+    {
+      "row": 10,
+      "field": "rating",
+      "reason": "No response recorded"
+    },
+    {
+      "row": 20,
+      "field": "rating",
+      "reason": "No response recorded"
+    },
+    {
+      "row": 30,
+      "field": "rating",
+      "reason": "No response recorded"
+    },
+    {
+      "row": 40,
+      "field": "rating",
+      "reason": "No response recorded"
+    },
+    {
+      "row": 50,
+      "field": "rating",
+      "reason": "No response recorded"
+    },
+    {
+      "row": 60,
+      "field": "rating",
+      "reason": "No response recorded"
+    },
+    {
+      "row": 70,
+      "field": "rating",
+      "reason": "No response recorded"
+    },
+    {
+      "row": 80,
+      "field": "rating",
+      "reason": "No response recorded"
+    },
+    {
+      "row": 90,
+      "field": "rating",
+      "reason": "No response recorded"
+    }
+  ],
+  "count": 100,
+  "preview": [
+    [
+      "C000",
+      "App",
+      "",
+      "Open"
+    ],
+    [
+      "C001",
+      "Kiosk",
+      "5",
+      "Closed"
+    ],
+    [
+      "C002",
+      "App",
+      "2",
+      "Closed"
+    ],
+    [
+      "C003",
+      "Kiosk",
+      "4",
+      "Closed"
+    ],
+    [
+      "C004",
+      "App",
+      "2",
+      "Closed"
+    ],
+    [
+      "C005",
+      "Kiosk",
+      "3",
+      "Open"
+    ]
+  ],
+  "after": [
+    [
+      "C000",
+      "App",
+      "",
+      "Open",
+      1
+    ],
+    [
+      "C001",
+      "Kiosk",
+      "5",
+      "Closed",
+      0
+    ],
+    [
+      "C002",
+      "App",
+      "2",
+      "Closed",
+      0
+    ],
+    [
+      "C003",
+      "Kiosk",
+      "4",
+      "Closed",
+      0
+    ],
+    [
+      "C004",
+      "App",
+      "2",
+      "Closed",
+      0
+    ],
+    [
+      "C005",
+      "Kiosk",
+      "3",
+      "Open",
+      0
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

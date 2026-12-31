@@ -1,0 +1,228 @@
+{
+  "id": "B07",
+  "title": "Filtering Sales Transactions",
+  "seed": 5107,
+  "minutes": 35,
+  "topic": "Data transformation",
+  "lesson": "py-filtering",
+  "prerequisite": "Make a Boolean mask with multiple conditions.",
+  "scenario": "A Davao home supply chain promises a ₱70 voucher on each paid delivery of at least ₱1,000. Finance set aside ₱1,500.",
+  "objective": "Produce the eligible transaction list and determine whether the voucher fund covers the commitment.",
+  "description": "Each event is one receipt. Amounts are before vouchers. Pending collections may later qualify.",
+  "dictionary": {
+    "receipt": "Receipt code",
+    "channel": "Delivery or Walk-in",
+    "gross_php": "Receipt value in pesos",
+    "status": "Payment state",
+    "zone": "Sales territory"
+  },
+  "key": "receipt",
+  "target": "gross_php",
+  "export": "vouchers.csv",
+  "output_columns": [
+    "receipt",
+    "channel",
+    "gross_php",
+    "status",
+    "zone"
+  ],
+  "example": "Think of three gates. A receipt has to pass all of them. Series.ge(1000) includes exactly ₱1,000. Test the boundary before combining conditions.",
+  "tasks": [
+    {
+      "question": "How many receipts are paid across both channels?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.status.eq(\"Paid\").sum())",
+      "why": "Establish the paid population.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count exact Paid statuses."
+      ],
+      "pitfall": "A pending receipt is not yet paid.",
+      "alternative": "Use value_counts on status."
+    },
+    {
+      "question": "Count paid deliveries before the spending test.",
+      "code": "print(((df.status==\"Paid\") & (df.channel==\"Delivery\")).sum())",
+      "why": "Track the effect of each gate.",
+      "function": "Boolean AND",
+      "explanation": [
+        "Require both conditions."
+      ],
+      "pitfall": "Use & for Series, not Python and.",
+      "alternative": "Filter channel first and then status."
+    },
+    {
+      "question": "How many paid deliveries are exactly at the ₱1,000 threshold?",
+      "code": "print(((df.status==\"Paid\") & (df.channel==\"Delivery\") & (df.gross_php==1000)).sum())",
+      "why": "A strict comparison would omit these customers.",
+      "function": "eq",
+      "explanation": [
+        "Count the intersection with exact equality."
+      ],
+      "pitfall": "Check before dropping the boundary.",
+      "alternative": "Inspect the frequency of 1000 within paid deliveries."
+    },
+    {
+      "question": "Count pending deliveries worth at least ₱1,000.",
+      "code": "print(((df.status==\"Pending\") & (df.channel==\"Delivery\") & (df.gross_php>=1000)).sum())",
+      "why": "Estimate possible future liability.",
+      "function": "ge",
+      "explanation": [
+        "Keep only uncertain payments meeting the other conditions."
+      ],
+      "pitfall": "Void receipts cannot qualify.",
+      "alternative": "Query the three conditions as one expression."
+    },
+    {
+      "question": "Retain paid deliveries of at least ₱1,000 with all source columns. How many vouchers are due?",
+      "code": "df = df.loc[(df.status==\"Paid\") & (df.channel==\"Delivery\") & (df.gross_php>=1000)].copy()\nprint(len(df))",
+      "why": "Pay only eligible transactions.",
+      "function": "loc",
+      "explanation": [
+        "Select records passing all three tests.",
+        "Count the filtered receipts."
+      ],
+      "pitfall": "Do not compare strings to the numeric threshold.",
+      "alternative": "Use query with fixed field names."
+    },
+    {
+      "question": "What total purchase value in pesos qualified?",
+      "code": "print(df.gross_php.sum())",
+      "why": "Measure sales touched by the offer.",
+      "function": "sum",
+      "explanation": [
+        "Sum only the retained gross amounts."
+      ],
+      "pitfall": "This is not the voucher liability.",
+      "alternative": "Sum eligible amounts by zone then combine."
+    },
+    {
+      "question": "What signed amount in pesos remains after funding all due vouchers?",
+      "code": "print(1500 - 70 * len(df))",
+      "why": "Check whether reserves are adequate.",
+      "function": "len and multiplication",
+      "explanation": [
+        "Deduct one ₱70 voucher per qualifying receipt."
+      ],
+      "pitfall": "The benefit is fixed, not a percentage.",
+      "alternative": "Calculate the commitment first."
+    },
+    {
+      "question": "Save all rows and the new column in vouchers.csv. Reopen it. How many distinct receipt values survived?",
+      "code": "df.to_csv(\"vouchers.csv\", index=False)\nsaved = pd.read_csv(\"vouchers.csv\", dtype={\"receipt\":\"string\"})\nprint(saved[\"receipt\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    55,
+    27,
+    3,
+    1,
+    15,
+    21200,
+    450,
+    15
+  ],
+  "interpretation": "Reserve ₱70 for each of 15 paid deliveries. Remaining budget is ₱450. Keep 1 pending deliveries on a separate watchlist.",
+  "challenge": "Test the voucher reserve if all pending candidates pay.",
+  "follow": "Sorting Product Records",
+  "count": 100,
+  "preview": [
+    [
+      "V000",
+      "Delivery",
+      900,
+      "Paid",
+      "North"
+    ],
+    [
+      "V001",
+      "Walk-in",
+      1400,
+      "Void",
+      "North"
+    ],
+    [
+      "V002",
+      "Walk-in",
+      1100,
+      "Void",
+      "East"
+    ],
+    [
+      "V003",
+      "Delivery",
+      1000,
+      "Paid",
+      "North"
+    ],
+    [
+      "V004",
+      "Delivery",
+      1100,
+      "Paid",
+      "East"
+    ],
+    [
+      "V005",
+      "Delivery",
+      1800,
+      "Paid",
+      "North"
+    ]
+  ],
+  "after": [
+    [
+      "V003",
+      "Delivery",
+      1000,
+      "Paid",
+      "North"
+    ],
+    [
+      "V004",
+      "Delivery",
+      1100,
+      "Paid",
+      "East"
+    ],
+    [
+      "V005",
+      "Delivery",
+      1800,
+      "Paid",
+      "North"
+    ],
+    [
+      "V012",
+      "Delivery",
+      1100,
+      "Paid",
+      "North"
+    ],
+    [
+      "V029",
+      "Delivery",
+      1800,
+      "Paid",
+      "East"
+    ],
+    [
+      "V036",
+      "Delivery",
+      1800,
+      "Paid",
+      "East"
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

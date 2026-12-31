@@ -19,6 +19,10 @@
     </section>
 
     <x-study-summary :study="$study" :xp="$xp" />
+    <a class="card mt-5 flex flex-wrap justify-between gap-2" href="{{ route('practice.dashboard') }}" wire:navigate>
+        <span class="font-bold">Business Analytics Practice Lab</span>
+        <span class="text-link">{{ auth()->user()->practiceRuns()->where('score','>=',80)->distinct()->count('activity') }} mastered · Open lab →</span>
+    </a>
     <section class="my-7">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 class="heading text-xl">My learning paths</h2>

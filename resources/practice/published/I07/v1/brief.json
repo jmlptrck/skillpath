@@ -1,0 +1,1503 @@
+{
+  "id": "I07",
+  "title": "Comparing Imputation Techniques",
+  "topic": "Data cleaning",
+  "seed": 5207,
+  "minutes": 105,
+  "lesson": "py-group-fill",
+  "prerequisite": "Complete beginner CSV import, filtering, cleaning and export. Use a fresh working directory.",
+  "scenario": "A Laguna fulfillment hub estimates packing time after sensor failures. Pallets take longer than parcels. Genuine inspection delays create a long tail. An auditor has withheld some known durations to test the proposed estimates.",
+  "objective": "Compare three rules on hidden durations, choose the smallest total absolute error and deliver planning minutes without treating estimates as observations.",
+  "description": "Each packing job is Fit (observed), Audit (hidden but independently timed) or Missing (no evidence). Treat ? and blank as absent. Estimate using Fit only. Round all candidate estimates to whole minutes. For each rule sum absolute errors on Audit only. Keep observed minutes unchanged, fill Audit and Missing with the winning rule and exclude the audit key column audit_minutes from the planning export.",
+  "dictionary": {
+    "job": "Job key",
+    "load": "Parcel or Pallet",
+    "split": "Fit, Audit or Missing",
+    "minutes": "Sensor reading in whole minutes or absence marker",
+    "audit_minutes": "Independent audit target, scoring only"
+  },
+  "key": "job",
+  "target": "plan_minutes",
+  "export": "review-07.csv",
+  "output_columns": [
+    "job",
+    "load",
+    "split",
+    "minutes",
+    "plan_minutes"
+  ],
+  "strict": true,
+  "tasks": [
+    {
+      "question": "How many jobs are reserved for evaluation?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.split.eq(\"Audit\").sum())",
+      "why": "Fix the evaluation population.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count jobs tagged Audit."
+      ],
+      "pitfall": "Do not train on their held-out answers.",
+      "alternative": "Count non-null audit targets."
+    },
+    {
+      "question": "How many missing readings use a question mark?",
+      "code": "print(df.minutes.eq(\"?\").sum())",
+      "why": "Identify the device sentinel.",
+      "function": "eq",
+      "explanation": [
+        "Match the literal symbol."
+      ],
+      "pitfall": "A blank count misses the sentinel.",
+      "alternative": "Inspect value counts with dropna=False."
+    },
+    {
+      "question": "Parse minutes and leave absent readings null. How many observed jobs remain?",
+      "code": "df[\"minutes\"] = pd.to_numeric(df.minutes.replace(\"?\",pd.NA),errors=\"raise\").astype(\"Int64\")\nprint(df.minutes.count())",
+      "why": "Separate evidence from gaps.",
+      "function": "replace and to_numeric",
+      "explanation": [
+        "Convert the approved sentinel and preserve real zeros.",
+        "Count observed readings."
+      ],
+      "pitfall": "Never fill before fitting.",
+      "alternative": "Declare ? as an NA marker at import."
+    },
+    {
+      "question": "How many Fit jobs lack minutes?",
+      "code": "fit=df.loc[df.split==\"Fit\"]\naudit=df.loc[df.split==\"Audit\"]\nprint(fit.minutes.isna().sum())",
+      "why": "Validate the training partition.",
+      "function": "loc and isna",
+      "explanation": [
+        "Select only Fit jobs.",
+        "Reserve Audit for independent evaluation.",
+        "Count missing observations in Fit."
+      ],
+      "pitfall": "Missing jobs have no answer for scoring.",
+      "alternative": "Compare observed and Fit key sets."
+    },
+    {
+      "question": "What is the longest observed job?",
+      "code": "print(fit.minutes.max())",
+      "why": "See the impact of genuine delays.",
+      "function": "max",
+      "explanation": [
+        "Inspect the upper endpoint of Fit."
+      ],
+      "pitfall": "A long delay is not proof of corruption.",
+      "alternative": "Inspect the largest recorded jobs."
+    },
+    {
+      "question": "What is the global rounded mean of Fit minutes?",
+      "code": "avg=round(fit.minutes.mean())\nprint(avg)",
+      "why": "Construct a pooled baseline.",
+      "function": "mean and round",
+      "explanation": [
+        "Average the Fit readings and round once.",
+        "Display the constant estimate."
+      ],
+      "pitfall": "Rare delays can pull the mean upwards.",
+      "alternative": "Divide observed total by count then round."
+    },
+    {
+      "question": "What is the global rounded median?",
+      "code": "mid=round(fit.minutes.median())\nprint(mid)",
+      "why": "Try a baseline less sensitive to long waits.",
+      "function": "median",
+      "explanation": [
+        "Find the midpoint of the ordered Fit values.",
+        "Display the second estimate."
+      ],
+      "pitfall": "A pooled midpoint still mixes job types.",
+      "alternative": "Use quantile at 0.5."
+    },
+    {
+      "question": "Calculate rounded medians by load. What is the Parcel estimate?",
+      "code": "rates=fit.groupby(\"load\").minutes.median().round().astype(int)\nprint(rates[\"Parcel\"])",
+      "why": "Represent different packing processes.",
+      "function": "groupby and median",
+      "explanation": [
+        "Calculate a separate typical duration for each observed load.",
+        "Read the parcel estimate by name."
+      ],
+      "pitfall": "Check that each required load has observations.",
+      "alternative": "Filter each load before taking its median."
+    },
+    {
+      "question": "What is the Pallet estimate?",
+      "code": "print(rates[\"Pallet\"])",
+      "why": "Compare expected work across loads.",
+      "function": "Series indexing",
+      "explanation": [
+        "Read the matching Pallet entry."
+      ],
+      "pitfall": "Index positions can change with sorting.",
+      "alternative": "Select the pallet group by label."
+    },
+    {
+      "question": "What is the total absolute error of the rounded mean?",
+      "code": "print(int((audit.audit_minutes-avg).abs().sum()))",
+      "why": "Measure missed minutes without cancellation.",
+      "function": "abs and sum",
+      "explanation": [
+        "Take absolute error for each audit job before adding."
+      ],
+      "pitfall": "Signed errors can cancel.",
+      "alternative": "Sum absolute residuals in a loop."
+    },
+    {
+      "question": "What is the total absolute error of the global median?",
+      "code": "print(int((audit.audit_minutes-mid).abs().sum()))",
+      "why": "Compare robust and ordinary pooled rules.",
+      "function": "abs and sum",
+      "explanation": [
+        "Score the same holdout using the median."
+      ],
+      "pitfall": "Changing rows invalidates comparisons.",
+      "alternative": "Multiply mean absolute error by the audit count."
+    },
+    {
+      "question": "What is the total absolute error using the matching load median?",
+      "code": "print(int((audit.audit_minutes-audit.load.map(rates)).abs().sum()))",
+      "why": "Assess whether load improves planning.",
+      "function": "map and abs",
+      "explanation": [
+        "Match by load and compare against withheld minutes."
+      ],
+      "pitfall": "Unseen groups need an explicit fallback.",
+      "alternative": "Join a group lookup with many-to-one validation."
+    },
+    {
+      "question": "Use the best candidate for absent minutes only. What is the total planned workload?",
+      "code": "df[\"plan_minutes\"] = df.minutes.fillna(df.load.map(rates))\nprint(df.plan_minutes.sum())",
+      "why": "Prepare staffing inputs.",
+      "function": "fillna",
+      "explanation": [
+        "Fill only the gaps with the lower-error load estimate.",
+        "Add planned durations."
+      ],
+      "pitfall": "Do not overwrite Fit observations.",
+      "alternative": "Assign only where minutes is null."
+    },
+    {
+      "question": "Exclude audit_minutes. How many jobs have planned but unobserved time?",
+      "code": "df=df.drop(columns=[\"audit_minutes\"])\nprint((df.minutes.isna() & df.plan_minutes.notna()).sum())",
+      "why": "Prevent target leakage and disclose estimate coverage.",
+      "function": "drop and isna",
+      "explanation": [
+        "Remove the evaluation outcome from the release.",
+        "Count rows supported only by estimates."
+      ],
+      "pitfall": "Estimated minutes are unsuitable for payroll.",
+      "alternative": "Select the five approved fields explicitly."
+    },
+    {
+      "question": "Save all rows and the new column in review-07.csv. Reopen it. How many distinct job values survived?",
+      "code": "df.to_csv(\"review-07.csv\", index=False)\nsaved = pd.read_csv(\"review-07.csv\", dtype={\"job\":\"string\"})\nprint(saved[\"job\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    180,
+    28,
+    664,
+    0,
+    168,
+    29,
+    16,
+    12,
+    40,
+    3132,
+    3418,
+    1474,
+    25600,
+    236,
+    900
+  ],
+  "example": "Keep the source intact. Reconcile every excluded row to an approved rule and report any unresolved values. Export exactly these fields: job, load, split, minutes, plan_minutes.",
+  "decision_prompt": "Justify the selected rule with total errors. Explain why the winner may still fail during long sensor outages. Export review-07.csv with only job, load, split, minutes, plan_minutes.",
+  "issues": [
+    {
+      "row": 0,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 5,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 10,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 13,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 15,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 20,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 25,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 26,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 30,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 35,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 39,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 40,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 45,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 50,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 52,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 55,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 60,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 65,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 70,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 75,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 78,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 80,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 85,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 90,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 91,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 95,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 100,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 104,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 105,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 110,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 115,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 117,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 120,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 125,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 130,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 135,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 140,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 143,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 145,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 150,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 155,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 156,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 160,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 165,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 169,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 170,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 175,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 180,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 182,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 185,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 190,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 195,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 200,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 205,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 208,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 210,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 215,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 220,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 221,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 225,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 230,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 234,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 235,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 240,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 245,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 247,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 250,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 255,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 260,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 265,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 270,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 273,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 275,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 280,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 285,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 286,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 290,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 295,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 299,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 300,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 305,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 310,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 312,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 315,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 320,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 325,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 330,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 335,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 338,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 340,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 345,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 350,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 351,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 355,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 360,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 364,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 365,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 370,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 375,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 377,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 380,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 385,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 390,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 395,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 400,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 403,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 405,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 410,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 415,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 416,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 420,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 425,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 429,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 430,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 435,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 440,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 442,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 445,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 450,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 455,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 460,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 465,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 468,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 470,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 475,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 480,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 481,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 485,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 490,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 494,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 495,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 500,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 505,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 507,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 510,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 515,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 520,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 525,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 530,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 533,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 535,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 540,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 545,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 546,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 550,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 555,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 559,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 560,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 565,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 570,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 572,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 575,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 580,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 585,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 590,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 595,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 598,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 600,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 605,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 610,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 611,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 615,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 620,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 624,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 625,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 630,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 635,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 637,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 640,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 645,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 650,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 655,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 660,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 663,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 665,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 670,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 675,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 676,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 680,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 685,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 689,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 690,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 695,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 700,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 702,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 705,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 710,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 715,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 720,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 725,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 728,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 730,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 735,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 740,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 741,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 745,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 750,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 754,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 755,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 760,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 765,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 767,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 770,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 775,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 780,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 785,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 790,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 793,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 795,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 800,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 805,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 806,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 810,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 815,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 819,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 820,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 825,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 830,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 832,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 835,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 840,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 845,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 850,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 855,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 858,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 860,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 865,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 870,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 871,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 875,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 880,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 884,
+      "issue": "Unknown marker",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 885,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 890,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 895,
+      "issue": "Masked for testing",
+      "action": "Estimate without using audit_minutes"
+    },
+    {
+      "row": 897,
+      "issue": "Sensor gap",
+      "action": "Estimate without using audit_minutes"
+    }
+  ],
+  "interpretation": "Load medians miss by 1,474 minutes across the audit, versus 3,132 for the mean and 3,418 for the pooled median. Use load medians for planning and flag the 236 estimates. Actual sensor failures may follow a different pattern from masked jobs.",
+  "challenge": "Compare the same rules under squared error and test whether the operational recommendation changes.",
+  "follow": "Correcting Mixed Date Formats",
+  "count": 900,
+  "preview": [
+    [
+      "Q0000",
+      "Parcel",
+      "Audit",
+      "",
+      130
+    ],
+    [
+      "Q0001",
+      "Pallet",
+      "Fit",
+      48,
+      ""
+    ],
+    [
+      "Q0002",
+      "Parcel",
+      "Fit",
+      12,
+      ""
+    ],
+    [
+      "Q0003",
+      "Pallet",
+      "Fit",
+      40,
+      ""
+    ],
+    [
+      "Q0004",
+      "Parcel",
+      "Fit",
+      10,
+      ""
+    ],
+    [
+      "Q0005",
+      "Pallet",
+      "Audit",
+      "",
+      44
+    ]
+  ],
+  "after": [
+    [
+      "Q0000",
+      "Parcel",
+      "Audit",
+      "",
+      12
+    ],
+    [
+      "Q0001",
+      "Pallet",
+      "Fit",
+      48,
+      48
+    ],
+    [
+      "Q0002",
+      "Parcel",
+      "Fit",
+      12,
+      12
+    ],
+    [
+      "Q0003",
+      "Pallet",
+      "Fit",
+      40,
+      40
+    ],
+    [
+      "Q0004",
+      "Parcel",
+      "Fit",
+      10,
+      10
+    ],
+    [
+      "Q0005",
+      "Pallet",
+      "Audit",
+      "",
+      40
+    ]
+  ],
+  "difficulty": "Intermediate",
+  "version": "v1"
+}

@@ -18,7 +18,13 @@
                 <x-nav-link icon="magnifying-glass" :href="route('search')" :active="request()->routeIs('search')">Search</x-nav-link>
                 <x-nav-link icon="map" :href="route('roadmap')" :active="request()->routeIs('roadmap')">Curriculum roadmap</x-nav-link>
                 <x-nav-link icon="clipboard-document-check" :href="route('activities.show', ['assessment' => 'laravel-basics'])" :active="request()->route('assessment')?->type === 'quiz'">Knowledge quiz</x-nav-link>
-                <x-nav-link icon="beaker" :href="route('activities.show', ['assessment' => 'store-sales'])" :active="request()->route('assessment')?->type === 'practice'">Practice lab</x-nav-link>
+                <h2 class="nav-label">Practice Lab</h2>
+                <x-nav-link icon="code-bracket" :href="route('coding.show',['kind'=>'drill','ref'=>'settlement','task'=>'guided'])" :active="request()->routeIs('coding.*')">Coding playground</x-nav-link>
+                <x-nav-link icon="beaker" :href="route('practice.dashboard')" :active="request()->routeIs('practice.dashboard')">Practice dashboard</x-nav-link>
+                <x-nav-link icon="clipboard-document-list" :href="route('practice.browse')" :active="request()->routeIs('practice.browse','practice.show')">Browse activities</x-nav-link>
+                <x-nav-link icon="clock" :href="route('practice.history')" :active="request()->routeIs('practice.history')">Practice history</x-nav-link>
+                <x-nav-link icon="adjustments-horizontal" :href="route('practice.generator')" :active="request()->routeIs('practice.generator')">Dataset generator</x-nav-link>
+                <x-nav-link icon="table-cells" :href="route('activities.show', ['assessment' => 'store-sales'])" :active="request()->route('assessment')?->slug === 'store-sales'">Store sales practice</x-nav-link>
 
                 <h2 class="nav-label">My learning</h2>
                 @foreach ([

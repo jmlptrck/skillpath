@@ -1,0 +1,680 @@
+{
+  "id": "I06",
+  "title": "Handling Multiple Missing Value Types",
+  "topic": "Data cleaning",
+  "seed": 5206,
+  "minutes": 75,
+  "lesson": "py-missing-audit",
+  "prerequisite": "Complete beginner CSV import, filtering, cleaning and export. Use a fresh working directory.",
+  "scenario": "A Cebu remittance chain is considering a queue guarantee. Online transfers bypass the counter. Branch software uses three different codes when waiting time cannot be measured, and instant service is possible.",
+  "objective": "Publish a wait-time register with reason codes and determine how many counter visits the service claim can cover.",
+  "description": "One transfer per visit. SKIP belongs only to Online. Empty means Blank, ? means Unknown and -99 means Offline. Other entries are Observed whole minutes, including zero. Replace wait with nullable minutes and add reason. The guarantee covers waits of ten minutes or less.",
+  "dictionary": {
+    "visit": "Transfer visit key",
+    "site": "Branch city",
+    "kind": "Counter or Online",
+    "wait": "Minutes or source code"
+  },
+  "key": "visit",
+  "target": "reason",
+  "export": "review-06.csv",
+  "output_columns": [
+    "visit",
+    "site",
+    "kind",
+    "wait",
+    "reason"
+  ],
+  "strict": true,
+  "tasks": [
+    {
+      "question": "How many waits appear missing under the default CSV import?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.wait.isna().sum())",
+      "why": "See what the parser detects unaided.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count missing cells in wait."
+      ],
+      "pitfall": "Default parsing misses special tokens.",
+      "alternative": "Compare count with total rows."
+    },
+    {
+      "question": "How many literal question marks are present?",
+      "code": "print(df.wait.eq(\"?\").sum())",
+      "why": "Identify unknown responses.",
+      "function": "eq",
+      "explanation": [
+        "Match only the literal token."
+      ],
+      "pitfall": "A question mark has a special regex meaning.",
+      "alternative": "Review counts including nulls."
+    },
+    {
+      "question": "How many visits used the offline code?",
+      "code": "print(df.wait.eq(\"-99\").sum())",
+      "why": "Separate instrument failure from blank entries.",
+      "function": "eq",
+      "explanation": [
+        "Compare against the text sentinel."
+      ],
+      "pitfall": "This mixed column contains strings.",
+      "alternative": "Use the label counts."
+    },
+    {
+      "question": "How many online visits are outside the guarantee?",
+      "code": "print(df.kind.eq(\"Online\").sum())",
+      "why": "Define the population at risk of a queue.",
+      "function": "eq",
+      "explanation": [
+        "Count visits that bypass the desk."
+      ],
+      "pitfall": "Do not assign them instant service.",
+      "alternative": "Subtract counter visits from all visits."
+    },
+    {
+      "question": "How many SKIP labels disagree with the online flag in either direction?",
+      "code": "print(df.wait.eq(\"SKIP\").ne(df.kind.eq(\"Online\")).sum())",
+      "why": "Test structural absence before accepting it.",
+      "function": "ne",
+      "explanation": [
+        "Compare both Boolean masks row by row."
+      ],
+      "pitfall": "Equal totals could hide swapped flags.",
+      "alternative": "Cross-tabulate kind against SKIP membership."
+    },
+    {
+      "question": "Set reason using the source contract. How many rows are Observed?",
+      "code": "df[\"reason\"] = df.wait.fillna(\"\").map({\"SKIP\":\"Exempt\",\"\":\"Blank\",\"?\":\"Unknown\",\"-99\":\"Offline\"}).fillna(\"Observed\")\nprint(df.reason.eq(\"Observed\").sum())",
+      "why": "Retain the meaning of the gaps.",
+      "function": "fillna and map",
+      "explanation": [
+        "Map documented absences. Treat other values as candidates for strict conversion.",
+        "Count those candidates."
+      ],
+      "pitfall": "Unrecognized text still needs a conversion test.",
+      "alternative": "Use a separate condition for each missing type."
+    },
+    {
+      "question": "Convert wait to nullable whole minutes only where Observed. How many zeros remain?",
+      "code": "df[\"wait\"] = pd.to_numeric(df.wait.where(df.reason==\"Observed\"),errors=\"raise\").astype(\"Int64\")\nprint(df.wait.eq(0).sum())",
+      "why": "Keep immediate service distinct from unknown times.",
+      "function": "where and Int64",
+      "explanation": [
+        "Blank all excluded codes, parse strictly and allow missing integers.",
+        "Count real zeros."
+      ],
+      "pitfall": "Coercing every token alone keeps -99 as a number.",
+      "alternative": "Replace only approved tokens with pd.NA before conversion."
+    },
+    {
+      "question": "What is the minimum reported wait?",
+      "code": "print(df.wait.min())",
+      "why": "Check that the negative sentinel is gone.",
+      "function": "min",
+      "explanation": [
+        "Inspect the lower endpoint."
+      ],
+      "pitfall": "Filtering positive values removes instant service.",
+      "alternative": "Sort observed times."
+    },
+    {
+      "question": "How many counter visits are missing a measurement?",
+      "code": "print(df.loc[df.kind==\"Counter\",\"wait\"].isna().sum())",
+      "why": "Measure the unresolved population.",
+      "function": "loc and isna",
+      "explanation": [
+        "Count absent minutes only at counters."
+      ],
+      "pitfall": "Exempt online visits do not belong here.",
+      "alternative": "Add Blank, Unknown and Offline counts."
+    },
+    {
+      "question": "What is the total observed wait in minutes?",
+      "code": "print(df.wait.sum())",
+      "why": "Report measured queue burden.",
+      "function": "sum",
+      "explanation": [
+        "Add confirmed minutes."
+      ],
+      "pitfall": "Unmeasured waits could increase total burden.",
+      "alternative": "Add branch subtotals."
+    },
+    {
+      "question": "How many observed visits meet the guarantee?",
+      "code": "print(df.wait.le(10).sum())",
+      "why": "Find confirmed successes.",
+      "function": "le",
+      "explanation": [
+        "Include exactly ten minutes."
+      ],
+      "pitfall": "Missing outcomes are unresolved.",
+      "alternative": "Subtract known failures from observed count."
+    },
+    {
+      "question": "How many measured breaches are there?",
+      "code": "print(df.wait.gt(10).sum())",
+      "why": "Quantify the known exceptions.",
+      "function": "gt",
+      "explanation": [
+        "Count strictly longer waits."
+      ],
+      "pitfall": "Do not classify outages as failures.",
+      "alternative": "Count the tail of the distribution."
+    },
+    {
+      "question": "What is the largest possible count of successful counter visits if every unresolved visit qualified?",
+      "code": "print(df.wait.le(10).sum()+df.loc[df.kind==\"Counter\",\"wait\"].isna().sum())",
+      "why": "Bound the effect of missingness.",
+      "function": "sum and isna",
+      "explanation": [
+        "Add unresolved counters to confirmed successes."
+      ],
+      "pitfall": "This is a ceiling, not an estimate.",
+      "alternative": "Subtract measured breaches from total counter visits."
+    },
+    {
+      "question": "How many observed waits are recorded in Mandaue?",
+      "code": "print(df.loc[df.site==\"Mandaue\",\"wait\"].count())",
+      "why": "Check the evidence base for one branch.",
+      "function": "count",
+      "explanation": [
+        "Count its nonmissing minutes."
+      ],
+      "pitfall": "size includes missing values.",
+      "alternative": "Sum observed flags by branch."
+    },
+    {
+      "question": "Save all rows and the new column in review-06.csv. Reopen it. How many distinct visit values survived?",
+      "code": "df.to_csv(\"review-06.csv\", index=False)\nsaved = pd.read_csv(\"review-06.csv\", dtype={\"visit\":\"string\"})\nprint(saved[\"visit\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    19,
+    26,
+    29,
+    230,
+    0,
+    416,
+    47,
+    0,
+    74,
+    6328,
+    240,
+    176,
+    314,
+    134,
+    720
+  ],
+  "example": "Keep the source intact. Reconcile every excluded row to an approved rule and report any unresolved values. Export exactly these fields: visit, site, kind, wait, reason.",
+  "decision_prompt": "Give a lower and upper bound for compliance as percentages of all counter visits. Explain how a zero fill would change the claim. Export review-06.csv with only visit, site, kind, wait, reason.",
+  "issues": [
+    {
+      "row": 4,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 6,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 14,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 19,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 24,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 34,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 47,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 55,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 89,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 98,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 100,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 108,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 115,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 129,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 137,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 141,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 142,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 150,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 165,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 185,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 199,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 218,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 232,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 238,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 259,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 260,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 261,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 264,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 265,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 277,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 302,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 305,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 307,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 311,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 339,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 359,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 362,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 384,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 386,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 416,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 420,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 424,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 427,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 429,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 434,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 446,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 459,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 467,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 475,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 477,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 480,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 485,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 496,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 500,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 503,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 517,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 558,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 564,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 567,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 571,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 572,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 574,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 580,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 583,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 615,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 616,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 618,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 634,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 680,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 697,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 702,
+      "issue": "Blank",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 709,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 711,
+      "issue": "Offline",
+      "action": "Flag, leave minutes missing and retain visit"
+    },
+    {
+      "row": 712,
+      "issue": "Unknown",
+      "action": "Flag, leave minutes missing and retain visit"
+    }
+  ],
+  "interpretation": "Only 240 visits are confirmed on time. Even if all 74 unresolved counter visits qualified, at most 314 would meet the target. Exclude 230 online visits from the guarantee and investigate outages before advertising a rate.",
+  "challenge": "Compare the range of plausible compliance rates across branches.",
+  "follow": "Comparing Imputation Techniques",
+  "count": 720,
+  "preview": [
+    [
+      "T0000",
+      "Cebu",
+      "Counter",
+      "0"
+    ],
+    [
+      "T0001",
+      "Cebu",
+      "Counter",
+      "3"
+    ],
+    [
+      "T0002",
+      "Cebu",
+      "Counter",
+      "2"
+    ],
+    [
+      "T0003",
+      "Mandaue",
+      "Counter",
+      "15"
+    ],
+    [
+      "T0004",
+      "Cebu",
+      "Counter",
+      "?"
+    ],
+    [
+      "T0005",
+      "Mandaue",
+      "Counter",
+      "3"
+    ]
+  ],
+  "after": [
+    [
+      "T0000",
+      "Cebu",
+      "Counter",
+      0,
+      "Observed"
+    ],
+    [
+      "T0001",
+      "Cebu",
+      "Counter",
+      3,
+      "Observed"
+    ],
+    [
+      "T0002",
+      "Cebu",
+      "Counter",
+      2,
+      "Observed"
+    ],
+    [
+      "T0003",
+      "Mandaue",
+      "Counter",
+      15,
+      "Observed"
+    ],
+    [
+      "T0004",
+      "Cebu",
+      "Counter",
+      "",
+      "Unknown"
+    ],
+    [
+      "T0005",
+      "Mandaue",
+      "Counter",
+      3,
+      "Observed"
+    ]
+  ],
+  "difficulty": "Intermediate",
+  "version": "v1"
+}

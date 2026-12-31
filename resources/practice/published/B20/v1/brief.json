@@ -1,0 +1,209 @@
+{
+  "id": "B20",
+  "title": "Correcting Data Types",
+  "topic": "Data cleaning",
+  "lesson": "py-numeric-repair",
+  "seed": 5120,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A Bacolod retailer received peso amounts as formatted strings. Text sorting and addition give misleading results.",
+  "objective": "Convert the amounts to whole pesos and identify the share of collections coming from large orders.",
+  "description": "One settled receipt per row. A comma is a thousands separator. The approved currency suffix is PHP.",
+  "example": "A value like '1,500 PHP' contains text. Remove the confirmed suffix and separator, then parse strictly. Keep the original column for comparison.",
+  "dictionary": {
+    "receipt": "Receipt code",
+    "channel": "Fulfillment route",
+    "amount": "Currency string"
+  },
+  "key": "receipt",
+  "target": "amount_php",
+  "export": "numeric.csv",
+  "tasks": [
+    {
+      "question": "How many amount fields end in the exact suffix ' PHP'?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.amount.str.endswith(\" PHP\").sum())",
+      "why": "Confirm a single currency convention.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count confirmed suffixes."
+      ],
+      "pitfall": "Do not remove letters from unknown currency codes.",
+      "alternative": "Inspect the last four characters."
+    },
+    {
+      "question": "How many values contain thousands separators?",
+      "code": "print(df.amount.str.contains(\",\",regex=False).sum())",
+      "why": "Check the extent of formatting.",
+      "function": "str.contains",
+      "explanation": [
+        "Look for literal commas."
+      ],
+      "pitfall": "CSV readers already handle quoted fields.",
+      "alternative": "Count strings with one or more commas."
+    },
+    {
+      "question": "How many amounts fail direct numeric conversion?",
+      "code": "print(pd.to_numeric(df.amount,errors=\"coerce\").isna().sum())",
+      "why": "Measure the cost of parsing too early.",
+      "function": "pd.to_numeric",
+      "explanation": [
+        "Temporarily mark unparseable strings and count them."
+      ],
+      "pitfall": "Do not save coerced nulls over the source.",
+      "alternative": "Try strict conversion on a small sample."
+    },
+    {
+      "question": "Create amount_php as whole pesos. Report its minimum.",
+      "code": "digits = df.amount.str.removesuffix(\" PHP\").str.replace(\",\",\"\",regex=False)\ndf[\"amount_php\"] = pd.to_numeric(digits,errors=\"raise\")\nprint(df.amount_php.min())",
+      "why": "Reject unexpected formats rather than silently losing money.",
+      "function": "removesuffix and to_numeric",
+      "explanation": [
+        "Strip the known suffix and thousands separator only.",
+        "Parse the remaining digits or raise an error.",
+        "Read the smallest amount."
+      ],
+      "pitfall": "Deleting every nondigit could erase a minus sign.",
+      "alternative": "Use a verified currency parser with the same convention."
+    },
+    {
+      "question": "How many orders are worth at least ₱2,000?",
+      "code": "print(df.amount_php.ge(2000).sum())",
+      "why": "Measure the large-order count.",
+      "function": "ge",
+      "explanation": [
+        "Compare numbers to the inclusive threshold."
+      ],
+      "pitfall": "Text order differs from amount order.",
+      "alternative": "Filter using >=."
+    },
+    {
+      "question": "Give total settled pesos.",
+      "code": "print(df.amount_php.sum())",
+      "why": "Reconcile collections.",
+      "function": "sum",
+      "explanation": [
+        "Sum the numeric column."
+      ],
+      "pitfall": "Adding the original strings joins text.",
+      "alternative": "Group by value and multiply by count."
+    },
+    {
+      "question": "Give total pesos for orders worth ₱2,000 or more.",
+      "code": "print(df.loc[df.amount_php>=2000,\"amount_php\"].sum())",
+      "why": "Check concentration of value.",
+      "function": "loc",
+      "explanation": [
+        "Sum only qualifying values."
+      ],
+      "pitfall": "Do not multiply the threshold by the count.",
+      "alternative": "Subtract the smaller orders from the total."
+    },
+    {
+      "question": "Save all rows and the new column in numeric.csv. Reopen it. How many distinct receipt values survived?",
+      "code": "df.to_csv(\"numeric.csv\", index=False)\nsaved = pd.read_csv(\"numeric.csv\", dtype={\"receipt\":\"string\"})\nprint(saved[\"receipt\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    65,
+    52,
+    65,
+    500,
+    21,
+    91500,
+    46500,
+    65
+  ],
+  "interpretation": "Large orders supply ₱46,500 of ₱91,500. Reconcile them first when cash review time is limited, then check the smaller receipts.",
+  "challenge": "Calculate the percentage of revenue and percentage of orders in the large group.",
+  "follow": "Cleaning Text Data",
+  "issues": [
+    {
+      "field": "amount",
+      "scope": "All records",
+      "reason": "Formatted as text with PHP suffix"
+    }
+  ],
+  "count": 65,
+  "preview": [
+    [
+      "Z000",
+      "Express",
+      "1,000 PHP"
+    ],
+    [
+      "Z001",
+      "Express",
+      "1,500 PHP"
+    ],
+    [
+      "Z002",
+      "Pickup",
+      "2,500 PHP"
+    ],
+    [
+      "Z003",
+      "Pickup",
+      "1,500 PHP"
+    ],
+    [
+      "Z004",
+      "Express",
+      "500 PHP"
+    ],
+    [
+      "Z005",
+      "Express",
+      "1,000 PHP"
+    ]
+  ],
+  "after": [
+    [
+      "Z000",
+      "Express",
+      "1,000 PHP",
+      1000
+    ],
+    [
+      "Z001",
+      "Express",
+      "1,500 PHP",
+      1500
+    ],
+    [
+      "Z002",
+      "Pickup",
+      "2,500 PHP",
+      2500
+    ],
+    [
+      "Z003",
+      "Pickup",
+      "1,500 PHP",
+      1500
+    ],
+    [
+      "Z004",
+      "Express",
+      "500 PHP",
+      500
+    ],
+    [
+      "Z005",
+      "Express",
+      "1,000 PHP",
+      1000
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

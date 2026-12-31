@@ -119,6 +119,12 @@ py -3.12 -m venv .venv
 
 After installation only the last command is needed. The notebooks work with local files. Use **Restart Kernel and Run All Cells** before trusting results. For Colab, open the **Portable notebook with inputs** download by itself in a fresh runtime. Its setup cell restores the synthetic CSVs and stops if an existing file differs. Regular ZIP notebooks require their adjacent CSVs. Only use fictional data online. Both formats were tested locally with Python 3.12. Colab remains unverified.
 
+For a single compatibility check, open the Python toolkit and expand **Check all 36 cases in Colab or Jupyter**. Download [SkillPath-Colab-check.ipynb](resources/courses/python/SkillPath-Colab-check.ipynb). This check contains reference calculations, so use the separate practice notebooks for independent work.
+
+1. In [Google Colab](https://colab.research.google.com/), choose **File → Upload notebook** and select this one file. Start with a fresh CPU runtime. No ZIP, Drive mount or private dataset is needed.
+2. Choose **Runtime → Run all**. Each case uses its own temporary folder in the same kernel. The check compares printed results, raw inputs and prepared rows. It also checks chart rendering and report exports where applicable.
+3. Look for **36/36 passed**. If a case fails, expand its cell for details. Download the new `skillpath-results-…json` from the Files panel before disconnecting. Share only that file for review. It records software versions, the kernel module, case names and outcomes. A local run does not verify a hosted runtime.
+
 The toolkit on the path page includes method selection and a searchable reference with links to debugging tasks. Compare your written reasoning with the feedback. The method check is ungraded. Complete each lesson check at 80% or higher before marking that lesson complete. The Cebu ferry exam opens after Module 3 in guided study. It scores ten submitted answers including three exact expressions. It never runs your code. Review the reference program after submitting.
 
 To verify the repository materials, use a dedicated environment from the project root. Review the course files before running them locally. The build command regenerates the teaching cases from their definitions. The verifier runs trusted course examples in isolated folders, checks DataFrame snapshots and runs notebooks extracted from their ZIPs. Use the optional frames.py command only when deliberately refreshing lesson inputs and previews. Review those changes before publishing.
@@ -134,13 +140,14 @@ $python = Join-Path $envPath 'Scripts\python.exe'
 # & $python -B -X utf8 "$course\figures.py" --write
 & $python -B -X utf8 "$course\verify.py"
 & $python -B -X utf8 "$course\verify.py" --notebooks --portable
+& $python -B -X utf8 "$course\verify.py" --runtime-check
 & $python -B -X utf8 "$course\audit.py"
 php artisan course:check
 npm.cmd run build
 node tests/Browser/python.mjs
 ```
 
-Use `verify.py --notebooks` for a focused ZIP, notebook and laboratory run. The full verifier also runs trusted lesson programs in separate processes. The audit checks published coverage, mathematical controls, examples, exercise solutions, debugging cases, executable questions and figures.
+Use `verify.py --notebooks` for the ZIP notebooks, `--labs` for the six laboratory solutions and `--runtime-check` for the combined notebook in a fresh local kernel. Rebuild just the combined notebook with `runtime_check.py` after changing portable materials. The full verifier also runs trusted lesson programs in separate processes. The audit checks question IDs, prompt uniqueness, assessment sizes, mathematical controls, examples, exercise solutions, debugging cases, executable questions and figures.
 
 The browser check uses local Chrome, PHP on 127.0.0.1 port 8947 and a temporary SQLite file with a test account. It checks the configured test database before migrations. Use `frames.py --write --drafts` and `verify.py --lessons --drafts` for reviewed lessons outside the published manifest.
 
@@ -182,3 +189,44 @@ npm.cmd audit
 ```
 
 Tests use SQLite in memory. See `PROGRESS.md` for the checklist and `AGENTS.md` for conventions.
+
+## Business Analytics Practice Lab
+
+The new Practice Lab menu opens the practice dashboard, browse view, dataset generator and personal history. Store sales practice still opens the original exercise. On a restored checkout, keep the existing .env, APP_KEY, SQLite database and private files. Do not run a fresh migration or regenerate the key.
+
+Run these commands in PowerShell at the repository root. PHP needs SQLite and the zip extension. The small local worker environment needs Python 3.12. To reuse an installed Python environment with the packages in resources/practice/requirements.txt, set PRACTICE_PYTHON in .env to its absolute python.exe path using forward slashes.
+
+```powershell
+py -3.12 -m venv storage/app/practice-venv
+& .\storage\app\practice-venv\Scripts\python.exe -m pip install -r resources/practice/requirements.txt
+php artisan migrate
+npm.cmd run build
+php artisan serve
+```
+
+Once installed, start the local server with php artisan serve. Browse a topic or search for B01. In guided mode use hints as needed. In independent mode work from the brief. Extract the learner ZIP into a new folder. Use your existing Jupyter environment with the ZIP's requirements installed. Run starter_notebook.ipynb beside the raw files. Keep your working copy separate. Use synthetic data only.
+
+There are 25 beginner and 10 intermediate investigations. Start with B01 for CSV import or search for I01 to practice cleaning customer records. Intermediate tasks require a written decision supported by evidence.
+
+Submit the objective answers and a UTF-8 CSV or single-sheet, value-only XLSX file up to 2 MB. Beginner code attachments are optional. Intermediate submissions require an interpretation, recommendation and a .py or .ipynb file up to 1 MB. SkillPath checks source format and the presence of code. Your written analysis and code quality remain for self-review. Attachments stay private. The application does not run them. Check all required values before submitting. A failed table check caps the verified score at 79. Open each solution step to inspect the DataFrame, including its index and types. Read the feedback after submitting, then extract the reference ZIP into a separate folder with a copy of the learner inputs. Practice history keeps attempts separate. For a new attempt use Retry activity. A first pass awards 50 XP once per activity across modes.
+
+The generator saves the configuration, seed, version and preview. It rebuilds files on demand. The ZIP includes the ledger, account table, starter notebook, dictionary and instructions. Excel is a separate download. Rates are whole percentages rounded to rows with half rounded up. Each problem uses separate rows and two verified examples are reserved. Review the confirmed credit and exceptional bulk entry before deciding what to exclude. Submit findings to unlock the clean ledger, issue log and control totals. Generated cases are self-reviewed and excluded from catalog scores.
+
+Practice runs, notes on generated cases and bookmarks live in SQLite. Submitted files stay on the private local disk under practice. Back up the database and private files together. Generated downloads use temporary files and are removed after transfer. Keep PHP upload and post limits at least 2 MB and 4 MB respectively. Allow time for the largest Excel exports. Everything runs locally after dependencies are installed.
+
+### Practice authoring checks
+
+Use the separate Python authoring environment described under Python for Business Analytics above. It includes Jupyter, Pandas and the plotting packages. Run the checks from the project root. Only run reviewed repository code with these utilities.
+
+```powershell
+$python = Join-Path $env:LOCALAPPDATA 'SkillPath\course-check\Scripts\python.exe'
+& $python -B -X utf8 resources/practice/preflight.py
+& $python -B -X utf8 resources/practice/build.py --check
+& $python -B -X utf8 resources/practice/check_generator.py
+& .\storage\app\practice-venv\Scripts\python.exe -B -X utf8 resources/practice/check_workbook.py
+npm.cmd run build
+php artisan test --filter=PracticeLearning
+node tests/Browser/python.mjs
+```
+
+The authoring build validates each learner and reference notebook in separate kernels, compares exported rows to independently calculated answers and checks archived files and DataFrame previews. The workbook check runs on the smaller runtime environment. It sends each solution through the XLSX reader and exercises rejected inputs. Use build.py --new to publish newly authored activities after review. Keep existing version directories for old attempts. Use a new version for any revised teaching material.

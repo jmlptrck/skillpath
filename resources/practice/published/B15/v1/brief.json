@@ -1,0 +1,201 @@
+{
+  "id": "B15",
+  "title": "Minimum, Maximum, and Range",
+  "topic": "Statistics",
+  "lesson": "py-dispersion",
+  "seed": 5115,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A freight terminal schedules a 30-minute unloading slot. Two docks handle comparable loads. The scheduler suspects one has much less predictable clearance.",
+  "objective": "Measure the observed spread and identify the dock to investigate before revising slot lengths.",
+  "description": "Each record is a completed unloading. Longer than 30 minutes counts as an overrun.",
+  "example": "A range measures endpoint separation. A series of 12, 14 and 25 has a range of 13 minutes. It does not reveal how often delays occur.",
+  "dictionary": {
+    "job": "Shipment key",
+    "dock": "Unloading bay",
+    "minutes": "Elapsed unloading minutes"
+  },
+  "key": "job",
+  "target": "overrun",
+  "export": "slots.csv",
+  "tasks": [
+    {
+      "question": "Find the shortest unloading in minutes.",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.minutes.min())",
+      "why": "Establish the lower endpoint.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Take the minimum duration."
+      ],
+      "pitfall": "The first source row need not be shortest.",
+      "alternative": "Sort ascending."
+    },
+    {
+      "question": "What was the longest unloading?",
+      "code": "print(df.minutes.max())",
+      "why": "Determine the upper endpoint.",
+      "function": "max",
+      "explanation": [
+        "Inspect the largest observed duration."
+      ],
+      "pitfall": "It is not a future guarantee.",
+      "alternative": "Use nlargest(1)."
+    },
+    {
+      "question": "Report the overall range.",
+      "code": "print(df.minutes.max()-df.minutes.min())",
+      "why": "Measure separation in minutes.",
+      "function": "max and min",
+      "explanation": [
+        "Subtract the shortest from the longest."
+      ],
+      "pitfall": "Do not add one to elapsed time.",
+      "alternative": "Use numpy.ptp."
+    },
+    {
+      "question": "Give Dock A's range.",
+      "code": "print(df.loc[df.dock==\"Dock A\",\"minutes\"].agg(lambda x: x.max()-x.min()))",
+      "why": "Compare like operations.",
+      "function": "agg with a function",
+      "explanation": [
+        "Calculate maximum minus minimum on the selected Dock A durations."
+      ],
+      "pitfall": "Do not use the overall minimum.",
+      "alternative": "Subtract min from max on the filtered column."
+    },
+    {
+      "question": "Give Dock B's range.",
+      "code": "print(df.loc[df.dock==\"Dock B\",\"minutes\"].max()-df.loc[df.dock==\"Dock B\",\"minutes\"].min())",
+      "why": "Compare the second bay.",
+      "function": "loc",
+      "explanation": [
+        "Use the same bay for both endpoints."
+      ],
+      "pitfall": "A mixed-bay span cannot identify the source.",
+      "alternative": "Group by dock before finding extrema."
+    },
+    {
+      "question": "Calculate overrun as minutes beyond 30, floored at zero. Give total overrun minutes.",
+      "code": "df[\"overrun\"] = (df.minutes-30).clip(lower=0)\nprint(df.overrun.sum())",
+      "why": "A fast job cannot cancel a previous delay.",
+      "function": "clip",
+      "explanation": [
+        "Keep only positive excess minutes.",
+        "Sum the excess."
+      ],
+      "pitfall": "Netting early finishes understates delays.",
+      "alternative": "Select late jobs first."
+    },
+    {
+      "question": "How many jobs exceeded the slot?",
+      "code": "print(df.overrun.gt(0).sum())",
+      "why": "Complement extremes with frequency.",
+      "function": "gt",
+      "explanation": [
+        "Count positive overruns."
+      ],
+      "pitfall": "Exactly 30 fits.",
+      "alternative": "Count durations above 30."
+    },
+    {
+      "question": "Save all rows and the new column in slots.csv. Reopen it. How many distinct job values survived?",
+      "code": "df.to_csv(\"slots.csv\", index=False)\nsaved = pd.read_csv(\"slots.csv\", dtype={\"job\":\"string\"})\nprint(saved[\"job\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    9,
+    48,
+    39,
+    12,
+    39,
+    97,
+    11,
+    80
+  ],
+  "interpretation": "Investigate Dock B first. Its range is 39 minutes versus 12 at Dock A. Review the 11 overruns for load mix before changing the schedule.",
+  "challenge": "Compare the middle 50% of durations to see whether a single job explains the range.",
+  "follow": "Identifying Missing Values",
+  "count": 80,
+  "preview": [
+    [
+      "D000",
+      "Dock A",
+      16
+    ],
+    [
+      "D001",
+      "Dock B",
+      14
+    ],
+    [
+      "D002",
+      "Dock A",
+      27
+    ],
+    [
+      "D003",
+      "Dock B",
+      13
+    ],
+    [
+      "D004",
+      "Dock A",
+      23
+    ],
+    [
+      "D005",
+      "Dock B",
+      18
+    ]
+  ],
+  "after": [
+    [
+      "D000",
+      "Dock A",
+      16,
+      0
+    ],
+    [
+      "D001",
+      "Dock B",
+      14,
+      0
+    ],
+    [
+      "D002",
+      "Dock A",
+      27,
+      0
+    ],
+    [
+      "D003",
+      "Dock B",
+      13,
+      0
+    ],
+    [
+      "D004",
+      "Dock A",
+      23,
+      0
+    ],
+    [
+      "D005",
+      "Dock B",
+      18,
+      0
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

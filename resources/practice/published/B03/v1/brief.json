@@ -1,0 +1,227 @@
+{
+  "id": "B03",
+  "title": "Understanding Dataset Structure",
+  "seed": 5103,
+  "minutes": 35,
+  "topic": "Exploratory data analysis",
+  "lesson": "py-first-look",
+  "prerequisite": "Import a CSV and select a column.",
+  "scenario": "A Bukidnon cooperative is dispatching mixed produce. A driver sees 96 lines and requests one pickup per line. Dispatch uses a single pickup for each pallet.",
+  "objective": "Separate the line and pallet counts and decide if a 1,800 kg payload can take the whole shipment in one trip.",
+  "description": "Each pallet holds one line per crop. Every crate on a given line has the same measured weight. The payload allowance already excludes the vehicle.",
+  "dictionary": {
+    "line": "Unique line ID",
+    "pallet": "Shared pickup key",
+    "crop": "Produce variety",
+    "crates": "Number of crates",
+    "kg_each": "Measured kg per crate"
+  },
+  "key": "line",
+  "target": "line_kg",
+  "export": "dispatch.csv",
+  "example": "A grocery receipt has one header and many purchases. Similarly a pallet code can repeat legitimately. Compare df.shape and df.head(3) to see the difference between dimensions and row content.",
+  "tasks": [
+    {
+      "question": "Read the CSV. How many fields describe each line?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.shape[1])",
+      "why": "Check whether the manifest has enough fields to calculate payload.",
+      "function": "read_csv and shape",
+      "explanation": [
+        "Read one record per line.",
+        "Select the second dimension of the table."
+      ],
+      "pitfall": "shape[0] reports rows.",
+      "alternative": "Use len(df.columns)."
+    },
+    {
+      "question": "Report the number of distinct line keys.",
+      "code": "print(df[\"line\"].nunique())",
+      "why": "The physical load is distributed across lines.",
+      "function": "nunique",
+      "explanation": [
+        "Count different line codes."
+      ],
+      "pitfall": "A pallet key is shared.",
+      "alternative": "Compare the number of rows to a set of line codes."
+    },
+    {
+      "question": "How many pallet pickups are needed?",
+      "code": "print(df[\"pallet\"].nunique())",
+      "why": "Assign a driver stop once per pallet.",
+      "function": "nunique on pallet",
+      "explanation": [
+        "Count each pallet just once."
+      ],
+      "pitfall": "Grouping by crop would count varieties.",
+      "alternative": "Use the size of the pallet group index."
+    },
+    {
+      "question": "What is the maximum number of crop lines on one pallet?",
+      "code": "print(df.groupby(\"pallet\").size().max())",
+      "why": "Check whether the observed packing structure agrees with the brief.",
+      "function": "groupby and size",
+      "explanation": [
+        "Form groups by pallet, count rows in each and take the largest count."
+      ],
+      "pitfall": "Summing crates would measure a different unit.",
+      "alternative": "Use pallet.value_counts().max()."
+    },
+    {
+      "question": "How many crates are on the manifest?",
+      "code": "print(df[\"crates\"].sum())",
+      "why": "Porters need a crate count.",
+      "function": "sum",
+      "explanation": [
+        "Add the quantities from every line."
+      ],
+      "pitfall": "A line can hold several crates.",
+      "alternative": "Sum pallet subtotals."
+    },
+    {
+      "question": "Add line_kg as crates times kg_each. What is the full load in kg?",
+      "code": "df[\"line_kg\"] = df[\"crates\"] * df[\"kg_each\"]\nprint(df[\"line_kg\"].sum())",
+      "why": "Capacity is measured in kilograms.",
+      "function": "Aligned Series multiplication",
+      "explanation": [
+        "Create the weight of each line.",
+        "Sum line weights once."
+      ],
+      "pitfall": "Multiplying column totals creates unrelated cross products.",
+      "alternative": "Multiply with Series.mul."
+    },
+    {
+      "question": "Give the spare payload in kg as capacity minus load.",
+      "code": "print(1800 - df[\"line_kg\"].sum())",
+      "why": "A negative value requires replanning.",
+      "function": "sum and subtraction",
+      "explanation": [
+        "Subtract the observed load from the 1,800 kg allowance."
+      ],
+      "pitfall": "Ratios do not report spare kg.",
+      "alternative": "Subtract each pallet subtotal from the starting allowance."
+    },
+    {
+      "question": "Save all rows and the new column in dispatch.csv. Reopen it. How many distinct line values survived?",
+      "code": "df.to_csv(\"dispatch.csv\", index=False)\nsaved = pd.read_csv(\"dispatch.csv\", dtype={\"line\":\"string\"})\nprint(saved[\"line\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    5,
+    96,
+    32,
+    3,
+    460,
+    1642,
+    158,
+    96
+  ],
+  "interpretation": "Book 32 pallet pickups for 1,642 kg. Signed headroom is 158 kg. One trip fits by weight. Verify space before loading.",
+  "challenge": "Identify the three heaviest pallets and propose a loading sequence.",
+  "follow": "Identifying Data Types",
+  "count": 96,
+  "preview": [
+    [
+      "L001",
+      "P001",
+      "Cacao",
+      5,
+      2
+    ],
+    [
+      "L002",
+      "P001",
+      "Coffee",
+      5,
+      5
+    ],
+    [
+      "L003",
+      "P001",
+      "Mango",
+      7,
+      4
+    ],
+    [
+      "L004",
+      "P002",
+      "Cacao",
+      7,
+      4
+    ],
+    [
+      "L005",
+      "P002",
+      "Coffee",
+      5,
+      2
+    ],
+    [
+      "L006",
+      "P002",
+      "Mango",
+      2,
+      5
+    ]
+  ],
+  "after": [
+    [
+      "L001",
+      "P001",
+      "Cacao",
+      5,
+      2,
+      10
+    ],
+    [
+      "L002",
+      "P001",
+      "Coffee",
+      5,
+      5,
+      25
+    ],
+    [
+      "L003",
+      "P001",
+      "Mango",
+      7,
+      4,
+      28
+    ],
+    [
+      "L004",
+      "P002",
+      "Cacao",
+      7,
+      4,
+      28
+    ],
+    [
+      "L005",
+      "P002",
+      "Coffee",
+      5,
+      2,
+      10
+    ],
+    [
+      "L006",
+      "P002",
+      "Mango",
+      2,
+      5,
+      10
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

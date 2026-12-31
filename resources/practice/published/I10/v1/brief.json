@@ -1,0 +1,2471 @@
+{
+  "id": "I10",
+  "title": "Standardizing Categorical Data",
+  "topic": "Data cleaning",
+  "seed": 5210,
+  "minutes": 85,
+  "lesson": "py-category-repair",
+  "prerequisite": "Complete beginner CSV import, filtering, cleaning and export. Use a fresh working directory.",
+  "scenario": "An Iloilo contact center combined two ticket platforms. Sales uses IN for inbound calls, but Support uses it for in-app chat. An unapproved web form has appeared in the export.",
+  "objective": "Publish a channel register that retains the original label, separates blanks from unapproved channels and protects team comparisons.",
+  "description": "One ticket per row. Match after trimming and lowercasing. call and tel mean Phone, chat and live chat mean Chat, e-mail and email mean Email. Route IN by team. Assign Missing to a blank and Review to every other unknown. Add channel, preserving the original input fields exactly.",
+  "dictionary": {
+    "ticket": "Contact key",
+    "team": "Support or Sales",
+    "label": "Original platform code",
+    "outcome": "Resolved, Escalated or Open"
+  },
+  "key": "ticket",
+  "target": "channel",
+  "export": "review-10.csv",
+  "output_columns": [
+    "ticket",
+    "team",
+    "label",
+    "outcome",
+    "channel"
+  ],
+  "strict": true,
+  "tasks": [
+    {
+      "question": "How many distinct nonblank source labels are present?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.label.nunique())",
+      "why": "Estimate crosswalk scope.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count raw text variants."
+      ],
+      "pitfall": "A blank is outside this count.",
+      "alternative": "Inspect distinct non-null labels."
+    },
+    {
+      "question": "How many tickets arrived without a label?",
+      "code": "print(df.label.isna().sum())",
+      "why": "Separate absence from a taxonomy gap.",
+      "function": "isna",
+      "explanation": [
+        "Count null source labels."
+      ],
+      "pitfall": "Blank is not an unknown spelling.",
+      "alternative": "Subtract observed label count from ticket count."
+    },
+    {
+      "question": "Trim and lowercase a working copy. How many entries required trimming?",
+      "code": "trimmed=df.label.str.strip()\nnormalized=trimmed.str.lower()\nprint((df.label.notna() & trimmed.ne(df.label)).sum())",
+      "why": "Identify padding without losing the original evidence.",
+      "function": "str.strip and lower",
+      "explanation": [
+        "Remove outer spaces in a separate series.",
+        "Prepare case-insensitive keys.",
+        "Count real text changes, excluding null comparisons."
+      ],
+      "pitfall": "Comparing after lowercasing confounds two defects.",
+      "alternative": "Compare non-null lengths before and after trimming."
+    },
+    {
+      "question": "How many tickets have the ambiguous IN code?",
+      "code": "print(normalized.eq(\"in\").sum())",
+      "why": "Scope the policy exception.",
+      "function": "eq",
+      "explanation": [
+        "Count normalized in labels."
+      ],
+      "pitfall": "A global replacement loses team context.",
+      "alternative": "Use frequencies of the working labels."
+    },
+    {
+      "question": "How many IN tickets belong to Support?",
+      "code": "print((normalized.eq(\"in\") & df.team.eq(\"Support\")).sum())",
+      "why": "Measure potential calls wrongly attributed to phones.",
+      "function": "Boolean intersection",
+      "explanation": [
+        "Require both the ambiguous code and Support."
+      ],
+      "pitfall": "Supposing IN always means Phone inflates call volume.",
+      "alternative": "Cross-tabulate normalized label and team."
+    },
+    {
+      "question": "Apply only team-independent aliases. How many tickets map at this stage?",
+      "code": "aliases={\"call\":\"Phone\",\"tel\":\"Phone\",\"chat\":\"Chat\",\"live chat\":\"Chat\",\"email\":\"Email\",\"e-mail\":\"Email\"}\ndf[\"channel\"]=normalized.map(aliases)\nprint(df.channel.count())",
+      "why": "Build a conservative first pass.",
+      "function": "map",
+      "explanation": [
+        "Create the approved global dictionary.",
+        "Leave unresolved labels null in the derived column.",
+        "Count nonempty results."
+      ],
+      "pitfall": "replace would retain unmatched raw text.",
+      "alternative": "Left-join a verified alias table."
+    },
+    {
+      "question": "Resolve IN by team. How many Phone tickets are now recorded?",
+      "code": "ambiguous=normalized.eq(\"in\")\ndf.loc[ambiguous,\"channel\"]=df.loc[ambiguous,\"team\"].map({\"Sales\":\"Phone\",\"Support\":\"Chat\"})\nprint(df.channel.eq(\"Phone\").sum())",
+      "why": "Apply context only where required.",
+      "function": "loc and map",
+      "explanation": [
+        "Select the ambiguous token.",
+        "Translate team to channel for that subset.",
+        "Count all confirmed phone contacts."
+      ],
+      "pitfall": "Overwriting every Support row as Chat loses emails.",
+      "alternative": "Join a lookup keyed by both team and label."
+    },
+    {
+      "question": "Classify blanks as Missing and remaining gaps as Review. How many need Review?",
+      "code": "df.loc[df.label.isna(),\"channel\"]=\"Missing\"\ndf[\"channel\"]=df.channel.fillna(\"Review\")\nprint(df.channel.eq(\"Review\").sum())",
+      "why": "Separate capture gaps from unknown codes.",
+      "function": "loc and fillna",
+      "explanation": [
+        "Classify true blanks first.",
+        "Flag remaining unmatched codes.",
+        "Size the taxonomy review."
+      ],
+      "pitfall": "Mapping all gaps to Missing hides new services.",
+      "alternative": "Use an ordered set of rules with numpy.select."
+    },
+    {
+      "question": "How many distinct nonblank labels need approval?",
+      "code": "print(df.loc[df.channel==\"Review\",\"label\"].nunique())",
+      "why": "Estimate the approval workload.",
+      "function": "nunique",
+      "explanation": [
+        "Count new source labels among flagged tickets."
+      ],
+      "pitfall": "Ticket volume differs from number of new mappings.",
+      "alternative": "Inspect the review label set."
+    },
+    {
+      "question": "How many tickets can be assigned to a confirmed channel?",
+      "code": "print(df.channel.isin([\"Phone\",\"Email\",\"Chat\"]).sum())",
+      "why": "Fix the denominator for confirmed traffic.",
+      "function": "isin",
+      "explanation": [
+        "Count the three supported channels."
+      ],
+      "pitfall": "A nonempty Review flag is not a confirmed channel.",
+      "alternative": "Subtract Missing and Review from all tickets."
+    },
+    {
+      "question": "How many Chat tickets were escalated?",
+      "code": "print(((df.channel==\"Chat\") & (df.outcome==\"Escalated\")).sum())",
+      "why": "Locate a possible training need.",
+      "function": "Boolean intersection",
+      "explanation": [
+        "Count only escalated chats."
+      ],
+      "pitfall": "A count alone cannot compare service quality.",
+      "alternative": "Use a channel by outcome cross-tab."
+    },
+    {
+      "question": "How many Chat tickets provide the denominator for that escalation rate?",
+      "code": "print(df.channel.eq(\"Chat\").sum())",
+      "why": "Match the denominator to the question.",
+      "function": "eq",
+      "explanation": [
+        "Include all outcomes for Chat."
+      ],
+      "pitfall": "All escalations would give a different ratio.",
+      "alternative": "Sum the Chat row in a contingency table."
+    },
+    {
+      "question": "How many Sales contacts are confirmed Email?",
+      "code": "print(((df.team==\"Sales\") & (df.channel==\"Email\")).sum())",
+      "why": "Check the sales workload.",
+      "function": "Boolean mask",
+      "explanation": [
+        "Count the two email spellings after mapping."
+      ],
+      "pitfall": "Filtering only original Email misses e-mail.",
+      "alternative": "Count team-channel combinations."
+    },
+    {
+      "question": "How many rows are outside the five approved output categories?",
+      "code": "print((~df.channel.isin([\"Phone\",\"Chat\",\"Email\",\"Review\",\"Missing\"])).sum())",
+      "why": "Verify complete classification.",
+      "function": "isin",
+      "explanation": [
+        "Count null and unauthorized values."
+      ],
+      "pitfall": "Five unique labels alone cannot certify their spelling.",
+      "alternative": "Compare the output vocabulary with the allowlist and check nulls."
+    },
+    {
+      "question": "Save all rows and the new column in review-10.csv. Reopen it. How many distinct ticket values survived?",
+      "code": "df.to_csv(\"review-10.csv\", index=False)\nsaved = pd.read_csv(\"review-10.csv\", dtype={\"ticket\":\"string\"})\nprint(saved[\"ticket\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    8,
+    101,
+    227,
+    103,
+    57,
+    647,
+    249,
+    109,
+    1,
+    750,
+    96,
+    284,
+    128,
+    0,
+    960
+  ],
+  "example": "Keep the source intact. Reconcile every excluded row to an approved rule and report any unresolved values. Export exactly these fields: ticket, team, label, outcome, channel.",
+  "decision_prompt": "Explain why the mapping needs team context. Compute the Chat escalation rate and name a limitation before recommending staff changes. Export review-10.csv with only ticket, team, label, outcome, channel.",
+  "issues": [
+    {
+      "row": 0,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 1,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 6,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 7,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 10,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 14,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 16,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 17,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 18,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 19,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 20,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 21,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 23,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 26,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 28,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 30,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 33,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 34,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 37,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 38,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 39,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 40,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 43,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 45,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 46,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 49,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 50,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 51,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 54,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 56,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 60,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 64,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 67,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 68,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 69,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 72,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 73,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 74,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 80,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 81,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 82,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 85,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 86,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 88,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 90,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 91,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 93,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 94,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 97,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 99,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 100,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 102,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 105,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 106,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 107,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 108,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 109,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 111,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 113,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 116,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 117,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 118,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 123,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 124,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 131,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 132,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 134,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 140,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 141,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 144,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 146,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 149,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 154,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 156,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 157,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 160,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 162,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 163,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 164,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 169,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 170,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 171,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 175,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 178,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 179,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 182,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 184,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 186,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 187,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 197,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 200,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 201,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 202,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 203,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 207,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 210,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 211,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 215,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 216,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 217,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 218,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 220,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 222,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 228,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 230,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 232,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 236,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 239,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 242,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 243,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 245,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 247,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 248,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 250,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 251,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 253,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 254,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 255,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 256,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 261,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 262,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 263,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 265,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 270,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 277,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 279,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 281,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 282,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 283,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 286,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 289,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 291,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 294,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 296,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 304,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 305,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 306,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 309,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 310,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 315,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 316,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 317,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 319,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 320,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 321,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 324,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 326,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 327,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 328,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 330,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 332,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 333,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 340,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 343,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 344,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 345,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 348,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 350,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 353,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 354,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 356,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 358,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 360,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 362,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 363,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 364,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 369,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 370,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 373,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 374,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 375,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 378,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 382,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 383,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 384,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 387,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 389,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 390,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 393,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 394,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 395,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 396,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 401,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 403,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 409,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 411,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 412,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 413,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 415,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 416,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 419,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 421,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 423,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 424,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 428,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 432,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 437,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 438,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 439,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 441,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 442,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 446,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 449,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 454,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 455,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 457,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 459,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 460,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 467,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 469,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 471,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 472,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 475,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 481,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 484,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 486,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 487,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 488,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 492,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 495,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 496,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 497,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 499,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 502,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 505,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 508,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 511,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 514,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 515,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 518,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 519,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 522,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 525,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 528,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 529,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 530,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 531,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 533,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 535,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 536,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 537,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 538,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 542,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 543,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 548,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 549,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 555,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 557,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 562,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 563,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 565,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 567,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 570,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 571,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 573,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 578,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 579,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 581,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 584,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 589,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 591,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 592,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 595,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 598,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 599,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 600,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 601,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 602,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 604,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 605,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 606,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 607,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 610,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 612,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 613,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 618,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 623,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 628,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 635,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 636,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 641,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 642,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 647,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 649,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 652,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 653,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 655,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 661,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 663,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 665,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 667,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 668,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 671,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 676,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 677,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 680,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 686,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 692,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 693,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 695,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 696,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 697,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 699,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 701,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 705,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 706,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 712,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 714,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 716,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 717,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 718,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 719,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 721,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 722,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 723,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 726,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 729,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 731,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 732,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 736,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 737,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 738,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 742,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 743,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 746,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 748,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 752,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 753,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 754,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 756,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 758,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 759,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 761,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 762,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 763,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 765,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 768,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 771,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 773,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 775,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 777,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 778,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 780,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 781,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 782,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 784,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 785,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 786,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 787,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 788,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 789,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 790,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 796,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 797,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 798,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 799,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 801,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 803,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 804,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 805,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 806,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 809,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 810,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 811,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 812,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 820,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 821,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 825,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 826,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 829,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 832,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 833,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 837,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 840,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 842,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 843,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 844,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 847,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 849,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 850,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 851,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 853,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 854,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 855,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 856,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 857,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 862,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 863,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 865,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 872,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 873,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 876,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 877,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 878,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 880,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 886,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 887,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 889,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 890,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 892,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 893,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 895,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 899,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 900,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 901,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 902,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 904,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 911,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 913,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 917,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 919,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 923,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 924,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 926,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 933,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 935,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 936,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 937,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 938,
+      "issue": "Team-specific code",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 939,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 941,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 943,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 944,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 945,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 948,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 950,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    },
+    {
+      "row": 954,
+      "issue": "Unlisted label",
+      "action": "Classify as Review"
+    },
+    {
+      "row": 955,
+      "issue": "Padding",
+      "action": "Classify as Chat"
+    },
+    {
+      "row": 957,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 958,
+      "issue": "Blank",
+      "action": "Classify as Missing"
+    },
+    {
+      "row": 959,
+      "issue": "Team-specific code",
+      "action": "Classify as Phone"
+    }
+  ],
+  "interpretation": "Classify 750 tickets with confidence. A single IN rule for calls would misroute 57 Support chats. Send 109 tickets for taxonomy approval and investigate 101 blank entries separately. Chat had 96 escalations among 284 contacts.",
+  "challenge": "Build a two-key crosswalk and verify the output against your first implementation.",
+  "follow": "Outlier Detection Using IQR",
+  "count": 960,
+  "preview": [
+    [
+      "C0000",
+      "Sales",
+      " CHAT ",
+      "Open"
+    ],
+    [
+      "C0001",
+      "Sales",
+      "IN",
+      "Escalated"
+    ],
+    [
+      "C0002",
+      "Support",
+      "Call",
+      "Escalated"
+    ],
+    [
+      "C0003",
+      "Sales",
+      "Live Chat",
+      "Open"
+    ],
+    [
+      "C0004",
+      "Sales",
+      "tel",
+      "Resolved"
+    ],
+    [
+      "C0005",
+      "Sales",
+      "Email",
+      "Open"
+    ]
+  ],
+  "after": [
+    [
+      "C0000",
+      "Sales",
+      " CHAT ",
+      "Open",
+      "Chat"
+    ],
+    [
+      "C0001",
+      "Sales",
+      "IN",
+      "Escalated",
+      "Phone"
+    ],
+    [
+      "C0002",
+      "Support",
+      "Call",
+      "Escalated",
+      "Phone"
+    ],
+    [
+      "C0003",
+      "Sales",
+      "Live Chat",
+      "Open",
+      "Chat"
+    ],
+    [
+      "C0004",
+      "Sales",
+      "tel",
+      "Resolved",
+      "Phone"
+    ],
+    [
+      "C0005",
+      "Sales",
+      "Email",
+      "Open",
+      "Email"
+    ]
+  ],
+  "difficulty": "Intermediate",
+  "version": "v1"
+}

@@ -1,0 +1,243 @@
+{
+  "id": "B19",
+  "title": "Removing Confirmed Duplicates",
+  "topic": "Data cleaning",
+  "lesson": "py-duplicate-proof",
+  "seed": 5119,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A parking payment gateway certifies six repeated transmissions. A signed log marks them Replay. Several independent customers paid the same fee.",
+  "objective": "Remove only certified transmissions and reconcile the impact on remitted cash.",
+  "description": "Each transmission has a unique key. A Replay is removable only if exactly one original payment with the same reference and fee exists. Export only original records.",
+  "example": "Do not deduplicate by amount. Use payment and fee together to match a replay to evidence. Keep the original download for audit.",
+  "dictionary": {
+    "transmission": "Unique import line",
+    "payment": "Gateway reference",
+    "fee": "Collected PHP",
+    "log": "Original or certified Replay"
+  },
+  "key": "transmission",
+  "target": "keep",
+  "export": "remittance.csv",
+  "tasks": [
+    {
+      "question": "How much does the uncorrected fee column total?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.fee.sum())",
+      "why": "Establish the pre-correction amount.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Include all transmissions in the baseline."
+      ],
+      "pitfall": "This is not the amount to remit.",
+      "alternative": "Compute the two log subtotals."
+    },
+    {
+      "question": "Count certified replays.",
+      "code": "print(df.log.eq(\"Replay\").sum())",
+      "why": "Quantify the approved scope.",
+      "function": "eq",
+      "explanation": [
+        "Count Replay labels."
+      ],
+      "pitfall": "Repeated prices do not prove duplication.",
+      "alternative": "Read log frequencies."
+    },
+    {
+      "question": "How many original rows have a repeated payment reference among originals after the first occurrence?",
+      "code": "print(df.loc[df.log==\"Original\",\"payment\"].duplicated().sum())",
+      "why": "Verify uniqueness before relying on originals.",
+      "function": "duplicated",
+      "explanation": [
+        "Test only original payment keys."
+      ],
+      "pitfall": "Do not mix transmissions during this test.",
+      "alternative": "Compare original count and unique references."
+    },
+    {
+      "question": "How many replays match a unique original on payment and fee?",
+      "code": "matches = df[df.log==\"Replay\"].merge(df[df.log==\"Original\"], on=[\"payment\",\"fee\"], validate=\"many_to_one\")\nprint(len(matches))",
+      "why": "Require evidence before removing an entry.",
+      "function": "merge with validate",
+      "explanation": [
+        "Match on both facts and require an unambiguous right side.",
+        "Check the matched count equals the approved replay count."
+      ],
+      "pitfall": "Stop if any match fails.",
+      "alternative": "Look up each pair in the original register."
+    },
+    {
+      "question": "What amount in pesos belongs to verified replays?",
+      "code": "print(matches.fee.sum())",
+      "why": "Create a correction bridge.",
+      "function": "sum",
+      "explanation": [
+        "Add fees on matched replays."
+      ],
+      "pitfall": "Do not double the correction by counting originals.",
+      "alternative": "Sum the verified replay subset."
+    },
+    {
+      "question": "After confirming every match, retain originals and add keep set to 1. What is corrected cash?",
+      "code": "assert len(matches)==df.log.eq(\"Replay\").sum()\ndf = df.loc[df.log==\"Original\"].copy()\ndf[\"keep\"] = 1\nprint(df.fee.sum())",
+      "why": "Release the verified transaction population.",
+      "function": "loc with copy",
+      "explanation": [
+        "Stop on unmatched replays.",
+        "Keep original rows in a new table.",
+        "Record the keep flag.",
+        "Sum released amounts."
+      ],
+      "pitfall": "Never rely on source order for the survivor.",
+      "alternative": "Use an approved list of transmission keys to exclude."
+    },
+    {
+      "question": "How many original rows share a fee with another original?",
+      "code": "print(df.fee.duplicated(keep=False).sum())",
+      "why": "Demonstrate why amount-only rules fail.",
+      "function": "duplicated",
+      "explanation": [
+        "Count all repeated amounts in the corrected ledger."
+      ],
+      "pitfall": "Repeated fees are legitimate.",
+      "alternative": "Inspect fee frequencies greater than one."
+    },
+    {
+      "question": "Save all rows and the new column in remittance.csv. Reopen it. How many distinct transmission values survived?",
+      "code": "df.to_csv(\"remittance.csv\", index=False)\nsaved = pd.read_csv(\"remittance.csv\", dtype={\"transmission\":\"string\"})\nprint(saved[\"transmission\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    32250,
+    6,
+    0,
+    6,
+    3750,
+    28500,
+    59,
+    60
+  ],
+  "interpretation": "Remove the six documented replays worth ₱3,750. Remit ₱28,500. Preserve all independently verified payments, even the 59 with repeated fees.",
+  "challenge": "What would happen if one replay had a different price? Write a release-blocking test.",
+  "follow": "Correcting Data Types",
+  "issues": [
+    {
+      "row": 60,
+      "reason": "Gateway-confirmed replay"
+    },
+    {
+      "row": 61,
+      "reason": "Gateway-confirmed replay"
+    },
+    {
+      "row": 62,
+      "reason": "Gateway-confirmed replay"
+    },
+    {
+      "row": 63,
+      "reason": "Gateway-confirmed replay"
+    },
+    {
+      "row": 64,
+      "reason": "Gateway-confirmed replay"
+    },
+    {
+      "row": 65,
+      "reason": "Gateway-confirmed replay"
+    }
+  ],
+  "count": 66,
+  "preview": [
+    [
+      "X000",
+      "PAY000",
+      650,
+      "Original"
+    ],
+    [
+      "X001",
+      "PAY001",
+      700,
+      "Original"
+    ],
+    [
+      "X002",
+      "PAY002",
+      650,
+      "Original"
+    ],
+    [
+      "X003",
+      "PAY003",
+      50,
+      "Original"
+    ],
+    [
+      "X004",
+      "PAY004",
+      450,
+      "Original"
+    ],
+    [
+      "X005",
+      "PAY005",
+      650,
+      "Original"
+    ]
+  ],
+  "after": [
+    [
+      "X000",
+      "PAY000",
+      650,
+      "Original",
+      1
+    ],
+    [
+      "X001",
+      "PAY001",
+      700,
+      "Original",
+      1
+    ],
+    [
+      "X002",
+      "PAY002",
+      650,
+      "Original",
+      1
+    ],
+    [
+      "X003",
+      "PAY003",
+      50,
+      "Original",
+      1
+    ],
+    [
+      "X004",
+      "PAY004",
+      450,
+      "Original",
+      1
+    ],
+    [
+      "X005",
+      "PAY005",
+      650,
+      "Original",
+      1
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

@@ -1,0 +1,1316 @@
+{
+  "id": "I05",
+  "title": "Cleaning Online Shopping Data",
+  "topic": "Data cleaning",
+  "seed": 5205,
+  "minutes": 90,
+  "lesson": "py-validate-clean",
+  "prerequisite": "Complete beginner CSV import, filtering, cleaning and export. Use a fresh working directory.",
+  "scenario": "An Iloilo web shop exports a shuffled stream of cart revisions. The merchandising dashboard counts the original cart and checkout as separate orders. A legacy checkout app also sends coded cancellations.",
+  "objective": "Construct a current-order file and reconcile the difference between the inflated cart dashboard and paid merchandise.",
+  "description": "Each record is a full replacement snapshot of one order. A higher revision supersedes the earlier one. v02 means 2 and CXL means Cancelled. Keep every latest state. Only Paid contributes to paid_php. Unit prices are fixed for each order. Cart value equals quantity times unit price.",
+  "dictionary": {
+    "order_id": "Web order key",
+    "revision": "Snapshot sequence within order",
+    "state": "Cart, Paid, Awaiting, Cancelled or CXL",
+    "quantity": "Units at this revision",
+    "unit_php": "Unit price in pesos"
+  },
+  "key": "order_id",
+  "target": "paid_php",
+  "export": "review-05.csv",
+  "output_columns": [
+    "order_id",
+    "revision",
+    "state",
+    "quantity",
+    "unit_php",
+    "paid_php"
+  ],
+  "strict": true,
+  "tasks": [
+    {
+      "question": "How many orders are represented?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.order_id.nunique())",
+      "why": "Establish the final order count.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count distinct order keys."
+      ],
+      "pitfall": "Orders emit multiple events.",
+      "alternative": "Count groups by order."
+    },
+    {
+      "question": "What amount does the dashboard get from summing every snapshot?",
+      "code": "print((df.quantity*df.unit_php).sum())",
+      "why": "Recreate the disputed report.",
+      "function": "Series multiplication",
+      "explanation": [
+        "Price each snapshot, then total all of them."
+      ],
+      "pitfall": "This includes provisional purchases.",
+      "alternative": "Group by revision before adding subtotals."
+    },
+    {
+      "question": "How many version labels start with v?",
+      "code": "print(df.revision.str.startswith(\"v\").sum())",
+      "why": "Identify the alternate sequence syntax.",
+      "function": "str.startswith",
+      "explanation": [
+        "Count prefixed revisions."
+      ],
+      "pitfall": "Text sort can put v02 after a later revision.",
+      "alternative": "Inspect label counts."
+    },
+    {
+      "question": "Convert revisions to integers. Count repeated order and revision pairs after their first occurrence.",
+      "code": "df[\"revision\"]=pd.to_numeric(df.revision.str.removeprefix(\"v\"),errors=\"raise\")\nprint(df.duplicated([\"order_id\",\"revision\"]).sum())",
+      "why": "Detect ties before choosing a winner.",
+      "function": "to_numeric and duplicated",
+      "explanation": [
+        "Remove the prefix and parse digits, including zero-padded sequences.",
+        "Compare both parts of the revision key."
+      ],
+      "pitfall": "Two different revisions are not duplicates.",
+      "alternative": "Inspect group sizes for the composite key."
+    },
+    {
+      "question": "How many orders have different quantities across revisions?",
+      "code": "print(df.groupby(\"order_id\").quantity.nunique().gt(1).sum())",
+      "why": "Measure actual basket edits.",
+      "function": "groupby and nunique",
+      "explanation": [
+        "Count orders with more than one distinct quantity."
+      ],
+      "pitfall": "Summing quantities treats snapshots as increments.",
+      "alternative": "Compare minimum and maximum by order."
+    },
+    {
+      "question": "How many orders violate the fixed unit price rule?",
+      "code": "print(df.groupby(\"order_id\").unit_php.nunique().gt(1).sum())",
+      "why": "Rule out price drift.",
+      "function": "groupby",
+      "explanation": [
+        "Count keys with multiple prices."
+      ],
+      "pitfall": "Price variation across different orders is expected.",
+      "alternative": "Compare both prices within order."
+    },
+    {
+      "question": "If the last physical row won, how many carts would incorrectly survive?",
+      "code": "print(df.drop_duplicates(\"order_id\",keep=\"last\").state.eq(\"Cart\").sum())",
+      "why": "Test a tempting shortcut.",
+      "function": "drop_duplicates",
+      "explanation": [
+        "Simulate the shortcut on a temporary frame."
+      ],
+      "pitfall": "File order carries no time guarantee.",
+      "alternative": "Compare last-seen revisions with group maxima."
+    },
+    {
+      "question": "Keep only the highest revision per order. What is the remaining gross merchandise value across all states?",
+      "code": "df=df.sort_values([\"order_id\",\"revision\"]).drop_duplicates(\"order_id\",keep=\"last\").copy()\nprint((df.quantity*df.unit_php).sum())",
+      "why": "Establish the current merchandise baseline.",
+      "function": "sort_values and drop_duplicates",
+      "explanation": [
+        "After verifying unique revisions, sort ascending within order and retain its newest full replacement.",
+        "Sum current values regardless of settlement."
+      ],
+      "pitfall": "This rule fails for additive event logs.",
+      "alternative": "Select each group’s idxmax on revision."
+    },
+    {
+      "question": "How many retained orders use CXL?",
+      "code": "print(df.state.eq(\"CXL\").sum())",
+      "why": "Scope the legacy system.",
+      "function": "eq",
+      "explanation": [
+        "Count coded cancellations."
+      ],
+      "pitfall": "Awaiting means payment is unresolved.",
+      "alternative": "Use a status frequency table."
+    },
+    {
+      "question": "Standardize CXL and count all cancelled orders.",
+      "code": "df[\"state\"]=df.state.replace({\"CXL\":\"Cancelled\"})\nprint(df.state.eq(\"Cancelled\").sum())",
+      "why": "Combine identical business outcomes.",
+      "function": "replace",
+      "explanation": [
+        "Translate the legacy value without changing others.",
+        "Count both sources of cancellations."
+      ],
+      "pitfall": "An incomplete map can erase paid states.",
+      "alternative": "Assign with loc for CXL only."
+    },
+    {
+      "question": "How many orders are paid?",
+      "code": "print(df.state.eq(\"Paid\").sum())",
+      "why": "Compute settlement volume.",
+      "function": "eq",
+      "explanation": [
+        "Count paid orders after selecting latest revisions."
+      ],
+      "pitfall": "Cart creation is not a payment.",
+      "alternative": "Count paid keys."
+    },
+    {
+      "question": "What merchandise value still awaits settlement?",
+      "code": "print((df.quantity*df.unit_php).where(df.state==\"Awaiting\",0).sum())",
+      "why": "Separate the payment queue from lost orders.",
+      "function": "where",
+      "explanation": [
+        "Keep only awaiting values in this total."
+      ],
+      "pitfall": "Some awaiting orders may never settle.",
+      "alternative": "Filter before multiplying."
+    },
+    {
+      "question": "Calculate paid_php on every current order. What amount can the shop report as paid?",
+      "code": "df[\"paid_php\"]=(df.quantity*df.unit_php).where(df.state==\"Paid\",0)\nprint(df.paid_php.sum())",
+      "why": "Report realized orders without losing cancellation evidence.",
+      "function": "where",
+      "explanation": [
+        "Retain full paid values and write zero for other orders.",
+        "Add settled merchandise."
+      ],
+      "pitfall": "A nonzero awaiting value overstates results.",
+      "alternative": "Multiply by the paid indicator."
+    },
+    {
+      "question": "What is the dashboard overstatement in pesos?",
+      "code": "print(int(pd.read_csv(\"raw_dataset.csv\").pipe(lambda raw: (raw.quantity*raw.unit_php).sum())-df.paid_php.sum()))",
+      "why": "Quantify the reporting correction.",
+      "function": "read_csv and subtraction",
+      "explanation": [
+        "Rebuild the original total and subtract paid value."
+      ],
+      "pitfall": "The difference includes both stale and unpaid records.",
+      "alternative": "Subtract the paid total from the baseline saved earlier."
+    },
+    {
+      "question": "Save all rows and the new column in review-05.csv. Reopen it. How many distinct order_id values survived?",
+      "code": "df.to_csv(\"review-05.csv\", index=False)\nsaved = pd.read_csv(\"review-05.csv\", dtype={\"order_id\":\"string\"})\nprint(saved[\"order_id\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    540,
+    1241739,
+    78,
+    0,
+    108,
+    0,
+    276,
+    645020,
+    120,
+    169,
+    177,
+    240216,
+    212383,
+    1029356,
+    540
+  ],
+  "example": "Keep the source intact. Reconcile every excluded row to an approved rule and report any unresolved values. Export exactly these fields: order_id, revision, state, quantity, unit_php, paid_php.",
+  "decision_prompt": "Explain which records are superseded and why. Show how the dashboard excess divides between old snapshots and unsettled merchandise. Export review-05.csv with only order_id, revision, state, quantity, unit_php, paid_php.",
+  "issues": [
+    {
+      "row": 1,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 3,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 3,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 4,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 35,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 40,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 40,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 54,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 62,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 79,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 80,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 81,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 88,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 91,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 101,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 110,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 113,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 114,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 122,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 129,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 131,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 135,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 145,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 148,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 159,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 172,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 196,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 199,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 199,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 203,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 211,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 219,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 219,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 222,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 227,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 232,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 237,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 238,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 247,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 273,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 276,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 276,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 280,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 281,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 288,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 289,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 295,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 312,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 328,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 333,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 344,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 358,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 359,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 360,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 361,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 379,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 380,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 380,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 385,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 396,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 398,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 402,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 402,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 409,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 418,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 423,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 424,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 426,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 441,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 446,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 454,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 458,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 458,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 459,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 468,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 468,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 469,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 469,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 487,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 498,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 500,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 508,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 508,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 511,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 516,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 517,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 520,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 522,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 522,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 532,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 549,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 559,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 568,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 572,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 575,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 577,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 587,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 591,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 594,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 599,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 608,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 612,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 615,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 617,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 620,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 621,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 621,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 622,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 622,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 625,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 635,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 636,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 641,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 643,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 651,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 664,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 666,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 667,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 669,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 680,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 687,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 687,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 691,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 701,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 702,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 711,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 719,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 721,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 722,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 723,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 726,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 726,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 731,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 741,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 746,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 749,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 757,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 770,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 774,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 777,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 785,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 797,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 808,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 810,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 824,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 828,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 829,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 833,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 839,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 839,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 840,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 845,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 851,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 858,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 861,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 874,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 881,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 888,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 896,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 900,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 906,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 917,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 934,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 936,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 940,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 940,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 945,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 947,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 949,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 949,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 951,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 953,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 956,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 961,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 961,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 962,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 962,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 963,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 973,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 974,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 988,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 1003,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 1006,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 1006,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 1015,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 1025,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 1032,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 1039,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 1040,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 1045,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 1048,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 1049,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 1051,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 1051,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 1055,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 1057,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    },
+    {
+      "row": 1061,
+      "issue": "Legacy status",
+      "action": "Map to Cancelled"
+    },
+    {
+      "row": 1077,
+      "issue": "Revision prefix",
+      "action": "Normalize to integer two"
+    }
+  ],
+  "interpretation": "Replace the snapshot sum of PHP 1,241,739 with PHP 212,383 paid across 177 orders. Track PHP 240,216 in the payment queue separately. Physical order alone would have retained 276 stale carts.",
+  "challenge": "Propose a tie-breaking policy for two conflicting updates at the same revision.",
+  "follow": "Handling Multiple Missing Value Types",
+  "count": 1080,
+  "preview": [
+    [
+      "W0267",
+      "1",
+      "Cart",
+      2,
+      245
+    ],
+    [
+      "W0336",
+      "v02",
+      "Cancelled",
+      4,
+      840
+    ],
+    [
+      "W0120",
+      "2",
+      "Awaiting",
+      5,
+      245
+    ],
+    [
+      "W0098",
+      "v02",
+      "CXL",
+      1,
+      399
+    ],
+    [
+      "W0483",
+      "v02",
+      "Awaiting",
+      2,
+      595
+    ],
+    [
+      "W0317",
+      "1",
+      "Cart",
+      1,
+      399
+    ]
+  ],
+  "after": [
+    [
+      "W0000",
+      2,
+      "Awaiting",
+      2,
+      159,
+      0
+    ],
+    [
+      "W0001",
+      2,
+      "Awaiting",
+      2,
+      159,
+      0
+    ],
+    [
+      "W0002",
+      2,
+      "Cancelled",
+      2,
+      595,
+      0
+    ],
+    [
+      "W0003",
+      2,
+      "Paid",
+      4,
+      399,
+      1596
+    ],
+    [
+      "W0004",
+      2,
+      "Paid",
+      3,
+      245,
+      735
+    ],
+    [
+      "W0005",
+      2,
+      "Cancelled",
+      4,
+      840,
+      0
+    ]
+  ],
+  "difficulty": "Intermediate",
+  "version": "v1"
+}

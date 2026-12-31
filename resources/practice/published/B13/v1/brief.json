@@ -1,0 +1,227 @@
+{
+  "id": "B13",
+  "title": "Calculating Employee Salaries",
+  "topic": "Data transformation",
+  "lesson": "py-line-economics",
+  "seed": 5113,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A fictional parcel operator budgets base pay and an additional ₱120 for each approved relief shift. A clerk added the shift premium on every workday.",
+  "objective": "Reconcile the gross planning estimate and quantify the overstatement. This exercise uses a fictional internal budget rule.",
+  "description": "One employee per month. Relief shifts are already included in paid days. Ignore deductions and other benefits.",
+  "example": "A worker with 12 days at ₱700 and two relief shifts earns 12 × 700 + 2 × 120 under this exercise rule.",
+  "dictionary": {
+    "staff": "Fictional worker code",
+    "team": "Assignment",
+    "days": "Paid days",
+    "daily": "PHP per day",
+    "relief": "Eligible shifts"
+  },
+  "key": "staff",
+  "target": "gross_php",
+  "export": "staff.csv",
+  "tasks": [
+    {
+      "question": "How many relief shifts are approved?",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.relief.sum())",
+      "why": "Determine premium units.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Sum the approved shifts."
+      ],
+      "pitfall": "An employee can have several.",
+      "alternative": "Sum the team totals."
+    },
+    {
+      "question": "How many people have relief shifts exceeding paid days?",
+      "code": "print((df.relief > df.days).sum())",
+      "why": "Check the subset assumption.",
+      "function": "Row comparison",
+      "explanation": [
+        "Count records violating relief ≤ days."
+      ],
+      "pitfall": "The total check can hide errors.",
+      "alternative": "Inspect negative days-minus-relief gaps."
+    },
+    {
+      "question": "What is the base payroll in pesos?",
+      "code": "print((df.daily * df.days).sum())",
+      "why": "Pay each day once.",
+      "function": "Multiplication",
+      "explanation": [
+        "Use each employee's own rate."
+      ],
+      "pitfall": "Do not add relief days again.",
+      "alternative": "Group days by rate."
+    },
+    {
+      "question": "What premium pool is required in pesos?",
+      "code": "print(df.relief.sum() * 120)",
+      "why": "Budget the extra pay.",
+      "function": "sum and multiplication",
+      "explanation": [
+        "Apply the fixed premium to eligible shifts."
+      ],
+      "pitfall": "A flat amount per person misses multiple shifts.",
+      "alternative": "Multiply first then sum."
+    },
+    {
+      "question": "Create gross_php including premiums. Report total gross pay.",
+      "code": "df[\"gross_php\"] = df.days * df.daily + df.relief * 120\nprint(df.gross_php.sum())",
+      "why": "Reconcile both components.",
+      "function": "Vector arithmetic",
+      "explanation": [
+        "Combine base and premium at employee level.",
+        "Sum across the roster."
+      ],
+      "pitfall": "Avoid adding the premium to the daily rate.",
+      "alternative": "Add the two component totals."
+    },
+    {
+      "question": "Give the Dispatch gross subtotal.",
+      "code": "print(df.loc[df.team==\"Dispatch\",\"gross_php\"].sum())",
+      "why": "Provide a team control.",
+      "function": "loc",
+      "explanation": [
+        "Sum only Dispatch employees."
+      ],
+      "pitfall": "Keep the premium in team costs.",
+      "alternative": "Group by team."
+    },
+    {
+      "question": "How much would paying the premium for all days overstate costs?",
+      "code": "print(((df.days-df.relief)*120).sum())",
+      "why": "Quantify the clerk's error.",
+      "function": "Subtraction",
+      "explanation": [
+        "Value only ineligible days at the premium rate."
+      ],
+      "pitfall": "The base pay stays unchanged.",
+      "alternative": "Compare the clerk's total with corrected gross."
+    },
+    {
+      "question": "Save all rows and the new column in staff.csv. Reopen it. How many distinct staff values survived?",
+      "code": "df.to_csv(\"staff.csv\", index=False)\nsaved = pd.read_csv(\"staff.csv\", dtype={\"staff\":\"string\"})\nprint(saved[\"staff\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    330,
+    0,
+    941420,
+    39600,
+    981020,
+    553300,
+    119880,
+    75
+  ],
+  "interpretation": "Budget ₱981,020 including ₱39,600 in approved premiums. Correct the clerk's ₱119,880 overstatement before allocating costs.",
+  "challenge": "Summarize pay by team without releasing individual codes.",
+  "follow": "Mean, Median, and Mode",
+  "count": 75,
+  "preview": [
+    [
+      "P000",
+      "Dispatch",
+      20,
+      700,
+      3
+    ],
+    [
+      "P001",
+      "Dispatch",
+      13,
+      620,
+      9
+    ],
+    [
+      "P002",
+      "Dispatch",
+      19,
+      780,
+      9
+    ],
+    [
+      "P003",
+      "Sorting",
+      21,
+      780,
+      1
+    ],
+    [
+      "P004",
+      "Sorting",
+      20,
+      700,
+      2
+    ],
+    [
+      "P005",
+      "Dispatch",
+      16,
+      620,
+      8
+    ]
+  ],
+  "after": [
+    [
+      "P000",
+      "Dispatch",
+      20,
+      700,
+      3,
+      14360
+    ],
+    [
+      "P001",
+      "Dispatch",
+      13,
+      620,
+      9,
+      9140
+    ],
+    [
+      "P002",
+      "Dispatch",
+      19,
+      780,
+      9,
+      15900
+    ],
+    [
+      "P003",
+      "Sorting",
+      21,
+      780,
+      1,
+      16500
+    ],
+    [
+      "P004",
+      "Sorting",
+      20,
+      700,
+      2,
+      14240
+    ],
+    [
+      "P005",
+      "Dispatch",
+      16,
+      620,
+      8,
+      10880
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

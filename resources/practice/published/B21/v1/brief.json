@@ -1,0 +1,491 @@
+{
+  "id": "B21",
+  "title": "Cleaning Text Data",
+  "topic": "Data cleaning",
+  "lesson": "py-text-repair",
+  "seed": 5121,
+  "minutes": 45,
+  "prerequisite": "Import a CSV and work with column labels, comparisons and arithmetic.",
+  "scenario": "A florist split deliveries across several spellings of two cities. Fleet planners need one confirmed destination label per city.",
+  "objective": "Repair spacing and capitalization and compare the original and corrected Davao dispatch count.",
+  "description": "Each order requires one stop. Dispatch confirmed the only two city names are Davao City and Tagum. Spaces inside a name are significant.",
+  "example": "Like trimming the edges of a label, strip removes outside spaces. title capitalizes words, so use it only when the approved names allow that convention.",
+  "dictionary": {
+    "order": "Florist ticket",
+    "city": "Source destination spelling",
+    "stems": "Flowers ordered"
+  },
+  "key": "order",
+  "target": "destination",
+  "export": "destinations.csv",
+  "tasks": [
+    {
+      "question": "Count distinct raw city strings.",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\")\nprint(df.city.nunique())",
+      "why": "Measure fragmentation.",
+      "function": "read_csv and column selection",
+      "explanation": [
+        "Load all fields from the original extract.",
+        "Count literal spellings."
+      ],
+      "pitfall": "Whitespace is part of a string.",
+      "alternative": "Inspect value_counts."
+    },
+    {
+      "question": "How many rows have outer spaces?",
+      "code": "print(df.city.ne(df.city.str.strip()).sum())",
+      "why": "Locate the trimming effect.",
+      "function": "str.strip",
+      "explanation": [
+        "Count differences before and after trimming."
+      ],
+      "pitfall": "Interior spaces must remain.",
+      "alternative": "Use separate left and right trimming."
+    },
+    {
+      "question": "How many raw entries match Davao City exactly?",
+      "code": "print(df.city.eq(\"Davao City\").sum())",
+      "why": "Reproduce the flawed old count.",
+      "function": "eq",
+      "explanation": [
+        "Count exact case-sensitive matches."
+      ],
+      "pitfall": "Substring searches can inflate the baseline.",
+      "alternative": "Read the exact frequency."
+    },
+    {
+      "question": "Create destination with trimmed, approved capitalization. How many distinct destinations remain?",
+      "code": "df[\"destination\"] = df.city.str.strip().str.title()\nprint(df.destination.nunique())",
+      "why": "Restore the two approved groups.",
+      "function": "str.strip and str.title",
+      "explanation": [
+        "Trim then title-case each value.",
+        "Count corrected spellings."
+      ],
+      "pitfall": "Never use title on unknown codes.",
+      "alternative": "Map the six known variants explicitly."
+    },
+    {
+      "question": "How many corrected Davao City stops are needed?",
+      "code": "print(df.destination.eq(\"Davao City\").sum())",
+      "why": "Set the stop workload.",
+      "function": "eq",
+      "explanation": [
+        "Count corrected destination matches."
+      ],
+      "pitfall": "Compare the same city name.",
+      "alternative": "Read normalized frequencies."
+    },
+    {
+      "question": "How many stems are destined for Tagum?",
+      "code": "print(df.loc[df.destination==\"Tagum\",\"stems\"].sum())",
+      "why": "Translate stops into load.",
+      "function": "loc",
+      "explanation": [
+        "Sum stems on Tagum rows."
+      ],
+      "pitfall": "A stop can carry several stems.",
+      "alternative": "Group by destination and sum stems."
+    },
+    {
+      "question": "How many source spellings changed?",
+      "code": "print(df.city.ne(df.destination).sum())",
+      "why": "Document the edit count.",
+      "function": "ne",
+      "explanation": [
+        "Compare raw and clean side by side."
+      ],
+      "pitfall": "Do not count only whitespace differences.",
+      "alternative": "Count rows outside the two approved raw spellings."
+    },
+    {
+      "question": "Save all rows and the new column in destinations.csv. Reopen it. How many distinct order values survived?",
+      "code": "df.to_csv(\"destinations.csv\", index=False)\nsaved = pd.read_csv(\"destinations.csv\", dtype={\"order\":\"string\"})\nprint(saved[\"order\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    6,
+    52,
+    15,
+    2,
+    45,
+    645,
+    72,
+    100
+  ],
+  "interpretation": "Plan for 45 Davao City stops instead of 15. Send 645 stems to Tagum. Preserve source spellings to explain the shift.",
+  "challenge": "Simulate a new city with an acronym. Would title casing still be safe?",
+  "follow": "Standardizing Categories",
+  "issues": [
+    {
+      "row": 1,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 2,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 3,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 5,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 6,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 7,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 9,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 11,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 12,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 13,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 15,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 16,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 20,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 21,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 23,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 24,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 25,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 26,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 27,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 28,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 31,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 32,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 33,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 35,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 37,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 38,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 40,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 41,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 42,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 43,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 45,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 46,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 47,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 49,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 50,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 52,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 53,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 54,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 55,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 56,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 58,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 59,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 61,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 63,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 64,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 65,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 67,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 68,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 69,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 72,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 74,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 75,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 76,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 78,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 79,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 80,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 81,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 82,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 83,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 84,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 85,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 86,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 87,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 88,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 90,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 92,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 93,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 94,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 95,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 96,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 97,
+      "reason": "Unapproved city spelling"
+    },
+    {
+      "row": 98,
+      "reason": "Unapproved city spelling"
+    }
+  ],
+  "count": 100,
+  "preview": [
+    [
+      "N000",
+      "Davao City",
+      20
+    ],
+    [
+      "N001",
+      " TAGUM",
+      20
+    ],
+    [
+      "N002",
+      "tagum ",
+      5
+    ],
+    [
+      "N003",
+      " davao city ",
+      20
+    ],
+    [
+      "N004",
+      "Davao City",
+      20
+    ],
+    [
+      "N005",
+      "DAVAO CITY",
+      20
+    ]
+  ],
+  "after": [
+    [
+      "N000",
+      "Davao City",
+      20,
+      "Davao City"
+    ],
+    [
+      "N001",
+      " TAGUM",
+      20,
+      "Tagum"
+    ],
+    [
+      "N002",
+      "tagum ",
+      5,
+      "Tagum"
+    ],
+    [
+      "N003",
+      " davao city ",
+      20,
+      "Davao City"
+    ],
+    [
+      "N004",
+      "Davao City",
+      20,
+      "Davao City"
+    ],
+    [
+      "N005",
+      "DAVAO CITY",
+      20,
+      "Davao City"
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

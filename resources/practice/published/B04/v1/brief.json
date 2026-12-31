@@ -1,0 +1,240 @@
+{
+  "id": "B04",
+  "title": "Identifying Data Types",
+  "seed": 5104,
+  "minutes": 40,
+  "topic": "Data preparation",
+  "lesson": "py-schema",
+  "prerequisite": "Use shape and select a Series.",
+  "scenario": "An Iloilo facilities analyst receives a utility allocation file. Site codes look numeric and estimated readings are marked Y or N. Only actual readings can be submitted for final reimbursement.",
+  "objective": "Choose a type for each field and quantify the charges that must wait for a meter check.",
+  "description": "One March meter reading per account. Dates indicate when staff recorded consumption. Site codes must keep two digits. Charges exclude tax.",
+  "dictionary": {
+    "meter": "Meter identifier",
+    "site": "Two-digit site code",
+    "read_day": "ISO calendar date",
+    "kwh": "Whole kilowatt-hours",
+    "rate_php": "Pesos per kWh",
+    "estimated": "Y means estimate, N means actual"
+  },
+  "key": "meter",
+  "target": "bill_php",
+  "export": "meters.csv",
+  "example": "A locker number identifies a locker. Adding locker numbers tells us nothing. Read codes as strings even if every character is a digit. For an actual measurement, multiplication must have a meaningful unit.",
+  "tasks": [
+    {
+      "question": "Read the CSV, setting site to string. Report the first site code exactly.",
+      "code": "df = pd.read_csv(\"raw_dataset.csv\", dtype={\"site\":\"string\"})\nprint(df[\"site\"].iloc[0])",
+      "why": "One-digit codes may fail a future site lookup.",
+      "function": "read_csv with dtype",
+      "explanation": [
+        "Read site as text and infer the other columns.",
+        "Select the first site without stripping zeros."
+      ],
+      "pitfall": "Specifying dtype after import may have lost the zero.",
+      "alternative": "Use a text converter at import."
+    },
+    {
+      "question": "How many numeric columns did Pandas infer after protecting site?",
+      "code": "print(df.select_dtypes(include=\"number\").shape[1])",
+      "why": "Only kWh and the tariff are quantities here.",
+      "function": "select_dtypes",
+      "explanation": [
+        "Select number columns and count the remaining fields."
+      ],
+      "pitfall": "The site is a label.",
+      "alternative": "Inspect df.dtypes one field at a time."
+    },
+    {
+      "question": "Parse read_day as a calendar date. What month number occurs first?",
+      "code": "print(pd.to_datetime(df[\"read_day\"], format=\"%Y-%m-%d\").dt.month.iloc[0])",
+      "why": "Check that the dates match the billing period.",
+      "function": "pd.to_datetime and dt.month",
+      "explanation": [
+        "Parse year-month-day, extract the month and take the first observation."
+      ],
+      "pitfall": "A string has no dt accessor.",
+      "alternative": "Pass parse_dates at import."
+    },
+    {
+      "question": "How many readings are estimates?",
+      "code": "print(df[\"estimated\"].eq(\"Y\").sum())",
+      "why": "Estimate flags must be interpreted explicitly.",
+      "function": "eq and sum",
+      "explanation": [
+        "Compare with Y to form a Boolean mask. Sum the True values."
+      ],
+      "pitfall": "astype(bool) treats both Y and N as True.",
+      "alternative": "Map Y and N to True and False."
+    },
+    {
+      "question": "Compute bill_php as kwh times rate_php for every meter. Give the full total in pesos.",
+      "code": "df[\"bill_php\"] = df[\"kwh\"] * df[\"rate_php\"]\nprint(df[\"bill_php\"].sum())",
+      "why": "A charge needs two numeric inputs.",
+      "function": "Series multiplication",
+      "explanation": [
+        "Multiply aligned quantities and unit prices.",
+        "Sum billed and provisional amounts together."
+      ],
+      "pitfall": "A text tariff may repeat characters when multiplied.",
+      "alternative": "Use Series.mul after confirming numeric types."
+    },
+    {
+      "question": "How many pesos need verification because readings are estimated?",
+      "code": "print(df.loc[df[\"estimated\"] == \"Y\", \"bill_php\"].sum())",
+      "why": "Isolate exposure before submitting the claim.",
+      "function": "loc on the estimate mask",
+      "explanation": [
+        "Filter to Y and add the corresponding charge values."
+      ],
+      "pitfall": "A count of estimates has no currency unit.",
+      "alternative": "Sum charges grouped by estimate status."
+    },
+    {
+      "question": "What total in pesos is ready for final reimbursement?",
+      "code": "print(df.loc[df[\"estimated\"] == \"N\", \"bill_php\"].sum())",
+      "why": "Separate supported reimbursement from exposure.",
+      "function": "loc on the actual readings",
+      "explanation": [
+        "Select N and sum bill_php."
+      ],
+      "pitfall": "The full amount includes estimates.",
+      "alternative": "Subtract the estimate total from all charges."
+    },
+    {
+      "question": "Save all rows and the new column in meters.csv. Reopen it. How many distinct meter values survived?",
+      "code": "df.to_csv(\"meters.csv\", index=False)\nsaved = pd.read_csv(\"meters.csv\", dtype={\"meter\":\"string\"})\nprint(saved[\"meter\"].nunique())",
+      "why": "Catch lost records and changed keys before handing the file over.",
+      "function": "to_csv, read_csv and nunique",
+      "explanation": [
+        "Write a new file without the extra row index.",
+        "Read back the key as text to preserve its exact form.",
+        "Count different nonempty keys in the file you just saved."
+      ],
+      "pitfall": "The count alone cannot detect a replaced key. Also compare the key sets.",
+      "alternative": "Use len(set(saved[key])) when every key is present and key holds the column name."
+    }
+  ],
+  "answers": [
+    "01",
+    2,
+    3,
+    13,
+    212978,
+    32100,
+    180878,
+    90
+  ],
+  "interpretation": "Release ₱180,878 for reimbursement. Verify the 13 estimates representing ₱32,100 before adding them to the claim.",
+  "challenge": "Rank sites by provisional pesos and explain why the largest site may have a low estimate rate.",
+  "follow": "Exploring Customer Information",
+  "count": 90,
+  "preview": [
+    [
+      "M000",
+      "01",
+      "2026-03-01",
+      319,
+      12,
+      "Y"
+    ],
+    [
+      "M001",
+      "02",
+      "2026-03-02",
+      127,
+      12,
+      "N"
+    ],
+    [
+      "M002",
+      "03",
+      "2026-03-03",
+      285,
+      14,
+      "N"
+    ],
+    [
+      "M003",
+      "04",
+      "2026-03-04",
+      204,
+      14,
+      "N"
+    ],
+    [
+      "M004",
+      "05",
+      "2026-03-05",
+      244,
+      12,
+      "N"
+    ],
+    [
+      "M005",
+      "06",
+      "2026-03-06",
+      191,
+      10,
+      "N"
+    ]
+  ],
+  "after": [
+    [
+      "M000",
+      "01",
+      "2026-03-01",
+      319,
+      12,
+      "Y",
+      3828
+    ],
+    [
+      "M001",
+      "02",
+      "2026-03-02",
+      127,
+      12,
+      "N",
+      1524
+    ],
+    [
+      "M002",
+      "03",
+      "2026-03-03",
+      285,
+      14,
+      "N",
+      3990
+    ],
+    [
+      "M003",
+      "04",
+      "2026-03-04",
+      204,
+      14,
+      "N",
+      2856
+    ],
+    [
+      "M004",
+      "05",
+      "2026-03-05",
+      244,
+      12,
+      "N",
+      2928
+    ],
+    [
+      "M005",
+      "06",
+      "2026-03-06",
+      191,
+      10,
+      "N",
+      1910
+    ]
+  ],
+  "difficulty": "Beginner",
+  "version": "v1"
+}

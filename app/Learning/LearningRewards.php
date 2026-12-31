@@ -76,6 +76,12 @@ class LearningRewards
         $this->unlock($user);
     }
 
+    public function practice(User $user, string $activity, string $title): void
+    {
+        $this->grant($user, 'practice:lab:'.$activity, 'Practice Lab · '.$title, 50, now());
+        $this->unlock($user);
+    }
+
     public function unlock(User $user): void
     {
         foreach ($this->badges($user) as $name => $badge) {

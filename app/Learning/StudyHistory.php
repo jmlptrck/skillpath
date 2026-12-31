@@ -16,9 +16,9 @@ class StudyHistory
         return CarbonImmutable::now(self::ZONE)->startOfDay();
     }
 
-    public function pulse(User $user, int $seconds): int
+    public function pulse(User $user, int $seconds, bool $practice = false): int
     {
-        return DB::transaction(function () use ($user, $seconds) {
+        return DB::transaction(function () use ($user, $seconds, $practice) {
             $learner = User::lockForUpdate()->findOrFail($user->id);
             $now = CarbonImmutable::now();
             $elapsed = $learner->last_pulse_at?->diffInSeconds($now, false) ?? 0;
@@ -32,6 +32,11 @@ class StudyHistory
                 if ($amount > 0) {
                     $record = $user->studyDays()->firstOrCreate(['day' => $day]);
                     $record->increment('seconds', $amount);
+                    if ($practice) {
+                        $key = ['user_id' => $user->id, 'day' => $day];
+                        DB::table('practice_days')->insertOrIgnore($key);
+                        DB::table('practice_days')->where($key)->increment('seconds', $amount);
+                    }
                     if ($record->wasRecentlyCreated) {
                         app(LearningRewards::class)->unlock($user);
                     }
