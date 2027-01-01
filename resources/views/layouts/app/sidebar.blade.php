@@ -15,6 +15,7 @@
             <nav aria-label="Learning">
                 <h2 class="nav-label">Workspace</h2>
                 <x-nav-link icon="squares-2x2" :href="route('dashboard')" :active="request()->routeIs('dashboard')">Dashboard</x-nav-link>
+                <x-nav-link icon="clipboard-document-check" :href="route('diagnostics.index')" :active="request()->routeIs('diagnostics.*')">Diagnostic assessments</x-nav-link>
                 <x-nav-link icon="magnifying-glass" :href="route('search')" :active="request()->routeIs('search')">Search</x-nav-link>
                 <x-nav-link icon="map" :href="route('roadmap')" :active="request()->routeIs('roadmap')">Curriculum roadmap</x-nav-link>
                 <x-nav-link icon="clipboard-document-check" :href="route('activities.show', ['assessment' => 'laravel-basics'])" :active="request()->route('assessment')?->type === 'quiz'">Knowledge quiz</x-nav-link>
@@ -24,8 +25,13 @@
                 <x-nav-link icon="clipboard-document-list" :href="route('practice.browse')" :active="request()->routeIs('practice.browse','practice.show')">Browse activities</x-nav-link>
                 <x-nav-link icon="clock" :href="route('practice.history')" :active="request()->routeIs('practice.history')">Practice history</x-nav-link>
                 <x-nav-link icon="adjustments-horizontal" :href="route('practice.generator')" :active="request()->routeIs('practice.generator')">Dataset generator</x-nav-link>
+                <x-nav-link icon="chart-bar" :href="route('practice.clusters')" :active="request()->routeIs('practice.clusters')">Clustering lab</x-nav-link>
                 <x-nav-link icon="table-cells" :href="route('activities.show', ['assessment' => 'store-sales'])" :active="request()->route('assessment')?->slug === 'store-sales'">Store sales practice</x-nav-link>
 
+                <h2 class="nav-label">Projects and finals</h2>
+                <x-nav-link icon="rectangle-stack" :href="route('projects.index')" :active="request()->routeIs('projects.*')">Capstone projects</x-nav-link>
+                <x-nav-link icon="academic-cap" :href="route('finals.index')" :active="request()->routeIs('finals.*')">Final examinations</x-nav-link>
+                <x-nav-link icon="briefcase" :href="route('portfolio.index')" :active="request()->routeIs('portfolio.*')">My portfolio</x-nav-link>
                 <h2 class="nav-label">My learning</h2>
                 <x-nav-link icon="light-bulb" :href="route('coding.next',['track'=>'python'])" :active="request()->routeIs('coding.next','coding.weekly')">Study next</x-nav-link>
                 @foreach ([
@@ -47,6 +53,7 @@
             </nav>
             <flux:spacer />
             <div class="mt-8 mb-5 border-t border-slate-200 pt-4 dark:border-white/10">
+                <x-nav-link icon="server" :href="route('space')" :active="request()->routeIs('space')">Local storage</x-nav-link>
                 <x-nav-link icon="cog-6-tooth" :href="route('profile.edit')" :active="request()->is('settings/*')">Settings</x-nav-link>
                 <livewire:team-switcher />
             </div>

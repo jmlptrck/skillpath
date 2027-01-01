@@ -88,7 +88,27 @@ class DatasetController extends Controller
         $disk->makeDirectory('practice/tmp');
         $path = $disk->path($key);
         try {
-            $this->generator->run($attempt->settings['config'], $action, $path);
+            $cfg = $attempt->settings['config'];
+            $dir = 'practice/generated/'.$request->user()->id;
+            $hash = hash('sha256', json_encode([$cfg, $attempt->version, hash_file('sha256', resource_path('practice/generate.py')), hash_file('sha256', resource_path('practice/generator.json'))], JSON_THROW_ON_ERROR));
+            $cached = $dir.'/'.$hash.'.zip';
+            $limit = config('practice.cache_bytes');
+            if ($action === 'pack' && $limit > 0 && $disk->exists($cached)) {
+                abort_unless($disk->copy($cached, $key), 500);
+            } else {
+                $this->generator->run($cfg, $action, $path);
+                if ($action === 'pack' && $limit > 0) {
+                    $used = array_sum(array_map(fn ($file) => $disk->size($file), $disk->files($dir)));
+                    if ($used + filesize($path) <= $limit) {
+                        $disk->makeDirectory($dir);
+                        $copy = $disk->path($key.'.part');
+                        if (copy($path, $copy) && ! is_file($disk->path($cached))) {
+                            $disk->move($key.'.part', $cached);
+                        }
+                        $disk->delete($key.'.part');
+                    }
+                }
+            }
             if (str_ends_with($file, '.zip') || $action === 'xlsx') {
                 return response()->download($path, $file, ['Cache-Control' => 'private, no-store'])->deleteFileAfterSend();
             }

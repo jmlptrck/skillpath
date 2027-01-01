@@ -7,7 +7,10 @@
             @if ($errors->any() && ! request()->is('settings/*'))
                 <p role="alert" class="mb-4 rounded-xl bg-red-100 p-4 text-sm text-red-900">{{ $errors->first() }}</p>
             @endif
-            {{ $slot }}
+            @if(request()->routeIs('lessons.show','coding.show','finals.show','projects.show'))
+            <div class="mb-2 flex justify-end print:hidden"><button class="text-link text-sm" type="button" aria-pressed="false" onclick="const active=document.body.classList.toggle('focus-reading');this.setAttribute('aria-pressed',active);this.textContent=active?'Exit study mode':'Study mode'">Study mode</button></div>
+        @endif
+        {{ $slot }}
         </div>
     </flux:main>
 </x-layouts::app.sidebar>

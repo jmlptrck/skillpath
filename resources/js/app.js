@@ -74,3 +74,6 @@ document.addEventListener('livewire:navigating', () => {
 });
 document.addEventListener('livewire:navigated', showProgress);
 showProgress();
+
+import './finals';
+document.addEventListener('livewire:navigating',()=>document.body.classList.remove('focus-reading'));

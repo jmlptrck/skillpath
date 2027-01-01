@@ -45,6 +45,30 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasTeams, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
+    /** @return HasMany<DiagnosticAttempt,$this> */
+    public function diagnostics(): HasMany
+    {
+        return $this->hasMany(DiagnosticAttempt::class);
+    }
+
+    /** @return HasMany<ProjectStep,$this> */
+    public function projectSteps(): HasMany
+    {
+        return $this->hasMany(ProjectStep::class);
+    }
+
+    /** @return HasMany<PortfolioEntry,$this> */
+    public function portfolioEntries(): HasMany
+    {
+        return $this->hasMany(PortfolioEntry::class);
+    }
+
+    /** @return HasMany<FinalSitting,$this> */
+    public function finalSittings(): HasMany
+    {
+        return $this->hasMany(FinalSitting::class);
+    }
+
     /** @return HasMany<LessonProgress, $this> */
     public function progress(): HasMany
     {
