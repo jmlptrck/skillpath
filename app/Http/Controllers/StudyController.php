@@ -34,6 +34,7 @@ class StudyController extends Controller
             'seconds' => ['required', 'integer', 'between:0,15'],
             'lesson' => ['nullable', 'integer', 'exists:lessons,id'],
             'practice' => ['nullable', 'integer', 'prohibits:lesson'],
+            'visit' => ['nullable', 'integer', 'prohibits:lesson,practice'],
             'position' => ['required_with:lesson', 'integer', 'between:0,100'],
         ]);
         $learner = $request->user();
@@ -50,7 +51,9 @@ class StudyController extends Controller
             $learner->practiceRuns()->whereNull('submitted_at')->findOrFail($data['practice']);
         }
 
-        return response()->json(['credited' => $history->pulse($learner, $data['seconds'], isset($data['practice']))]);
+        $visit = isset($data['visit']) ? $learner->codingVisits()->findOrFail($request->integer('visit')) : null;
+
+        return response()->json(['credited' => $history->pulse($learner, $data['seconds'], isset($data['practice']), $visit)]);
     }
 
     public function analytics(Request $request, StudyHistory $history, Performance $performance): View

@@ -45,10 +45,34 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasTeams, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
+    /** @return HasMany<StudyPlan,$this> */
+    public function studyPlans(): HasMany
+    {
+        return $this->hasMany(StudyPlan::class);
+    }
+
+    /** @return HasMany<DailySession,$this> */
+    public function dailySessions(): HasMany
+    {
+        return $this->hasMany(DailySession::class);
+    }
+
     /** @return HasMany<DiagnosticAttempt,$this> */
     public function diagnostics(): HasMany
     {
         return $this->hasMany(DiagnosticAttempt::class);
+    }
+
+    /** @return HasMany<SkillChallenge, $this> */
+    public function skillChallenges(): HasMany
+    {
+        return $this->hasMany(SkillChallenge::class);
+    }
+
+    /** @return HasMany<MockInterview, $this> */
+    public function interviews(): HasMany
+    {
+        return $this->hasMany(MockInterview::class);
     }
 
     /** @return HasMany<ProjectStep,$this> */
@@ -73,6 +97,18 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function progress(): HasMany
     {
         return $this->hasMany(LessonProgress::class);
+    }
+
+    /** @return HasMany<CaseSubmission, $this> */
+    public function caseSubmissions(): HasMany
+    {
+        return $this->hasMany(CaseSubmission::class);
+    }
+
+    /** @return HasMany<CodingVisit, $this> */
+    public function codingVisits(): HasMany
+    {
+        return $this->hasMany(CodingVisit::class);
     }
 
     /** @return HasMany<CodingWorkspace, $this> */

@@ -14,6 +14,9 @@ class Exercises
     /** @return array<string,mixed> */
     public function resolve(User $user, string $kind, string $ref, string $task): array
     {
+        if (in_array($kind, ['project', 'drill'], true) && $task !== 'guided' && isset(Independence::LEVELS[$task])) {
+            return Independence::adapt($this->resolve($user, $kind, $ref, 'guided'), $ref, $task);
+        }
         if ($kind === 'project' && $ref === 'students' && $task === 'guided') {
             $files = File::json(resource_path('coding/students.json'));
             $worked = [];
@@ -40,7 +43,7 @@ class Exercises
             $saved = $user->submissions()->whereBelongsTo($lesson)->where('task', $task)->first();
 
             return ['title' => $lesson->title.' · '.$task, 'track' => $track, 'language' => $language, 'version' => 'lesson-v1',
-                'mode' => 'scratch', 'back' => route('lessons.show', ['lesson' => $ref]).'#exercise-'.$task,
+                'help' => $ref, 'mode' => 'scratch', 'back' => route('lessons.show', ['lesson' => $ref]).'#exercise-'.$task,
                 'starter' => $saved->source ?? $item['starter'], 'problem' => $item['problem'], 'expected' => $item['expected'], 'hints' => $item['hints']];
         }
         if ($kind === 'quiz' && $task === 'scratch') {
@@ -49,7 +52,7 @@ class Exercises
             $track = $quiz->lesson->learningPath->slug;
 
             return ['title' => $quiz->title, 'track' => $track, 'language' => $track === 'python' ? 'python' : 'php', 'version' => 'quiz-v1', 'mode' => 'scratch',
-                'problem' => $quiz->instructions, 'expected' => 'Use this private scratchpad to test your reasoning locally. Record answers on the assessment page. Keep that tab open.',
+                'help' => $quiz->scope === 'lesson' ? $quiz->lesson->slug : null, 'problem' => $quiz->instructions, 'expected' => 'Use this private scratchpad to test your reasoning locally. Record answers on the assessment page. Keep that tab open.',
                 'starter' => $track === 'python' ? '' : '<?php'."\n", 'hints' => [], 'back' => route('activities.show', ['assessment' => $ref])];
         }
         if ($kind === 'practice' && $task === 'work' && ctype_digit($ref)) {
@@ -61,6 +64,7 @@ class Exercises
             }
 
             return ['title' => $run->activity.' · '.$run->title, 'version' => $run->activity.'-'.$run->version, 'track' => 'python',
+                'help' => $run->mode === 'guided' || $run->submitted_at ? $brief['lesson'] : null,
                 'language' => 'python', 'starter' => $starter, 'mode' => 'scratch', 'problem' => $brief['scenario'].' '.$brief['objective'],
                 'expected' => 'Extract the learner ZIP beside this notebook. Export '.$brief['export'].' and return to your attempt for official checks and submission.',
                 'back' => route('practice.show', ['run' => $run]), 'hints' => [], 'dataset' => route('practice.download', ['run' => $run, 'file' => 'learner.zip']),

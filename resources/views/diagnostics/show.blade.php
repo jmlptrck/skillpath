@@ -55,6 +55,7 @@
                     <a class="text-link" href="{{route('lessons.show',['lesson'=>$q['lesson']])}}">{{ $q['title'] }}</a>
                 </details>
             @endforeach
+            <a class="primary" href="{{ route('plan.show') }}">Personalize your study plan</a>
             <form method="post" action="{{route('diagnostics.start',['track'=>$exam->subject])}}">@csrf<button class="action">Retake assessment</button></form>
         @endif
     </div>

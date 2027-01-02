@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Learning\CourseCatalog;
+use App\Learning\SkillMatrix;
 use App\Models\Assessment;
 use App\Models\Lesson;
 use App\Models\User;
@@ -16,6 +17,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PortfolioController extends Controller
 {
+    public function skills(Request $request, SkillMatrix $matrix): View
+    {
+        return view('personal.skills', ['rows' => $matrix->rows($request->user())]);
+    }
+
     private const CATEGORIES = ['Laravel Projects', 'Python Projects', 'Data Cleaning Projects', 'Data Visualization Projects', 'Machine Learning Projects', 'Business Analytics Reports', 'Integrated Projects'];
 
     private const SKILLS = [

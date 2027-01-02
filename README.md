@@ -6,6 +6,32 @@ A personal learning dashboard for Laravel Web Development and Python for Busines
 
 Use `Start-SkillPath.bat` in the app folder. It checks the installation, starts a local server and the database queue worker if selected, waits for health checks and opens the default browser. It reuses its own services. Expect `http://127.0.0.1:8000` or the next free port through 8050. Use the URL it prints. Run `Stop-SkillPath.bat` before updates or recovery. Only the launcher's tagged processes are stopped. Keep Vite dev mode and other servers off for daily use. The trusted dataset tools run on demand. Learner code stays on your own notebook computer, outside the app.
 
+### Personal learning on Windows
+
+After setup, open `Start-SkillPath.bat` and sign in. Choose **Diagnostic assessments** for either path or skip straight to **Study plan**. Select your availability in Manila time, save and start **Today’s session**. A checked schedule block records study only. Finish the lesson and its quiz to progress through prerequisites.
+
+**Learning Assistant** in numbered lessons uses local examples. Select a supported term to see its definition. In **Independence progress**, each assistance level has its own draft. **Skill mastery** shows which results have practical review evidence. A designated second reviewer is required for independent verification.
+
+**Business simulator** provides synthetic CSV, Excel and notebook files. Extract each ZIP into its own practice folder. Submit a cleaned CSV, notebook, PNG and report to compare your results. **Client projects** are built separately from SkillPath. Keep passwords, private data and application configuration out of handovers. **Interview preparation** supports optional timers and written self-review.
+
+After a **Client projects** handover, download the reference application ZIP. Extract it into a fresh folder outside SkillPath and follow the enclosed README.md. Each example has its own private SQLite database. C01 through C13 and C15 use the installed Laravel libraries and local practice accounts with generated passwords. C14 uses the optional isolated Filament 5 dependencies described below. These examples teach individual client workflows. They are intended for fictional local exercises.
+
+For any of the 39 skills, open **Skills mastery → Observed practicals and reviewer inbox**. Use the existing `CODING_REVIEWER_ID` setup described below. Both members select the same team. Request a skill, agree on a time and open the new brief with the reviewer present. Submit your local results as text and disclose help. The reviewer checks the live demonstration and asks for an unannounced change. Only the designated reviewer can finalize the criteria. Withdrawing ends access to an open request. Final feedback stays in the learner's history. Without a reviewer, study, practice and quizzes remain available.
+
+For local verification after the installation steps below, run the following from the project folder.
+
+```powershell
+npm.cmd run build
+php artisan test --filter=Learning
+composer ci:check
+& .\storage\app\course-venv\Scripts\python.exe -B -X utf8 tests\personal_materials.py
+python -B -X utf8 tests\client_projects.py
+node tests\Browser\distributor.mjs --branches
+node tests\Browser\personal.mjs
+```
+
+The browser check needs Chrome and uses a separate temporary SQLite database. Only curriculum authors need to regenerate the simulator ZIPs. Running `resources\simulations\build.py --verify` with the course interpreter rebuilds the published files and executes their notebooks in fresh kernels.
+
 ### Installation and updates
 
 1. Install PHP 8.5 CLI with SQLite, PDO SQLite, mbstring, OpenSSL, fileinfo, zip and intl, Composer 2, Node 22.12+ with npm, and Python 3.12 with pip and venv. Put their commands on PATH, reopen PowerShell and check `php -m`, `composer --version`, `node -v`, `npm.cmd -v` and `python --version`. Windows PowerShell and the Windows CIM service must be available.

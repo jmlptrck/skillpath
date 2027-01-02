@@ -1,5 +1,6 @@
 <?php
 
+use App\Coding\Independence;
 use App\Coding\Results;
 use App\Learning\StudyNext;
 use App\Models\Assessment;
@@ -280,4 +281,39 @@ test('coding reviews are scored on the server, preserve snapshots and award one 
         expect($this->student->rewards()->sole()->points)->toBe(20)->and($check->fresh()->source)->toBe($draft['code_text']);
     }
     $this->get(route('coding.history'))->assertSee('Final 80/100')->assertSee('Attempt 2');
+});
+
+test('five assistance levels isolate drafts, reference exposure, active time and output corrections', function () {
+    $this->get(route('coding.independence'))->assertOk()->assertViewHas('mode', 'follow');
+    $url = fn ($ref, $task) => route('coding.show', ['kind' => $ref === 'students' ? 'project' : 'drill', 'ref' => $ref, 'task' => $task]);
+    foreach (array_keys(Independence::CASES) as $ref) {
+        foreach (array_keys(Independence::LEVELS) as $task) {
+            $cfg = $this->get($url($ref, $task))->assertOk()->viewData('config');
+            if ($ref === 'students') {
+                expect(array_keys(json_decode($cfg['starter'], true)))->toEqual($cfg['files']);
+            } elseif ($task === 'complete') {
+                expect($cfg['starter'])->toContain('____');
+            } elseif (Independence::unaided($task)) {
+                expect($cfg['starter'])->toBe('');
+            }
+            if ($task === 'professional') {
+                expect($cfg['available'])->toBe(0);
+            }
+        }
+    }
+    $target = $url('digos', 'independent');
+    $visit = $this->student->codingVisits()->where('context', 'drill/digos/independent/digos-v1')->sole();
+    $this->postJson(route('study.pulse'), ['visit' => $visit->id, 'seconds' => 0])->assertOk();
+    $this->travel(8)->seconds();
+    $this->postJson(route('study.pulse'), ['visit' => $visit->id, 'seconds' => 10])->assertOk();
+    $doc = digosOutput();
+    $doc['totals'][0]['net_sales'] = -100;
+    $this->putJson($target, ['action' => 'check', 'output' => json_encode($doc)] + $this->draft)->assertOk()->assertJsonPath('matched', false);
+    $this->putJson($target, ['action' => 'submit', 'revision' => 1, 'output' => json_encode(digosOutput())] + $this->draft)->assertOk();
+    $this->putJson($url('digos', 'professional'), ['action' => 'submit', 'output' => json_encode(digosOutput())] + $this->draft)->assertStatus(422);
+    $this->get($target)->assertOk();
+    $this->get(route('coding.independence'))->assertViewHas('references', 8)->assertViewHas('seconds', 8)
+        ->assertViewHas('corrections', 1)->assertViewHas('errors', 1)->assertViewHas('stats', fn ($s) => $s['unaided']['passed'] === 1);
+    $this->actingAs(User::factory()->create())->postJson(route('study.pulse'), ['visit' => $visit->id, 'seconds' => 10])->assertNotFound();
+    $this->get(route('coding.independence'))->assertViewHas('references', 0)->assertViewHas('checked', 0);
 });

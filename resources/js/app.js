@@ -1,4 +1,6 @@
 import './study';
+import './glossary';
+import './interview';
 
 function openEditor() {
     const root = document.querySelector('[data-coding]');

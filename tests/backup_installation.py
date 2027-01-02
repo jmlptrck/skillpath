@@ -47,6 +47,13 @@ with TemporaryDirectory(prefix="test launcher recovery ") as folder:
     $u->projectSteps()->create(['stage'=>1,'project'=>'students','evidence'=>'New plan']);
     $u->portfolioEntries()->create(['title'=>'Analysis','category'=>'Python Projects','completed'=>'2026-12-22','details'=>['skills'=>'EDA'],'files'=>['portfolio/1/report.pdf']]);
     $u->finalSittings()->create(['paper'=>[],'answers'=>[],'flags'=>[],'subject'=>'web','active'=>'web']);
+    $u->diagnostics()->create(['paper'=>[],'answers'=>[],'flags'=>[],'subject'=>'python','active'=>'python']);
+    $u->studyPlans()->create(['settings'=>['minutes'=>45,'track'=>'both'],'deferred'=>[]]);
+    $u->dailySessions()->create(['day'=>'2027-01-02','state'=>'ended','blocks'=>[],'windows'=>[],'seconds'=>95,'reflection'=>'Check the business grain']);
+    $u->codingVisits()->create(['context'=>'drill/digos/guided/digos-v1','generation'=>1,'seconds'=>42]);
+    $u->caseSubmissions()->create(['assignment'=>'C03','responses'=>['limitations'=>'Review slot boundaries'],'checks'=>[],'files'=>['report'=>'submissions/clients/handover.txt']]);
+    $u->interviews()->create(['track'=>'intern','mode'=>'mock','paper'=>[],'answers'=>['Stored draft']]);
+    $u->skillChallenges()->create(['team_id'=>$u->currentTeam->id,'skill'=>'SQL','brief'=>'Show totals by month.']);
     $u->practiceRuns()->create(['activity'=>'B01','version'=>'v1','title'=>'Sales','difficulty'=>'Beginner','topic'=>'Sales','mode'=>'guided','seed'=>123,'files'=>['practice/1/delivery.csv']]);
     foreach([
         'notes'=>['lesson_id'=>$lesson->id,'body'=>'Preserve my notes'],
@@ -58,11 +65,14 @@ with TemporaryDirectory(prefix="test launcher recovery ") as folder:
     ] as $table=>$record) DB::table($table)->insert(['user_id'=>$u->id]+$record);
     """)
     samples = {'practice/1/delivery.csv':b'id,value\n1,9\n', 'portfolio/1/report.pdf':b'fictional',
-               'practice/generated/1/case.zip':b'synthetic archive bytes'}
+               'practice/generated/1/case.zip':b'synthetic archive bytes',
+               'submissions/clients/handover.txt':b'Client change request'}
     for name, content in samples.items():
         (private/name).parent.mkdir(parents=True,exist_ok=True)
         (private/name).write_bytes(content)
     before = snapshot(db)
+    for name in ['diagnostic_attempts','study_plans','daily_sessions','coding_visits','case_submissions','mock_interviews','skill_challenges']:
+        assert before[name], name
     key = secrets.token_bytes(32)
     vault = Vault(db,private,work/'backups',lambda payload:hmac.digest(key,payload,'sha256'))
     archive = vault.create()

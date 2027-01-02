@@ -112,7 +112,7 @@ class Assessment
     }
 
     /** @return list<list<string>> */
-    private function rows(string|false $csv): array
+    public function rows(string|false $csv): array
     {
         abort_if($csv === false, 422);
         $csv = preg_replace('/^\xEF\xBB\xBF/', '', $csv);

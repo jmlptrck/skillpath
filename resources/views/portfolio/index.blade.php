@@ -39,6 +39,7 @@
         @endforelse
         <section class="space-y-3">
             <h3 class="text-lg font-bold">Skills mastery</h3>
+            <a class="text-link print:hidden" href="{{ route('skills') }}">View skill evidence and next requirements</a>
             <p class="text-sm">Final examination accuracy by module. Each distinct question counts once using the latest submitted answer. This measures knowledge checks only. At least five questions are needed for a percentage.</p>
             <div class="grid gap-2 sm:grid-cols-2">
             @foreach($skills as $label=>[$correct,$count])

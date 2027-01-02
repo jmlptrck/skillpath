@@ -38,6 +38,7 @@ function startStudy() {
     async function send(seconds) {
         const data = { seconds };
         if (panel.dataset.practice) data.practice = Number(panel.dataset.practice);
+        if (panel.dataset.visit) data.visit = Number(panel.dataset.visit);
         if (panel.dataset.lesson) {
             data.lesson = Number(panel.dataset.lesson);
             data.position = position;
@@ -79,7 +80,7 @@ function startStudy() {
     }
 
     if (reading) {
-        for (const block of document.querySelectorAll('.lesson-body pre')) {
+        for (const block of document.querySelectorAll('.lesson-body pre, .reader [data-assistant] pre:has(code)')) {
             block.querySelector('button')?.remove();
             const code = block.querySelector('code');
             if (!code) continue;
@@ -147,3 +148,23 @@ function startStudy() {
 document.addEventListener('livewire:navigating', () => stopStudy?.());
 document.addEventListener('livewire:navigated', startStudy);
 startStudy();
+
+function syncSidebar() {
+    const toggle = document.querySelector('[data-collapse-nav]');
+    if (!toggle) return;
+    const collapsed = localStorage.getItem('study-sidebar') === 'collapsed';
+    document.body.classList.toggle('nav-hidden',collapsed);
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.onclick = () => {
+        localStorage.setItem('study-sidebar', collapsed ? 'open' : 'collapsed');
+        syncSidebar();
+    };
+}
+document.addEventListener('livewire:navigated',syncSidebar);
+syncSidebar();
+document.addEventListener('keydown', e => {
+    if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey || e.repeat || e.target.closest('input,textarea,select,[contenteditable]')) return;
+    const nav = document.querySelector('[data-lesson-navigation]');
+    const link = e.key === 'ArrowLeft' ? nav?.querySelector('a:not(.ml-auto)') : e.key === 'ArrowRight' ? nav?.querySelector('a.ml-auto') : null;
+    if (link) { e.preventDefault(); link.click(); }
+});

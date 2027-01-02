@@ -2,6 +2,7 @@
 
 namespace App\Learning;
 
+use App\Models\CodingVisit;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -16,9 +17,9 @@ class StudyHistory
         return CarbonImmutable::now(self::ZONE)->startOfDay();
     }
 
-    public function pulse(User $user, int $seconds, bool $practice = false): int
+    public function pulse(User $user, int $seconds, bool $practice = false, ?CodingVisit $visit = null): int
     {
-        return DB::transaction(function () use ($user, $seconds, $practice) {
+        return DB::transaction(function () use ($user, $seconds, $practice, $visit) {
             $learner = User::lockForUpdate()->findOrFail($user->id);
             $now = CarbonImmutable::now();
             $elapsed = $learner->last_pulse_at?->diffInSeconds($now, false) ?? 0;
@@ -32,6 +33,7 @@ class StudyHistory
                 if ($amount > 0) {
                     $record = $user->studyDays()->firstOrCreate(['day' => $day]);
                     $record->increment('seconds', $amount);
+                    $learner->dailySessions()->where('day', $day)->where('state', 'active')->increment('seconds', $amount);
                     if ($practice) {
                         $key = ['user_id' => $user->id, 'day' => $day];
                         DB::table('practice_days')->insertOrIgnore($key);
@@ -41,6 +43,10 @@ class StudyHistory
                         app(LearningRewards::class)->unlock($user);
                     }
                 }
+            }
+
+            if ($credit > 0 && $visit?->user_id === $user->id) {
+                $visit->increment('seconds', $credit);
             }
 
             return $credit;

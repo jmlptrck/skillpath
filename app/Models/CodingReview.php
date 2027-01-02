@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/** @property array<string,string>|null $decisions */
 class CodingReview extends Model
 {
     protected $fillable = ['ticket', 'team_id', 'reviewer_id'];

@@ -1,11 +1,5 @@
 <x-layouts::app title="Dashboard">
     <livewire:pages::teams.pending-invitations-modal />
-    <div class="mb-4 flex flex-wrap gap-4 text-sm">
-        <strong>What Should I Study Next?</strong>
-        @foreach(['python','laravel'] as $track)
-            <a class="text-link" href="{{ route('coding.next',compact('track')) }}" wire:navigate>{{ ucfirst($track) }} recommendations →</a>
-        @endforeach
-    </div>
 
     @php($next = $resume ?? $upNext->first())
     <section class="hero flex min-h-54 items-center p-6 sm:px-9">
@@ -24,6 +18,14 @@
         <x-study-art class="absolute right-[1%] hidden h-full w-[43%] md:block" />
     </section>
 
+    <x-daily-overview />
+    <div class="mb-4 flex flex-wrap gap-4 text-sm">
+        <strong>What Should I Study Next?</strong>
+        @foreach(['python','laravel'] as $track)
+            <a class="text-link" href="{{ route('coding.next',compact('track')) }}" wire:navigate>{{ ucfirst($track) }} recommendations →</a>
+        @endforeach
+        <a class="text-link" href="{{route('skills')}}" wire:navigate>Check skill requirements →</a>
+    </div>
     <x-study-summary :study="$study" :xp="$xp" />
     <a class="card mt-5 flex flex-wrap justify-between gap-2" href="{{ route('practice.dashboard') }}" wire:navigate>
         <span class="font-bold">Business Analytics Practice Lab</span>

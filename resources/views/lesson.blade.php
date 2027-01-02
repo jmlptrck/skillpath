@@ -1,11 +1,16 @@
 <x-layouts::app title="Lesson">
-    <div @class(['reader mx-auto space-y-5', 'max-w-5xl' => isset($guide['frames']), 'max-w-3xl' => !isset($guide['frames'])]) x-data="{ size: Number(localStorage.getItem('reading-size')) || 17 }"
-         x-bind:style="'--reading-size:' + size + 'px'" x-init="$watch('size', value => localStorage.setItem('reading-size', value))">
+    <div class="reader mx-auto space-y-5" x-data="{ size: Number(localStorage.getItem('reading-size')) || 17, width: localStorage.getItem('reading-width') || 'auto' }"
+         x-bind:style="{ '--reading-size': size + 'px', maxWidth: ({narrow:'42rem',wide:'64rem',auto:'{{ isset($guide['frames'])?'64rem':'48rem' }}'})[width] }"
+         x-init="$watch('size', value => localStorage.setItem('reading-size', value)); $watch('width', value => localStorage.setItem('reading-width',value))">
         <a class="text-link" href="{{ route('paths.show', ['path' => $path->slug]) }}" wire:navigate>
             <flux:icon.arrow-left class="size-4" />{{ $path->title }}
         </a>
         <div class="sticky top-0 z-10 rounded-xl border border-slate-200 bg-white/95 p-3 backdrop-blur dark:border-white/10 dark:bg-[#1b1d2e]/95">
             <x-study-tracker :lesson="$lesson" :position="$position" />
+            <div hidden data-definition role="status" class="mt-1 text-sm">
+                <span></span>
+                <button class="text-link" type="button" x-on:click="$el.parentElement.hidden=true">Dismiss</button>
+            </div>
         </div>
         <article class="card sm:p-8">
             <div class="muted mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold">
@@ -21,11 +26,16 @@
                     <button class="action px-3" type="button" aria-label="Decrease text size" x-on:click="size--" x-bind:disabled="size <= 15">A−</button>
                     <button class="action px-3" type="button" aria-label="Increase text size" x-on:click="size++" x-bind:disabled="size >= 23">A+</button>
                 </div>
+                <label class="text-sm">Reading width
+                    <select class="field" x-model="width"><option value="auto">Auto</option><option value="narrow">Narrow</option><option value="wide">Wide</option></select>
+                </label>
                 <x-bookmark :lesson="$lesson" />
+                <a class="text-link" href="{{route('daily.show')}}">Return to today’s session</a>
                 <a class="text-link" href="{{ route('notes.create', ['lesson' => $lesson->slug]) }}" wire:navigate><flux:icon.pencil-square class="size-4" />Add note</a>
                 <a class="text-link" href="{{ route('notes', ['q' => $lesson->title]) }}" wire:navigate>Lesson notes</a>
             </div>
             @if ($guide)
+                <x-study-help :slug="$lesson->slug" :guide="$guide"/>
                 @include('course.reader')
             @else
                 <div class="lesson-body">
@@ -58,7 +68,8 @@
                 </a>
             @endforeach
         </article>
-        <nav class="flex justify-between gap-3" aria-label="Lesson navigation">
+        <p class="muted text-sm">Use Alt + Shift + Left or Right to move between lessons.</p>
+        <nav data-lesson-navigation class="flex justify-between gap-3" aria-label="Lesson navigation">
             @if ($previous)
                 <a class="text-link" href="{{ route('lessons.show', ['lesson' => $previous->slug]) }}" wire:navigate><flux:icon.arrow-left class="size-4" />Previous lesson</a>
             @endif
