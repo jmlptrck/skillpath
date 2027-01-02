@@ -2,6 +2,7 @@
 
 namespace App\Learning;
 
+use App\Coding\Independence;
 use App\Coding\ReviewRubric;
 use App\Models\Assessment;
 use App\Models\CodingReview;
@@ -107,7 +108,7 @@ class StudyNext
                 $groups['investigation-'.$version][] = [
                     'title' => 'Investigation · '.$work->title, 'slug' => ReviewRubric::LESSONS[$ref],
                     'date' => $entry->created_at, 'percent' => $review->score,
-                    'independent' => $mode !== 'guided' && ! $entry->hints,
+                    'independent' => Independence::unaided($mode) && ! $entry->hints,
                     'link' => $timed[$ref]['link'] ?? route('coding.evidence', ['check' => $entry]),
                 ];
             }

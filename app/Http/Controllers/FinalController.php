@@ -72,6 +72,7 @@ class FinalController extends Controller
         if ($exam->submitted_at) {
             return response()->json(['done' => true]);
         }
+
         return PaperResponses::save($request, $exam);
     }
 }

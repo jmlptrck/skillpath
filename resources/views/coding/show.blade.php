@@ -1,4 +1,11 @@
 <x-layouts::app :title="$exercise['title']">
+    @php
+        $help=$exercise['help']??($config['task']==='guided'?([
+            'students'=>'model-many','digos'=>'py-missing-audit','orders'=>'py-join-keys',
+            'monthly'=>'py-eda-trends','unusual'=>'py-iqr-screen','churn'=>'py-churn-logit','segments'=>'py-segment-features'
+        ][$config['ref']]??null):null);
+    @endphp
+    @if($help && !$config['exam'])<x-study-help :slug="$help" :task="$config['task']"/>@endif
     <div data-coding inert aria-busy="true" data-config="{{ json_encode($config, JSON_THROW_ON_ERROR) }}" class="studio min-w-0">
         @csrf
         <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -12,6 +19,18 @@
                 <button class="action" data-expand aria-pressed="false">Expand</button>
             </div>
         </header>
+        @if($visit && !$config['exam'])
+            <details class="mb-3 text-sm">
+                <summary class="cursor-pointer text-link">Practice level · {{ App\Coding\Independence::LEVELS[$config['task']] }}</summary>
+                <nav class="mt-2 flex flex-wrap gap-3">
+                    @foreach(App\Coding\Independence::LEVELS as $level=>$name)
+                        <a class="text-link" href="{{route('coding.show',['kind'=>$config['kind'],'ref'=>$config['ref'],'task'=>$level])}}">{{ $loop->iteration }} · {{ $name }}</a>
+                    @endforeach
+                    <a class="text-link" href="{{route('coding.independence')}}">Independence progress</a>
+                </nav>
+                <p>Each level saves its own draft. Level 1 opens the full solution. Use a fresh case to test independence.</p>
+            </details>
+        @endif
         @if($config['kind']==='drill')
             <div class="mb-4 flex flex-wrap items-center gap-3 text-sm">
                 @if($config['exam'] && !$closed)
@@ -168,6 +187,6 @@ php verify.php</pre>
             </section>
         </div>
         <p role="alert" class="mt-3 text-sm font-semibold text-rose-700 dark:text-rose-300" data-error></p>
-        <x-study-tracker />
+        <x-study-tracker :visit="$closed?null:$visit?->id" />
     </div>
 </x-layouts::app>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Coding\Exercises;
+use App\Coding\Independence;
 use App\Coding\ReviewRubric;
 use App\Learning\LearningRewards;
 use App\Models\CodingCheck;
@@ -130,7 +131,7 @@ class CodingReviewController extends Controller
                 'decisions' => json_encode($data['decisions'], JSON_THROW_ON_ERROR),
                 'advice' => $data['advice'], 'score' => $score, 'finalized_at' => now(),
             ]) === 1, 409);
-            if ($score >= 80 && $task !== 'guided' && ! $entry->hints) {
+            if ($score >= 80 && Independence::unaided($task) && ! $entry->hints) {
                 $rewards->investigation($workspace->user, $ref, $workspace->title, $entry->created_at);
             }
         });

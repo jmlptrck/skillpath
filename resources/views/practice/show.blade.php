@@ -6,6 +6,9 @@
         <section class="card space-y-3">
             <p class="eyebrow">{{ $run->difficulty }} · {{ $run->topic }} · {{ $run->mode }} · {{ $brief['minutes'] }} min</p>
             <h2 class="heading">{{ $run->title }}</h2>
+            @if($submitted || $run->mode==='guided')
+                <x-study-help :slug="$brief['lesson']"/>
+            @endif
             <a class="text-link" href="{{ route('coding.show',['kind'=>'practice','ref'=>$run->id,'task'=>'work']) }}" target="_blank" rel="noopener">Open in Playground ↗</a>
             <p>{{ $brief['scenario'] }}</p>
             <p class="font-semibold">{{ $brief['objective'] }}</p>

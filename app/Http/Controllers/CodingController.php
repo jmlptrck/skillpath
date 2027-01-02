@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Coding\Exercises;
+use App\Coding\Independence;
 use App\Coding\Results;
 use App\Models\CodingCheck;
 use App\Models\CodingWorkspace;
@@ -34,6 +35,11 @@ class CodingController extends Controller
         }
         $locked = $request->user()->codingWorkspaces()->where('context', 'like', "drill/$ref/exam/%")->whereNull('submitted_at')->where('deadline', '>', now())->exists();
         abort_if($locked, 423, 'A timed attempt is active. Resume it in Study next.');
+    }
+
+    public function independence(Request $request, Independence $levels): View
+    {
+        return view('coding.independence', $levels->report($request->user()));
     }
 
     public function history(Request $request): View
@@ -76,7 +82,15 @@ class CodingController extends Controller
             $config += array_intersect_key($exercise, array_flip(['solution', 'why']));
         }
 
-        return view('coding.show', compact('config', 'exercise', 'workspace', 'closed', 'latest'));
+        $visit = null;
+        if (in_array($kind, ['project', 'drill'], true)) {
+            $visit = $user->codingVisits()->firstOrCreate(['context' => $context, 'generation' => $workspace->generation ?? 1]);
+            if (($task === 'follow' || ($closed && ! $expired)) && ! $visit->reference_at) {
+                $visit->update(['reference_at' => now()]);
+            }
+        }
+
+        return view('coding.show', compact('config', 'exercise', 'workspace', 'closed', 'latest', 'visit'));
     }
 
     public function update(Request $request, string $currentTeam, string $kind, string $ref, string $task): JsonResponse
@@ -104,6 +118,7 @@ class CodingController extends Controller
         $submitted = $action === 'submit';
         abort_if($checking && trim($source) === '', 422, 'Write a solution before comparing output.');
         abort_if($submitted && mb_strlen(trim($notes)) < 10, 422, 'Explain a data decision in the scratch area before submitting.');
+        abort_if($submitted && $task === 'professional' && mb_strlen(trim($notes)) < 80, 422, 'Include your assumption, a test result and a technical justification in at least 80 characters. These need human review.');
         $project = ($exercise['mode'] ?? '') === 'project';
         if ($project) {
             $tree = json_decode($source, true, 5);

@@ -1,18 +1,24 @@
 <?php
 
 use App\Http\Controllers\AssessmentController;
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CodingController;
 use App\Http\Controllers\CodingReviewController;
+use App\Http\Controllers\DailyController;
 use App\Http\Controllers\DatasetController;
 use App\Http\Controllers\DiagnosticController;
 use App\Http\Controllers\FinalController;
+use App\Http\Controllers\InterviewController;
 use App\Http\Controllers\LaravelToolkitController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\PlanController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PythonToolkitController;
+use App\Http\Controllers\SimulationController;
+use App\Http\Controllers\SkillChallengeController;
 use App\Http\Controllers\SpaceController;
 use App\Http\Controllers\StudyController;
 use App\Http\Controllers\StudyNextController;
@@ -26,6 +32,39 @@ Route::prefix('{current_team}')
     ->middleware(['auth', 'verified', EnsureTeamMembership::class])
     ->group(function () {
         Route::get('dashboard', [LearningController::class, 'dashboard'])->name('dashboard');
+        Route::get('skills', [PortfolioController::class, 'skills'])->name('skills');
+        Route::controller(SkillChallengeController::class)->prefix('skills/practicals')->name('practicals.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'requestBrief')->middleware('throttle:10,1,practical-request')->name('request');
+            Route::post('{challenge}', 'update')->whereNumber('challenge')->name('update');
+        });
+        Route::controller(InterviewController::class)->prefix('interviews')->name('interviews.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'start')->middleware('throttle:15,1,interview-start')->name('start');
+            Route::get('{interview}', 'show')->whereNumber('interview')->name('show');
+            Route::post('{interview}', 'save')->whereNumber('interview')->name('save');
+        });
+        Route::controller(ClientController::class)->prefix('clients')->name('clients.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('reports/{submission}', 'report')->whereNumber('submission')->name('report');
+            Route::get('{client}', 'show')->name('show');
+            Route::get('{client}/reference', 'reference')->name('reference');
+            Route::get('{client}/application', 'application')->name('application');
+            Route::post('{client}/milestones/{stage}', 'record')->whereNumber('stage')->name('record');
+            Route::post('{client}', 'submit')->middleware('throttle:10,1,client-handover')->name('submit');
+        });
+        Route::controller(SimulationController::class)->prefix('simulations')->name('simulations.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('submissions/{submission}/{asset}', 'file')->whereNumber('submission')->name('file');
+            Route::get('{assignment}', 'show')->name('show');
+            Route::get('{assignment}/{pack}', 'bundle')->name('bundle');
+            Route::post('{assignment}', 'submit')->middleware('throttle:10,1,simulations')->name('submit');
+        });
+        Route::get('study-plan', [PlanController::class, 'show'])->name('plan.show');
+        Route::get('today', [DailyController::class, 'show'])->name('daily.show');
+        Route::post('today', [DailyController::class, 'save'])->name('daily.save');
+        Route::post('study-plan', [PlanController::class, 'store'])->name('plan.save');
+        Route::post('study-plan/adjust', [PlanController::class, 'adjust'])->name('plan.adjust');
         Route::controller(DiagnosticController::class)->prefix('diagnostics')->name('diagnostics.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::post('start/{track}', 'start')->middleware('throttle:15,1,diagnostic-start')->name('start');
@@ -52,6 +91,7 @@ Route::prefix('{current_team}')
             Route::get('{entry}/{kind}', 'file')->whereNumber('entry')->name('file');
         });
         Route::prefix('coding')->name('coding.')->controller(CodingController::class)->group(function () {
+            Route::get('independence', 'independence')->name('independence');
             Route::get('history', 'history')->name('history');
             Route::get('evidence/{check}', [CodingReviewController::class, 'evidence'])->whereNumber('check')->name('evidence');
             Route::post('evidence/{check}', [CodingReviewController::class, 'share'])->whereNumber('check')->middleware('throttle:15,1')->name('share');
