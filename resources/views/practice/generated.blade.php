@@ -14,6 +14,7 @@
             </details>
             <div class="flex flex-wrap gap-2">
                 <a class="primary" href="{{ $fileUrl('learner.zip') }}">Download learner ZIP</a>
+                <a class="action" href="{{route('practice.clean',['run'=>$run])}}">Cleaning simulator</a>
                 <form method="post" action="{{ route('practice.regenerate',['run'=>$run]) }}">@csrf<button class="action">Regenerate with a new seed</button></form>
                 <a class="action" href="{{ route('practice.generator') }}" wire:navigate>New configuration</a>
             </div>

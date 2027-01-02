@@ -2,6 +2,60 @@
 
 A personal learning dashboard for Laravel Web Development and Python for Business Analytics. The numbered web curriculum starts with a plain text file. The original storefront and Python tracks remain available separately.
 
+## Daily use on Windows
+
+Use `Start-SkillPath.bat` in the app folder. It checks the installation, starts a local server and the database queue worker if selected, waits for health checks and opens the default browser. It reuses its own services. Expect `http://127.0.0.1:8000` or the next free port through 8050. Use the URL it prints. Run `Stop-SkillPath.bat` before updates or recovery. Only the launcher's tagged processes are stopped. Keep Vite dev mode and other servers off for daily use. The trusted dataset tools run on demand. Learner code stays on your own notebook computer, outside the app.
+
+### Installation and updates
+
+1. Install PHP 8.5 CLI with SQLite, PDO SQLite, mbstring, OpenSSL, fileinfo, zip and intl, Composer 2, Node 22.12+ with npm, and Python 3.12 with pip and venv. Put their commands on PATH, reopen PowerShell and check `php -m`, `composer --version`, `node -v`, `npm.cmd -v` and `python --version`. Windows PowerShell and the Windows CIM service must be available.
+2. For an existing installation, stop it, make and verify a backup and secure a separate copy of .env first. Keep the original APP_KEY. Check for stale absolute DB_DATABASE, PRACTICE_PYTHON and SKILLPATH_ANALYTICS paths when relocating. Keep DB_CONNECTION=sqlite, use a local file and set APP_DEBUG=false for normal use.
+3. For a stable installation, extract a reviewed source release into a **new**, empty private folder such as `C:\Learning\SkillPath`. Include the course material, ZIPs, tools, dotfiles, storage scaffolding and both lockfiles. A Git archive omits uncommitted work. Leave the original worktree intact. Never copy virtual environments, cached config, logs, launcher state or running database files. To carry existing work into that empty folder, stop all writers first and copy the original private .env, SQLite file (after clean shutdown with no sidecar journals), and storage\app\private together. Retain backups separately. Confirm no configuration points to the old installation.
+4. Run `Setup-SkillPath.bat` once with internet or prepared package caches. It installs locked PHP and frontend dependencies, compiles assets, creates course and practice environments under storage\app, applies migrations, checks the courses and seeds an empty curriculum. A fresh .env gets a new key only on first setup. Resolve errors before starting. Updates use the same procedure with reviewed application files only. Never mirror-delete an installation or replace its configuration, database, backups or learner storage. After an upgrade verify your previous history before retiring the old copy.
+5. Start the app and register locally on a fresh install. For Jupyter run `.\storage\app\course-venv\Scripts\jupyter-lab.exe` and open an extracted starter in a separate practice directory. Trust only reviewed notebook cells. Installation, updates, Colab, remote documentation, GitHub and external mail may need internet. The local study routes use bundled assets. See [the verification report](PHASE_7_REPORT.md) for coverage and open work.
+
+Optional commands from the installation folder create a desktop link or register a daily 20:00 backup task under the current Windows account. Use Task Scheduler to change the trigger or remove it. Keep the user signed in for this schedule.
+
+```powershell
+powershell.exe -NoProfile -File .\tools\SkillPath.ps1 -Action Shortcut
+powershell.exe -NoProfile -File .\tools\SkillPath.ps1 -Action Schedule
+```
+
+### Working on capstones
+
+Use Projects in the sidebar. Record your own first milestone before opening the comparison materials. Extract each reference into a separate, empty, private directory. Use the instructions in that ZIP. The local projects never need your SkillPath .env, account password, work database or uploads. Practice accounts and passphrases in the exercises must be fictional. No real payments or sensitive case records belong in the exercises.
+
+For the optional Filament exercises, prepare the separate course dependency folder once. The main app uses its own locked Composer tree. From the SkillPath root the commands below install the practice libraries locally. They require internet on a fresh system. Keep the practice lockfile for repeat installations.
+
+```powershell
+$desk = Join-Path (Get-Location) 'storage\app\filament-check'
+New-Item -ItemType Directory -Path $desk -Force | Out-Null
+if (!(Test-Path (Join-Path $desk 'composer.json'))) {
+    Copy-Item -LiteralPath '.\resources\courses\laravel\setups\filament.json' -Destination (Join-Path $desk 'composer.json')
+}
+composer install --working-dir="$desk" --no-interaction --no-plugins --no-scripts
+$env:SKILLPATH_FILAMENT_AUTOLOAD = (Resolve-Path (Join-Path $desk 'vendor\autoload.php')).Path
+```
+
+When returning to the other practice exercises open a new shell to keep the Filament autoloader separate.
+
+### Local backup and recovery
+
+Close active edits and stop the app for a consistent database and upload set. Double-click `Backup-SkillPath.bat` or use the commands below. The signed ZIP covers SQLite and private files, including submissions, drafts stored in the database and portfolio attachments. It excludes .env, so keep a secure separate copy of the configuration including the key. ZIP contents are **unencrypted** and contain private account data. Keep files on protected storage outside public folders. Only the local operator should have access. Set Windows environment variables `SKILLPATH_BACKUPS` (default storage\app\backups) and `SKILLPATH_KEEP` (default 10) before launching to change directory and retention review threshold. The threshold flags older files for manual review. There is no automatic removal. Use a folder on the database and private files' volume for restore.
+
+```powershell
+.\Stop-SkillPath.bat
+.\Backup-SkillPath.bat
+python -B tools/backup.py list
+$name = Read-Host 'Exact ZIP filename from list'
+python -B tools/backup.py verify $name
+python -B tools/backup.py restore $name --preview
+```
+
+Use `python -B tools/backup.py copy $name --to 'D:\Private\skillpath-copy.zip'` for a verified copy to a **new** private file. To recover, use the same installation key and migration history. Close other SQLite clients and manual workers. Never remove a live journal. Verify the preview counts, filename and available disk space. Only if you intend to replace the current state, run `python -B tools/backup.py restore $name` and enter `RESTORE` followed by one space and that exact filename. A recovery archive is created first and the old files are retained in a separate directory. Restart and inspect progress and downloads. A pre-upgrade archive requires the matching older application schema before applying upgrades again. To rehearse without touching working records use `python -B tests/backup_rehearsal.py`.
+
+The following older instructions are for manual development.
+
 ## Windows PowerShell
 
 This workspace is already set up. Start the server:
@@ -13,11 +67,11 @@ php artisan serve --host=localhost --port=8000
 
 Open http://localhost:8000, select **Start learning** and register. The seeder does not create login credentials.
 
-**Local email verification:** with the default `MAIL_MAILER=log`, Laravel writes the verification email to `storage/logs/laravel.log` rather than sending it. In a second PowerShell window, after registering on localhost:8000, run:
+**Local email verification** uses `storage/logs/laravel.log` with the default `MAIL_MAILER=log`. After registering on the address shown at startup, open PowerShell in your app folder.
 
 ```powershell
 Set-Location 'C:\Users\patri\orca\workspaces\skillpath\skkillpath'
-$verification = Select-String -Path .\storage\logs\laravel.log -Pattern 'http://localhost:8000/email/verify/\d+/[a-f0-9]+\?expires=\d+&signature=[a-f0-9]+' | Select-Object -Last 1
+$verification = Select-String -Path .\storage\logs\laravel.log -Pattern 'http://(?:localhost|127\.0\.0\.1):80[0-5][0-9]/email/verify/\d+/[a-f0-9]+\?expires=\d+&signature=[a-f0-9]+' | Select-Object -Last 1
 $verification.Matches.Value
 ```
 

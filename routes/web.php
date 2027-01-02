@@ -4,13 +4,19 @@ use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\CodingController;
 use App\Http\Controllers\CodingReviewController;
 use App\Http\Controllers\DatasetController;
+use App\Http\Controllers\DiagnosticController;
+use App\Http\Controllers\FinalController;
 use App\Http\Controllers\LaravelToolkitController;
 use App\Http\Controllers\LearningController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\PracticeController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PythonToolkitController;
+use App\Http\Controllers\SpaceController;
 use App\Http\Controllers\StudyController;
 use App\Http\Controllers\StudyNextController;
+use App\Http\Controllers\WorkbenchController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +26,31 @@ Route::prefix('{current_team}')
     ->middleware(['auth', 'verified', EnsureTeamMembership::class])
     ->group(function () {
         Route::get('dashboard', [LearningController::class, 'dashboard'])->name('dashboard');
+        Route::controller(DiagnosticController::class)->prefix('diagnostics')->name('diagnostics.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('start/{track}', 'start')->middleware('throttle:15,1,diagnostic-start')->name('start');
+            Route::get('{exam}', 'show')->whereNumber('exam')->name('show');
+            Route::post('{exam}', 'save')->whereNumber('exam')->middleware('throttle:180,1,diagnostic-save')->name('save');
+        });
+        Route::get('local-storage', [SpaceController::class, 'index'])->name('space');
+        Route::delete('local-storage/{key}', [SpaceController::class, 'remove'])->name('space.remove');
+        Route::controller(ProjectController::class)->prefix('projects')->name('projects.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('{project}', 'show')->name('show');
+            Route::post('{project}/steps/{stage}', 'record')->whereNumber('stage')->name('step');
+            Route::get('{project}/files/{asset}', 'download')->name('file');
+        });
+        Route::controller(FinalController::class)->prefix('finals')->name('finals.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('start/{subject}', 'start')->middleware('throttle:15,1,final-start')->name('start');
+            Route::get('{exam}', 'show')->whereNumber('exam')->name('show');
+            Route::post('{exam}', 'save')->whereNumber('exam')->middleware('throttle:180,1,final-save')->name('save');
+        });
+        Route::controller(PortfolioController::class)->prefix('portfolio')->name('portfolio.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->middleware('throttle:10,1,portfolio')->name('store');
+            Route::get('{entry}/{kind}', 'file')->whereNumber('entry')->name('file');
+        });
         Route::prefix('coding')->name('coding.')->controller(CodingController::class)->group(function () {
             Route::get('history', 'history')->name('history');
             Route::get('evidence/{check}', [CodingReviewController::class, 'evidence'])->whereNumber('check')->name('evidence');
@@ -36,6 +67,8 @@ Route::prefix('{current_team}')
         });
         Route::prefix('practice')->name('practice.')->controller(PracticeController::class)->group(function () {
             Route::get('generator', [DatasetController::class, 'index'])->name('generator');
+            Route::match(['get', 'post'], 'generated/{run}/clean', [WorkbenchController::class, 'clean'])->whereNumber('run')->middleware('throttle:60,1,simulator')->name('clean');
+            Route::match(['get', 'post'], 'clusters', [WorkbenchController::class, 'cluster'])->middleware('throttle:12,1,cluster')->name('clusters');
             Route::post('generator', [DatasetController::class, 'create'])->middleware('throttle:15,1')->name('generate');
             Route::post('generator/{run}/regenerate', [DatasetController::class, 'regenerate'])->whereNumber('run')->middleware('throttle:15,1')->name('regenerate');
             Route::post('generator/{run}/review', [DatasetController::class, 'review'])->whereNumber('run')->name('review');

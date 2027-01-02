@@ -1,0 +1,115 @@
+import {chromium} from 'playwright-core';
+import {spawn,execFileSync} from 'node:child_process';
+import {resolve} from 'node:path';
+import {writeFileSync,unlinkSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import assert from 'node:assert/strict';
+
+const file=resolve('storage/app/phase7-'+randomUUID()+'.sqlite');
+const env={...process.env,DB_CONNECTION:'sqlite',DB_DATABASE:file,APP_ENV:'testing',APP_URL:'http://127.0.0.1:8972',APP_CONFIG_CACHE:file+'.config',SESSION_DRIVER:'file',CACHE_STORE:'array',QA_PASSWORD:randomUUID()};
+const php=(...args)=>execFileSync('php',args,{env,windowsHide:true,encoding:'utf8'});
+const boot=String.raw`require 'vendor/autoload.php';
+$app=require 'bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+if (realpath(DB::connection()->getDatabaseName())!==realpath(getenv('DB_DATABASE')))exit(1);
+`;
+let server,browser;
+writeFileSync(file,'',{flag:'wx'});
+try{
+    php('-r',boot);
+    php('artisan','migrate','--force');
+    php('artisan','course:check');
+    php('artisan','db:seed','--force');
+    const team=php('-r',boot+String.raw`$user=App\Models\User::factory()->create(['email'=>'final@example.test','free_study'=>true,'password'=>getenv('QA_PASSWORD')]);echo $user->currentTeam->slug;`).trim();
+    server=spawn('php',['-S','127.0.0.1:8972',resolve('vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')],{env,cwd:resolve('public'),windowsHide:true,stdio:'ignore'});
+    browser=await chromium.launch({channel:'chrome'});
+    const page=await browser.newPage();
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('response',r=>{if(r.status()>=400)errors.push([r.status(),new URL(r.url()).pathname]);});
+    await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+    const open=async path=>{
+        assert.equal((await page.goto(env.APP_URL+'/'+team+'/'+path)).status(),200);
+        await page.waitForFunction(()=>window.Alpine&&window.Livewire);
+    };
+    await page.goto(env.APP_URL+'/login');
+    await page.fill('input[name=email]','final@example.test');
+    await page.fill('input[name=password]',env.QA_PASSWORD);
+    await page.locator('form button[type=submit]').last().click();
+    await page.waitForURL('**/dashboard');
+    await open('projects/students');
+    await page.locator('textarea').first().fill('Registrar can enroll one student once per term.');
+    await page.getByRole('button',{name:'Save milestone 1'}).click();
+    await page.getByText(/1\/8 milestones/).waitFor();
+    await open('finals');
+    await page.getByRole('button',{name:'Start exam'}).first().click();
+    await page.locator('[data-question]').first().waitFor();
+    const answer=page.locator('[data-question]').first();
+    if(await answer.locator('textarea').count())await answer.locator('textarea').fill('Independent answer');
+    else await answer.locator('[type=radio]').first().check();
+    await answer.locator('[type=checkbox]').check();
+    await page.getByText('Saved',{exact:true}).waitFor();
+    await page.reload();
+    await page.getByText('49 unanswered').waitFor();
+    assert.ok(await answer.locator('[type=checkbox]').isChecked());
+    await page.locator('[data-next]').click();
+    await page.locator('[data-question]').nth(1).waitFor();
+    await page.getByRole('button',{name:'Study mode'}).click();
+    assert.ok(await page.locator('body.focus-reading').count());
+    await page.getByRole('button',{name:'Exit study mode'}).click();
+    page.once('dialog',d=>d.accept());
+    await page.getByRole('button',{name:'Submit exam'}).click();
+    await page.getByText(/Review recommended/).first().waitFor();
+    const result=page.url().split('/').slice(-2).join('/');
+    console.log('Milestone, auto-save, flag, reload, study mode and submission verified');
+    for (const [width,theme] of [[1440,'light'],[1200,'dark'],[768,'light'],[320,'dark']]){
+        await page.setViewportSize({width,height:860});
+        await page.emulateMedia({colorScheme:theme});
+        for (const path of ['projects','projects/sales','projects/segments','portfolio','local-storage','finals',result]){
+            await open(path);
+            if(path==='portfolio')await page.locator('summary').first().click();
+            await page.waitForFunction(dark=>document.documentElement.classList.contains('dark')===dark,theme==='dark');
+            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,path+' '+width);
+        }
+        console.log(width,theme,'layout verified');
+    }
+    await open('practice/generator');
+    await page.selectOption('[name=industry]','Logistics');
+    await page.fill('[name=size]','100');
+    await page.fill('[name=seed]','17');
+    await page.getByLabel('Customize issue percentages').check();
+    await page.fill('[name="rates[duplicate]"]','8');
+    await page.getByRole('button',{name:'Generate dataset',exact:true}).click();
+    const getFile=async name=>{
+        const waiting=page.waitForEvent('download');
+        await page.getByRole('link',{name,exact:true}).click();
+        return (await waiting).path();
+    };
+    const raw=await getFile('Download learner ZIP');
+    await page.getByRole('link',{name:'Cleaning simulator'}).click();
+    await page.fill('[name=decision]','Source log confirmed all eight copies');
+    await page.getByRole('button',{name:'Apply to working copy'}).click();
+    await page.getByText(/After · 92 × 12/).waitFor();
+    await page.getByRole('button',{name:'Undo'}).click();
+    await page.getByText(/After · 100 × 12/).waitFor();
+    await page.getByRole('button',{name:'Redo'}).click();
+    await page.getByText(/After · 92 × 12/).waitFor();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,'clean');
+    const csv=await getFile('CSV');
+    const book=await getFile('Notebook');
+    console.log(execFileSync(resolve('storage/app/course-venv/Scripts/python.exe'),['-B','-X','utf8','tests/Browser/clean_replay.py',book,raw,csv],{windowsHide:true,encoding:'utf8'}));
+    await open('practice/clusters');
+    await page.getByRole('button',{name:'Compare methods'}).click();
+    await page.getByText('Assignments for every account').waitFor();
+    assert.equal(await page.locator('svg[aria-label*="assignments"]').count(),4);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,'clusters');
+    console.log('Generator, reversible cleaning, notebook replay and four cluster diagrams verified');
+    await open('portfolio');
+    assert.ok((await page.pdf({format:'A4'})).length>1000);
+    assert.deepEqual(errors,[]);
+    console.log('Print output verified');
+}finally{
+    await browser?.close();
+    server?.kill();
+    unlinkSync(file);
+}
