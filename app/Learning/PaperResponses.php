@@ -25,7 +25,7 @@ class PaperResponses
             }
             $updates += ['active' => null, 'score' => $correct * 2, 'submitted_at' => $exam->deadline?->isPast() ? $exam->deadline : now()];
         }
-        abort_unless( $exam->newQuery()->whereKey($exam->id)->whereNull('submitted_at')->where('revision', $revision)->update($updates) === 1, 409, 'This attempt changed in another tab. Reload to see the saved answers.');
+        abort_unless($exam->newQuery()->whereKey($exam->id)->whereNull('submitted_at')->where('revision', $revision)->update($updates) === 1, 409, 'This attempt changed in another tab. Reload to see the saved answers.');
     }
 
     public static function save(Request $request, FinalSitting $exam): JsonResponse

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('diagnostic_attempts',function(Blueprint $table){
+        Schema::create('diagnostic_attempts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('subject');
@@ -21,10 +21,11 @@ return new class extends Migration
             $table->timestamp('submitted_at')->nullable();
             $table->unsignedTinyInteger('score')->nullable();
             $table->timestamps();
-            $table->unique(['user_id','active']);
-            $table->index(['user_id','subject','submitted_at']);
+            $table->unique(['user_id', 'active']);
+            $table->index(['user_id', 'subject', 'submitted_at']);
         });
     }
+
     public function down(): void
     {
         Schema::dropIfExists('diagnostic_attempts');

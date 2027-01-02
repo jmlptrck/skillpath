@@ -1,5 +1,11 @@
 # SkillPath development checklist
 
+## PR #6 CI verification · 2 January 2027
+
+- Reproduced six Pint failures, two Larastan errors and a topic count mismatch on `39bc0ca`. All affected files were added after the passing base `c9acebf`. Formatted the six files, used explicit null checks for submission time and lesson module, and asserted 17 Laravel topics and 18 Python topics.
+- Verified the isolated fix without later Phase 8 edits. The build and `composer ci:check` passed with a temporary PHP memory limit of 512 MB. Pest passed 158 tests with 10,806 assertions. The skipped analytics test passed separately with 25 assertions using the course environment.
+- At the local 128 MB limit, the full run exhausted memory in `WebCourseTest`. The same test passed alone and the base passed all 150 tests. The cause remains uncertain. No memory settings were changed in the project.
+
 ## Phase 7 · 1 January 2027
 
 - 7A interim audit in PHASE_7_AUDIT.md. Clean worktree on PatJamx/skkillpath at 6218847 at entry. No PROJECT_REQUIREMENTS.md supplied. The current Phase 7 request supersedes the earlier hold. The fallback remains in place.
